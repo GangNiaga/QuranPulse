@@ -1,200 +1,196 @@
 'use client'
 
 import React from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
-import { Poppins } from 'next/font/google'
-
-const poppins = Poppins({
-  weight: ['400', '700', '900'],
-  subsets: ['latin'],
-})
 
 interface SplashScreenProps {
   isVisible: boolean
 }
 
 export function SplashScreen({ isVisible }: SplashScreenProps) {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.div
+          role="status"
+          aria-label="Memuatkan QuranPulse"
           className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden"
-          style={{ background: 'radial-gradient(circle at 50% 45%, #0d0d10 0%, #000000 72%)' }}
+          style={{
+            background: 'radial-gradient(circle at 50% 45%, #11100C 0%, #000000 72%)',
+          }}
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, filter: 'blur(10px)' }}
-          transition={{ duration: 0.8 }}
+          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, filter: 'blur(6px)' }}
+          transition={{ duration: prefersReducedMotion ? 0.3 : 0.45, ease: 'easeOut' }}
         >
-          {/* Background Atmosphere (pure CSS offline-safe) */}
-          <div className="absolute inset-0">
-            <div className="absolute inset-0 opacity-[0.04] bg-[linear-gradient(to_right,#d4af37_1px,transparent_1px),linear-gradient(to_bottom,#d4af37_1px,transparent_1px)] bg-[size:48px_48px]"></div>
+          {/* Subtle Gold Grid Atmosphere (100% CSS, offline-safe) */}
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div className="absolute inset-0 opacity-[0.04] bg-[linear-gradient(to_right,#D4AF37_1px,transparent_1px),linear-gradient(to_bottom,#D4AF37_1px,transparent_1px)] bg-[size:48px_48px]" />
             <div
               className="absolute inset-0 opacity-20"
               style={{
                 backgroundImage:
-                  'radial-gradient(rgba(212,175,55,0.22) 0.5px, transparent 0.5px), radial-gradient(rgba(255,255,255,0.08) 0.5px, transparent 0.5px)',
-                backgroundSize: '20px 20px',
-                backgroundPosition: '0 0, 10px 10px',
+                  'radial-gradient(rgba(212,175,55,0.18) 0.5px, transparent 0.5px)',
+                backgroundSize: '24px 24px',
               }}
-            ></div>
+            />
           </div>
 
-          {/* 🧬 Animated Orbits (Premium Liquid Feel) */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            {[300, 450, 600].map((size, i) => (
-              <motion.div
-                key={size}
-                initial={{ scale: 0.5, opacity: 0 }}
-                animate={{
-                  scale: [0.5, 1, 1.2],
-                  opacity: [0, 0.4 - i * 0.1, 0],
-                  rotate: [0, 180, 360],
-                }}
-                transition={{
-                  duration: 4 + i,
-                  ease: 'easeInOut',
-                  repeat: Infinity,
-                  delay: i * 0.4,
-                }}
-                style={{
-                  width: size,
-                  height: size,
-                  borderColor: 'rgba(8, 145, 178, 0.15)',
-                }}
-                className="absolute border rounded-full"
-              />
-            ))}
-          </div>
-
-          {/* 🕌 Central Logo Container */}
+          {/* Central Calm OLED Lockup */}
           <motion.div
-            initial={{ scale: 0.5, opacity: 0, rotateY: 90 }}
-            animate={{ scale: 1, opacity: 1, rotateY: 0 }}
-            exit={{ scale: 1.5, opacity: 0, filter: 'blur(20px)' }}
-            transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 flex flex-col items-center"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 8, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 1.03 }}
+            transition={{ duration: prefersReducedMotion ? 0.3 : 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 flex flex-col items-center px-6 text-center"
           >
-            {/* Logo Image with Liquid Glow */}
-            <motion.div
-              animate={{
-                y: [0, -15, 0],
-                scale: [1, 1.05, 1],
-              }}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-40 h-40 mb-8 relative flex items-center justify-center"
-            >
+            {/* Brand Mark with Single Calm Breathing Gold Ring */}
+            <div className="relative mb-6 flex h-36 w-36 items-center justify-center">
               <motion.div
-                animate={{
-                  scale: [1, 1.4, 1],
-                  opacity: [0.3, 0.6, 0.3],
+                aria-hidden="true"
+                className="absolute h-28 w-28 rounded-full border border-[#D4AF37]/40"
+                style={{
+                  boxShadow: '0 0 36px rgba(212, 175, 55, 0.14)',
                 }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-0 bg-cyan-500/20 blur-[40px] rounded-full"
+                animate={
+                  prefersReducedMotion
+                    ? { scale: 1, opacity: 0.35 }
+                    : {
+                        scale: [1, 1.15, 1],
+                        opacity: [0.25, 0.55, 0.25],
+                      }
+                }
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0.3 }
+                    : {
+                        duration: 1.6,
+                        ease: 'easeInOut',
+                        repeat: Infinity,
+                      }
+                }
               />
+
+              <div
+                aria-hidden="true"
+                className="absolute h-24 w-24 rounded-full bg-[#D4AF37]/10 blur-2xl"
+              />
+
               <Image
-                src="/icons/logo-primary.png"
-                alt="Quran Pulse Logo"
-                width={160}
-                height={160}
-                className="w-full h-full object-contain scale-150 relative z-10 drop-shadow-[0_10px_30px_rgba(8,145,178,0.4)]"
+                src="/brand/qp-mark.svg"
+                alt="QuranPulse"
+                width={112}
+                height={112}
                 priority
-              />
-            </motion.div>
-
-            {/* Main Brand with Elegant Reveal */}
-            <div className="text-center">
-              <motion.h1
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6, duration: 1 }}
-                className={`text-4xl font-[900] text-white tracking-tight ${poppins.className}`}
-              >
-                QURAN{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-teal-500">
-                  PULSE
-                </span>
-              </motion.h1>
-
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ delay: 1, duration: 1, ease: 'circOut' }}
-                className="h-1.5 w-48 bg-gradient-to-r from-transparent via-teal-500 to-transparent mx-auto mt-4 rounded-full"
+                unoptimized
+                className="relative z-10 h-28 w-28 object-contain"
               />
             </div>
+
+            {/* Wordmark (Outfit 700) */}
+            <motion.h1
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 0.18,
+                duration: prefersReducedMotion ? 0.2 : 0.5,
+                ease: 'easeOut',
+              }}
+              className="font-logo text-[34px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F4F5]"
+            >
+              QURAN <span className="text-[#D4AF37]">PULSE</span>
+            </motion.h1>
+
+            {/* Arabic Wordmark Accent (Reem Kufi) */}
+            <motion.p
+              dir="rtl"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 0.3,
+                duration: prefersReducedMotion ? 0.2 : 0.45,
+                ease: 'easeOut',
+              }}
+              className="font-kufi mt-1.5 text-lg font-semibold text-[#F3E5AB]/85"
+            >
+              نبض القرآن
+            </motion.p>
+
+            {/* Gold Hairline Divider */}
+            <motion.div
+              aria-hidden="true"
+              initial={prefersReducedMotion ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 0.38,
+                duration: prefersReducedMotion ? 0.2 : 0.55,
+                ease: 'easeOut',
+              }}
+              className="mx-auto mt-3.5 h-px w-36 bg-gradient-to-r from-transparent via-[#D4AF37]/70 to-transparent"
+            />
+
+            {/* Tagline */}
+            <motion.p
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{
+                delay: prefersReducedMotion ? 0 : 0.48,
+                duration: prefersReducedMotion ? 0.2 : 0.45,
+                ease: 'easeOut',
+              }}
+              className="mt-3 text-xs font-medium tracking-wide text-[#A1A1AA]"
+            >
+              Nadi Al-Quran &amp; Ibadah Harian
+            </motion.p>
           </motion.div>
 
-          {/* ⚡ HYPER-PULSE (Heartbeat EKG) */}
-          <div className="absolute bottom-16 left-1/2 -translate-x-1/2 w-[400px] h-32 opacity-100">
-            <svg viewBox="0 0 400 100" className="w-full h-full overflow-visible">
+          {/* Subtle Calm Gold Nadi 60 Pulse Line */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-14 left-1/2 h-12 w-64 -translate-x-1/2"
+          >
+            <svg viewBox="0 0 240 48" className="h-full w-full overflow-visible">
               <defs>
-                <linearGradient id="pulse-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <linearGradient id="qp-splash-gold-pulse" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="transparent" />
-                  <stop offset="30%" stopColor="#06b6d4" />
-                  <stop offset="50%" stopColor="#2dd4bf" />
-                  <stop offset="70%" stopColor="#06b6d4" />
+                  <stop offset="35%" stopColor="#D4AF37" />
+                  <stop offset="50%" stopColor="#F3E5AB" />
+                  <stop offset="65%" stopColor="#D4AF37" />
                   <stop offset="100%" stopColor="transparent" />
                 </linearGradient>
-                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="6" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
               </defs>
 
-              {/* Background Faint Track */}
               <path
-                d="M 0,50 L 100,50 L 115,20 L 130,80 L 145,10 L 165,95 L 180,40 L 195,60 L 210,50 L 400,50"
+                d="M 0,24 L 84,24 L 96,10 L 108,38 L 120,6 L 132,34 L 144,18 L 154,24 L 240,24"
                 fill="none"
-                stroke="rgba(6,182,212,0.15)"
-                strokeWidth="2"
+                stroke="rgba(212,175,55,0.18)"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
 
-              {/* Glowing Moving Pulse */}
-              <motion.path
-                d="M 0,50 L 100,50 L 115,20 L 130,80 L 145,10 L 165,95 L 180,40 L 195,60 L 210,50 L 400,50"
-                fill="none"
-                stroke="url(#pulse-gradient)"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                filter="url(#glow)"
-                initial={{ strokeDasharray: '0 1000', strokeDashoffset: 0, opacity: 0 }}
-                animate={{
-                  strokeDasharray: ['0 1000', '250 1000', '0 1000'],
-                  strokeDashoffset: [200, -600],
-                  opacity: [0, 1, 1, 0],
-                }}
-                transition={{
-                  duration: 2.5,
-                  ease: 'circInOut',
-                  repeat: Infinity,
-                  repeatDelay: 0.2,
-                }}
-              />
-
-              {/* Core Laser Center (Pure White) */}
-              <motion.path
-                d="M 0,50 L 100,50 L 115,20 L 130,80 L 145,10 L 165,95 L 180,40 L 195,60 L 210,50 L 400,50"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={{ strokeDasharray: '0 1000', strokeDashoffset: 0, opacity: 0 }}
-                animate={{
-                  strokeDasharray: ['0 1000', '80 1000', '0 1000'],
-                  strokeDashoffset: [200, -600],
-                  opacity: [0, 1, 1, 0],
-                }}
-                transition={{
-                  duration: 2.5,
-                  ease: 'circInOut',
-                  repeat: Infinity,
-                  repeatDelay: 0.2,
-                }}
-              />
+              {!prefersReducedMotion && (
+                <motion.path
+                  d="M 0,24 L 84,24 L 96,10 L 108,38 L 120,6 L 132,34 L 144,18 L 154,24 L 240,24"
+                  fill="none"
+                  stroke="url(#qp-splash-gold-pulse)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0.25, pathOffset: 0, opacity: 0 }}
+                  animate={{
+                    pathOffset: [0, 0.75],
+                    opacity: [0, 0.95, 0],
+                  }}
+                  transition={{
+                    duration: 1.6,
+                    ease: 'easeInOut',
+                    repeat: Infinity,
+                  }}
+                />
+              )}
             </svg>
           </div>
         </motion.div>

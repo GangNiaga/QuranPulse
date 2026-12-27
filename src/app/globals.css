@@ -77,6 +77,10 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
+  /* Brand typography tokens */
+  --font-logo: var(--font-outfit), var(--font-geist-sans), sans-serif;
+  --font-kufi: var(--font-reem-kufi), var(--font-amiri), serif;
+
   /* QuranPulse 2027 Calm OLED Default Design Tokens (DESIGN.md) */
   --qp-bg-deep: #000000;
   --qp-bg-medium: #0a0a0a;
@@ -242,6 +246,16 @@
 .qp-shell .font-arabic {
   font-family: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
   line-height: 2;
+}
+
+.font-logo,
+.qp-shell .font-logo {
+  font-family: var(--font-logo);
+}
+
+.font-kufi,
+.qp-shell .font-kufi {
+  font-family: var(--font-kufi);
 }
 
 /* Islamic geometric background pattern (Calm OLED subtle) */

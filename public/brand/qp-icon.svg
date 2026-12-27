@@ -1,0 +1,12 @@
+<svg viewBox="0 0 32 32" width="32" height="32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QuranPulse">
+  <defs>
+    <linearGradient id="qpIconGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3E5AB"/>
+      <stop offset="55%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#A6821E"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="7.5" fill="#000000" stroke="url(#qpIconGold)" stroke-width="1.5"/>
+  <path d="M5 17 H10.5 L13 10.5 L16 22.5 L19 12 L21 17 H27" fill="none" stroke="url(#qpIconGold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="16" cy="7" r="1.4" fill="#F3E5AB"/>
+</svg>

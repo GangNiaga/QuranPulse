@@ -1,0 +1,21 @@
+<svg viewBox="0 0 120 120" width="120" height="120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QuranPulse">
+  <defs>
+    <linearGradient id="qpGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3E5AB"/>
+      <stop offset="55%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#A6821E"/>
+    </linearGradient>
+    <radialGradient id="qpBgGlow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#14110A"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#qpBgGlow)" stroke="url(#qpGold)" stroke-width="2.5"/>
+  <!-- Dua helaian mushaf terbuka minimalis -->
+  <path d="M27 42 Q43 34 60 44 L60 85 Q43 76 27 82 Z" fill="none" stroke="#F4F4F5" stroke-opacity="0.24" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M93 42 Q77 34 60 44 L60 85 Q77 76 93 82 Z" fill="none" stroke="#F4F4F5" stroke-opacity="0.24" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Gelombang Nadi 60 -->
+  <path d="M22 61 H41 L48 43 L57 79 L66 47 L72 61 H98" fill="none" stroke="url(#qpGold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Nuqtah / Bintang petunjuk -->
+  <circle cx="60" cy="25" r="3.5" fill="#F3E5AB"/>
+</svg>
