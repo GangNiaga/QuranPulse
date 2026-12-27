@@ -108,7 +108,7 @@ export function PrayerTimesView() {
                 <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: '#d4af37', background: 'rgba(212,175,55,0.08)' }}>
                   {state}
                 </div>
-                {stateZones.map(zone => (
+                {(stateZones ?? []).map(zone => (
                   <button
                     key={zone.code}
                     className="w-full flex items-center justify-between px-3 py-2 text-xs transition-colors hover:bg-white/5"

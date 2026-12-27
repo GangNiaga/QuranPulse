@@ -72,10 +72,23 @@ export const THEMES: ThemeOption[] = [
 
 export function applyTheme(themeId: AppThemeId) {
   if (typeof document === 'undefined') return
+  const scheme = themeId === 'parchment' ? 'light' : 'dark'
+  document.documentElement.style.colorScheme = scheme
+  document.documentElement.classList.toggle('dark', scheme === 'dark')
+  document.documentElement.setAttribute('data-theme', themeId)
   document.body.setAttribute('data-theme', themeId)
   document.body.className = document.body.className
     .replace(/theme-\w+/g, '')
     .trim() + ` theme-${themeId}`
+
+  let colorSchemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
+  if (!colorSchemeMeta) {
+    colorSchemeMeta = document.createElement('meta')
+    colorSchemeMeta.name = 'color-scheme'
+    document.head.appendChild(colorSchemeMeta)
+  }
+  colorSchemeMeta.content = scheme
+
   localStorage.setItem('quranpulse_theme', themeId)
 }
 

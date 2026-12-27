@@ -66,7 +66,7 @@ function playGentleChime(): void {
   }
 }
 
-export function AzanNotifier() {
+export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolean }) {
   const selectedZone = useQuranPulseStore((s) => s.selectedZone)
   const azanSettings = useQuranPulseStore((s) => s.azanSettings)
   const setAzanSettings = useQuranPulseStore((s) => s.setAzanSettings)
@@ -212,12 +212,13 @@ export function AzanNotifier() {
 
   return (
     <>
-      {/* Settings Trigger (compact OLED control aligned left of Focus & Theme) */}
+      {/* Settings Trigger */}
       {!focusMode && (
-        <div className="fixed top-4 right-[7rem] z-[45]">
+        inlineTrigger ? (
           <button
+            type="button"
             onClick={() => setShowSettings((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-zinc-300 backdrop-blur-xl transition-colors hover:border-[#d4af37]/40 hover:text-[#d4af37]"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-zinc-300 transition-colors hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
             title="Tetapan Notifikasi Azan"
             aria-label="Tetapan Notifikasi Azan"
           >
@@ -226,12 +227,36 @@ export function AzanNotifier() {
               <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
             )}
           </button>
-        </div>
+        ) : (
+          <div className="fixed top-4 right-[7rem] z-[45]">
+            <button
+              type="button"
+              onClick={() => setShowSettings((prev) => !prev)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-zinc-300 backdrop-blur-xl transition-colors hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+              title="Tetapan Notifikasi Azan"
+              aria-label="Tetapan Notifikasi Azan"
+            >
+              <Bell className="h-4 w-4" />
+              {azanSettings.enabled && (
+                <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
+              )}
+            </button>
+          </div>
+        )
       )}
 
       {/* Settings Popover */}
       {showSettings && (
-        <div className="fixed top-16 right-4 z-[55] w-72 overflow-hidden rounded-2xl border border-white/10 bg-[#0a0a0a]/95 p-4 shadow-2xl backdrop-blur-xl">
+        <>
+          <div
+            className="fixed inset-0 z-[54]"
+            onClick={() => setShowSettings(false)}
+            aria-hidden="true"
+          />
+          <div
+            className="fixed right-3 z-[55] w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-white/10 bg-[#0a0a0a]/95 p-4 shadow-2xl backdrop-blur-xl"
+            style={{ top: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}
+          >
           <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
             <div>
               <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
@@ -332,6 +357,7 @@ export function AzanNotifier() {
             )}
           </div>
         </div>
+        </>
       )}
 
       {/* Active Notification Banner */}

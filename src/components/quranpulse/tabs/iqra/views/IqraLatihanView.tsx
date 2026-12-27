@@ -584,7 +584,7 @@ export function IqraLatihanView({
   const initMatching = useCallback(() => {
     const subset = ENHANCED_LETTERS.slice(0, 6)
     const pairs = subset.map((l, i) => ({ id: i, arabic: l.letter, name: l.name, matched: false }))
-    const shuffled = [...pairs].sort(() => Math.random() - 0.5)
+    const shuffled = pairs.toSorted(() => Math.random() - 0.5)
     setMatchingPairs(shuffled)
     setSelectedMatch(null)
     setMatchScore(0)

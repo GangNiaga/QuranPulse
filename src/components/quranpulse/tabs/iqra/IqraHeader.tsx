@@ -32,9 +32,9 @@ export function IqraHeader({
 }: IqraHeaderProps) {
   return (
     <div className="px-4 pt-2 pb-2">
-      <div className="flex items-center justify-between mb-2">
-        <div>
-          <div className="flex items-center gap-1.5">
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <h2 className="text-lg font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>Iqra Digital</h2>
             {playingAudio && (
               <motion.span
@@ -47,29 +47,8 @@ export function IqraHeader({
             <span className="px-1.5 py-0.5 rounded text-[9px] font-bold" style={{ background: 'rgba(212,175,55,0.15)', color: '#d4af37', border: '1px solid rgba(212,175,55,0.25)' }}>JAKIM</span>
           </div>
           <p className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Belajar membaca Al-Quran</p>
-          {/* Learning Mode Toggle */}
-          <div className="flex gap-1 mt-1">
-            <button
-              className="px-2.5 py-1.5 rounded-full text-[9px] font-medium transition-all"
-              style={{
-                background: learningMode === 'kids' ? 'rgba(212,175,55,0.15)' : 'transparent',
-                color: learningMode === 'kids' ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
-                border: learningMode === 'kids' ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
-              }}
-              onClick={() => setLearningMode('kids')}
-            >{'\uD83E\uDDD2'} Kanak-kanak</button>
-            <button
-              className="px-2.5 py-1.5 rounded-full text-[9px] font-medium transition-all"
-              style={{
-                background: learningMode === 'adult' ? 'rgba(212,175,55,0.15)' : 'transparent',
-                color: learningMode === 'adult' ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
-                border: learningMode === 'adult' ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
-              }}
-              onClick={() => setLearningMode('adult')}
-            >{'\uD83D\uDC68'} Dewasa</button>
-          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'rgba(212,175,55,0.12)' }}>
             <Flame className="h-3 w-3" style={{ color: '#d4af37' }} />
             <span className="text-[10px] font-bold" style={{ color: '#d4af37' }}>{streak}</span>
@@ -79,9 +58,35 @@ export function IqraHeader({
             <span className="text-[10px] font-bold" style={{ color: '#4a4aa6' }}>{xp}</span>
           </div>
         </div>
-        {/* Audio Speed Control */}
-        <div className="flex items-center gap-1 mt-1.5">
-          <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Kelajuan:</span>
+      </div>
+
+      {/* Mode & Audio Speed Row (Mobile-first wrap) */}
+      <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
+        <div className="flex gap-1">
+          <button
+            type="button"
+            className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all"
+            style={{
+              background: learningMode === 'kids' ? 'rgba(212,175,55,0.15)' : 'transparent',
+              color: learningMode === 'kids' ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
+              border: learningMode === 'kids' ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(255,255,255,0.06)',
+            }}
+            onClick={() => setLearningMode('kids')}
+          >{'\uD83E\uDDD2'} Kanak-kanak</button>
+          <button
+            type="button"
+            className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all"
+            style={{
+              background: learningMode === 'adult' ? 'rgba(212,175,55,0.15)' : 'transparent',
+              color: learningMode === 'adult' ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
+              border: learningMode === 'adult' ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(255,255,255,0.06)',
+            }}
+            onClick={() => setLearningMode('adult')}
+          >{'\uD83D\uDC68'} Dewasa</button>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Laju:</span>
           {[
             { label: '\uD83D\uDC22', speed: 0.6, tip: 'Perlahan (kanak-kanak)' },
             { label: '\uD83D\uDD04', speed: 1.0, tip: 'Biasa' },
@@ -89,7 +94,8 @@ export function IqraHeader({
           ].map(s => (
             <button
               key={s.speed}
-              className="px-1.5 py-1.5 rounded text-[10px]"
+              type="button"
+              className="px-1.5 py-1 rounded text-[10px]"
               style={{
                 background: Math.abs(audioSpeed - s.speed) < 0.01 ? 'rgba(212,175,55,0.15)' : 'transparent',
                 border: Math.abs(audioSpeed - s.speed) < 0.01 ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',

@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useState, useEffect, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Sparkles, Palette, Maximize2, Minimize2 } from 'lucide-react'
+import { Palette, Maximize2, Minimize2 } from 'lucide-react'
 import { useQuranPulseStore, type ActiveTab } from '@/stores/quranpulse-store'
 import { HomeTab } from '@/components/quranpulse/tabs/HomeTab'
 import { QuranTab } from '@/components/quranpulse/tabs/QuranTab'
@@ -10,10 +10,10 @@ import { UstazAITab } from '@/components/quranpulse/tabs/UstazAITab'
 import { IbadahTab } from '@/components/quranpulse/tabs/IbadahTab'
 import { IqraTab } from '@/components/quranpulse/tabs/IqraTab'
 import { useSupabaseSync } from '@/lib/supabase/useSupabaseSync'
-import { getDailyVerse } from '@/lib/quran-data'
 import { ThemeSwitcherModal, applyTheme, AppThemeId } from '@/components/quranpulse/ThemeSwitcherModal'
 import { AzanNotifier } from '@/components/quranpulse/AzanNotifier'
 import { PwaInstallBanner } from '@/components/quranpulse/PwaInstallBanner'
+import { BrandMark } from '@/components/quranpulse/BrandMark'
 
 const emptySubscribe = () => () => {}
 function useIsClient(): boolean {
@@ -30,7 +30,7 @@ interface TabConfig {
 const TABS: TabConfig[] = [
   { key: 'home', label: 'Home', icon: <img src="/icons/icon_home_3d_1785022975281.jpg" alt="Home" className="h-6 w-6 rounded-lg object-cover" /> },
   { key: 'quran', label: 'Quran', icon: <img src="/icons/icon_quran_3d_1785022904144.jpg" alt="Quran" className="h-6 w-6 rounded-lg object-cover" /> },
-  { key: 'ustaz-ai', label: 'Ustaz AI', icon: <img src="/icons/icon_tazkirah_3d_1785022929328.jpg" alt="Ustaz AI" className="h-10 w-10 rounded-xl object-cover shadow-lg" />, isCenter: true },
+  { key: 'ustaz-ai', label: 'Ustaz AI', icon: <img src="/icons/icon_tazkirah_3d_1785022929328.jpg" alt="Ustaz AI" className="h-8 w-8 rounded-xl object-cover shadow-lg" />, isCenter: true },
   { key: 'ibadah', label: 'Ibadah', icon: <img src="/icons/icon_ibadah_3d_1785022912558.jpg" alt="Ibadah" className="h-6 w-6 rounded-lg object-cover" /> },
   { key: 'iqra', label: 'Iqra', icon: <img src="/icons/icon_iqra_3d_1785022983510.jpg" alt="Iqra" className="h-6 w-6 rounded-lg object-cover" /> },
 ]
@@ -87,58 +87,12 @@ function FloatingParticles() {
   )
 }
 
-function BismillahGoldenParticles() {
-  const isClient = useIsClient()
-  const [goldParticles] = useState(() =>
-    Array.from({ length: 18 }).map((_, i) => ({
-      id: i,
-      x: 30 + seededRandom(i * 7 + 10) * 40,
-      y: 30 + seededRandom(i * 7 + 11) * 40,
-      size: 1 + seededRandom(i * 7 + 12) * 2,
-      duration: 2 + seededRandom(i * 7 + 13) * 2.5,
-      delay: seededRandom(i * 7 + 14) * 1.2,
-      xDrift: (seededRandom(i * 7 + 15) - 0.5) * 56,
-      yDrift: -20 - seededRandom(i * 7 + 16) * 36,
-    }))
-  )
-
-  if (!isClient) return <div className="pointer-events-none absolute inset-0 overflow-hidden" />
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      {goldParticles.map((p) => (
-        <motion.div
-          key={p.id}
-          className="absolute rounded-full"
-          style={{
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            background: '#d4af37',
-            boxShadow: '0 0 4px rgba(212,175,55,0.5)',
-          }}
-          initial={{ opacity: 0, x: 0, y: 0 }}
-          animate={{
-            opacity: [0, 0.8, 0.5, 0],
-            x: [0, p.xDrift * 0.5, p.xDrift],
-            y: [0, p.yDrift * 0.4, p.yDrift],
-          }}
-          transition={{ duration: p.duration, delay: p.delay, type: 'tween', ease: 'easeOut' }}
-        />
-      ))}
-    </div>
-  )
-}
-
 export function AppShell() {
   const activeTab = useQuranPulseStore((s) => s.activeTab)
   const setActiveTab = useQuranPulseStore((s) => s.setActiveTab)
   const focusMode = useQuranPulseStore((s) => s.focusMode)
   const toggleFocusMode = useQuranPulseStore((s) => s.toggleFocusMode)
 
-  const [showBismillah, setShowBismillah] = useState(true)
-  const [showFAB, setShowFAB] = useState(false)
   const [showThemeModal, setShowThemeModal] = useState(false)
 
   // Background Supabase sync (no-op when unconfigured)
@@ -156,22 +110,7 @@ export function AppShell() {
     }
   }, [])
 
-  // Bismillah launch fade
-  useEffect(() => {
-    const timer = window.setTimeout(() => setShowBismillah(false), 1800)
-    return () => window.clearTimeout(timer)
-  }, [])
-
-  // Daily verse FAB reveal
-  useEffect(() => {
-    const timer = window.setTimeout(() => setShowFAB(true), 2400)
-    return () => window.clearTimeout(timer)
-  }, [])
-
-  const dailyVersePreview = useMemo(() => {
-    const verse = getDailyVerse(new Date().getDate())
-    return verse?.translationMs ?? null
-  }, [])
+  const isViewportLockedTab = activeTab === 'ustaz-ai'
 
   const renderTab = () => {
     switch (activeTab) {
@@ -186,156 +125,115 @@ export function AppShell() {
 
   return (
     <div
-      className="relative mx-auto flex min-h-screen max-w-lg flex-col transition-colors duration-300 sm:max-w-xl md:max-w-2xl"
+      className={`relative mx-auto flex w-full max-w-lg flex-col transition-colors duration-300 sm:max-w-xl md:max-w-2xl ${
+        isViewportLockedTab ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'
+      }`}
       style={{ background: 'var(--qp-bg-deep, #000000)' }}
     >
-      <AzanNotifier />
+      {!focusMode && <FloatingParticles />}
 
-      {/* ═══ Floating Controls: Mod Fokus + Theme Switcher ═══ */}
-      <div
-        className="fixed right-4 z-[50] flex items-center gap-2"
-        style={{ top: 'max(16px, env(safe-area-inset-top, 0px))' }}
+      {/* ═══ Sticky Mobile-First Top Bar (Zero Overlap with Tab Headers) ═══ */}
+      <header
+        className="sticky top-0 z-40 flex items-center justify-between gap-2 px-4 pb-2 backdrop-blur-xl"
+        style={{
+          paddingTop: 'max(8px, env(safe-area-inset-top, 0px))',
+          background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.9))',
+          borderBottom: '1px solid var(--qp-border, rgba(255, 255, 255, 0.08))',
+        }}
       >
-        <motion.button
-          whileHover={{ scale: 1.06 }}
-          whileTap={{ scale: 0.92 }}
-          onClick={toggleFocusMode}
-          className={`flex h-10 w-10 items-center justify-center rounded-xl border backdrop-blur-xl transition-all cursor-pointer ${
-            focusMode
-              ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
-              : 'border-white/10 bg-[#0a0a0a]/90 text-zinc-300 hover:border-[#d4af37]/40 hover:text-[#d4af37]'
-          }`}
-          title={focusMode ? 'Keluar Mod Fokus' : 'Mod Fokus (Bacaan Tenang)'}
-          aria-label={focusMode ? 'Keluar Mod Fokus' : 'Mod Fokus'}
+        <button
+          type="button"
+          onClick={() => setActiveTab('home')}
+          className="flex items-center gap-2 min-w-0 cursor-pointer"
+          aria-label="Ke laman utama QuranPulse"
         >
-          {focusMode ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-        </motion.button>
+          <BrandMark size={24} className="shrink-0" />
+          <span className="font-logo text-xs font-bold tracking-tight truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            QURAN <span style={{ color: 'var(--qp-gold, #d4af37)' }}>PULSE</span>
+          </span>
+          {focusMode && (
+            <span className="rounded-full border border-[#d4af37]/35 bg-[#d4af37]/10 px-2 py-0.5 text-[10px] font-medium text-[#d4af37]">
+              Fokus
+            </span>
+          )}
+        </button>
 
-        {!focusMode && (
+        <div className="flex items-center gap-1.5 shrink-0">
+          <AzanNotifier inlineTrigger />
+
           <motion.button
-            whileHover={{ scale: 1.06 }}
+            type="button"
             whileTap={{ scale: 0.92 }}
-            onClick={() => setShowThemeModal(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-[#d4af37] backdrop-blur-xl transition-all hover:border-[#d4af37]/50 cursor-pointer"
-            title="Tukar Tema QuranPulse (5 Pilihan)"
-            aria-label="Tukar Tema"
+            onClick={toggleFocusMode}
+            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all cursor-pointer ${
+              focusMode
+                ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
+                : 'border-white/10 bg-[#0a0a0a]/90 text-zinc-300 hover:border-[#d4af37]/40 hover:text-[#d4af37]'
+            }`}
+            title={focusMode ? 'Keluar Mod Fokus' : 'Mod Fokus (Bacaan Tenang)'}
+            aria-label={focusMode ? 'Keluar Mod Fokus' : 'Mod Fokus'}
           >
-            <Palette className="h-4 w-4" />
+            {focusMode ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </motion.button>
-        )}
-      </div>
 
-      {/* Extra spacer for Azan bell button positioning — handled inside AzanNotifier */}
+          {!focusMode && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.92 }}
+              onClick={() => setShowThemeModal(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-[#d4af37] transition-all hover:border-[#d4af37]/50 cursor-pointer"
+              title="Tukar Tema QuranPulse (5 Pilihan)"
+              aria-label="Tukar Tema"
+            >
+              <Palette className="h-4 w-4" />
+            </motion.button>
+          )}
+        </div>
+      </header>
+
       <ThemeSwitcherModal isOpen={showThemeModal} onClose={() => setShowThemeModal(false)} />
       <PwaInstallBanner />
 
-      {/* ═══ Bismillah Launch Overlay (Calm OLED) ═══ */}
-      <AnimatePresence>
-        {showBismillah && !focusMode && (
-          <motion.div
-            className="fixed inset-0 z-[60] flex items-center justify-center"
-            style={{ background: '#000000' }}
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <BismillahGoldenParticles />
-            <motion.div
-              className="absolute rounded-full"
-              style={{
-                width: 'min(260px, 70vw)',
-                height: 'min(260px, 70vw)',
-                background: 'radial-gradient(circle, rgba(212,175,55,0.08) 0%, transparent 70%)',
-              }}
-              animate={{ scale: [1, 1.12, 1], opacity: [0.4, 0.7, 0.4] }}
-              transition={{ duration: 2.2, repeat: Infinity, type: 'tween', ease: 'easeInOut' }}
-            />
-            <motion.div
-              className="relative z-10 text-center"
-              initial={{ scale: 0.85, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 1.04, opacity: 0 }}
-              transition={{ duration: 0.45, type: 'spring', stiffness: 220, damping: 22 }}
-            >
-              <div
-                className="font-arabic mb-3 text-3xl"
-                style={{ color: '#d4af37', direction: 'rtl' }}
-              >
-                بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
-              </div>
-              <div className="text-xs tracking-[0.22em] uppercase text-zinc-500">QuranPulse</div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {!focusMode && <FloatingParticles />}
-
-      {/* Top safe spacer */}
-      <div style={{ minHeight: 'max(8px, env(safe-area-inset-top, 0px))', position: 'relative', zIndex: 1 }} />
-
       {/* Main Content */}
       <main
-        className={`flex flex-1 flex-col overflow-hidden ${focusMode ? 'pb-6 pt-12' : 'pb-20'}`}
-        style={{ position: 'relative', zIndex: 1 }}
+        className={`relative z-[1] flex flex-1 flex-col min-h-0 ${
+          isViewportLockedTab ? 'overflow-hidden' : ''
+        }`}
+        style={{
+          paddingBottom: focusMode
+            ? 'max(1.25rem, env(safe-area-inset-bottom, 0px))'
+            : isViewportLockedTab
+              ? 'calc(4.6rem + env(safe-area-inset-bottom, 0px))'
+              : 'calc(5.75rem + env(safe-area-inset-bottom, 0px))',
+        }}
       >
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            className="flex flex-1 flex-col"
-            initial={{ opacity: 0, x: 10 }}
+            className={`flex flex-1 flex-col min-h-0 ${isViewportLockedTab ? 'overflow-hidden' : ''}`}
+            initial={{ opacity: 0, x: 8 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 30, mass: 0.75 }}
+            exit={{ opacity: 0, x: -8 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.7 }}
           >
             {renderTab()}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {/* ═══ Daily Verse Quick Access FAB ═══ */}
-      <AnimatePresence>
-        {showFAB && !focusMode && activeTab !== 'quran' && activeTab !== 'ustaz-ai' && (
-          <motion.button
-            className="fixed z-30 flex items-center gap-2 rounded-full border border-[#d4af37]/30 bg-[#0a0a0a]/95 px-4 py-2.5 shadow-xl backdrop-blur-xl transition-colors hover:border-[#d4af37]/60"
-            style={{
-              bottom: '88px',
-              right: 'max(calc((100vw - 512px) / 2 + 16px), 16px)',
-              maxWidth: '200px',
-            }}
-            initial={{ scale: 0, opacity: 0, y: 16 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0, opacity: 0, y: 16 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={() => {
-              setActiveTab('quran')
-              if (navigator.vibrate) navigator.vibrate(5)
-            }}
-          >
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
-            <span className="truncate text-[11px] font-medium text-zinc-100">
-              {dailyVersePreview ? `${dailyVersePreview.slice(0, 22)}...` : 'Ayat Hari Ini'}
-            </span>
-          </motion.button>
-        )}
-      </AnimatePresence>
-
-      {/* ═══ Bottom Navigation (Calm OLED, no hardcoded badges) ═══ */}
+      {/* ═══ Bottom Navigation (Calm OLED, Single Safe-Area Padding) ═══ */}
       {!focusMode && (
         <nav
           className="fixed bottom-0 left-0 right-0 z-40"
           style={{
-            background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.92))',
+            background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.94))',
             backdropFilter: 'blur(24px) saturate(1.4)',
             WebkitBackdropFilter: 'blur(24px) saturate(1.4)',
             borderTop: '1px solid var(--qp-border, rgba(255, 255, 255, 0.08))',
+            paddingBottom: 'max(6px, env(safe-area-inset-bottom, 0px))',
           }}
         >
-          <div
-            className="mx-auto flex max-w-lg items-center justify-around px-2 py-1 sm:max-w-xl md:max-w-2xl"
-            style={{ paddingBottom: 'max(4px, env(safe-area-inset-bottom))' }}
-          >
+          <div className="mx-auto flex max-w-lg items-end justify-around px-2 pt-1 sm:max-w-xl md:max-w-2xl">
             {TABS.map((tab) => {
               const isActive = activeTab === tab.key
 
@@ -343,19 +241,20 @@ export function AppShell() {
                 return (
                   <button
                     key={tab.key}
+                    type="button"
                     onClick={() => {
                       setActiveTab(tab.key)
                       if (navigator.vibrate) navigator.vibrate(3)
                     }}
-                    className="relative -mt-6 flex flex-col items-center"
+                    className="relative -mt-3.5 flex flex-col items-center pb-0.5 cursor-pointer"
                     aria-label={tab.label}
                   >
                     <motion.div
-                      className="flex h-14 w-14 items-center justify-center rounded-2xl border"
+                      className="flex h-12 w-12 items-center justify-center rounded-2xl border"
                       style={{
                         background: isActive ? '#141417' : '#0a0a0a',
                         borderColor: isActive ? 'rgba(212,175,55,0.65)' : 'rgba(255,255,255,0.12)',
-                        boxShadow: isActive ? '0 0 24px rgba(212,175,55,0.22)' : 'none',
+                        boxShadow: isActive ? '0 0 20px rgba(212,175,55,0.22)' : 'none',
                       }}
                       whileTap={{ scale: 0.92 }}
                     >
@@ -374,15 +273,16 @@ export function AppShell() {
               return (
                 <button
                   key={tab.key}
+                  type="button"
                   onClick={() => {
                     setActiveTab(tab.key)
                     if (navigator.vibrate) navigator.vibrate(3)
                   }}
-                  className="relative flex flex-col items-center gap-0.5 py-2 transition-colors"
+                  className="relative flex flex-col items-center gap-0.5 py-1 transition-colors cursor-pointer"
                   aria-label={tab.label}
                 >
                   <motion.div
-                    className="relative flex h-10 w-10 items-center justify-center rounded-xl border"
+                    className="relative flex h-9 w-9 items-center justify-center rounded-xl border"
                     style={{
                       background: isActive ? 'rgba(212, 175, 55, 0.12)' : 'transparent',
                       borderColor: isActive ? 'rgba(212, 175, 55, 0.35)' : 'transparent',
@@ -409,7 +309,6 @@ export function AppShell() {
               )
             })}
           </div>
-          <div style={{ minHeight: 'env(safe-area-inset-bottom, 0px)' }} />
         </nav>
       )}
     </div>

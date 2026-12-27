@@ -24,13 +24,11 @@ const amiri = Amiri({
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
 });
 
 const reemKufi = Reem_Kufi({
   variable: "--font-reem-kufi",
   subsets: ["arabic", "latin"],
-  weight: ["600", "700"],
 });
 
 export const viewport: Viewport = {
@@ -38,6 +36,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
+  colorScheme: "dark",
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
     { media: "(prefers-color-scheme: light)", color: "#000000" }

@@ -65,7 +65,7 @@ interface ChatCompletionResponse {
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
-export function useOpenClaw() {
+export function useOpenClaw(enabled = false) {
   const [status, setStatus] = useState<OpenClawStatus | null>(null)
   const [skills, setSkills] = useState<OpenClawSkill[]>([])
   const [cronJobs, setCronJobs] = useState<OpenClawCronJob[]>([])
@@ -74,7 +74,7 @@ export function useOpenClaw() {
   const [agents, setAgents] = useState<OpenClawAgent[]>([])
   const [isOnline, setIsOnline] = useState(false)
   const [isGatewayReachable, setIsGatewayReachable] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(enabled)
 
   // ─── Check status ────────────────────────────────────────────────────────
   const checkStatus = useCallback(async () => {
@@ -241,9 +241,9 @@ export function useOpenClaw() {
     }
   }, [])
 
-  // ─── Auto-poll status ────────────────────────────────────────────────────
+  // ─── Auto-poll status (only when OpenClaw mode is explicitly enabled) ────
   useEffect(() => {
-    let mounted = true;
+    if (!enabled) return
     const init = async () => {
       await Promise.all([
         checkStatus(),
@@ -256,10 +256,9 @@ export function useOpenClaw() {
 
     const interval = setInterval(checkStatus, 30000)
     return () => {
-      mounted = false
       clearInterval(interval)
     }
-  }, [checkStatus, fetchSkills, fetchCronJobs, fetchModels])
+  }, [enabled, checkStatus, fetchSkills, fetchCronJobs, fetchModels])
 
   return {
     // State
@@ -271,7 +270,7 @@ export function useOpenClaw() {
     agents,
     isOnline,
     isGatewayReachable,
-    loading,
+    loading: enabled && loading,
 
     // Actions
     sendMessage,

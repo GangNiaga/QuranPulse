@@ -150,7 +150,7 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
 
   const filteredItems = useMemo(() => {
     const list = activeCat === 'all' ? items : items.filter(i => i.category === activeCat)
-    return [...list].sort((a, b) => new Date(a.nextReviewDate).getTime() - new Date(b.nextReviewDate).getTime())
+    return list.toSorted((a, b) => new Date(a.nextReviewDate).getTime() - new Date(b.nextReviewDate).getTime())
   }, [items, activeCat])
 
   return (

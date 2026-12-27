@@ -106,8 +106,8 @@ export function PwaInstallBanner() {
 
   return (
     <div
-      className="fixed left-1/2 z-[45] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0c]/95 p-3 shadow-2xl backdrop-blur-xl"
-      style={{ bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))' }}
+      className="fixed left-1/2 z-[45] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0c]/95 p-3 shadow-2xl backdrop-blur-xl"
+      style={{ bottom: 'calc(5.25rem + env(safe-area-inset-bottom, 0px))' }}
       role="region"
       aria-label="Pasang aplikasi QuranPulse"
     >

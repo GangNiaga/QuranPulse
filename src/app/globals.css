@@ -44,6 +44,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -147,6 +148,7 @@
 
 /* 4. Makkah Parchment (Warm High-Contrast Light Mode) */
 [data-theme="parchment"], body.theme-parchment, div.theme-parchment {
+  color-scheme: light;
   --qp-bg-deep: #fbf7ee !important;
   --qp-bg-medium: #f2e9d8 !important;
   --qp-bg-light: #e5d6be !important;

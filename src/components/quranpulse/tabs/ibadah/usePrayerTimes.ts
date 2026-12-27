@@ -88,11 +88,7 @@ export function usePrayerTimes() {
 
   const currentZone = zones.find(z => z.code === prayerZone)
   const zonesByState = useMemo(() => {
-    return zones.reduce<Record<string, JakimZone[]>>((acc, z) => {
-      if (!acc[z.stateMs]) acc[z.stateMs] = []
-      acc[z.stateMs].push(z)
-      return acc
-    }, {})
+    return Object.groupBy(zones, (z) => z.stateMs)
   }, [zones])
 
   return {

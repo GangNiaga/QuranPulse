@@ -136,7 +136,7 @@ export function useIqraProgress({ iqraBook, iqraPage, streak, xp, addXp }: UseIq
   }, [dailyItem, addXp])
 
   const startAssessment = useCallback(() => {
-    const shuffled = [...ENHANCED_LETTERS].sort(() => Math.random() - 0.5)
+    const shuffled = ENHANCED_LETTERS.toSorted(() => Math.random() - 0.5)
     const picked = shuffled.slice(0, 5)
     setAssessmentLetters(picked)
     setAssessmentIdx(0)

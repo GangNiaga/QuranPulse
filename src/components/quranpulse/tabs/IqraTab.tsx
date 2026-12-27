@@ -164,6 +164,7 @@ export function IqraTab() {
           <Link2 className="h-3 w-3" /> Huruf Bersambung
         </button>
         <button
+          type="button"
           className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium border transition-colors"
           style={{
             background: subTab === 'stroke' ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
@@ -173,6 +174,19 @@ export function IqraTab() {
           onClick={() => setSubTab(subTab === 'stroke' ? 'belajar' : 'stroke')}
         >
           <PenTool className="h-3 w-3" /> Animasi Strok
+        </button>
+        <button
+          type="button"
+          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer"
+          style={{
+            background: 'rgba(212,175,55,0.16)',
+            borderColor: 'rgba(212,175,55,0.45)',
+            color: '#d4af37',
+          }}
+          onClick={() => setShowAITutor(true)}
+          aria-label="Tanya Cikgu Iqra AI"
+        >
+          <MessageCircle className="h-3 w-3" /> Tutor AI
         </button>
       </div>
 
@@ -213,15 +227,6 @@ export function IqraTab() {
           )}
         </motion.div>
       </AnimatePresence>
-
-      <button
-        className="fixed bottom-24 right-4 z-30 h-14 w-14 rounded-full flex items-center justify-center border border-[#d4af37]/40 shadow-2xl"
-        style={{ background: 'linear-gradient(135deg, rgba(212,175,55,0.9), rgba(161,128,36,0.95))', boxShadow: '0 8px 24px -4px rgba(212,175,55,0.35)' }}
-        onClick={() => setShowAITutor(true)}
-        aria-label="Tanya Cikgu Iqra AI"
-      >
-        <MessageCircle className="h-6 w-6 text-black" />
-      </button>
 
       <IqraAITutorModal show={showAITutor} onClose={() => setShowAITutor(false)} playAudio={playAudio} />
 

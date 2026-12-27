@@ -112,7 +112,7 @@ export const HafazanAnalytics: React.FC = () => {
   // Real error trend across 4 quarters of the selected history
   const mistakeTrend = useMemo(() => {
     if (filteredHistory.length === 0) return []
-    const sorted = [...filteredHistory].sort((a, b) => a.timestamp - b.timestamp)
+    const sorted = filteredHistory.toSorted((a, b) => a.timestamp - b.timestamp)
     const bucketCount = Math.min(4, sorted.length)
     const size = Math.ceil(sorted.length / bucketCount)
     const out: { label: string; mistakes: number }[] = []

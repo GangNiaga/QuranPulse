@@ -81,7 +81,7 @@ export function UstazAIChat({
     sendMessage: ocSendMessage,
     generateMedia,
     webSearch,
-  } = useOpenClaw()
+  } = useOpenClaw(chatMode === 'openclaw')
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)

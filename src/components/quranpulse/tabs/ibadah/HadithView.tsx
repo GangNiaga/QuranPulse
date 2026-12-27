@@ -110,11 +110,11 @@ export function HadithView() {
       </button>
 
       {/* All hadiths list */}
-      <div className="mt-4">
+      <div className="mt-4 pb-4">
         <div className="text-xs font-semibold mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
           Senarai Hadis
         </div>
-        <div className="space-y-1.5 max-h-96 overflow-y-auto">
+        <div className="space-y-1.5">
           {HADITH_COLLECTION.map((h, i) => (
             <button
               key={h.id}

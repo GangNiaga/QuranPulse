@@ -12,13 +12,7 @@ export async function GET(request: NextRequest) {
   try {
     const zones = jakimService.getZones()
 
-    const groupedByState = zones.reduce<Record<string, typeof zones>>((acc, zone) => {
-      if (!acc[zone.state]) {
-        acc[zone.state] = []
-      }
-      acc[zone.state].push(zone)
-      return acc
-    }, {})
+    const groupedByState = Object.groupBy(zones, (zone) => zone.state)
 
     return NextResponse.json(
       {
