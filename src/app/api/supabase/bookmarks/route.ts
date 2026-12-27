@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedUser } from '@/lib/supabase/auth'
 import { getRateLimitResponse } from '@/lib/api-auth'
 
+function isValidBookmarkType(value: unknown): value is 'verses' | 'surahs' {
+  return value === 'verses' || value === 'surahs'
+}
+
 // GET /api/supabase/bookmarks?type=verses|surahs
 export async function GET(request: NextRequest) {
   const rateLimitResponse = getRateLimitResponse(request, 30, 60000)
@@ -13,9 +17,12 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: authError!.message }, { status: authError!.status })
     }
 
-    const type = request.nextUrl.searchParams.get('type') || 'verses'
-    const table = type === 'surahs' ? 'bookmarked_surahs' : 'bookmarked_verses'
+    const rawType = request.nextUrl.searchParams.get('type') || 'verses'
+    if (!isValidBookmarkType(rawType)) {
+      return NextResponse.json({ error: 'type must be "verses" or "surahs"' }, { status: 400 })
+    }
 
+    const table = rawType === 'surahs' ? 'bookmarked_surahs' : 'bookmarked_verses'
     const { data, error } = await supabase
       .from(table)
       .select('*')
@@ -46,13 +53,16 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { type, surah_id, verse_number } = body
 
-    if (!type || !surah_id) {
-      return NextResponse.json({ error: 'type, surah_id are required' }, { status: 400 })
+    if (!isValidBookmarkType(type)) {
+      return NextResponse.json({ error: 'type must be "verses" or "surahs"' }, { status: 400 })
+    }
+    if (!Number.isInteger(surah_id) || surah_id < 1 || surah_id > 114) {
+      return NextResponse.json({ error: 'surah_id must be an integer between 1 and 114' }, { status: 400 })
     }
 
     if (type === 'verses') {
-      if (!verse_number) {
-        return NextResponse.json({ error: 'verse_number is required for verse bookmarks' }, { status: 400 })
+      if (!Number.isInteger(verse_number) || verse_number < 1 || verse_number > 286) {
+        return NextResponse.json({ error: 'verse_number must be an integer between 1 and 286' }, { status: 400 })
       }
       const { data, error } = await supabase
         .from('bookmarked_verses')
@@ -67,21 +77,21 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 })
       }
       return NextResponse.json({ bookmark: data })
-    } else {
-      const { data, error } = await supabase
-        .from('bookmarked_surahs')
-        .insert({ user_id: user.id, surah_id })
-        .select()
-        .single()
-
-      if (error) {
-        if (error.code === '23505') {
-          return NextResponse.json({ error: 'Already bookmarked' }, { status: 409 })
-        }
-        return NextResponse.json({ error: error.message }, { status: 500 })
-      }
-      return NextResponse.json({ bookmark: data })
     }
+
+    const { data, error } = await supabase
+      .from('bookmarked_surahs')
+      .insert({ user_id: user.id, surah_id })
+      .select()
+      .single()
+
+    if (error) {
+      if (error.code === '23505') {
+        return NextResponse.json({ error: 'Already bookmarked' }, { status: 409 })
+      }
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+    return NextResponse.json({ bookmark: data })
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'An unexpected error occurred'
     return NextResponse.json({ error: message }, { status: 500 })
@@ -102,11 +112,17 @@ export async function DELETE(request: NextRequest) {
     const body = await request.json()
     const { type, surah_id, verse_number } = body
 
-    if (!type || !surah_id) {
-      return NextResponse.json({ error: 'type, surah_id are required' }, { status: 400 })
+    if (!isValidBookmarkType(type)) {
+      return NextResponse.json({ error: 'type must be "verses" or "surahs"' }, { status: 400 })
+    }
+    if (!Number.isInteger(surah_id) || surah_id < 1 || surah_id > 114) {
+      return NextResponse.json({ error: 'surah_id must be an integer between 1 and 114' }, { status: 400 })
     }
 
     if (type === 'verses') {
+      if (!Number.isInteger(verse_number) || verse_number < 1 || verse_number > 286) {
+        return NextResponse.json({ error: 'verse_number must be an integer between 1 and 286' }, { status: 400 })
+      }
       const { error } = await supabase
         .from('bookmarked_verses')
         .delete()

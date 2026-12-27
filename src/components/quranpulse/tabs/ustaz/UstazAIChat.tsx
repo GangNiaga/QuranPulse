@@ -4,17 +4,32 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Send, Bot, User, Trash2, Volume2, VolumeX, Mic, MicOff,
-  Sparkles, AlertCircle, Globe, Image as ImageIcon,
-  ChevronDown, ChevronUp, Clock, Zap, Shield,
-  MessageSquare, Cpu, Palette, Search, BookOpen, Moon,
-  Copy, Check, BookMarked, ExternalLink, ShieldCheck
+  Sparkles, AlertCircle, Globe, ChevronDown, ChevronUp,
+  Copy, BookMarked, ShieldCheck, X, Cpu, Layers,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useOpenClaw } from '@/hooks/useOpenClaw'
 import { useAudioElement } from '@/hooks/audio/useAudioElement'
 import { useMediaStreamGuard } from '@/hooks/audio/useMediaStreamGuard'
-import { PERSONAS, SUGGESTION_CHIPS, OPENCLAW_TOOLS, REACTION_EMOJIS, type ChatMessage, type ChatMode, getFallbackResponse } from './types'
-import { searchFatwaDB, getAllFatwas, type FatwaItem } from '@/lib/fatwa-db'
+import {
+  PERSONAS,
+  SUGGESTION_CHIPS,
+  DEPTH_OPTIONS,
+  type ChatMessage,
+  type ChatMode,
+  type ChatDepth,
+  type FatwaCitation,
+} from './types'
+import { getAllFatwas, type FatwaItem } from '@/lib/fatwa-db'
+import {
+  getSupportedAudioMimeType,
+  createSafeAudioBlob,
+  isMediaRecorderSupported,
+} from '@/lib/media-recorder-utils'
+
+const MAX_AUDIO_BYTES = 3.5 * 1024 * 1024
+
+const STORAGE_KEY = 'qp-ustaz-chat-history'
 
 interface UstazAIChatProps {
   initialPersona?: string
@@ -22,20 +37,38 @@ interface UstazAIChatProps {
   onMessageSent?: (msg: string) => void
 }
 
+function loadStoredHistory(): ChatMessage[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter(m => m && typeof m.content === 'string' && typeof m.role === 'string')
+      .map(m => ({
+        ...m,
+        timestamp: m.timestamp ? new Date(m.timestamp) : new Date(),
+      }))
+  } catch {
+    return []
+  }
+}
+
 export function UstazAIChat({
   initialPersona = 'ustaz',
   initialMode = 'classic',
   onMessageSent,
 }: UstazAIChatProps) {
-  // Core state
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [hydrated, setHydrated] = useState(false)
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [activePersona, setActivePersona] = useState(initialPersona)
   const [chatMode, setChatMode] = useState<ChatMode>(initialMode)
+  const [depth, setDepth] = useState<ChatDepth>('ringkas')
   const [error, setError] = useState<string | null>(null)
 
-  // Feature toggles
   const [webSearchEnabled, setWebSearchEnabled] = useState(false)
   const [fatwaDbEnabled, setFatwaDbEnabled] = useState(true)
   const [toolsPanelOpen, setToolsPanelOpen] = useState(false)
@@ -43,13 +76,13 @@ export function UstazAIChat({
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null)
   const [selectedFatwaModal, setSelectedFatwaModal] = useState<FatwaItem | null>(null)
 
-  // OpenClaw hook
   const {
-    isOnline, isGatewayReachable, skills, cronJobs,
-    sendMessage: ocSendMessage, generateMedia, webSearch,
+    isOnline,
+    sendMessage: ocSendMessage,
+    generateMedia,
+    webSearch,
   } = useOpenClaw()
 
-  // Refs
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const audioChunksRef = useRef<Blob[]>([])
@@ -58,24 +91,41 @@ export function UstazAIChat({
 
   const { addXp } = useQuranPulseStore()
 
-  // Scroll to bottom
+  // Hydrate persisted chat history on client
+  useEffect(() => {
+    const stored = loadStoredHistory()
+    const t = setTimeout(() => {
+      if (stored.length > 0) setMessages(stored)
+      setHydrated(true)
+    }, 0)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Persist chat history whenever messages change after hydration
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-50)))
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [messages, hydrated])
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  // Audio cleanup managed by hooks
-
-  // ─── Send message ─────────────────────────────────────────────────────────
   const sendMessage = useCallback(async () => {
     if (!input.trim() || isLoading) return
 
     const userText = input.trim()
     const userMessage: ChatMessage = {
-      id: Date.now().toString(),
+      id: `${Date.now()}-u`,
       role: 'user',
       content: userText,
       timestamp: new Date(),
       persona: activePersona,
+      depth,
     }
 
     setMessages(prev => [...prev, userMessage])
@@ -85,64 +135,65 @@ export function UstazAIChat({
     onMessageSent?.(userText)
 
     try {
-      // 1. Handle OpenClaw mode if online
-      if (chatMode === 'openclaw' && isOnline) {
+      // 1. OpenClaw mode when user explicitly chooses it and gateway is online
+      if (chatMode === 'openclaw') {
+        if (!isOnline) {
+          throw new Error('Mod OpenClaw tidak tersedia kerana gateway OpenClaw offline. Tukar ke mod Classic atau semak sambungan gateway.')
+        }
+
         const agentMap: Record<string, string> = {
-          'ustaz': 'ustaz-azhar',
-          'ustazah': 'ustazah-aishah',
+          ustaz: 'ustaz-azhar',
+          ustazah: 'ustazah-aishah',
           'ustaz-zak': 'ustaz-zak',
         }
         const agentId = agentMap[activePersona] || 'ustaz-azhar'
 
-        const isImageReq = userText.toLowerCase().includes('jana seni') ||
-          userText.toLowerCase().includes('khat islam')
+        const isImageReq = userText.toLowerCase().includes('jana seni') || userText.toLowerCase().includes('khat islam')
         const isVideoReq = userText.toLowerCase().includes('jana video')
         const isMusicReq = userText.toLowerCase().includes('jana nasyid')
 
-        let ocResult: any = null
-
+        let ocResult: Record<string, unknown> | null = null
         if (isImageReq) {
-          ocResult = await generateMedia({ type: 'image', prompt: userText })
+          ocResult = (await generateMedia({ type: 'image', prompt: userText })) as Record<string, unknown> | null
         } else if (isVideoReq) {
-          ocResult = await generateMedia({ type: 'video', prompt: userText })
+          ocResult = (await generateMedia({ type: 'video', prompt: userText })) as Record<string, unknown> | null
         } else if (isMusicReq) {
-          ocResult = await generateMedia({ type: 'music', prompt: userText })
+          ocResult = (await generateMedia({ type: 'music', prompt: userText })) as Record<string, unknown> | null
         } else if (webSearchEnabled) {
-          ocResult = await webSearch(userText)
+          ocResult = (await webSearch(userText)) as Record<string, unknown> | null
         } else {
-          ocResult = await ocSendMessage(userText, { agentId })
+          ocResult = (await ocSendMessage(userText, { agentId })) as Record<string, unknown> | null
         }
 
-        if (ocResult && (ocResult.response || ocResult.choices?.[0])) {
-          const responseText = ocResult.response ||
-            ocResult.choices?.[0]?.message?.content ||
-            ocResult.choices?.[0]?.text || ''
+        const choices = ocResult?.choices as Array<{ message?: { content?: string }; text?: string }> | undefined
+        const responseText =
+          (typeof ocResult?.response === 'string' && ocResult.response) ||
+          choices?.[0]?.message?.content ||
+          choices?.[0]?.text ||
+          ''
 
-          // Perform fatwa search for OpenClaw response alignment
-          const localFatwas = searchFatwaDB(userText, 2)
-          const primaryBadge = localFatwas[0]?.citation_badge || '[Fatwa JAKIM 2024]'
-          const finalContent = responseText.includes('[Fatwa') 
-            ? responseText 
-            : `${responseText}\n\n📌 **Rujukan**: ${primaryBadge}`
-
-          const assistantMessage: ChatMessage = {
-            id: (Date.now() + 1).toString(),
-            role: 'assistant',
-            content: finalContent,
-            timestamp: new Date(),
-            persona: activePersona,
-            imageUrl: ocResult.imageUrl || ocResult.data?.imageUrl || undefined,
-            isSearching: webSearchEnabled,
-          }
-          setMessages(prev => [...prev, assistantMessage])
-          addXp(20)
-          return
+        if (!responseText) {
+          throw new Error('Gateway OpenClaw tidak memulangkan jawapan.')
         }
+
+        const ocData = ocResult?.data as { imageUrl?: string } | undefined
+        const assistantMessage: ChatMessage = {
+          id: `${Date.now()}-a`,
+          role: 'assistant',
+          content: responseText,
+          timestamp: new Date(),
+          persona: activePersona,
+          depth,
+          imageUrl: (typeof ocResult?.imageUrl === 'string' ? ocResult.imageUrl : undefined) || ocData?.imageUrl,
+          isSearching: webSearchEnabled,
+        }
+        setMessages(prev => [...prev, assistantMessage])
+        addXp(20)
+        return
       }
 
-      // 2. Call Classic / Fatwa-Enriched API Route
-      const isImageRequest = userText.toLowerCase().includes('jana seni') || 
-        userText.toLowerCase().includes('khat islam')
+      // 2. Classic / Fatwa-RAG API Route
+      const isImageRequest = userText.toLowerCase().includes('jana seni') || userText.toLowerCase().includes('khat islam')
 
       const response = await fetch('/api/ustaz-ai', {
         method: 'POST',
@@ -150,6 +201,7 @@ export function UstazAIChat({
         body: JSON.stringify({
           message: userText,
           persona: activePersona,
+          depth,
           history: messages.slice(-8).map(m => ({
             role: m.role,
             content: m.content,
@@ -160,48 +212,82 @@ export function UstazAIChat({
         }),
       })
 
-      if (!response.ok) {
-        throw new Error('Gagal mendapat respon daripada Ustaz AI')
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok || data.success === false) {
+        const localRefs: FatwaCitation[] = Array.isArray(data.citations)
+          ? data.citations
+          : Array.isArray(data.fatwaReferences)
+            ? data.fatwaReferences
+            : []
+        const errMsg = data.error || (response.status === 503
+          ? 'Servis Ustaz AI belum dikonfigurasi pada pelayan (kunci API LLM tiada).'
+          : `Gagal mendapat jawapan daripada Ustaz AI (HTTP ${response.status}).`)
+
+        setError(errMsg)
+        setMessages(prev => [
+          ...prev,
+          {
+            id: `${Date.now()}-e`,
+            role: 'assistant',
+            content: errMsg,
+            timestamp: new Date(),
+            persona: activePersona,
+            depth,
+            isError: true,
+            isLocalFallback: true,
+            matchedReferences: localRefs.length > 0 ? localRefs : undefined,
+          },
+        ])
+        return
       }
 
-      const data = await response.json()
+      const verifiedCitations: FatwaCitation[] = Array.isArray(data.citations) ? data.citations : []
+
       const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
+        id: `${Date.now()}-a`,
         role: 'assistant',
-        content: data.response || 'Maaf, sistem tidak dapat memproses soalan anda sekarang.',
+        content: data.response || 'Tiada jawapan dikembalikan oleh pelayan.',
         timestamp: new Date(),
         persona: activePersona,
+        depth,
         imageUrl: data.imageUrl || undefined,
         isSearching: data.searched || undefined,
+        citations: verifiedCitations.length > 0 ? verifiedCitations : undefined,
       }
 
       setMessages(prev => [...prev, assistantMessage])
       addXp(15)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ralat berlaku')
-      const matchedFatwas = searchFatwaDB(userText, 1)
-      const primaryBadge = matchedFatwas[0]?.citation_badge || '[Fatwa JAKIM 2024]'
-      const fallbackContent = `${getFallbackResponse(userText, activePersona)}\n\n📌 **Rujukan**: ${primaryBadge}`
-
-      const fallbackMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: fallbackContent,
-        timestamp: new Date(),
-        persona: activePersona,
-      }
-      setMessages(prev => [...prev, fallbackMessage])
+      const msg = err instanceof Error ? err.message : 'Ralat rangkaian berlaku'
+      setError(msg)
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `${Date.now()}-e`,
+          role: 'assistant',
+          content: msg,
+          timestamp: new Date(),
+          persona: activePersona,
+          depth,
+          isError: true,
+        },
+      ])
     } finally {
       setIsLoading(false)
     }
-  }, [input, isLoading, chatMode, isOnline, activePersona, webSearchEnabled, fatwaDbEnabled, messages, ocSendMessage, generateMedia, webSearch, addXp, onMessageSent])
+  }, [input, isLoading, chatMode, isOnline, activePersona, depth, webSearchEnabled, fatwaDbEnabled, messages, ocSendMessage, generateMedia, webSearch, addXp, onMessageSent])
 
   const clearChat = () => {
     setMessages([])
     setError(null)
+    try {
+      localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      // ignore
+    }
   }
 
-  // Voice recording toggle
   const toggleVoiceInput = async () => {
     if (isRecording) {
       stopTracks()
@@ -209,10 +295,19 @@ export function UstazAIChat({
       return
     }
 
+    setError(null)
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || !isMediaRecorderSupported()) {
+      setError('Pelayar ini tidak menyokong rakaman mikrofon (MediaRecorder).')
+      return
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       streamRef.current = stream
-      const mediaRecorder = new MediaRecorder(stream)
+      const selectedMime = getSupportedAudioMimeType()
+      const mediaRecorder = selectedMime
+        ? new MediaRecorder(stream, { mimeType: selectedMime })
+        : new MediaRecorder(stream)
       mediaRecorderRef.current = mediaRecorder
       audioChunksRef.current = []
 
@@ -222,25 +317,31 @@ export function UstazAIChat({
 
       mediaRecorder.onstop = async () => {
         stopTracks()
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' })
-        const reader = new FileReader()
-        reader.onloadend = async () => {
-          const base64Audio = (reader.result as string).split(',')[1]
-          try {
-            const res = await fetch('/api/asr', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ audioBase64: base64Audio }),
-            })
-            const data = await res.json()
-            if (data.success && data.text) {
-              setInput(data.text)
-            }
-          } catch {
-            setError('Gagal memproses suara. Sila cuba lagi.')
-          }
+        const { blob: audioBlob, extension } = createSafeAudioBlob(
+          audioChunksRef.current,
+          mediaRecorder.mimeType || selectedMime
+        )
+        if (audioBlob.size === 0) return
+        if (audioBlob.size > MAX_AUDIO_BYTES) {
+          setError('Saiz rakaman melebihi had 3.5 MB. Sila rakam semula dengan lebih ringkas.')
+          return
         }
-        reader.readAsDataURL(audioBlob)
+        try {
+          const formData = new FormData()
+          formData.append('file', audioBlob, `rec.${extension}`)
+          const res = await fetch('/api/asr', {
+            method: 'POST',
+            body: formData,
+          })
+          const data = await res.json().catch(() => ({}))
+          if (res.ok && data.success && data.text) {
+            setInput(data.text)
+          } else {
+            setError(data.error || `Gagal menranskrip suara (HTTP ${res.status}).`)
+          }
+        } catch {
+          setError('Gagal memproses suara. Sila cuba lagi.')
+        }
       }
 
       mediaRecorder.start()
@@ -256,7 +357,6 @@ export function UstazAIChat({
     }
   }
 
-  // TTS output
   const playTTS = async (messageId: string, text: string) => {
     if (playingAudioId === messageId) {
       stopAudio()
@@ -265,6 +365,7 @@ export function UstazAIChat({
     }
 
     stopAudio()
+    setError(null)
 
     try {
       const res = await fetch('/api/tts', {
@@ -273,153 +374,148 @@ export function UstazAIChat({
         body: JSON.stringify({ text: text.substring(0, 1024) }),
       })
 
-      if (!res.ok) throw new Error('TTS failed')
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || (res.status === 503 ? 'TTS belum dikonfigurasi pada pelayan (503).' : `TTS gagal (HTTP ${res.status}).`))
+      }
 
       const audioBlob = await res.blob()
       const audioUrl = URL.createObjectURL(audioBlob)
-      
+
       setPlayingAudioId(messageId)
       await playAudio(audioUrl, () => {
         setPlayingAudioId(null)
       })
-    } catch {
-      setError('Gagal menjana audio tts.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menjana audio TTS.')
     }
   }
 
-  const addReaction = (messageId: string, emoji: string) => {
-    setMessages(prev =>
-      prev.map(msg =>
-        msg.id === messageId
-          ? { ...msg, reactions: [...(msg.reactions || []), emoji] }
-          : msg
-      )
-    )
-  }
-
   const copyMessage = (text: string) => {
-    navigator.clipboard.writeText(text).catch(() => {})
+    navigator.clipboard?.writeText(text).catch(() => {})
   }
 
-  const activePersonaData = PERSONAS.find(p => p.id === activePersona) || PERSONAS[0]
+  const openCitationDetail = (citation: FatwaCitation) => {
+    const allFatwas = getAllFatwas()
+    const exact = allFatwas.find(f => f.id === citation.id || f.citation_badge === citation.citation_badge)
+    if (exact) {
+      setSelectedFatwaModal(exact)
+    }
+  }
 
   /**
-   * Helper function to render text containing citation badges like [Fatwa JAKIM 2024]
-   * as interactive glowing badges.
+   * Render message content without regex lastIndex bugs (using split + non-global check).
    */
-  const renderMessageContentWithCitations = (content: string) => {
-    const citationPattern = /(\[(?:Fatwa|Keputusan Mufti|Muzakarah)[^\]]+\])/g
-    const parts = content.split(citationPattern)
+  const renderMessageContent = (msg: ChatMessage) => {
+    const splitPattern = /(\[(?:Fatwa|Keputusan Mufti|Muzakarah)[^\]]+\])/g
+    const matchPattern = /^\[(?:Fatwa|Keputusan Mufti|Muzakarah)[^\]]+\]$/
+    const parts = msg.content.split(splitPattern)
 
     return parts.map((part, idx) => {
-      if (citationPattern.test(part)) {
-        // Find matching fatwa details if available
-        const allFatwas = getAllFatwas()
-        const badgeClean = part.replace(/[\[\]]/g, '').trim()
-        const matchedFatwa = allFatwas.find(f => 
-          f.citation_badge.includes(badgeClean) || badgeClean.includes(f.authority)
-        ) || allFatwas[0]
-
-        return (
-          <motion.button
-            key={idx}
-            className="inline-flex items-center gap-1 mx-1 px-2 py-0.5 rounded-md text-[11px] font-bold align-baseline cursor-pointer transition-all"
-            style={{
-              background: 'linear-gradient(135deg, rgba(212,175,55,0.2), rgba(74,74,166,0.25))',
-              border: '1px solid rgba(212,175,55,0.4)',
-              color: '#fef08a',
-              boxShadow: '0 0 8px rgba(212,175,55,0.2)',
-            }}
-            onClick={() => setSelectedFatwaModal(matchedFatwa)}
-            whileHover={{ scale: 1.05, boxShadow: '0 0 14px rgba(212,175,55,0.4)' }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <ShieldCheck className="h-3 w-3" style={{ color: '#d4af37' }} />
-            <span>{part}</span>
-          </motion.button>
-        )
+      if (matchPattern.test(part) && msg.citations && msg.citations.length > 0) {
+        const clean = part.replace(/^\[|\]$/g, '').trim()
+        const matched = msg.citations.find(c => c.citation_badge.includes(clean) || clean.includes(c.authority))
+        if (matched) {
+          return (
+            <button
+              key={idx}
+              className="inline-flex items-center gap-1 mx-1 px-2 py-0.5 rounded-md text-[11px] font-bold align-baseline cursor-pointer bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#fef08a]"
+              onClick={() => openCitationDetail(matched)}
+            >
+              <ShieldCheck className="h-3 w-3 text-[#d4af37]" />
+              <span>{part}</span>
+            </button>
+          )
+        }
       }
       return <span key={idx}>{part}</span>
     })
   }
 
+  const activePersonaData = PERSONAS.find(p => p.id === activePersona) || PERSONAS[0]
+
   return (
-    <div className="flex flex-1 flex-col overflow-hidden w-full h-full bg-[#0a0a1a]">
+    <div className="flex flex-1 flex-col overflow-hidden w-full h-full bg-[#060609]">
       {/* ─── HEADER ─── */}
-      <div className="px-4 pt-2.5 pb-2" style={{ borderBottom: '1px solid rgba(74,74,166,0.15)' }}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <motion.div
-              className="h-10 w-10 rounded-xl flex items-center justify-center"
-              style={{
-                background: 'linear-gradient(135deg, rgba(74,74,166,0.35), rgba(212,175,55,0.2))',
-                border: '1px solid rgba(212,175,55,0.3)',
-              }}
-              animate={{
-                boxShadow: ['0 0 10px rgba(74,74,166,0.2)', '0 0 20px rgba(212,175,55,0.3)', '0 0 10px rgba(74,74,166,0.2)'],
-              }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <Bot className="h-5 w-5" style={{ color: '#d4af37' }} />
-            </motion.div>
-            <div>
+      <div className="px-4 pt-2.5 pb-2 border-b border-white/10">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-9 w-9 rounded-xl flex items-center justify-center bg-[#d4af37]/15 border border-[#d4af37]/30 shrink-0">
+              <Bot className="h-5 w-5 text-[#d4af37]" />
+            </div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-[var(--qp-text,#ffffff)] flex items-center gap-1.5">
-                  Ustaz AI <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">e-Fatwa Verified</span>
-                </h3>
+                <h3 className="text-sm font-bold text-white truncate">Ustaz AI</h3>
                 <div className="flex items-center gap-1">
-                  <div className="h-2 w-2 rounded-full" style={{ background: isOnline ? '#22c55e' : '#ef4444' }} />
-                  <span className="text-[10px] font-medium text-emerald-400">
-                    {isOnline ? 'ONLINE' : 'LOCAL ENGINE'}
+                  <div className="h-1.5 w-1.5 rounded-full" style={{ background: chatMode === 'openclaw' && isOnline ? '#22c55e' : '#d4af37' }} />
+                  <span className="text-[9px] font-medium text-zinc-400">
+                    {chatMode === 'openclaw' ? (isOnline ? 'OPENCLAW' : 'OFFLINE') : 'CLASSIC'}
                   </span>
                 </div>
               </div>
-              <p className="text-[10px] text-zinc-400">
+              <p className="text-[10px] text-zinc-400 truncate">
                 {activePersonaData.emoji} {activePersonaData.label} · {activePersonaData.desc}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             {messages.length > 0 && (
-              <motion.button
-                className="p-2 rounded-lg bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+              <button
+                className="p-2 rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-rose-400 transition-colors"
                 onClick={clearChat}
-                whileTap={{ scale: 0.9 }}
+                title="Padam Sejarah"
+                aria-label="Padam sejarah perbualan"
               >
                 <Trash2 className="h-4 w-4" />
-              </motion.button>
+              </button>
             )}
-            <motion.button
-              className="p-2 rounded-lg bg-indigo-900/40 text-indigo-300"
+            <button
+              className="p-2 rounded-lg bg-zinc-900 border border-white/10 text-zinc-300 hover:text-white transition-colors"
               onClick={() => setToolsPanelOpen(!toolsPanelOpen)}
-              whileTap={{ scale: 0.9 }}
+              aria-label="Buka panel tetapan"
             >
               {toolsPanelOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            </motion.button>
+            </button>
           </div>
         </div>
 
         {/* Persona Bar */}
-        <div className="flex gap-2 mt-2.5">
+        <div className="flex gap-1.5 mt-2.5">
           {PERSONAS.map(p => (
-            <motion.button
+            <button
               key={p.id}
-              className="flex-1 py-1.5 px-2 rounded-xl text-center transition-all"
+              className="flex-1 py-1.5 px-2 rounded-xl text-center transition-all border"
               style={{
-                background: activePersona === p.id
-                  ? 'linear-gradient(135deg, rgba(74,74,166,0.3), rgba(212,175,55,0.12))'
-                  : 'rgba(42,42,106,0.3)',
-                border: `1px solid ${activePersona === p.id ? 'rgba(212,175,55,0.5)' : 'rgba(74,74,166,0.1)'}`,
+                background: activePersona === p.id ? 'rgba(212,175,55,0.14)' : 'rgba(24,24,27,0.7)',
+                borderColor: activePersona === p.id ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.06)',
               }}
-              onClick={() => { setActivePersona(p.id); clearChat() }}
-              whileTap={{ scale: 0.95 }}
+              onClick={() => setActivePersona(p.id)}
             >
-              <div className="text-base mb-0.5">{p.emoji}</div>
-              <div className="text-[10px] font-bold text-[var(--qp-text,#ffffff)]">{p.label}</div>
-              <div className="text-[9px] text-indigo-300">{p.desc}</div>
-            </motion.button>
+              <div className="text-sm mb-0.5">{p.emoji}</div>
+              <div className="text-[10px] font-bold text-white truncate">{p.label}</div>
+              <div className="text-[8px] text-zinc-400 truncate">{p.desc}</div>
+            </button>
           ))}
+        </div>
+
+        {/* 3-Tier Depth Selector */}
+        <div className="flex items-center gap-1.5 mt-2">
+          <Layers className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
+          <div className="flex-1 flex gap-1 p-0.5 rounded-lg bg-zinc-900 border border-white/10">
+            {DEPTH_OPTIONS.map(opt => (
+              <button
+                key={opt.id}
+                className={`flex-1 py-1 px-2 rounded-md text-[10px] font-medium transition-all ${
+                  depth === opt.id ? 'bg-[#d4af37] text-black font-semibold' : 'text-zinc-400 hover:text-white'
+                }`}
+                onClick={() => setDepth(opt.id)}
+                title={opt.desc}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -430,42 +526,72 @@ export function UstazAIChat({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden bg-indigo-950/40 border-b border-indigo-900/30"
+            className="overflow-hidden bg-zinc-950 border-b border-white/10"
           >
             <div className="px-4 py-3 space-y-3">
-              {/* e-Fatwa Toggle */}
-              <div className="flex items-center justify-between px-1">
+              {/* Chat Mode Toggle */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Cpu className="h-4 w-4 text-[#d4af37]" />
+                  <div>
+                    <div className="text-[11px] font-medium text-white">Mod Enjin</div>
+                    <div className="text-[9px] text-zinc-400">
+                      OpenClaw {isOnline ? '(Dalam talian)' : '(Offline)'}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-1 p-0.5 rounded-lg bg-zinc-900 border border-white/10">
+                  {(['classic', 'openclaw'] as const).map(m => (
+                    <button
+                      key={m}
+                      className={`px-2.5 py-1 rounded text-[10px] font-medium capitalize transition-colors ${
+                        chatMode === m ? 'bg-[#d4af37] text-black font-semibold' : 'text-zinc-400'
+                      }`}
+                      onClick={() => setChatMode(m)}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* e-Fatwa RAG Toggle */}
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <BookMarked className="h-4 w-4 text-amber-400" />
-                  <span className="text-[11px] font-medium text-amber-300">
-                    Sistem Rujukan e-Fatwa JAKIM & Mufti
+                  <span className="text-[11px] font-medium text-zinc-200">
+                    Sertakan Konteks Fatwa Tempatan (RAG)
                   </span>
                 </div>
                 <button
-                  className="relative h-5 w-9 rounded-full bg-amber-500/20 border border-amber-500/40"
+                  className="relative h-5 w-9 rounded-full bg-zinc-800 border border-white/15"
                   onClick={() => setFatwaDbEnabled(!fatwaDbEnabled)}
+                  aria-label="Togol konteks fatwa"
                 >
                   <motion.div
-                    className="absolute top-0.5 h-4 w-4 rounded-full bg-amber-400"
+                    className="absolute top-0.5 h-4 w-4 rounded-full"
+                    style={{ background: fatwaDbEnabled ? '#d4af37' : '#71717a' }}
                     animate={{ left: fatwaDbEnabled ? '18px' : '2px' }}
                   />
                 </button>
               </div>
 
               {/* Web Search Toggle */}
-              <div className="flex items-center justify-between px-1">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Globe className="h-4 w-4 text-emerald-400" />
-                  <span className="text-[11px] font-medium text-emerald-300">
-                    Carian Web Islamik Real-Time
+                  <span className="text-[11px] font-medium text-zinc-200">
+                    Carian Web (jika disokong gateway)
                   </span>
                 </div>
                 <button
-                  className="relative h-5 w-9 rounded-full bg-emerald-500/20 border border-emerald-500/40"
+                  className="relative h-5 w-9 rounded-full bg-zinc-800 border border-white/15"
                   onClick={() => setWebSearchEnabled(!webSearchEnabled)}
+                  aria-label="Togol carian web"
                 >
                   <motion.div
-                    className="absolute top-0.5 h-4 w-4 rounded-full bg-emerald-400"
+                    className="absolute top-0.5 h-4 w-4 rounded-full"
+                    style={{ background: webSearchEnabled ? '#22c55e' : '#71717a' }}
                     animate={{ left: webSearchEnabled ? '18px' : '2px' }}
                   />
                 </button>
@@ -475,43 +601,42 @@ export function UstazAIChat({
         )}
       </AnimatePresence>
 
-      {/* ─── JAKIM & FATWA DISCLAIMER BAR ─── */}
-      <div className="px-4 py-1.5 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-amber-400 flex-shrink-0" />
-          <p className="text-[10px] text-amber-200/80">
-            Dilengkapi Rujukan Rasmi e-Fatwa JAKIM & Mufti Negeri (Malaysia).
-          </p>
+      {/* ─── VISIBLE ERROR BANNER ─── */}
+      {error && (
+        <div className="mx-4 mt-2.5 rounded-xl px-3 py-2.5 bg-rose-950/50 border border-rose-500/40 flex items-start justify-between gap-2 text-xs text-rose-200">
+          <div className="flex items-start gap-2 min-w-0">
+            <AlertCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+            <span className="leading-relaxed">{error}</span>
+          </div>
+          <button
+            className="text-rose-300 hover:text-white shrink-0"
+            onClick={() => setError(null)}
+            aria-label="Tutup ralat"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300 font-medium">
-          Rujukan Sah
-        </span>
-      </div>
+      )}
 
       {/* ─── MESSAGES CONTAINER ─── */}
       <div className="flex-1 overflow-y-auto min-h-0 px-4 py-3 space-y-3 scroll-smooth qp-scroll">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <motion.div
-              className="h-16 w-16 rounded-2xl flex items-center justify-center mb-3 bg-gradient-to-br from-indigo-950 to-amber-950 border border-amber-500/30"
-              animate={{ scale: [1, 1.04, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            >
-              <Sparkles className="h-8 w-8 text-amber-400" />
-            </motion.div>
-            <h4 className="text-base font-bold text-[var(--qp-text,#ffffff)] mb-1">
+            <div className="h-14 w-14 rounded-2xl flex items-center justify-center mb-3 bg-[#d4af37]/10 border border-[#d4af37]/25">
+              <Sparkles className="h-7 w-7 text-[#d4af37]" />
+            </div>
+            <h4 className="text-base font-bold text-white mb-1">
               Tanya Ustaz/Ustazah AI
             </h4>
-            <p className="text-[11px] text-zinc-400 max-w-[280px] mb-3">
-              Dapatkan jawapan kemusykilan agama berlandaskan Mazhab Syafie dan e-Fatwa Rasmi.
+            <p className="text-[11px] text-zinc-400 max-w-[300px] mb-3 leading-relaxed">
+              Pilih tahap jawapan (<strong className="text-zinc-200">Ringkas</strong>, <strong className="text-zinc-200">Konteks &amp; Asbab</strong>, atau <strong className="text-zinc-200">Mendalam</strong>). Lencana rujukan hanya dipaparkan apabila API memulangkan petikan yang dipadankan.
             </p>
 
-            {/* Suggestion Chips */}
             <div className="flex flex-wrap gap-1.5 justify-center max-w-md">
               {SUGGESTION_CHIPS.map(chip => (
                 <button
                   key={chip.text}
-                  className="px-3 py-1.5 rounded-full text-[10px] bg-indigo-950/60 border border-indigo-800/40 text-zinc-300 hover:border-amber-500/40 flex items-center gap-1 transition-all"
+                  className="px-3 py-1.5 rounded-full text-[10px] bg-zinc-900 border border-white/10 text-zinc-300 hover:border-[#d4af37]/40 flex items-center gap-1 transition-all"
                   onClick={() => { setInput(chip.text); inputRef.current?.focus() }}
                 >
                   <span>{chip.icon}</span> {chip.text}
@@ -530,51 +655,97 @@ export function UstazAIChat({
               animate={{ opacity: 1, y: 0 }}
             >
               {msg.role === 'assistant' && (
-                <div className="flex-shrink-0 h-7 w-7 rounded-lg bg-indigo-900/40 flex items-center justify-center mt-1 border border-indigo-700/30">
-                  <Bot className="h-4 w-4 text-amber-400" />
+                <div className={`flex-shrink-0 h-7 w-7 rounded-lg flex items-center justify-center mt-1 border ${
+                  msg.isError ? 'bg-rose-950/50 border-rose-500/30' : 'bg-zinc-900 border-white/10'
+                }`}>
+                  {msg.isError ? <AlertCircle className="h-4 w-4 text-rose-400" /> : <Bot className="h-4 w-4 text-[#d4af37]" />}
                 </div>
               )}
 
-              <div className="max-w-[85%]">
+              <div className="max-w-[85%] space-y-1.5">
                 <div
-                  className="rounded-2xl p-3.5"
+                  className="rounded-2xl p-3.5 border"
                   style={{
                     background: msg.role === 'user'
-                      ? 'linear-gradient(135deg, #4a4aa6, #5c5cb8)'
-                      : 'var(--qp-bg-medium, rgba(26, 26, 64, 0.75))',
-                    border: msg.role === 'assistant' ? '1px solid rgba(212,175,55,0.2)' : 'none',
+                      ? 'rgba(212,175,55,0.16)'
+                      : msg.isError
+                        ? 'rgba(136,19,55,0.22)'
+                        : 'rgba(17,17,20,0.95)',
+                    borderColor: msg.role === 'user'
+                      ? 'rgba(212,175,55,0.35)'
+                      : msg.isError
+                        ? 'rgba(244,63,94,0.35)'
+                        : 'rgba(255,255,255,0.08)',
                   }}
                 >
-                  <div className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: msg.role === 'user' ? '#ffffff' : 'var(--qp-text, #ffffff)' }}>
-                    {msg.role === 'assistant'
-                      ? renderMessageContentWithCitations(msg.content)
-                      : msg.content}
+                  <div className="text-sm leading-relaxed whitespace-pre-wrap text-white">
+                    {msg.role === 'assistant' ? renderMessageContent(msg) : msg.content}
                   </div>
 
-                  {/* Image attachment */}
+                  {/* Verified citations returned by API only */}
+                  {msg.citations && msg.citations.length > 0 && (
+                    <div className="mt-2.5 pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
+                      {msg.citations.map(cit => (
+                        <button
+                          key={cit.id}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#fef08a]"
+                          onClick={() => openCitationDetail(cit)}
+                        >
+                          <ShieldCheck className="h-3 w-3 text-[#d4af37]" />
+                          {cit.citation_badge}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Unverified local refs returned alongside error/503 */}
+                  {msg.matchedReferences && msg.matchedReferences.length > 0 && (
+                    <div className="mt-2.5 pt-2 border-t border-amber-500/20 space-y-1">
+                      <span className="text-[9px] text-amber-300 font-semibold block">
+                        Rujukan Tempatan (Belum Disahkan AI):
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {msg.matchedReferences.map(ref => (
+                          <button
+                            key={ref.id}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] bg-amber-500/10 border border-amber-500/30 text-amber-200"
+                            onClick={() => openCitationDetail(ref)}
+                          >
+                            <BookMarked className="h-3 w-3" />
+                            {ref.title}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {msg.imageUrl && (
-                    <div className="mt-2.5 rounded-xl overflow-hidden border border-amber-500/30">
+                    <div className="mt-2.5 rounded-xl overflow-hidden border border-white/10">
                       <img src={msg.imageUrl} alt="Islamic Art" className="w-full max-h-48 object-cover" />
                     </div>
                   )}
 
-                  {/* Footer */}
-                  <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-indigo-900/20 text-[9px] text-zinc-400">
+                  <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-white/5 text-[9px] text-zinc-400">
                     <span>
-                      {msg.timestamp.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}
+                      {msg.timestamp instanceof Date
+                        ? msg.timestamp.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })
+                        : ''}
+                      {msg.depth ? ` · ${msg.depth}` : ''}
                     </span>
 
-                    {msg.role === 'assistant' && (
+                    {msg.role === 'assistant' && !msg.isError && (
                       <div className="flex items-center gap-1.5">
                         <button
-                          className="p-1 rounded hover:bg-indigo-800/40 text-indigo-300"
+                          className="p-1 rounded hover:bg-white/10 text-zinc-300"
                           onClick={() => playTTS(msg.id, msg.content)}
+                          title="Dengar jawapan"
                         >
-                          {playingAudioId === msg.id ? <VolumeX className="h-3 w-3 text-amber-400" /> : <Volume2 className="h-3 w-3" />}
+                          {playingAudioId === msg.id ? <VolumeX className="h-3 w-3 text-[#d4af37]" /> : <Volume2 className="h-3 w-3" />}
                         </button>
                         <button
-                          className="p-1 rounded hover:bg-indigo-800/40 text-indigo-300"
+                          className="p-1 rounded hover:bg-white/10 text-zinc-300"
                           onClick={() => copyMessage(msg.content)}
+                          title="Salin"
                         >
                           <Copy className="h-3 w-3" />
                         </button>
@@ -585,19 +756,18 @@ export function UstazAIChat({
               </div>
 
               {msg.role === 'user' && (
-                <div className="flex-shrink-0 h-7 w-7 rounded-lg bg-amber-500/20 flex items-center justify-center mt-1 border border-amber-500/30">
-                  <User className="h-4 w-4 text-amber-300" />
+                <div className="flex-shrink-0 h-7 w-7 rounded-lg bg-[#d4af37]/15 flex items-center justify-center mt-1 border border-[#d4af37]/30">
+                  <User className="h-4 w-4 text-[#d4af37]" />
                 </div>
               )}
             </motion.div>
           ))}
         </AnimatePresence>
 
-        {/* Loading Spinner */}
         {isLoading && (
-          <div className="flex gap-2 items-center text-amber-300 text-xs py-2 px-3 bg-indigo-950/60 rounded-xl w-fit border border-amber-500/20">
-            <Bot className="h-4 w-4 animate-spin text-amber-400" />
-            <span>Ustaz AI sedang merujuk fatwa & menyemak hukum...</span>
+          <div className="flex gap-2 items-center text-[#d4af37] text-xs py-2 px-3 bg-zinc-900 rounded-xl w-fit border border-white/10">
+            <Bot className="h-4 w-4 animate-spin" />
+            <span>Memproses jawapan ({depth})...</span>
           </div>
         )}
 
@@ -605,37 +775,37 @@ export function UstazAIChat({
       </div>
 
       {/* ─── INPUT BAR ─── */}
-      <div className="p-3 border-t border-indigo-900/30" style={{ background: 'var(--qp-bg-medium, #0d0d26)' }}>
+      <div className="p-3 border-t border-white/10 bg-[#09090d]">
         <div className="flex items-center gap-2">
-          <motion.button
-            className={`h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-              isRecording ? 'bg-red-500/20 text-red-400 border border-red-500/40' : 'bg-indigo-900/30 text-indigo-300 border border-indigo-800/30'
+          <button
+            className={`h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 border ${
+              isRecording ? 'bg-rose-500/20 text-rose-400 border-rose-500/40' : 'bg-zinc-900 text-zinc-300 border-white/10'
             }`}
             onClick={toggleVoiceInput}
-            whileTap={{ scale: 0.9 }}
+            title="Input suara (ASR)"
           >
             {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          </motion.button>
+          </button>
 
           <input
             ref={inputRef}
             type="text"
-            placeholder="Tanya soalan agama (cth: hukum puasa, zakat, pelaburan kripto)..."
+            placeholder="Tanya soalan agama (cth: hukum puasa, zakat, munakahat)..."
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && sendMessage()}
-            className="flex-1 bg-indigo-950/60 border border-indigo-800/40 rounded-xl px-4 py-2.5 text-sm text-[var(--qp-text,#ffffff)] placeholder-zinc-500 outline-none focus:border-amber-500/50"
+            className="flex-1 bg-zinc-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
             disabled={isLoading}
           />
 
-          <motion.button
-            className="h-10 w-10 rounded-xl bg-gradient-to-r from-indigo-600 to-amber-600 text-white flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-900/20 disabled:opacity-50"
+          <button
+            className="h-10 w-10 rounded-xl bg-[#d4af37] text-black flex items-center justify-center flex-shrink-0 disabled:opacity-40"
             onClick={sendMessage}
             disabled={!input.trim() || isLoading}
-            whileTap={{ scale: 0.9 }}
+            title="Hantar"
           >
             <Send className="h-4 w-4" />
-          </motion.button>
+          </button>
         </div>
       </div>
 
@@ -650,15 +820,15 @@ export function UstazAIChat({
             onClick={() => setSelectedFatwaModal(null)}
           >
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
+              initial={{ scale: 0.94, y: 16 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="bg-[#12122b] border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 shadow-2xl text-left"
+              exit={{ scale: 0.94, y: 16 }}
+              className="bg-[#111115] border border-[#d4af37]/35 rounded-2xl max-w-lg w-full p-5 shadow-2xl text-left"
               onClick={e => e.stopPropagation()}
             >
-              <div className="flex items-start justify-between mb-3 border-b border-indigo-900/40 pb-3">
+              <div className="flex items-start justify-between mb-3 border-b border-white/10 pb-3">
                 <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30">
                     {selectedFatwaModal.citation_badge}
                   </span>
                   <h3 className="text-base font-bold text-white mt-1.5">
@@ -666,28 +836,29 @@ export function UstazAIChat({
                   </h3>
                 </div>
                 <button
-                  className="text-zinc-400 hover:text-white text-xs px-2 py-1 bg-indigo-900/30 rounded"
+                  className="text-zinc-400 hover:text-white p-1"
                   onClick={() => setSelectedFatwaModal(null)}
+                  aria-label="Tutup modal fatwa"
                 >
-                  ✕
+                  <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="space-y-2.5 text-xs text-zinc-300">
-                <div className="grid grid-cols-2 gap-2 bg-indigo-950/40 p-2.5 rounded-xl border border-indigo-900/30">
+                <div className="grid grid-cols-2 gap-2 bg-zinc-950 p-2.5 rounded-xl border border-white/10">
                   <div>
                     <span className="text-zinc-500 text-[10px]">Pihak Berkuasa:</span>
-                    <p className="font-semibold text-amber-300">{selectedFatwaModal.authority}</p>
+                    <p className="font-semibold text-[#d4af37]">{selectedFatwaModal.authority}</p>
                   </div>
                   <div>
-                    <span className="text-zinc-500 text-[10px]">Tahun & Status:</span>
+                    <span className="text-zinc-500 text-[10px]">Tahun &amp; Status:</span>
                     <p className="font-semibold text-zinc-200">{selectedFatwaModal.year} · {selectedFatwaModal.status}</p>
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-zinc-400 font-semibold block mb-1">Ringkasan Keputusan Fatwa:</span>
-                  <p className="bg-indigo-950/30 p-3 rounded-xl border border-indigo-900/20 leading-relaxed text-zinc-200">
+                  <span className="text-zinc-400 font-semibold block mb-1">Ringkasan Keputusan:</span>
+                  <p className="bg-zinc-950 p-3 rounded-xl border border-white/10 leading-relaxed text-zinc-200">
                     {selectedFatwaModal.summary}
                   </p>
                 </div>
@@ -695,10 +866,10 @@ export function UstazAIChat({
 
               <div className="mt-4 flex justify-end">
                 <button
-                  className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-amber-600 text-white font-semibold rounded-xl text-xs"
+                  className="px-4 py-2 bg-[#d4af37] text-black font-semibold rounded-xl text-xs"
                   onClick={() => setSelectedFatwaModal(null)}
                 >
-                  Faham & Tutup
+                  Tutup
                 </button>
               </div>
             </motion.div>

@@ -1,17 +1,11 @@
 /**
  * In-memory sliding window rate limiter.
  *
- * Uses a Map of keys → { count, resetAt } to track request counts
- * within a sliding time window. Expired entries are cleaned up
- * periodically to prevent memory leaks.
+ * Uses a Map of keys -> sorted request timestamps within `windowMs`.
+ * Expired entries are pruned on access and periodically to prevent memory leaks.
  */
 
-interface RateLimitEntry {
-  count: number
-  resetAt: number
-}
-
-const store = new Map<string, RateLimitEntry>()
+const store = new Map<string, number[]>()
 
 // Cleanup expired entries every 60 seconds
 let cleanupTimer: ReturnType<typeof setInterval> | null = null
@@ -20,8 +14,9 @@ function startCleanup() {
   if (cleanupTimer) return
   cleanupTimer = setInterval(() => {
     const now = Date.now()
-    for (const [key, entry] of store) {
-      if (entry.resetAt <= now) {
+    for (const [key, timestamps] of store) {
+      const last = timestamps[timestamps.length - 1]
+      if (!last || last <= now - 3_600_000) {
         store.delete(key)
       }
     }
@@ -36,13 +31,28 @@ function startCleanup() {
 startCleanup()
 
 /**
- * Rate limit check using a fixed-window algorithm.
+ * Reset internal rate limit store (primarily for unit tests).
+ */
+export function resetRateLimitStore(): void {
+  store.clear()
+}
+
+/**
+ * Build a route-scoped rate limit key so independent routes do not starve each other.
+ */
+export function buildRateLimitKey(routePrefix: string, clientId: string): string {
+  const safeRoute = routePrefix.trim() || 'global'
+  const safeClient = clientId.trim() || 'unknown'
+  return `${safeRoute}:${safeClient}`
+}
+
+/**
+ * Rate limit check using a true sliding-window timestamp log.
  *
- * @param key     Identifier for the client (typically IP address)
- * @param limit   Maximum number of requests allowed in the window
+ * @param key       Identifier for the client/route (prefer `buildRateLimitKey(route, ip)`)
+ * @param limit     Maximum number of requests allowed in the window
  * @param windowMs  Window duration in milliseconds
- * @returns       Object with `success` (true if under limit),
- *                `remaining` (requests left), and `resetAt` (timestamp when window resets)
+ * @returns         Object with `success`, `remaining`, and `resetAt` (epoch ms when oldest hit expires)
  */
 export function rateLimit(
   key: string,
@@ -50,19 +60,28 @@ export function rateLimit(
   windowMs: number = 60_000
 ): { success: boolean; remaining: number; resetAt: number } {
   const now = Date.now()
+  const cutoff = now - windowMs
 
-  let entry = store.get(key)
+  const existing = store.get(key)
+  const active = existing ? existing.filter((ts) => ts > cutoff) : []
 
-  // If no entry exists or the window has expired, start a fresh window
-  if (!entry || entry.resetAt <= now) {
-    entry = { count: 0, resetAt: now + windowMs }
-    store.set(key, entry)
+  if (active.length >= limit) {
+    store.set(key, active)
+    const oldest = active[0] ?? now
+    return {
+      success: false,
+      remaining: 0,
+      resetAt: oldest + windowMs,
+    }
   }
 
-  entry.count++
+  active.push(now)
+  store.set(key, active)
 
-  const remaining = Math.max(0, limit - entry.count)
-  const success = entry.count <= limit
-
-  return { success, remaining, resetAt: entry.resetAt }
+  const oldest = active[0] ?? now
+  return {
+    success: true,
+    remaining: Math.max(0, limit - active.length),
+    resetAt: oldest + windowMs,
+  }
 }

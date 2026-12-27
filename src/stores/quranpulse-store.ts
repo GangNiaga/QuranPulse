@@ -41,6 +41,12 @@ export interface TasbihSession {
 
 type TasbihVibrationPattern = 'short' | 'medium' | 'long'
 
+export interface AzanSettings {
+  enabled: boolean
+  soundEnabled: boolean
+  berbukaAlert: boolean
+}
+
 export interface IbadahRecord {
   date: string
   solat: {
@@ -158,6 +164,23 @@ interface QuranPulseState {
   updateIbadahSolat: (date: string, waktu: keyof IbadahRecord['solat'], completed: boolean) => void
   updateIbadahPuasa: (date: string, type: IbadahRecord['puasa']) => void
   getIbadahRecord: (date: string) => IbadahRecord
+
+  // 2027 Calm OLED & Real Progress State
+  focusMode: boolean
+  toggleFocusMode: () => void
+  setFocusMode: (v: boolean) => void
+  khatamMarkedVerses: string[]
+  toggleKhatamVerse: (key: string) => void
+  markKhatamVerses: (keys: string[]) => void
+  pagesReadToday: number
+  pagesReadDate: string
+  incrementPagesRead: (n?: number) => void
+  dailyClaimedIds: string[]
+  claimDailyReward: (id: string, xp: number) => boolean
+  prayerLogs: Record<string, Record<string, boolean>>
+  logPrayer: (date: string, prayer: string, done: boolean) => void
+  azanSettings: AzanSettings
+  setAzanSettings: (partial: Partial<AzanSettings>) => void
 }
 
 // Spaced repetition intervals in milliseconds
@@ -188,12 +211,12 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       activeTab: 'home',
       setActiveTab: (tab) => set({ activeTab: tab }),
 
-      // User profile
+      // User profile (clean zeroed defaults for new users — no fake demo progress)
       userName: 'Pengguna',
       setUserName: (name) => set({ userName: name }),
-      xp: 1250,
-      level: 5,
-      streak: 7,
+      xp: 0,
+      level: 1,
+      streak: 0,
       addXp: (amount) =>
         set((state) => {
           const newXp = state.xp + amount
@@ -436,12 +459,20 @@ export const useQuranPulseStore = create<QuranPulseState>()(
             solat: { subuh: false, zohor: false, asar: false, maghrib: false, isyak: false },
             puasa: 'none'
           }
+          const existingDay = state.prayerLogs[date] || {}
           return {
             ibadahRecords: {
               ...state.ibadahRecords,
               [date]: {
                 ...record,
                 solat: { ...record.solat, [waktu]: completed }
+              }
+            },
+            prayerLogs: {
+              ...state.prayerLogs,
+              [date]: {
+                ...existingDay,
+                [waktu]: completed,
               }
             }
           }
@@ -469,25 +500,130 @@ export const useQuranPulseStore = create<QuranPulseState>()(
           puasa: 'none'
         }
       },
+
+      // 2027 Calm OLED & Real Progress State
+      focusMode: false,
+      toggleFocusMode: () => set((state) => ({ focusMode: !state.focusMode })),
+      setFocusMode: (v) => set({ focusMode: v }),
+
+      khatamMarkedVerses: [],
+      toggleKhatamVerse: (key) =>
+        set((state) => {
+          const exists = state.khatamMarkedVerses.includes(key)
+          return {
+            khatamMarkedVerses: exists
+              ? state.khatamMarkedVerses.filter((k) => k !== key)
+              : [...state.khatamMarkedVerses, key],
+          }
+        }),
+      markKhatamVerses: (keys) =>
+        set((state) => {
+          const merged = new Set([...state.khatamMarkedVerses, ...keys])
+          return { khatamMarkedVerses: Array.from(merged) }
+        }),
+
+      pagesReadToday: 0,
+      pagesReadDate: '',
+      incrementPagesRead: (n = 1) =>
+        set((state) => {
+          const today = new Date().toISOString().slice(0, 10)
+          const current = state.pagesReadDate === today ? state.pagesReadToday : 0
+          return {
+            pagesReadToday: current + Math.max(0, n),
+            pagesReadDate: today,
+          }
+        }),
+
+      dailyClaimedIds: [],
+      claimDailyReward: (id, xpAmount) => {
+        const state = get()
+        if (state.dailyClaimedIds.includes(id)) return false
+        const safeXp = Number.isFinite(xpAmount) && xpAmount > 0 ? Math.floor(xpAmount) : 0
+        const newXp = state.xp + safeXp
+        const newLevel = Math.floor(newXp / 500) + 1
+        set({
+          dailyClaimedIds: [...state.dailyClaimedIds, id],
+          xp: newXp,
+          level: newLevel,
+        })
+        return true
+      },
+
+      prayerLogs: {},
+      logPrayer: (date, prayer, done) =>
+        set((state) => {
+          const key = prayer.toLowerCase()
+          const normalizedKey =
+            key === 'fajr' ? 'subuh' :
+            key === 'dhuhr' || key === 'zuhur' ? 'zohor' :
+            key === 'asr' ? 'asar' :
+            key === 'isha' ? 'isyak' : key
+          const existingDay = state.prayerLogs[date] || {}
+          const nextPrayerLogs = {
+            ...state.prayerLogs,
+            [date]: {
+              ...existingDay,
+              [normalizedKey]: done,
+            },
+          }
+          const validSolatKeys: Array<keyof IbadahRecord['solat']> = ['subuh', 'zohor', 'asar', 'maghrib', 'isyak']
+          if (validSolatKeys.includes(normalizedKey as keyof IbadahRecord['solat'])) {
+            const k = normalizedKey as keyof IbadahRecord['solat']
+            const record = state.ibadahRecords[date] || {
+              date,
+              solat: { subuh: false, zohor: false, asar: false, maghrib: false, isyak: false },
+              puasa: 'none' as const,
+            }
+            return {
+              prayerLogs: nextPrayerLogs,
+              ibadahRecords: {
+                ...state.ibadahRecords,
+                [date]: {
+                  ...record,
+                  solat: { ...record.solat, [k]: done },
+                },
+              },
+            }
+          }
+          return { prayerLogs: nextPrayerLogs }
+        }),
+
+      azanSettings: { enabled: true, soundEnabled: true, berbukaAlert: true },
+      setAzanSettings: (partial) =>
+        set((state) => ({
+          azanSettings: { ...state.azanSettings, ...partial },
+        })),
     }),
     {
       name: 'quranpulse-storage',
-      version: 1,
-      migrate: (persistedState: any, version: number) => {
+      version: 2,
+      migrate: (persistedState: unknown, version: number) => {
+        const state = (persistedState && typeof persistedState === 'object' ? { ...persistedState } : {}) as Record<string, unknown>
         if (version === 0 || !version) {
-          if (persistedState.prayerZone) {
-            persistedState.selectedZone = persistedState.prayerZone
-            delete persistedState.prayerZone
+          if (state.prayerZone) {
+            state.selectedZone = state.prayerZone
+            delete state.prayerZone
           }
-          if (persistedState.lastReadVerse !== undefined) {
-            persistedState.lastReadAyah = persistedState.lastReadVerse
-            delete persistedState.lastReadVerse
+          if (state.lastReadVerse !== undefined) {
+            state.lastReadAyah = state.lastReadVerse
+            delete state.lastReadVerse
           }
-          if (persistedState.bookmarkedIds) {
-            delete persistedState.bookmarkedIds
+          if (state.bookmarkedIds) {
+            delete state.bookmarkedIds
           }
         }
-        return persistedState
+        if (version < 2) {
+          if (!Array.isArray(state.khatamMarkedVerses)) state.khatamMarkedVerses = []
+          if (!Array.isArray(state.dailyClaimedIds)) state.dailyClaimedIds = []
+          if (!state.prayerLogs || typeof state.prayerLogs !== 'object') state.prayerLogs = {}
+          if (!state.azanSettings || typeof state.azanSettings !== 'object') {
+            state.azanSettings = { enabled: true, soundEnabled: true, berbukaAlert: true }
+          }
+          if (typeof state.focusMode !== 'boolean') state.focusMode = false
+          if (typeof state.pagesReadToday !== 'number') state.pagesReadToday = 0
+          if (typeof state.pagesReadDate !== 'string') state.pagesReadDate = ''
+        }
+        return state
       },
       storage: createJSONStorage(() => {
         // Use localStorage if available, otherwise in-memory
@@ -530,6 +666,13 @@ export const useQuranPulseStore = create<QuranPulseState>()(
         recentSearches: state.recentSearches,
         audioSleepTimer: state.audioSleepTimer,
         ibadahRecords: state.ibadahRecords,
+        focusMode: state.focusMode,
+        khatamMarkedVerses: state.khatamMarkedVerses,
+        pagesReadToday: state.pagesReadToday,
+        pagesReadDate: state.pagesReadDate,
+        dailyClaimedIds: state.dailyClaimedIds,
+        prayerLogs: state.prayerLogs,
+        azanSettings: state.azanSettings,
       }),
     }
   )

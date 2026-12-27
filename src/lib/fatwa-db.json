@@ -108,5 +108,27 @@
     "citation_badge": "[Fatwa JAKIM 2024]",
     "status": "Panduan Etika AI JAKIM",
     "keywords": ["ai", "artificial intelligence", "fatwa ai", "ijtihad", "ustaz ai", "teknologi", "hukum islam"]
+  },
+  {
+    "id": "ILMIAH-ZUL-2023-1542",
+    "title": "Wakaf al-Quran dan Mushaf bagi Ibu Bapa yang Telah Meninggal Dunia",
+    "category": "Wakaf & Amal Jariah",
+    "authority": "Dr. Zulkifli Mohamad Al-Bakri (Panduan Ilmiah)",
+    "year": 2023,
+    "summary": "Berdasarkan panduan ilmiah Siri #1542 (17 Mei 2023), berwakaf al-Quran atau mushaf serta diniatkan pahalanya bagi ibu bapa yang telah meninggal dunia adalah diharuskan dan termasuk dalam amal jariah yang berterusan selari dengan hadis Ibn Majah (242 & 2717). Ini ialah panduan ilmiah untuk pendidikan, bukan fatwa rasmi mana-mana negeri.",
+    "citation_badge": "[Siri #1542 Al-Bakri]",
+    "status": "Panduan Ilmiah (Bukan Fatwa Rasmi Negeri)",
+    "keywords": ["wakaf", "wakaf al-quran", "al-quran", "quran", "mushaf", "arwah", "bapa", "ibu", "meninggal", "jariah", "sedekah"]
+  },
+  {
+    "id": "IRSYAD-MWP-2017-647",
+    "title": "Hukum Wakaf Harta Intelek, Perisian dan Aplikasi Digital",
+    "category": "Wakaf & Harta Intelek",
+    "authority": "Mufti Wilayah Persekutuan",
+    "year": 2017,
+    "summary": "Merujuk perbincangan Al-Kafi #647 Pejabat Mufti Wilayah Persekutuan mengenai wakaf harta intelek dan manfaat digital, aset bukan fizikal yang bernilai serta memberi manfaat berterusan seperti hak cipta, perisian, kod sumber dan aplikasi digital boleh diwakafkan tertakluk kepada pemilikan sah pewakaf serta selaras dengan peraturan pihak berkuasa agama negeri (MAIN).",
+    "citation_badge": "[Al-Kafi #647]",
+    "status": "Irsyad Al-Fatwa",
+    "keywords": ["wakaf", "wakaf digital", "harta intelek", "intelek", "perisian", "aplikasi", "digital", "software", "kod", "manfaat"]
   }
 ]

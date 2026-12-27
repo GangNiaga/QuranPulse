@@ -77,18 +77,20 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  /* QuranPulse Default Deep Blue Theme */
-  --qp-bg-deep: #0b0e1b;
-  --qp-bg-medium: #14192d;
-  --qp-bg-light: #1e2540;
-  --qp-accent: #3b82f6;
-  --qp-accent-light: #60a5fa;
+  /* QuranPulse 2027 Calm OLED Default Design Tokens (DESIGN.md) */
+  --qp-bg-deep: #000000;
+  --qp-bg-medium: #0a0a0a;
+  --qp-bg-light: #141417;
+  --qp-card-bg: #0a0a0a;
+  --qp-border: rgba(255, 255, 255, 0.08);
+  --qp-accent: #d4af37;
+  --qp-accent-light: #e5c454;
   --qp-gold: #d4af37;
-  --qp-gold-light: #e0c060;
-  --qp-silver: #c0c0c0;
-  --qp-text: #ffffff;
-  --qp-text-secondary: #cccccc;
-  --qp-text-muted: #8888aa;
+  --qp-gold-light: #e5c454;
+  --qp-silver: #a1a1aa;
+  --qp-text: #f4f4f5;
+  --qp-text-secondary: #a1a1aa;
+  --qp-text-muted: #71717a;
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -124,19 +126,19 @@
   --qp-text-muted: #a7f3d0 !important;
 }
 
-/* 3. Pure OLED Obsidian Black */
+/* 3. Pure OLED Obsidian Black (2027 Default) */
 [data-theme="oled"], body.theme-oled, div.theme-oled {
   --qp-bg-deep: #000000 !important;
-  --qp-bg-medium: #121214 !important;
-  --qp-bg-light: #1e1e24 !important;
-  --qp-card-bg: rgba(18, 18, 20, 0.98) !important;
-  --qp-border: rgba(255, 255, 255, 0.2) !important;
-  --qp-accent: #3b82f6 !important;
-  --qp-accent-light: #60a5fa !important;
-  --qp-gold: #f59e0b !important;
-  --qp-text: #ffffff !important;
-  --qp-text-secondary: #f4f4f5 !important;
-  --qp-text-muted: #a1a1aa !important;
+  --qp-bg-medium: #0a0a0a !important;
+  --qp-bg-light: #141417 !important;
+  --qp-card-bg: rgba(10, 10, 12, 0.98) !important;
+  --qp-border: rgba(255, 255, 255, 0.1) !important;
+  --qp-accent: #d4af37 !important;
+  --qp-accent-light: #e5c454 !important;
+  --qp-gold: #d4af37 !important;
+  --qp-text: #f4f4f5 !important;
+  --qp-text-secondary: #a1a1aa !important;
+  --qp-text-muted: #71717a !important;
 }
 
 /* 4. Makkah Parchment (Warm High-Contrast Light Mode) */
@@ -242,12 +244,12 @@
   line-height: 2;
 }
 
-/* Islamic geometric background pattern */
+/* Islamic geometric background pattern (Calm OLED subtle) */
 .qp-geometric-bg {
   background-image:
-    radial-gradient(circle at 25% 25%, rgba(74,74,166,0.06) 0%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(106,106,182,0.04) 0%, transparent 50%),
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5L35 15L45 15L37.5 22.5L40 32.5L30 27.5L20 32.5L22.5 22.5L15 15L25 15Z' fill='none' stroke='rgba(74,74,166,0.08)' stroke-width='0.5'/%3E%3C/svg%3E");
+    radial-gradient(circle at 25% 25%, rgba(212,175,55,0.03) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(255,255,255,0.015) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5L35 15L45 15L37.5 22.5L40 32.5L30 27.5L20 32.5L22.5 22.5L15 15L25 15Z' fill='none' stroke='rgba(212,175,55,0.05)' stroke-width='0.5'/%3E%3C/svg%3E");
   background-size: 100% 100%, 100% 100%, 60px 60px;
 }
 

@@ -1,7 +1,7 @@
 import { logger } from '@/lib/logger'
 // ─── QuranPulse JAKIM Malaysia Data Service ──────────────
 // Prayer times, halal status, khutbah, Islamic calendar
-// Uses waktusolat.app API with local fallback data
+// Uses waktusolat.app v2 API with honest fallback flags (`isFallback`, `source`)
 
 // ═══════════════════════════════════════════════════════════
 // Core Data Types
@@ -17,6 +17,8 @@ export interface PrayerTimes {
   asr: string        // Asar
   maghrib: string    // Maghrib
   isha: string       // Isyak
+  source: string
+  isFallback: boolean
 }
 
 export interface JakimZone {
@@ -33,6 +35,7 @@ export interface HalalStatus {
   status: 'halal' | 'not-halal' | 'pending' | 'unknown'
   certExpiry: string
   source: string
+  isFallback: boolean
 }
 
 export interface KhutbahEntry {
@@ -43,6 +46,7 @@ export interface KhutbahEntry {
   type: 'friday' | 'eid' | 'ramadan'
   contentUrl: string
   source: string
+  isFallback: boolean
 }
 
 export interface IslamicCalendarEntry {
@@ -53,6 +57,7 @@ export interface IslamicCalendarEntry {
   gregorianStart: string
   gregorianEnd: string
   notableDays: { day: number; name: string; nameMs: string }[]
+  isFallback: boolean
 }
 
 export interface HijriDate {
@@ -149,6 +154,15 @@ const JAKIM_ZONES: JakimZone[] = [
   { code: 'PLS01', name: 'Kangar', nameMs: 'Kangar', state: 'Perlis', stateMs: 'Perlis' },
 ]
 
+// Official waktusolat.app / e-Solat alias mapping for Wilayah Persekutuan codes
+const WAKTUSOLAT_ZONE_ALIASES: Record<string, string> = {
+  WPKL01: 'WLY01',
+  WPS01: 'WLY01',
+  WPL01: 'WLY02',
+  WLY01: 'WLY01',
+  WLY02: 'WLY02',
+}
+
 // ═══════════════════════════════════════════════════════════
 // Hijri Month Names
 // ═══════════════════════════════════════════════════════════
@@ -167,6 +181,28 @@ const HIJRI_MONTHS = [
   { name: "Dhu al-Qadah", nameMs: "Zulkaedah" },
   { name: "Dhu al-Hijjah", nameMs: "Zulhijjah" },
 ]
+
+// Normalize HH:mm:ss or unix epoch seconds (MYT UTC+8) into HH:mm
+function formatTimeValue(val: unknown): string {
+  if (typeof val === 'string') {
+    const match = val.match(/^(\d{1,2}:\d{2})/)
+    if (match) return match[1].padStart(5, '0')
+    return val
+  }
+  if (typeof val === 'number' && Number.isFinite(val)) {
+    const d = new Date(val * 1000)
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kuala_Lumpur',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(d)
+    const hh = parts.find((p) => p.type === 'hour')?.value ?? '00'
+    const mm = parts.find((p) => p.type === 'minute')?.value ?? '00'
+    return `${hh}:${mm}`
+  }
+  return ''
+}
 
 // ═══════════════════════════════════════════════════════════
 // In-Memory Cache
@@ -201,7 +237,6 @@ class JakimService {
   private readonly API_BASE = 'https://api.waktusolat.app'
   private readonly CACHE_TTL = 3600000 // 1 hour
 
-  // ─── Fetch with timeout ───────────────────────────────
   private async fetchWithTimeout(url: string, timeoutMs = 10000): Promise<Response> {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -215,9 +250,9 @@ class JakimService {
     }
   }
 
-  // ─── Prayer times from e-solat.gov.my via waktusolat.app ──
+  // ─── Prayer times from e-solat.gov.my via waktusolat.app v2 ──
   async getPrayerTimes(zone: string, date?: string): Promise<PrayerTimes> {
-    const d = date ? new Date(date) : new Date()
+    const d = date ? new Date(`${date}T00:00:00+08:00`) : new Date()
     const year = d.getFullYear()
     const month = d.getMonth() + 1
     const day = d.getDate()
@@ -227,36 +262,69 @@ class JakimService {
     const cached = getCached<PrayerTimes>(cacheKey)
     if (cached) return cached
 
+    const apiZone = WAKTUSOLAT_ZONE_ALIASES[zone] || zone
+
     try {
+      // waktusolat.app v2 returns monthly array for the requested zone/year/month
       const response = await this.fetchWithTimeout(
-        `${this.API_BASE}/solat/${zone}/${year}/${month}/${day}`
+        `${this.API_BASE}/v2/solat/${encodeURIComponent(apiZone)}?year=${year}&month=${month}`
       )
 
       if (!response.ok) throw new Error(`Prayer time API error: ${response.status}`)
       const data = await response.json()
 
-      if (data && (data.data || data.fajr || data.subuh)) {
-        const prayerData = data.data || data
-        const result: PrayerTimes = {
-          zone,
-          date: dateStr,
-          hijriDate: prayerData.hijri || prayerData.hijriDate || '',
-          fajr: prayerData.fajr || prayerData.subuh || prayerData.Fajr || '05:45',
-          syuruk: prayerData.syuruk || prayerData.Syuruk || prayerData.sunrise || '07:05',
-          dhuhr: prayerData.dhuhr || prayerData.zohor || prayerData.Dhuhr || '13:15',
-          asr: prayerData.asr || prayerData.Asr || '16:30',
-          maghrib: prayerData.maghrib || prayerData.Maghrib || '19:20',
-          isha: prayerData.isha || prayerData.isyak || prayerData.Isha || '20:30',
+      const prayerList: Array<Record<string, unknown>> | null = Array.isArray(data?.prayerTime)
+        ? data.prayerTime
+        : Array.isArray(data?.prayers)
+          ? data.prayers
+          : null
+
+      let dayEntry: Record<string, unknown> | null = null
+      if (prayerList && prayerList.length > 0) {
+        dayEntry =
+          prayerList.find((item) => {
+            if (typeof item.day === 'number') return item.day === day
+            if (typeof item.date === 'string') {
+              const dayNum = parseInt(item.date, 10)
+              return dayNum === day
+            }
+            return false
+          }) || prayerList[day - 1] || null
+      } else if (data && (data.data || data.fajr || data.subuh)) {
+        dayEntry = (data.data || data) as Record<string, unknown>
+      }
+
+      if (dayEntry) {
+        const fajr = formatTimeValue(dayEntry.fajr ?? dayEntry.subuh ?? dayEntry.Fajr)
+        const syuruk = formatTimeValue(dayEntry.syuruk ?? dayEntry.Syuruk ?? dayEntry.sunrise)
+        const dhuhr = formatTimeValue(dayEntry.dhuhr ?? dayEntry.zohor ?? dayEntry.Dhuhr)
+        const asr = formatTimeValue(dayEntry.asr ?? dayEntry.Asr)
+        const maghrib = formatTimeValue(dayEntry.maghrib ?? dayEntry.Maghrib)
+        const isha = formatTimeValue(dayEntry.isha ?? dayEntry.isyak ?? dayEntry.Isha)
+
+        if (fajr && dhuhr && asr && maghrib && isha) {
+          const result: PrayerTimes = {
+            zone,
+            date: dateStr,
+            hijriDate: String(dayEntry.hijri ?? dayEntry.hijriDate ?? ''),
+            fajr,
+            syuruk: syuruk || '',
+            dhuhr,
+            asr,
+            maghrib,
+            isha,
+            source: 'waktusolat.app (JAKIM e-Solat)',
+            isFallback: false,
+          }
+          setCache(cacheKey, result, this.CACHE_TTL)
+          return result
         }
-        setCache(cacheKey, result, this.CACHE_TTL)
-        return result
       }
     } catch (error) {
-      // Fallback to hardcoded KL times
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
-    // Fallback: Default KL prayer times
+    // Explicit fallback: Default KL approximate times — marked `isFallback: true` so UI warns user
     const result: PrayerTimes = {
       zone,
       date: dateStr,
@@ -267,14 +335,22 @@ class JakimService {
       asr: '16:30',
       maghrib: '19:20',
       isha: '20:30',
+      source: 'fallback-kl-default',
+      isFallback: true,
     }
-    setCache(cacheKey, result, this.CACHE_TTL / 6) // Cache fallback for 10 min only
+    setCache(cacheKey, result, 120_000) // Cache fallback briefly (2 min)
     return result
   }
 
   // ─── Get all Malaysia zones (JAKIM zones) ─────────────
   getZones(): JakimZone[] {
     return JAKIM_ZONES
+  }
+
+  // Accept official e-Solat zone aliases such as WLY01 (KL/Putrajaya) and WLY02 (Labuan)
+  isAcceptedZoneAlias(code: string): boolean {
+    const upper = code.toUpperCase()
+    return Object.prototype.hasOwnProperty.call(WAKTUSOLAT_ZONE_ALIASES, upper)
   }
 
   // ─── Check JAKIM halal status ─────────────────────────
@@ -284,7 +360,6 @@ class JakimService {
     if (cached) return cached
 
     try {
-      // JAKIM Halal API (public endpoint)
       const response = await this.fetchWithTimeout(
         `https://halal.gov.my/v2/api/v1/products/${encodeURIComponent(code)}`,
         8000
@@ -299,63 +374,65 @@ class JakimService {
             status: data.status === 'Halal' ? 'halal' : data.status === 'Not Halal' ? 'not-halal' : 'pending',
             certExpiry: data.expiryDate || data.certExpiry || '',
             source: 'JAKIM Halal Portal',
+            isFallback: false,
           }
           setCache(cacheKey, result, this.CACHE_TTL)
           return result
         }
       }
     } catch (error) {
-      // API not available
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
     const result: HalalStatus = {
       code,
       name: '',
       status: 'unknown',
       certExpiry: '',
-      source: 'QuranPulse Offline',
+      source: 'offline-unreachable',
+      isFallback: true,
     }
-    setCache(cacheKey, result, this.CACHE_TTL / 12) // Cache unknown for 5 min
+    setCache(cacheKey, result, 120_000)
     return result
   }
 
   // ─── Get Khutbah from JAKIM ──────────────────────────
-  async getKhutbah(date?: string): Promise<KhutbahEntry[]> {
+  async getKhutbah(date?: string): Promise<{ entries: KhutbahEntry[]; source: string; isFallback: boolean }> {
     const d = date || new Date().toISOString().split('T')[0]
     const cacheKey = `khutbah-${d}`
-    const cached = getCached<KhutbahEntry[]>(cacheKey)
+    const cached = getCached<{ entries: KhutbahEntry[]; source: string; isFallback: boolean }>(cacheKey)
     if (cached) return cached
 
     try {
       const response = await this.fetchWithTimeout(
-        `https://www.islam.gov.my/api/khutbah?date=${d}`,
+        `https://www.islam.gov.my/api/khutbah?date=${encodeURIComponent(d)}`,
         8000
       )
 
       if (response.ok) {
         const data = await response.json()
-        if (Array.isArray(data)) {
+        if (Array.isArray(data) && data.length > 0) {
           const entries: KhutbahEntry[] = data.map((k: { id?: string; title?: string; tajuk?: string; date?: string; type?: string; url?: string }) => ({
-            id: k.id || String(Math.random()),
+            id: k.id || `khutbah-${d}-${Math.random().toString(36).slice(2, 8)}`,
             title: k.title || k.tajuk || '',
             titleMs: k.tajuk || k.title || '',
             date: k.date || d,
             type: (k.type === 'eid' ? 'eid' : k.type === 'ramadan' ? 'ramadan' : 'friday') as KhutbahEntry['type'],
             contentUrl: k.url || '',
             source: 'JAKIM e-Khutbah',
+            isFallback: false,
           }))
-          setCache(cacheKey, entries, this.CACHE_TTL * 24)
-          return entries
+          const payload = { entries, source: 'JAKIM e-Khutbah', isFallback: false }
+          setCache(cacheKey, payload, this.CACHE_TTL * 24)
+          return payload
         }
       }
     } catch (error) {
-      // API not available
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
-    // Fallback sample khutbah
-    const entries: KhutbahEntry[] = [
+    // Explicit offline sample fallback — never disguise as live JAKIM feed
+    const fallbackEntries: KhutbahEntry[] = [
       {
         id: 'sample-1',
         title: 'Keistimewaan Bulan Ramadan',
@@ -363,14 +440,16 @@ class JakimService {
         date: d,
         type: 'friday',
         contentUrl: 'https://www.islam.gov.my/khutbah',
-        source: 'JAKIM e-Khutbah (Sample)',
+        source: 'sample-offline',
+        isFallback: true,
       },
     ]
-    setCache(cacheKey, entries, this.CACHE_TTL / 6)
-    return entries
+    const payload = { entries: fallbackEntries, source: 'sample-offline', isFallback: true }
+    setCache(cacheKey, payload, 120_000)
+    return payload
   }
 
-  // ─── Get Islamic calendar (Takwim) ────────────────────
+  // ─── Get Islamic calendar (Takwim via AlAdhan hToGCalendar) ────
   async getIslamicCalendar(year?: number): Promise<IslamicCalendarEntry[]> {
     const hYear = year || this.gregorianToHijri(new Date()).year
     const cacheKey = `takwim-${hYear}`
@@ -378,46 +457,41 @@ class JakimService {
     if (cached) return cached
 
     try {
-      const response = await this.fetchWithTimeout(
-        `https://api.aladhan.com/v1/hpiCalendarByHijriYear/${hYear}`,
-        10000
-      )
-
-      if (response.ok) {
-        const data = await response.json()
-        if (data.code === 200 && data.data) {
-          const entries: IslamicCalendarEntry[] = Object.entries(data.data).map(([, monthData]: [string, unknown]) => {
-            const md = monthData as { hijri: { month: { number: number; en: string }; year: number }; gregorian: { date: string } }[]
-            if (!Array.isArray(md) || md.length === 0) return null
-            const first = md[0]
-            const last = md[md.length - 1]
-            const monthNum = first.hijri.month.number
+      const monthRequests: Promise<IslamicCalendarEntry | null>[] = Array.from({ length: 12 }, (_, i) =>
+        this.fetchWithTimeout(`https://api.aladhan.com/v1/hToGCalendar/${i + 1}/${hYear}`, 10000)
+          .then(async (res): Promise<IslamicCalendarEntry | null> => {
+            if (!res.ok) return null
+            const json = await res.json()
+            if (json?.code !== 200 || !Array.isArray(json.data) || json.data.length === 0) return null
+            const first = json.data[0]
+            const last = json.data[json.data.length - 1]
+            const monthNum = i + 1
             const monthInfo = HIJRI_MONTHS[monthNum - 1]
-
-            // Notable Islamic days per month
-            const notableDays = this.getNotableDays(monthNum)
-
             return {
-              hijriYear: first.hijri.year,
+              hijriYear: hYear,
               hijriMonth: monthNum,
               hijriMonthName: monthInfo.name,
               hijriMonthNameMs: monthInfo.nameMs,
-              gregorianStart: first.gregorian.date,
-              gregorianEnd: last.gregorian.date,
-              notableDays,
+              gregorianStart: String(first?.gregorian?.date || ''),
+              gregorianEnd: String(last?.gregorian?.date || ''),
+              notableDays: this.getNotableDays(monthNum),
+              isFallback: false,
             }
-          }).filter((e): e is IslamicCalendarEntry => e !== null)
+          })
+          .catch(() => null)
+      )
 
-          setCache(cacheKey, entries, this.CACHE_TTL * 24 * 30) // Cache for 30 days
-          return entries
-        }
+      const settled = await Promise.all(monthRequests)
+      const valid = settled.filter((e): e is IslamicCalendarEntry => e !== null)
+      if (valid.length === 12) {
+        setCache(cacheKey, valid, this.CACHE_TTL * 24 * 30)
+        return valid
       }
     } catch (error) {
-      // API not available
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
-    // Fallback: generate basic calendar
+    // Explicit offline calendar without fabricated Gregorian start/end dates
     const entries: IslamicCalendarEntry[] = HIJRI_MONTHS.map((m, i) => ({
       hijriYear: hYear,
       hijriMonth: i + 1,
@@ -426,9 +500,10 @@ class JakimService {
       gregorianStart: '',
       gregorianEnd: '',
       notableDays: this.getNotableDays(i + 1),
+      isFallback: true,
     }))
 
-    setCache(cacheKey, entries, this.CACHE_TTL * 24)
+    setCache(cacheKey, entries, 120_000)
     return entries
   }
 
@@ -440,7 +515,7 @@ class JakimService {
         { day: 10, name: 'Day of Ashura', nameMs: 'Hari Asyura' },
       ],
       3: [
-        { day: 12, name: "Mawlid al-Nabi", nameMs: 'Maulidur Rasul' },
+        { day: 12, name: 'Mawlid al-Nabi', nameMs: 'Maulidur Rasul' },
       ],
       7: [
         { day: 1, name: 'Isra and Miraj', nameMs: 'Israk dan Mikraj' },
@@ -468,13 +543,10 @@ class JakimService {
 
   // ─── Hijri date converter (approximate) ───────────────
   gregorianToHijri(date: Date): HijriDate {
-    // Approximate conversion using the known formula
-    // More accurate conversion would use the aladhan API
     const gd = date.getTime()
-    const epochMs = new Date(622, 6, 16).getTime() // Hijri epoch approximately July 16, 622 CE
+    const epochMs = new Date(622, 6, 16).getTime()
     const diffDays = Math.floor((gd - epochMs) / (1000 * 60 * 60 * 24))
 
-    // Approximate: 1 Hijri year ≈ 354.36667 days
     const hijriYearApprox = Math.floor(diffDays / 354.36667) + 1
     const remainingDays = diffDays - Math.floor((hijriYearApprox - 1) * 354.36667)
     const hijriMonthApprox = Math.floor(remainingDays / 29.53056) + 1
@@ -494,7 +566,6 @@ class JakimService {
 
   // ─── Hijri to Gregorian (approximate) ─────────────────
   hijriToGregorian(hijri: HijriDate): Date {
-    // Approximate reverse conversion
     const epochMs = new Date(622, 6, 16).getTime()
     const totalDays = Math.floor((hijri.year - 1) * 354.36667) +
       Math.floor((hijri.month - 1) * 29.53056) +
@@ -503,9 +574,5 @@ class JakimService {
     return new Date(epochMs + totalDays * 24 * 60 * 60 * 1000)
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-// Export as singleton
-// ═══════════════════════════════════════════════════════════
 
 export const jakimService = new JakimService()

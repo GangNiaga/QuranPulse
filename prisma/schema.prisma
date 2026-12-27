@@ -43,7 +43,7 @@ model ReadingProgress {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  profile Profile @relation(fields: [userId], references: [userId])
+  profile Profile @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@unique([userId])
 }
@@ -58,7 +58,7 @@ model IqraProgress {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  profile Profile @relation(fields: [userId], references: [userId])
+  profile Profile @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@unique([userId, bookNumber, pageNumber])
 }
@@ -74,7 +74,7 @@ model TasbihSession {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
-  profile Profile @relation(fields: [userId], references: [userId])
+  profile Profile @relation(fields: [userId], references: [userId], onDelete: Cascade)
 }
 
 /// Chat messages (Ustaz AI) — mirrors Supabase `chat_messages`
@@ -85,7 +85,7 @@ model ChatMessage {
   content   String
   createdAt DateTime @default(now())
 
-  profile Profile @relation(fields: [userId], references: [userId])
+  profile Profile @relation(fields: [userId], references: [userId], onDelete: Cascade)
 }
 
 /// Bookmarked verses — mirrors Supabase `bookmarked_verses`
@@ -96,7 +96,7 @@ model BookmarkedVerse {
   verseNumber Int
   createdAt   DateTime @default(now())
 
-  profile Profile @relation(fields: [userId], references: [userId])
+  profile Profile @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@unique([userId, surahId, verseNumber])
 }
@@ -108,7 +108,7 @@ model BookmarkedSurah {
   surahId   Int
   createdAt DateTime @default(now())
 
-  profile Profile @relation(fields: [userId], references: [userId])
+  profile Profile @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@unique([userId, surahId])
 }
@@ -121,5 +121,14 @@ model XpLog {
   source    String
   createdAt DateTime @default(now())
 
-  profile Profile @relation(fields: [userId], references: [userId])
+  profile Profile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+}
+
+/// Anonymous sessions — mirrors Supabase `anonymous_sessions` (server-only)
+model AnonymousSession {
+  id        String   @id @default(uuid())
+  sessionId String   @unique
+  data      String   @default("{}") // JSON stored as text in SQLite
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

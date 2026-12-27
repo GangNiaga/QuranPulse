@@ -11,10 +11,15 @@ console.log(`[OpenClaw Gateway v2] OpenClaw Gateway expected on port ${OPENCLAW_
 // ─── Helper: Validate origin for CORS ──────────────────────────────────────
 function isOriginAllowed(origin: string | undefined): boolean {
   if (!origin) return false;
-  // Allow localhost for development
-  if (origin === 'http://localhost:3000') return true;
-  // Allow sandbox preview origins
-  if (/\.space\.z\.ai$/.test(origin)) return true;
+  // Allow local dev servers (3000 & 3001)
+  if (
+    origin === 'http://localhost:3000' ||
+    origin === 'http://127.0.0.1:3000' ||
+    origin === 'http://localhost:3001' ||
+    origin === 'http://127.0.0.1:3001'
+  ) {
+    return true;
+  }
   return false;
 }
 
@@ -165,7 +170,7 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify(result.data));
     } else {
       const cli = runOpenClawCLI(['sessions', 'list']);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.writeHead(cli.success ? 200 : 503, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(cli.data));
     }
     return;
@@ -179,7 +184,7 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify(result.data));
     } else {
       const cli = runOpenClawCLI(['cron', 'list']);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.writeHead(cli.success ? 200 : 503, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(cli.data));
     }
     return;
@@ -193,7 +198,7 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify(result.data));
     } else {
       const cli = runOpenClawCLI(['skills', 'list']);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.writeHead(cli.success ? 200 : 503, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(cli.data));
     }
     return;
@@ -289,7 +294,7 @@ const server = http.createServer(async (req, res) => {
         if (target) cliArgs.push('--target', target);
         const cli = runOpenClawCLI(cliArgs, 30000);
 
-        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.writeHead(cli.success ? 200 : 503, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           ...cli.data,
           source: 'openclaw-cli',
@@ -322,21 +327,30 @@ const server = http.createServer(async (req, res) => {
           return;
         }
 
-        // Build cron expression from validated time
-        const timeParts = time.split(':');
-        const minute = timeParts[1];
-        const hour = timeParts[0];
+        // Validate numeric hour (00-23) and minute (00-59)
+        const [rawHour, rawMinute] = time.split(':');
+        const hourNum = Number(rawHour);
+        const minuteNum = Number(rawMinute);
+        if (!Number.isInteger(hourNum) || hourNum < 0 || hourNum > 23 || !Number.isInteger(minuteNum) || minuteNum < 0 || minuteNum > 59) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Invalid time range: hour must be 00-23 and minute must be 00-59' }));
+          return;
+        }
+
+        const hour = String(hourNum).padStart(2, '0');
+        const minute = String(minuteNum).padStart(2, '0');
         const cronExpr = `0 ${minute} ${hour} * * *`;
         const taskDesc = `Prayer reminder: ${prayerName} - It's time for ${prayerName} prayer!`;
 
         // Pass as array args — no shell interpolation
         const cli = runOpenClawCLI(['cron', 'add', '--schedule', cronExpr, '--task', taskDesc], 5000);
-        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.writeHead(cli.success ? 200 : 503, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({
           success: cli.success,
           scheduled: cli.success,
           prayer: prayerName,
-          time,
+          time: `${hour}:${minute}`,
+          channel: channel || undefined,
           ...cli.data,
         }));
       } catch (error: any) {

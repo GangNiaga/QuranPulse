@@ -1,26 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/quran/juz?number=1
-// Fetch juz data with all ayahs
 export async function GET(request: NextRequest) {
+  const rateLimitResponse = getRateLimitResponse(request, 60, 60000)
+  if (rateLimitResponse) return rateLimitResponse
+
   try {
     const { searchParams } = request.nextUrl
     const numberParam = searchParams.get('number')
 
     if (!numberParam) {
-      // If no number, return full juz list
       const juzList = await quranService.getJuzList()
-      return NextResponse.json({
-        success: true,
-        data: juzList,
-      })
+      return NextResponse.json(
+        {
+          success: true,
+          data: juzList,
+        },
+        { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } }
+      )
     }
 
     const juzNumber = parseInt(numberParam, 10)
-
     if (isNaN(juzNumber) || juzNumber < 1 || juzNumber > 30) {
       return NextResponse.json(
         { success: false, error: 'Juz number must be between 1 and 30' },
@@ -30,14 +34,25 @@ export async function GET(request: NextRequest) {
 
     const result = await quranService.getJuz(juzNumber)
 
-    return NextResponse.json({
-      success: true,
-      data: result,
-    })
+    return NextResponse.json(
+      {
+        success: !result.isFallback,
+        data: { surahs: result.surahs, ayahs: result.ayahs },
+        isFallback: result.isFallback,
+      },
+      {
+        status: result.isFallback ? 503 : 200,
+        headers: {
+          'Cache-Control': result.isFallback
+            ? 'no-store'
+            : 'public, s-maxage=3600, stale-while-revalidate=86400',
+        },
+      }
+    )
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to fetch juz'
     return NextResponse.json(
-      { success: false, error: message },
+      { success: false, error: message, isFallback: true },
       { status: 500 }
     )
   }

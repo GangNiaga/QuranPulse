@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/quran/tafsir?surah=1&ayah=1
-// Get tafsir for an ayah
 export async function GET(request: NextRequest) {
+  const rateLimitResponse = getRateLimitResponse(request, 40, 60000)
+  if (rateLimitResponse) return rateLimitResponse
+
   try {
     const { searchParams } = request.nextUrl
     const surahParam = searchParams.get('surah')
@@ -37,14 +40,27 @@ export async function GET(request: NextRequest) {
 
     const tafsir = await quranService.getTafsir(surah, ayah)
 
-    return NextResponse.json({
-      success: true,
-      data: tafsir,
-    })
+    return NextResponse.json(
+      {
+        success: !tafsir.isFallback,
+        data: tafsir,
+        language: tafsir.language,
+        source: tafsir.source,
+        isFallback: tafsir.isFallback,
+      },
+      {
+        status: tafsir.isFallback ? 503 : 200,
+        headers: {
+          'Cache-Control': tafsir.isFallback
+            ? 'no-store'
+            : 'public, s-maxage=3600, stale-while-revalidate=86400',
+        },
+      }
+    )
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to fetch tafsir'
     return NextResponse.json(
-      { success: false, error: message },
+      { success: false, error: message, isFallback: true },
       { status: 500 }
     )
   }

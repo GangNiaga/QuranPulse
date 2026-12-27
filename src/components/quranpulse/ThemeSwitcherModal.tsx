@@ -19,14 +19,24 @@ export interface ThemeOption {
 
 export const THEMES: ThemeOption[] = [
   {
+    id: 'oled',
+    name: 'Pure OLED Obsidian',
+    desc: 'Hitam pekat Calm OLED dengan aksen emas (#d4af37) — tema lalai 2027',
+    bgDeep: '#000000',
+    bgMedium: '#0a0a0a',
+    accent: '#d4af37',
+    gold: '#d4af37',
+    badge: 'Default'
+  },
+  {
     id: 'navy',
     name: 'Midnight Navy',
-    desc: 'Tema Cyber Ummah lalai berestetik gelap & mewah',
+    desc: 'Nuansa biru malam gelap yang tenang',
     bgDeep: '#0b0e1b',
     bgMedium: '#14192d',
     accent: '#3b82f6',
     gold: '#d4af37',
-    badge: '🌙 Default'
+    badge: 'Dark'
   },
   {
     id: 'raudhah',
@@ -36,17 +46,7 @@ export const THEMES: ThemeOption[] = [
     bgMedium: '#06382b',
     accent: '#059669',
     gold: '#fbbf24',
-    badge: '🌿 Sanctum'
-  },
-  {
-    id: 'oled',
-    name: 'Pure OLED Obsidian',
-    desc: 'Hitam pekat penjimatan bateri skrin OLED',
-    bgDeep: '#000000',
-    bgMedium: '#111111',
-    accent: '#10b981',
-    gold: '#f59e0b',
-    badge: '🖤 OLED Black'
+    badge: 'Sanctum'
   },
   {
     id: 'parchment',
@@ -56,17 +56,17 @@ export const THEMES: ThemeOption[] = [
     bgMedium: '#f3ece0',
     accent: '#b45309',
     gold: '#92400e',
-    badge: '📜 Light Mode'
+    badge: 'Light'
   },
   {
     id: 'sapphire',
     name: 'Royal Sapphire',
-    desc: 'Warna biru nilam moden berestetik futuristik',
+    desc: 'Warna biru nilam moden berestetik kontemporari',
     bgDeep: '#081229',
     bgMedium: '#0f1c3f',
     accent: '#6366f1',
     gold: '#fbbf24',
-    badge: '🌌 Tech Vibe'
+    badge: 'Night'
   }
 ]
 
@@ -85,15 +85,15 @@ interface ThemeSwitcherModalProps {
 }
 
 export function ThemeSwitcherModal({ isOpen, onClose }: ThemeSwitcherModalProps) {
-  const [currentTheme, setCurrentTheme] = useState<AppThemeId>('navy')
+  const [currentTheme, setCurrentTheme] = useState<AppThemeId>(() => {
+    if (typeof window === 'undefined') return 'oled'
+    const saved = localStorage.getItem('quranpulse_theme') as AppThemeId | null
+    return saved && THEMES.some(t => t.id === saved) ? saved : 'oled'
+  })
 
   useEffect(() => {
-    const saved = localStorage.getItem('quranpulse_theme') as AppThemeId
-    if (saved && THEMES.some(t => t.id === saved)) {
-      setCurrentTheme(saved)
-      applyTheme(saved)
-    }
-  }, [])
+    applyTheme(currentTheme)
+  }, [currentTheme])
 
   const handleSelectTheme = (id: AppThemeId) => {
     setCurrentTheme(id)

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { IbadahHeader } from './ibadah/IbadahHeader'
 import { PrayerTimesView } from './ibadah/PrayerTimesView'
@@ -9,10 +9,35 @@ import { TasbihView } from './ibadah/TasbihView'
 import { KalendarView } from './ibadah/KalendarView'
 import { HadithView } from './ibadah/HadithView'
 import { TrackerView } from './ibadah/TrackerView'
-import type { IbadahView } from './ibadah/types'
+import { KhutbahView } from './ibadah/KhutbahView'
+import { WakafView } from './ibadah/WakafView'
+import type { IbadahView as IbadahViewType } from './ibadah/types'
+
+const VALID_VIEWS: ReadonlySet<string> = new Set<IbadahViewType>([
+  'prayer',
+  'qibla',
+  'tracker',
+  'tasbih',
+  'kalendar',
+  'hadith',
+  'khutbah',
+  'wakaf',
+])
 
 export function IbadahTab() {
-  const [activeView, setActiveView] = useState<IbadahView>('prayer')
+  const [activeView, setActiveView] = useState<IbadahViewType>('prayer')
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const viewParam = params.get('view')
+    if (viewParam && VALID_VIEWS.has(viewParam)) {
+      const t = setTimeout(() => {
+        setActiveView(viewParam as IbadahViewType)
+      }, 0)
+      return () => clearTimeout(t)
+    }
+  }, [])
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -26,23 +51,8 @@ export function IbadahTab() {
         {activeView === 'kalendar' && <KalendarView key="kalendar" />}
         {activeView === 'hadith' && <HadithView key="hadith" />}
         {activeView === 'khutbah' && <KhutbahView key="khutbah" />}
+        {activeView === 'wakaf' && <WakafView key="wakaf" />}
       </AnimatePresence>
-    </div>
-  )
-}
-
-// KhutbahView placeholder — simple inline since it's small
-function KhutbahView() {
-  return (
-    <div className="qp-scroll flex-1 overflow-y-auto px-4 pb-6">
-      <div className="text-center py-12">
-        <p className="text-sm" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
-          Khutbah Jumaat &amp; Hikmah akan datang tidak lama lagi
-        </p>
-        <p className="text-xs mt-2" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>
-          Sumber: JAKIM Malaysia
-        </p>
-      </div>
     </div>
   )
 }

@@ -18,7 +18,7 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="qp-shell qp-geometric-bg" style={{ background: '#1a1a4a', minHeight: '100dvh' }}>
+    <div className="qp-shell qp-geometric-bg" style={{ background: 'var(--qp-bg-deep, #000000)', minHeight: '100dvh' }}>
       <SplashScreen isVisible={showSplash} />
       {appReady && <AppShell />}
     </div>

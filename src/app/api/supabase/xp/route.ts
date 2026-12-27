@@ -16,44 +16,67 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { amount, source } = body
 
-    // Validate amount is a positive number between 1-100
-    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 1 || amount > 100) {
-      return NextResponse.json({ error: 'amount must be a positive number between 1 and 100' }, { status: 400 })
+    if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 1 || amount > 100) {
+      return NextResponse.json(
+        { error: 'amount must be an integer between 1 and 100' },
+        { status: 400 }
+      )
     }
 
-    // Validate source is a non-empty string max 100 chars
     if (typeof source !== 'string' || source.trim().length === 0 || source.length > 100) {
-      return NextResponse.json({ error: 'source must be a non-empty string (max 100 characters)' }, { status: 400 })
+      return NextResponse.json(
+        { error: 'source must be a non-empty string (max 100 characters)' },
+        { status: 400 }
+      )
     }
 
-    // Get current profile
-    const { data: profile } = await supabase
+    const { data: profile, error: fetchError } = await supabase
       .from('profiles')
       .select('xp, level')
       .eq('user_id', user.id)
       .single()
 
-    const currentXp = profile?.xp || 0
-    const currentLevel = profile?.level || 1
+    if (fetchError || !profile) {
+      return NextResponse.json({ error: fetchError?.message || 'Profile not found' }, { status: 404 })
+    }
+
+    const currentXp = profile.xp || 0
+    const currentLevel = profile.level || 1
     const newXp = currentXp + amount
     const newLevel = Math.floor(newXp / 500) + 1
 
-    // Update profile
+    // Optimistic concurrency guard: only update if xp matches the value just read
     const { data, error } = await supabase
       .from('profiles')
       .update({ xp: newXp, level: newLevel })
       .eq('user_id', user.id)
+      .eq('xp', currentXp)
       .select()
-      .single()
+      .maybeSingle()
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
+    if (!data) {
+      return NextResponse.json({ error: 'Concurrent XP update conflict — please retry' }, { status: 409 })
+    }
 
-    // Log XP
-    await supabase
+    const { error: logError } = await supabase
       .from('xp_log')
-      .insert({ user_id: user.id, amount, source })
+      .insert({ user_id: user.id, amount, source: source.trim() })
+
+    if (logError) {
+      return NextResponse.json(
+        {
+          profile: data,
+          xpAdded: amount,
+          newLevel,
+          leveledUp: newLevel > currentLevel,
+          logWarning: logError.message,
+        },
+        { status: 200 }
+      )
+    }
 
     return NextResponse.json({
       profile: data,

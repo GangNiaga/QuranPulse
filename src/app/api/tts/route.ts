@@ -1,14 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getRateLimitResponse } from '@/lib/api-auth'
+import { logger } from '@/lib/logger'
+
+export const maxDuration = 30
 
 export async function POST(req: NextRequest) {
-  try {
-    const { text, voice, speed } = await req.json()
+  const rateLimitResponse = getRateLimitResponse(req, 20, 60000)
+  if (rateLimitResponse) return rateLimitResponse
 
-    if (!text || typeof text !== 'string') {
-      return NextResponse.json(
-        { error: 'Teks diperlukan' },
-        { status: 400 }
-      )
+  try {
+    let body: unknown
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    }
+
+    const { text, voice, speed } = body as {
+      text?: unknown
+      voice?: unknown
+      speed?: unknown
+    }
+
+    if (!text || typeof text !== 'string' || text.trim().length === 0) {
+      return NextResponse.json({ error: 'Teks diperlukan' }, { status: 400 })
     }
 
     if (text.length > 1024) {
@@ -18,36 +36,74 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Clamp speed to valid range [0.5, 2.0]
-    const clampedSpeed = Math.min(2.0, Math.max(0.5, speed || 1.0))
+    const apiKey = process.env.TTS_API_KEY || process.env.OPENAI_API_KEY
+    if (!apiKey) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'TTS belum dikonfigurasi (TTS_API_KEY atau OPENAI_API_KEY tiada).',
+        },
+        { status: 503 }
+      )
+    }
 
-    const ZAI = (await import('z-ai-web-dev-sdk')).default
-    const zai = await ZAI.create()
+    const baseUrl = (process.env.TTS_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '')
+    const model = process.env.TTS_MODEL || 'tts-1'
+    const selectedVoice =
+      typeof voice === 'string' && voice.trim().length > 0 && voice.length <= 40
+        ? voice.trim()
+        : process.env.TTS_VOICE || 'alloy'
+    const numericSpeed = typeof speed === 'number' && Number.isFinite(speed) ? speed : 1.0
+    const clampedSpeed = Math.min(2.0, Math.max(0.5, numericSpeed))
 
-    const response = await zai.audio.tts.create({
-      input: text.trim(),
-      voice: voice || 'tongtong',
-      speed: clampedSpeed,
-      response_format: 'wav',
-      stream: false,
-    })
+    let upstream: Response
+    try {
+      upstream = await fetch(`${baseUrl}/audio/speech`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          input: text.trim(),
+          voice: selectedVoice,
+          speed: clampedSpeed,
+          response_format: 'mp3',
+        }),
+        signal: AbortSignal.timeout(25000),
+      })
+    } catch (err) {
+      logger.error('TTS upstream network error:', err instanceof Error ? err.message : String(err))
+      return NextResponse.json(
+        { success: false, error: 'Gagal menghubungi pelayan TTS.' },
+        { status: 502 }
+      )
+    }
 
-    // Get array buffer from Response object
-    const arrayBuffer = await response.arrayBuffer()
+    if (!upstream.ok) {
+      return NextResponse.json(
+        { success: false, error: `TTS upstream gagal: HTTP ${upstream.status}` },
+        { status: 502 }
+      )
+    }
+
+    const arrayBuffer = await upstream.arrayBuffer()
     const buffer = Buffer.from(new Uint8Array(arrayBuffer))
+    const contentType = upstream.headers.get('content-type') || 'audio/mpeg'
 
     return new NextResponse(buffer, {
       status: 200,
       headers: {
-        'Content-Type': 'audio/wav',
+        'Content-Type': contentType,
         'Content-Length': buffer.length.toString(),
         'Cache-Control': 'no-cache',
       },
     })
   } catch (error) {
-    console.error('TTS API Error:', error)
+    logger.error('TTS API Error:', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Gagal menjana audio' },
+      { success: false, error: 'Gagal menjana audio' },
       { status: 500 }
     )
   }

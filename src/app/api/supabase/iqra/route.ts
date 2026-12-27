@@ -44,18 +44,24 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { book_number, page_number, completed } = body
 
-    if (!book_number || !page_number) {
-      return NextResponse.json({ error: 'book_number, page_number are required' }, { status: 400 })
+    if (!Number.isInteger(book_number) || book_number < 1 || book_number > 6) {
+      return NextResponse.json({ error: 'book_number must be an integer between 1 and 6' }, { status: 400 })
+    }
+    if (!Number.isInteger(page_number) || page_number < 1 || page_number > 50) {
+      return NextResponse.json({ error: 'page_number must be an integer between 1 and 50' }, { status: 400 })
     }
 
     const { data, error } = await supabase
       .from('iqra_progress')
-      .upsert({
-        user_id: user.id,
-        book_number,
-        page_number,
-        completed: completed || false,
-      }, { onConflict: 'user_id,book_number,page_number' })
+      .upsert(
+        {
+          user_id: user.id,
+          book_number,
+          page_number,
+          completed: completed === true,
+        },
+        { onConflict: 'user_id,book_number,page_number' }
+      )
       .select()
       .single()
 

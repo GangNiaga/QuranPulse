@@ -18,6 +18,13 @@ import { IqraQalqalahPractice } from '../IqraQalqalahPractice'
 import { IqraSpeedReading } from '../IqraSpeedReading'
 import { IqraIkhfaIqlabPractice } from '../IqraIkhfaIqlabPractice'
 import { IqraLamJalalahPractice } from '../IqraLamJalalahPractice'
+import {
+  getSupportedAudioMimeType,
+  createSafeAudioBlob,
+  isMediaRecorderSupported,
+} from '@/lib/media-recorder-utils'
+
+const MAX_AUDIO_BYTES = 3.5 * 1024 * 1024
 
 interface IqraLatihanViewProps {
   iqraBook: number
@@ -80,18 +87,6 @@ function SebutView({
 
   const currentItem = practiceItems[asrCurrentIdx % practiceItems.length]
 
-  const blobToBase64 = useCallback((blob: Blob): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        const base64 = (reader.result as string).split(',')[1]
-        resolve(base64)
-      }
-      reader.onerror = reject
-      reader.readAsDataURL(blob)
-    })
-  }, [])
-
   const comparePronunciation = useCallback((expected: string, got: string) => {
     const normalize = (s: string) =>
       s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
@@ -138,15 +133,19 @@ function SebutView({
     setAsrScore(null)
     asrChunksRef.current = []
 
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || !isMediaRecorderSupported()) {
+      setAsrError('Pelayar ini tidak menyokong rakaman mikrofon (MediaRecorder).')
+      return
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       setAsrMicPermission('granted')
 
-      const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-          ? 'audio/webm;codecs=opus'
-          : 'audio/webm',
-      })
+      const selectedMime = getSupportedAudioMimeType()
+      const mediaRecorder = selectedMime
+        ? new MediaRecorder(stream, { mimeType: selectedMime })
+        : new MediaRecorder(stream)
 
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) {
@@ -157,16 +156,27 @@ function SebutView({
       mediaRecorder.onstop = async () => {
         stream.getTracks().forEach(t => t.stop())
 
-        const blob = new Blob(asrChunksRef.current, { type: 'audio/webm' })
+        const { blob, extension } = createSafeAudioBlob(
+          asrChunksRef.current,
+          mediaRecorder.mimeType || selectedMime
+        )
         setAsrRecording(false)
+        if (blob.size === 0) {
+          setAsrError('Tiada audio dirakam. Sila cuba lagi.')
+          return
+        }
+        if (blob.size > MAX_AUDIO_BYTES) {
+          setAsrError('Saiz rakaman melebihi had 3.5 MB. Sila rakam semula dengan lebih ringkas.')
+          return
+        }
         setAsrProcessing(true)
 
         try {
-          const base64 = await blobToBase64(blob)
+          const formData = new FormData()
+          formData.append('file', blob, `rec.${extension}`)
           const res = await fetch('/api/asr', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ audioBase64: base64 }),
+            body: formData,
           })
 
           const data = await res.json()
@@ -209,7 +219,7 @@ function SebutView({
         setAsrError('Tidak dapat mengakses mikrofon. Sila pastikan peranti anda menyokong rakaman audio.')
       }
     }
-  }, [currentItem, blobToBase64, comparePronunciation, addXp])
+  }, [currentItem, comparePronunciation, addXp])
 
   const stopRecording = useCallback(() => {
     if (asrMediaRecorderRef.current && asrMediaRecorderRef.current.state === 'recording') {
@@ -580,8 +590,16 @@ export function IqraLatihanView({
     setMatchScore(0)
   }, [])
 
-  useEffect(() => { if (practiceMode === 'quiz' && !quizQuestion) generateQuiz() }, [practiceMode, quizQuestion, generateQuiz])
-  useEffect(() => { if (practiceMode === 'matching' && matchingPairs.length === 0) initMatching() }, [practiceMode, matchingPairs.length, initMatching])
+  useEffect(() => {
+    if (practiceMode === 'quiz' && !quizQuestion) {
+      const t = setTimeout(generateQuiz, 0)
+      return () => clearTimeout(t)
+    }
+    if (practiceMode === 'matching' && matchingPairs.length === 0) {
+      const t = setTimeout(initMatching, 0)
+      return () => clearTimeout(t)
+    }
+  }, [practiceMode, quizQuestion, matchingPairs.length, generateQuiz, initMatching])
 
   return (
     <div>

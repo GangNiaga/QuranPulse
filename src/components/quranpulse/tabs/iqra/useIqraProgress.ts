@@ -1,11 +1,10 @@
 'use client'
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import {
   type LetterFilter,
   type BadgeCtx,
   IQRA_BOOKS,
   BADGES,
-  LEARNING_PATH,
   DAILY_CHALLENGES,
   ENHANCED_LETTERS,
   HAFAZAN_SURAHS,
@@ -26,7 +25,6 @@ export function useIqraProgress({ iqraBook, iqraPage, streak, xp, addXp }: UseIq
   const [tajwidMastered, setTajwidMastered] = useState<Set<string>>(new Set())
   const [letterFilter, setLetterFilter] = useState<LetterFilter>('all')
   const [learningMode, setLearningMode] = useState<'kids' | 'adult'>('kids')
-  const [earnedBadges, setEarnedBadges] = useState<string[]>([])
   const [challengeXp, setChallengeXp] = useState(0)
   const [writingLetter, setWritingLetter] = useState(0)
   const [writingFeedback, setWritingFeedback] = useState<string | null>(null)
@@ -55,31 +53,28 @@ export function useIqraProgress({ iqraBook, iqraPage, streak, xp, addXp }: UseIq
   const hafazanVersesDone = Object.values(hafazanProgress).reduce((s, v) => s + v, 0)
 
   // Badge computation
-  const completedLettersCount = [...completedPages].filter(p => p.startsWith('1-')).length >= 5 ? 29 : [...completedPages].filter(p => p.startsWith('1-')).length * 6
+  const book1Done = [...completedPages].filter(p => p.startsWith('1-')).length
+  const completedLettersCount = book1Done >= 5 ? 29 : book1Done * 6
   const booksCompletedCount = IQRA_BOOKS.filter(b => bookProgress(b.id) === 100).length
   const surahsHafazCount = Object.entries(hafazanProgress).filter(([id, v]) => {
     const surah = HAFAZAN_SURAHS.find(s => s.id === Number(id))
     return surah && v >= surah.verses
   }).length
 
-  const badgeCtx: BadgeCtx = {
+  const harakaatMastered = bookProgress(2) >= 50 ? 3 : bookProgress(2) >= 20 ? 1 : 0
+  const badgeCtx: BadgeCtx = useMemo(() => ({
     completedLetters: Math.min(29, completedLettersCount),
-    harakaatMastered: bookProgress(2) >= 50 ? 3 : bookProgress(2) >= 20 ? 1 : 0,
+    harakaatMastered,
     tajwidRules: tajwidMastered.size,
     surahsHafaz: surahsHafazCount,
     booksCompleted: booksCompletedCount,
     streak,
-  }
+  }), [completedLettersCount, harakaatMastered, tajwidMastered.size, surahsHafazCount, booksCompletedCount, streak])
 
-  useEffect(() => {
-    const earned = BADGES.filter(b => b.condition(badgeCtx)).map(b => b.id)
-    setEarnedBadges(prev => {
-      const newBadges = earned.filter(b => !prev.includes(b))
-      if (newBadges.length > 0) newBadges.forEach(() => addXp(50))
-      return earned
-    })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [badgeCtx.completedLetters, badgeCtx.harakaatMastered, badgeCtx.tajwidRules, badgeCtx.surahsHafaz, badgeCtx.booksCompleted, badgeCtx.streak])
+  const earnedBadges = useMemo(
+    () => BADGES.filter(b => b.condition(badgeCtx)).map(b => b.id),
+    [badgeCtx]
+  )
 
   // Learning path progress
   const pathProgress = [
@@ -90,8 +85,11 @@ export function useIqraProgress({ iqraBook, iqraPage, streak, xp, addXp }: UseIq
     Math.round(((bookProgress(4) + bookProgress(5) + bookProgress(6)) / 3)),
   ]
 
-  // Daily challenge
-  const dailySeed = Math.floor(Date.now() / 86400000)
+  // Daily challenge (deterministic per calendar day without calling Date.now() directly during render)
+  const dailySeed = useMemo(() => {
+    const d = new Date()
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()
+  }, [])
   const dailyChallengeIdx = dailySeed % DAILY_CHALLENGES.length
   const dailyChallenge = DAILY_CHALLENGES[dailyChallengeIdx]
   const dailyItem = dailyChallenge.items[dailySeed % dailyChallenge.items.length]
@@ -100,12 +98,8 @@ export function useIqraProgress({ iqraBook, iqraPage, streak, xp, addXp }: UseIq
   const overallMastery = Math.round((overallProgress + (tajwidMastered.size / totalTajwidRules) * 100 + (hafazanVersesDone / totalHafazanVerses) * 100) / 3)
   const jakimLevel: { level: string; color: string } = overallMastery >= 75 ? { level: 'Lanjutan (Advanced)', color: '#d4af37' } : overallMastery >= 40 ? { level: 'Pertengahan (Intermediate)', color: '#4a4aa6' } : { level: 'Pemula (Beginner)', color: '#6a6ab6' }
 
-  // Weekly activity (simulated from XP)
-  const weeklyActivity = Array.from({ length: 7 }, (_, i) => {
-    const dayOffset = (6 - i)
-    const base = dayOffset === 0 ? xp % 50 : ((xp + dayOffset * 7) % 40) + 10
-    return Math.min(100, base)
-  })
+  // Weekly activity placeholder free of simulated XP inflation
+  const weeklyActivity = Array.from({ length: 7 }, (_, i) => (i === 6 ? Math.min(100, xp) : 0))
   const dayNames = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab']
 
   // Strongest/weakest areas

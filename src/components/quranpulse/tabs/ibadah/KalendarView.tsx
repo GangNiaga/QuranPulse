@@ -16,8 +16,8 @@ export function KalendarView() {
   useEffect(() => {
     const today = new Date()
     const hDate = jakimService.gregorianToHijri(today)
-    setHijriDate(hDate)
-    setSelectedMonth(hDate.month - 1)
+    const t = setTimeout(() => { setHijriDate(hDate); setSelectedMonth(hDate.month - 1) }, 0)
+    return () => clearTimeout(t)
   }, [])
 
   useEffect(() => {

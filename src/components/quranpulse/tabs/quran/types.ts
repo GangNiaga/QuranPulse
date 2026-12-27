@@ -1,9 +1,10 @@
 import type { HafazanLevel } from '@/stores/quranpulse-store'
 import { SURAH_LIST } from '@/lib/quran-data'
+import type { RecitationWordComparison } from './recitation-utils'
 
 // ─── Types ────────────────────────────────────────────────────
 export type ReadingMode = 'surah' | 'mushaf' | 'juz' | 'bookmarks' | 'hafazan' | 'recite'
-export type Reciter = 'ar.alafasy' | 'ar.abdurrahmaansudais' | 'ar.saaborimuneer' | 'ar.hudhaify'
+export type Reciter = 'ar.alafasy' | 'ar.abdurrahmaansudais' | 'ar.husary' | 'ar.hudhaify'
 export type RepeatMode = 'none' | 'single' | 'surah' | 'continuous' | 'ab-repeat'
 export type FilterType = 'all' | 'meccan' | 'medinan'
 export type HafazanPhase = 'select' | 'reveal' | 'practice' | 'complete'
@@ -32,6 +33,7 @@ export interface WordAnalysis {
   translation: string
   root?: string
   grammar?: string
+  hasLexiconData: boolean
 }
 
 export interface ReciteResult {
@@ -39,14 +41,29 @@ export interface ReciteResult {
   expectedWords: string[]
   transcribedWords: string[]
   matchedWords: boolean[]
+  wordStatuses?: RecitationWordComparison[]
+  correctCount?: number
+  partialCount?: number
+  wrongCount?: number
+  skippedCount?: number
   xpEarned: number
+}
+
+export interface TafsirResponse {
+  surah: number
+  ayah: number
+  textMs?: string | null
+  textAr?: string | null
+  language?: string
+  source?: string
+  isFallback?: boolean
 }
 
 // ─── Constants ────────────────────────────────────────────────
 export const RECITERS: { id: Reciter; name: string; nameMs: string }[] = [
   { id: 'ar.alafasy', name: 'Mishary Alafasy', nameMs: 'Mishary' },
   { id: 'ar.abdurrahmaansudais', name: 'Abdurrahman Sudais', nameMs: 'Sudais' },
-  { id: 'ar.saaborimuneer', name: 'Saabor Imuneer', nameMs: 'Saabor' },
+  { id: 'ar.husary', name: 'Mahmoud Khalil Al-Husary', nameMs: 'Al-Husary' },
   { id: 'ar.hudhaify', name: 'Ali Hudhaify', nameMs: 'Hudhaify' },
 ]
 
@@ -68,12 +85,12 @@ export const SAJDA_AYAHS: Record<number, { ayahs: number[]; types: Record<number
 }
 
 export const TAJWID_COLORS: Record<string, string> = {
-  idgham: '#4a9eff',
-  ikhfa: '#4aff7a',
-  iqlab: '#ff9a4a',
-  izhar: '#ff4a4a',
-  qalqalah: '#b44aff',
-  mad: '#ffe04a',
+  ghunnah: '#f472b6',
+  idgham: '#60a5fa',
+  ikhfa: '#4ade80',
+  iqlab: '#fb923c',
+  qalqalah: '#c084fc',
+  mad: '#facc15',
 }
 
 export const HAFAZAN_LEVEL_COLORS: Record<HafazanLevel, string> = {
@@ -110,11 +127,31 @@ export const FONT_SIZE_MAP: Record<ArabicFontSize, string> = {
   xlarge: 'text-4xl',
 }
 
-// ─── Helper ──────────────────────────────────────────────────
+// ─── Helpers ─────────────────────────────────────────────────
 export function getAbsoluteAyahNumber(surahId: number, ayahInSurah: number): number {
   let total = 0
   for (let i = 0; i < surahId - 1 && i < SURAH_LIST.length; i++) {
     total += SURAH_LIST[i].versesCount
   }
   return total + ayahInSurah
+}
+
+export function getSurahFromAbsoluteAyah(absoluteNumber: number): { surahId: number; verseNumber: number } {
+  let remaining = absoluteNumber
+  for (const s of SURAH_LIST) {
+    if (remaining <= s.versesCount) {
+      return { surahId: s.id, verseNumber: remaining }
+    }
+    remaining -= s.versesCount
+  }
+  return { surahId: 1, verseNumber: 1 }
+}
+
+export function toArabicIndicDigits(num: number): string {
+  const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩']
+  return String(num).replace(/\d/g, d => digits[parseInt(d, 10)] ?? d)
+}
+
+export function containsArabic(text: string): boolean {
+  return /[\u0600-\u06FF]/.test(text)
 }

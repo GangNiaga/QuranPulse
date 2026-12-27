@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS xp_log (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- ─── Anonymous User Sessions (for non-authenticated users) ─
+-- ─── Anonymous User Sessions (server/service-role only) ───
 CREATE TABLE IF NOT EXISTS anonymous_sessions (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   session_id TEXT NOT NULL UNIQUE,
@@ -155,10 +155,15 @@ CREATE POLICY "Users can delete own chats" ON chat_messages FOR DELETE USING (au
 CREATE POLICY "Users can view own xp" ON xp_log FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "Users can insert own xp" ON xp_log FOR INSERT WITH CHECK (auth.uid() = user_id);
 
--- Anonymous Sessions: accessible by session_id
-CREATE POLICY "Anonymous sessions accessible by session_id" ON anonymous_sessions FOR SELECT USING (true);
-CREATE POLICY "Anonymous sessions insertable" ON anonymous_sessions FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anonymous sessions updatable" ON anonymous_sessions FOR UPDATE USING (true);
+-- Anonymous Sessions: deny direct client/anon cross-row access.
+-- Access must go through a verified server route matching a signed session header/token or service role.
+DROP POLICY IF EXISTS "Anonymous sessions accessible by session_id" ON anonymous_sessions;
+DROP POLICY IF EXISTS "Anonymous sessions insertable" ON anonymous_sessions;
+DROP POLICY IF EXISTS "Anonymous sessions updatable" ON anonymous_sessions;
+
+CREATE POLICY "Deny direct anonymous session reads" ON anonymous_sessions FOR SELECT USING (false);
+CREATE POLICY "Deny direct anonymous session inserts" ON anonymous_sessions FOR INSERT WITH CHECK (false);
+CREATE POLICY "Deny direct anonymous session updates" ON anonymous_sessions FOR UPDATE USING (false);
 
 -- ============================================
 -- Functions & Triggers

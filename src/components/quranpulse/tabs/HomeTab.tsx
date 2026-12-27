@@ -1,14 +1,42 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { BookOpen, Bot, GraduationCap, CircleDot, Compass, Clock, Share2, Bookmark, ChevronRight, Flame, Star, Volume2, Headphones, Brain, Zap, Target, Shield, ExternalLink, Award, Calendar, Sparkles } from 'lucide-react'
+import {
+  BookOpen, Bot, GraduationCap, CircleDot, Compass, Clock,
+  Share2, Bookmark, ChevronRight, Flame, Star, Volume2,
+  Pause, Brain, Zap, Target, Shield, ExternalLink, Award,
+  Calendar, Sparkles, Check, AlertTriangle, HeartHandshake,
+} from 'lucide-react'
 import { useQuranPulseStore, type ActiveTab } from '@/stores/quranpulse-store'
-import { getDailyVerse, getIslamicGreeting, getDailyHikmah, PRAYER_TIMES_KL, getCurrentPrayerIndex, getSurahName, SURAH_LIST, type DailyVerse } from '@/lib/quran-data'
+import {
+  getDailyVerse, getIslamicGreeting, getDailyHikmah,
+  PRAYER_TIMES_KL, SURAH_LIST,
+} from '@/lib/quran-data'
 import type { PrayerTimes } from '@/lib/jakim-service'
 import { jakimService } from '@/lib/jakim-service'
+import { toast } from '@/hooks/use-toast'
 
-// ─── Hadith of the Day for HomeTab ─────────────────────────
+const emptySubscribe = () => () => {}
+function useIsClient(): boolean {
+  return useSyncExternalStore(emptySubscribe, () => true, () => false)
+}
+
+function getAbsoluteAyahNumber(surahId: number, verseNumber: number): number {
+  let total = 0
+  for (let i = 0; i < surahId - 1 && i < SURAH_LIST.length; i++) {
+    total += SURAH_LIST[i].versesCount
+  }
+  return total + verseNumber
+}
+
+function formatDateKey(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
 const HOME_HADITHS = [
   { text: 'Sesungguhnya amalan itu bergantung kepada niatnya.', source: 'Riwayat Bukhari & Muslim' },
   { text: 'Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lain.', source: 'Riwayat Ahmad' },
@@ -27,31 +55,28 @@ const HOME_HADITHS = [
   { text: 'Perbanyakkan mengingati penghancur kelezatan iaitu kematian.', source: 'Riwayat An-Nasai' },
 ]
 
-// ─── Daily Challenges ──────────────────────────────────────
 const DAILY_CHALLENGES = [
-  { title: 'Baca 10 ayat Al-Quran', icon: '📖', xp: 30, type: 'quran' as const },
-  { title: 'Sebarkan salam kepada 5 orang', icon: '🤝', xp: 20, type: 'social' as const },
-  { title: 'Solat Dhuha 2 rakaat', icon: '🌅', xp: 25, type: 'prayer' as const },
-  { title: 'Bertasbih 33 kali selepas solat', icon: '📿', xp: 15, type: 'dhikr' as const },
-  { title: 'Baca Surah Al-Kahf', icon: '📗', xp: 50, type: 'quran' as const },
-  { title: 'Bersedekah hari ini', icon: '💝', xp: 35, type: 'charity' as const },
-  { title: 'Hafaz satu ayat baru', icon: '🧠', xp: 40, type: 'hafazan' as const },
-  { title: 'Solat tahajjud 2 rakaat', icon: '🌙', xp: 45, type: 'prayer' as const },
-  { title: 'Baca Asmaul Husna', icon: '✨', xp: 20, type: 'dhikr' as const },
-  { title: 'Bantu seseorang hari ini', icon: '🤲', xp: 30, type: 'charity' as const },
+  { id: 'ch-quran-10', title: 'Baca 10 ayat Al-Quran', xp: 30 },
+  { id: 'ch-salam-5', title: 'Sebarkan salam kepada 5 orang', xp: 20 },
+  { id: 'ch-dhuha-2', title: 'Solat Dhuha 2 rakaat', xp: 25 },
+  { id: 'ch-tasbih-33', title: 'Bertasbih 33 kali selepas solat', xp: 15 },
+  { id: 'ch-kahf', title: 'Baca Surah Al-Kahf', xp: 50 },
+  { id: 'ch-sedekah', title: 'Bersedekah hari ini', xp: 35 },
+  { id: 'ch-hafaz-1', title: 'Hafaz satu ayat baru', xp: 40 },
+  { id: 'ch-tahajjud', title: 'Solat tahajjud 2 rakaat', xp: 45 },
+  { id: 'ch-asma', title: 'Baca Asmaul Husna', xp: 20 },
+  { id: 'ch-bantu', title: 'Bantu seseorang hari ini', xp: 30 },
 ]
 
-// ─── Monthly Islamic Milestones ─────────────────────────────
 const ISLAMIC_MILESTONES = [
-  { id: 'solat-30', label: 'Solat 30 hari berturut', icon: '🕌', xp: 200 },
-  { id: 'quran-juz', label: 'Selesaikan 1 Juz', icon: '📖', xp: 150 },
-  { id: 'tasbih-1k', label: 'Tasbih 1,000 kali', icon: '📿', xp: 100 },
-  { id: 'hafaz-surah', label: 'Hafaz surah baru', icon: '🧠', xp: 250 },
-  { id: 'iqra-6', label: 'Selesaikan Iqra 6', icon: '🎓', xp: 500 },
-  { id: 'dua-morning', label: 'Azkar Pagi 7 hari', icon: '🌅', xp: 75 },
+  { id: 'solat-30', label: 'Solat 30 hari', xp: 200 },
+  { id: 'quran-juz', label: '1 Juz selesai', xp: 150 },
+  { id: 'tasbih-1k', label: 'Tasbih 1,000x', xp: 100 },
+  { id: 'hafaz-surah', label: 'Hafaz 1 surah', xp: 250 },
+  { id: 'iqra-6', label: 'Iqra 6 selesai', xp: 500 },
+  { id: 'dua-morning', label: 'Azkar 7 hari', xp: 75 },
 ]
 
-// ─── Animated Number Component ─────────────────────────────
 function AnimatedNumber({ value, className }: { value: number; className?: string }) {
   const [displayValue, setDisplayValue] = useState(value)
   const prevValue = useRef(value)
@@ -60,44 +85,36 @@ function AnimatedNumber({ value, className }: { value: number; className?: strin
     if (prevValue.current === value) return
     const start = prevValue.current
     const end = value
-    const duration = 500
+    const duration = 450
     const startTime = Date.now()
+    let rafId = 0
 
     const animate = () => {
       const elapsed = Date.now() - startTime
       const progress = Math.min(elapsed / duration, 1)
-      // Ease out cubic
       const eased = 1 - Math.pow(1 - progress, 3)
-      const current = Math.round(start + (end - start) * eased)
-      setDisplayValue(current)
+      setDisplayValue(Math.round(start + (end - start) * eased))
       if (progress < 1) {
-        requestAnimationFrame(animate)
+        rafId = requestAnimationFrame(animate)
       } else {
         prevValue.current = value
       }
     }
-    requestAnimationFrame(animate)
+    rafId = requestAnimationFrame(animate)
+    return () => cancelAnimationFrame(rafId)
   }, [value])
 
   return <span className={className}>{displayValue.toLocaleString()}</span>
 }
 
-// ─── Circular Progress Ring ────────────────────────────────
 function CircularProgressRing({ progress, size, strokeWidth, color }: { progress: number; size: number; strokeWidth: number; color: string }) {
   const radius = (size - strokeWidth) / 2
   const circumference = radius * 2 * Math.PI
-  const offset = circumference - (progress / 100) * circumference
+  const offset = circumference - (Math.max(0, Math.min(100, progress)) / 100) * circumference
 
   return (
-    <svg width={size} height={size} className="transform -rotate-90">
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        stroke="rgba(74,74,166,0.1)"
-        strokeWidth={strokeWidth}
-        fill="none"
-      />
+    <svg width={size} height={size} className="-rotate-90 transform">
+      <circle cx={size / 2} cy={size / 2} r={radius} stroke="rgba(255,255,255,0.08)" strokeWidth={strokeWidth} fill="none" />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -108,102 +125,133 @@ function CircularProgressRing({ progress, size, strokeWidth, color }: { progress
         strokeLinecap="round"
         strokeDasharray={circumference}
         strokeDashoffset={offset}
-        style={{ transition: 'stroke-dashoffset 1s ease-out' }}
+        style={{ transition: 'stroke-dashoffset 0.8s ease-out' }}
       />
     </svg>
   )
 }
 
-// ─── Shimmer Loading Component ──────────────────────────────
 function ShimmerBlock({ className }: { className?: string }) {
-  return (
-    <div
-      className={`relative overflow-hidden ${className || ''}`}
-      style={{ background: 'rgba(74,74,166,0.08)' }}
-    >
-      <div
-        className="absolute inset-0"
-        style={{
-          background: 'linear-gradient(90deg, transparent, rgba(74,74,166,0.06), transparent)',
-          animation: 'shimmer 1.5s infinite',
-        }}
-      />
-      <style>{`@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }`}</style>
-    </div>
-  )
+  return <div className={`animate-pulse rounded bg-white/5 ${className || ''}`} />
 }
 
 export function HomeTab() {
-  const { streak, xp, level, lastReadSurah, lastReadAyah, lastReadSurahName, setActiveTab, addXp, selectedZone } = useQuranPulseStore()
+  const isClient = useIsClient()
+  const {
+    streak, xp, level, lastReadSurah, lastReadAyah, lastReadSurahName,
+    setActiveTab, selectedZone, prayerLogs, ibadahRecords,
+    toggleVerseBookmark, isVerseBookmarked, dailyClaimedIds, claimDailyReward,
+  } = useQuranPulseStore()
 
-  // Defer ALL date-dependent values to avoid hydration mismatch
-  const [mounted, setMounted] = useState(false)
   const [livePrayers, setLivePrayers] = useState<PrayerTimes | null>(null)
+  const [prayerIsFallback, setPrayerIsFallback] = useState(false)
+  const [prayerSource, setPrayerSource] = useState('Memuatkan...')
   const [countdown, setCountdown] = useState({ hours: 0, minutes: 0, seconds: 0 })
   const [showLevelUp, setShowLevelUp] = useState(false)
   const [showWordBreakdown, setShowWordBreakdown] = useState(false)
   const [isPlayingAudio, setIsPlayingAudio] = useState(false)
-  const prevLevel = useRef(level)
+  const [audioError, setAudioError] = useState<string | null>(null)
 
-  // Compute date-dependent values via useMemo (avoids setState in effect)
-  const greeting = useMemo(() => getIslamicGreeting(), [])
-  const currentPrayerIdx = useMemo(() => getCurrentPrayerIndex(), [])
-  const dailyVerse = useMemo(() => getDailyVerse(new Date().getDate()), [])
-  const hikmah = useMemo(() => getDailyHikmah(), [])
-  const dayOfYear = useMemo(() => Math.floor(
-    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24)
-  ), [])
+  const prevLevel = useRef(level)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+
+  const greeting = useMemo(() => (isClient ? getIslamicGreeting() : 'Assalamualaikum'), [isClient])
+  const dailyVerse = useMemo(() => (isClient ? getDailyVerse(new Date().getDate()) : null), [isClient])
+  const hikmah = useMemo(() => (isClient ? getDailyHikmah() : ''), [isClient])
+  const dayOfYear = useMemo(() => {
+    if (!isClient) return 0
+    return Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24))
+  }, [isClient])
+  const todayKey = useMemo(() => (isClient ? formatDateKey(new Date()) : ''), [isClient])
   const hadith = HOME_HADITHS[dayOfYear % HOME_HADITHS.length]
   const challenge = DAILY_CHALLENGES[dayOfYear % DAILY_CHALLENGES.length]
   const hijriDate = useMemo(() => {
-    const now = new Date()
-    const hijri = jakimService.gregorianToHijri(now)
+    if (!isClient) return ''
+    const hijri = jakimService.gregorianToHijri(new Date())
     return `${hijri.day} ${hijri.monthNameMs} ${hijri.year}H`
-  }, [])
-  const gregorianDate = useMemo(() =>
-    new Date().toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
-  , [])
+  }, [isClient])
+  const gregorianDate = useMemo(
+    () => (isClient ? new Date().toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : ''),
+    [isClient]
+  )
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+  // Real 7-day prayer activity from persisted prayerLogs / ibadahRecords
+  const activityData = useMemo(() => {
+    if (!isClient) return []
+    const dayLabels = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab']
+    const result: Array<{ dateKey: string; day: string; count: number }> = []
+    const now = new Date()
+    for (let offset = 6; offset >= 0; offset--) {
+      const dt = new Date(now)
+      dt.setDate(now.getDate() - offset)
+      const key = formatDateKey(dt)
+      const logDay = prayerLogs[key] || {}
+      const ibadahDay = ibadahRecords[key]?.solat
+      const keys = ['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] as const
+      let count = 0
+      for (const k of keys) {
+        if (logDay[k] || ibadahDay?.[k]) count++
+      }
+      result.push({ dateKey: key, day: dayLabels[dt.getDay()], count })
+    }
+    return result
+  }, [isClient, prayerLogs, ibadahRecords])
 
-  // Fetch live prayer times
+  const totalWeeklyLogged = useMemo(() => activityData.reduce((s, d) => s + d.count, 0), [activityData])
+
+  // Fetch live JAKIM prayer times
   useEffect(() => {
-    async function fetchPrayers() {
+    let cancelled = false
+    const fetchPrayers = async () => {
       try {
-        const res = await fetch(`/api/jakim/solat?zone=${selectedZone}`)
-        if (res.ok) {
-          const data = await res.json()
-          if (data.success && data.data) {
-            setLivePrayers(data.data)
-          }
+        const res = await fetch(`/api/jakim/solat?zone=${encodeURIComponent(selectedZone)}`)
+        if (!res.ok) throw new Error('HTTP ' + res.status)
+        const json = await res.json()
+        if (!cancelled && json?.success && json.data) {
+          setLivePrayers(json.data)
+          const fb = Boolean(json.isFallback || json.data.isFallback)
+          setPrayerIsFallback(fb)
+          setPrayerSource(fb ? `Data Anggaran Offline (${selectedZone})` : (json.source || `JAKIM e-Solat (${selectedZone})`))
         }
       } catch {
-        // Fallback
+        if (!cancelled) {
+          setLivePrayers(null)
+          setPrayerIsFallback(true)
+          setPrayerSource(`Offline · Rujukan KL (${selectedZone})`)
+        }
       }
     }
     fetchPrayers()
+    return () => { cancelled = true }
   }, [selectedZone])
 
-  // Level up animation
+  // Level-up toast overlay
   useEffect(() => {
-    if (mounted && level > prevLevel.current) {
-      // Use setTimeout to defer state update and avoid synchronous re-render in effect
-      const showTimer = setTimeout(() => setShowLevelUp(true), 0)
-      const hideTimer = setTimeout(() => setShowLevelUp(false), 3000)
+    if (isClient && level > prevLevel.current) {
+      const showTimer = window.setTimeout(() => setShowLevelUp(true), 0)
+      const hideTimer = window.setTimeout(() => setShowLevelUp(false), 2600)
+      prevLevel.current = level
       return () => {
-        clearTimeout(showTimer)
-        clearTimeout(hideTimer)
+        window.clearTimeout(showTimer)
+        window.clearTimeout(hideTimer)
       }
     }
     prevLevel.current = level
-  }, [level, mounted])
+  }, [level, isClient])
 
-  // Countdown timer to next prayer
+  // Cleanup audio element on unmount
   useEffect(() => {
-    if (!mounted) return
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause()
+        audioRef.current = null
+      }
+    }
+  }, [])
 
+  // Countdown to next prayer
+  useEffect(() => {
+    if (!isClient) return
     const prayerList = livePrayers
       ? [
           { name: 'Subuh', time: livePrayers.fajr },
@@ -213,81 +261,40 @@ export function HomeTab() {
           { name: 'Maghrib', time: livePrayers.maghrib },
           { name: 'Isyak', time: livePrayers.isha },
         ]
-      : PRAYER_TIMES_KL.map(p => ({ name: p.nameMs, time: p.time }))
+      : PRAYER_TIMES_KL.map((p) => ({ name: p.nameMs, time: p.time }))
 
     const updateCountdown = () => {
       const now = new Date()
       const currentTotal = now.getHours() * 60 + now.getMinutes()
-
-      let nextPrayerIdx = 0
+      let nextIdx = 0
       for (let i = 0; i < prayerList.length; i++) {
         const parts = prayerList[i].time.split(':')
-        const h = parseInt(parts[0] || '0')
-        const m = parseInt(parts[1] || '0')
+        const h = parseInt(parts[0] || '0', 10)
+        const m = parseInt(parts[1] || '0', 10)
         if (currentTotal < h * 60 + m) {
-          nextPrayerIdx = i
+          nextIdx = i
           break
         }
-        if (i === prayerList.length - 1) nextPrayerIdx = 0
+        if (i === prayerList.length - 1) nextIdx = 0
       }
-
-      const nextParts = prayerList[nextPrayerIdx].time.split(':')
-      const nextH = parseInt(nextParts[0] || '0')
-      const nextM = parseInt(nextParts[1] || '0')
-
-      let diffMinutes = nextH * 60 + nextM - currentTotal
+      const nextParts = prayerList[nextIdx].time.split(':')
+      let diffMinutes = parseInt(nextParts[0] || '0', 10) * 60 + parseInt(nextParts[1] || '0', 10) - currentTotal
       if (diffMinutes < 0) diffMinutes += 24 * 60
-
-      const hours = Math.floor(diffMinutes / 60)
-      const minutes = diffMinutes % 60
       const seconds = 60 - now.getSeconds()
-
-      setCountdown({ hours, minutes, seconds: seconds >= 60 ? 0 : seconds })
+      setCountdown({ hours: Math.floor(diffMinutes / 60), minutes: diffMinutes % 60, seconds: seconds >= 60 ? 0 : seconds })
     }
 
     updateCountdown()
-    const interval = setInterval(updateCountdown, 1000)
-    return () => clearInterval(interval)
-  }, [mounted, livePrayers])
-
-  const quickActions = [
-    { icon: <BookOpen className="h-5 w-5" />, label: 'Baca Quran', tab: 'quran' as ActiveTab, color: '#4a4aa6' },
-    { icon: <Bot className="h-5 w-5" />, label: 'Tazkirah', tab: 'ustaz-ai' as ActiveTab, color: '#d4af37' },
-    { icon: <Clock className="h-5 w-5" />, label: 'Waktu Solat', tab: 'ibadah' as ActiveTab, color: '#6a6ab6' },
-    { icon: <GraduationCap className="h-5 w-5" />, label: 'Iqra Digital', tab: 'iqra' as ActiveTab, color: '#d4af37' },
-    { icon: <CircleDot className="h-5 w-5" />, label: 'Tasbih', tab: 'ibadah' as ActiveTab, color: '#4a4aa6' },
-    { icon: <Compass className="h-5 w-5" />, label: 'Kiblat', tab: 'ibadah' as ActiveTab, color: '#e0c060' },
-  ]
-
-  // Weekly activity heatmap (deterministic — no Math.random in render)
-  const [activityData, setActivityData] = useState<Array<{ day: string; level: number; active: boolean }>>([])
-
-  useEffect(() => {
-    // Only compute if not already initialized
-    if (activityData.length > 0) return
-    const weekDays = ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd']
-    const dayOfWeek = new Date().getDay()
-    // Seeded pseudo-random based on date for consistent values per day
-    const seed = new Date().getDate()
-    const seededRand = (i: number) => ((seed * (i + 1) * 7 + 13) % 4) + 1
-    const data = Array.from({ length: 7 }).map((_, i) => {
-      const adjustedIdx = (i + 1) % 7
-      const isActive = adjustedIdx <= dayOfWeek || adjustedIdx === 0
-      return {
-        day: weekDays[i],
-        level: isActive ? seededRand(i) : 0,
-        active: isActive,
-      }
-    })
-    setActivityData(data)
-  }, [])
+    const interval = window.setInterval(updateCountdown, 1000)
+    return () => window.clearInterval(interval)
+  }, [isClient, livePrayers])
 
   const prayerProgress = countdown.hours * 60 + countdown.minutes > 0
     ? Math.max(0, 100 - ((countdown.hours * 60 + countdown.minutes) / 180) * 100)
     : 0
 
-  const nextPrayerName = (() => {
-    if (!mounted) return 'Subuh'
+  const nextPrayerName = useMemo(() => {
+    if (!isClient) return 'Subuh'
     const prayerList = livePrayers
       ? [
           { name: 'Subuh', time: livePrayers.fajr },
@@ -297,703 +304,584 @@ export function HomeTab() {
           { name: 'Maghrib', time: livePrayers.maghrib },
           { name: 'Isyak', time: livePrayers.isha },
         ]
-      : PRAYER_TIMES_KL.map(p => ({ name: p.nameMs, time: p.time }))
-
+      : PRAYER_TIMES_KL.map((p) => ({ name: p.nameMs, time: p.time }))
     const now = new Date()
     const currentTotal = now.getHours() * 60 + now.getMinutes()
-    for (let i = 0; i < prayerList.length; i++) {
-      const parts = prayerList[i].time.split(':')
-      const h = parseInt(parts[0] || '0')
-      const m = parseInt(parts[1] || '0')
-      if (currentTotal < h * 60 + m) return prayerList[i].name
+    for (const p of prayerList) {
+      const parts = p.time.split(':')
+      if (currentTotal < parseInt(parts[0] || '0', 10) * 60 + parseInt(parts[1] || '0', 10)) return p.name
     }
     return 'Subuh'
-  })()
+  }, [isClient, livePrayers])
+
+  const handlePlayDailyVerse = async () => {
+    if (!dailyVerse) return
+    setAudioError(null)
+    if (isPlayingAudio && audioRef.current) {
+      audioRef.current.pause()
+      audioRef.current = null
+      setIsPlayingAudio(false)
+      return
+    }
+    setIsPlayingAudio(true)
+    const absoluteAyah = getAbsoluteAyahNumber(dailyVerse.surahId, dailyVerse.verseNumber)
+    const cdnUrl = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${absoluteAyah}.mp3`
+    try {
+      const audio = new Audio(cdnUrl)
+      audioRef.current = audio
+      audio.onended = () => {
+        setIsPlayingAudio(false)
+        audioRef.current = null
+      }
+      audio.onerror = async () => {
+        // Fallback to /api/tts only if CDN audio fails
+        try {
+          const res = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: dailyVerse.arabic, lang: 'ar' }),
+          })
+          if (!res.ok) throw new Error('TTS unavailable')
+          const blob = await res.blob()
+          const blobUrl = URL.createObjectURL(blob)
+          const ttsAudio = new Audio(blobUrl)
+          audioRef.current = ttsAudio
+          ttsAudio.onended = () => {
+            URL.revokeObjectURL(blobUrl)
+            setIsPlayingAudio(false)
+            audioRef.current = null
+          }
+          ttsAudio.onerror = () => {
+            URL.revokeObjectURL(blobUrl)
+            setIsPlayingAudio(false)
+            setAudioError('Audio ayat tidak tersedia buat masa ini.')
+          }
+          await ttsAudio.play()
+        } catch {
+          setIsPlayingAudio(false)
+          setAudioError('Audio tidak dapat dimainkan (offline / TTS belum dikonfigurasi).')
+        }
+      }
+      await audio.play()
+    } catch {
+      setIsPlayingAudio(false)
+      setAudioError('Audio tidak dapat dimainkan di pelayar ini.')
+    }
+  }
+
+  const handleBookmarkDailyVerse = () => {
+    if (!dailyVerse) return
+    const wasBookmarked = isVerseBookmarked(dailyVerse.surahId, dailyVerse.verseNumber)
+    toggleVerseBookmark(dailyVerse.surahId, dailyVerse.verseNumber)
+    toast({
+      title: wasBookmarked ? 'Penanda dibuang' : 'Ayat disimpan',
+      description: dailyVerse.reference,
+    })
+  }
+
+  const handleShareDailyVerse = async () => {
+    if (!dailyVerse) return
+    const text = `${dailyVerse.arabic}\n\n"${dailyVerse.translationMs}"\n— ${dailyVerse.reference} (QuranPulse)`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Ayat Hari Ini — ${dailyVerse.reference}`, text })
+        return
+      }
+      await navigator.clipboard.writeText(text)
+      toast({ title: 'Disalin ke papan klip', description: dailyVerse.reference })
+    } catch {
+      toast({ title: 'Kongsi dibatalkan', description: 'Tidak dapat menyalin ayat.' })
+    }
+  }
+
+  const handleClaim = (rewardId: string, rewardXp: number, label: string) => {
+    const claimed = claimDailyReward(rewardId, rewardXp)
+    if (claimed) {
+      if (navigator.vibrate) navigator.vibrate(10)
+      toast({ title: `+${rewardXp} XP dituntut`, description: label })
+    } else {
+      toast({ title: 'Sudah dituntut', description: 'Ganjaran ini telah direkodkan.' })
+    }
+  }
+
+  const isDailyBookmarked = dailyVerse ? isVerseBookmarked(dailyVerse.surahId, dailyVerse.verseNumber) : false
+  const dailyChallengeClaimId = `${todayKey}:${challenge.id}`
+  const isDailyChallengeClaimed = dailyClaimedIds.includes(dailyChallengeClaimId)
+  const hafazDailyClaimId = dailyVerse ? `${todayKey}:hafaz-${dailyVerse.surahId}-${dailyVerse.verseNumber}` : ''
+  const isHafazDailyClaimed = hafazDailyClaimId ? dailyClaimedIds.includes(hafazDailyClaimId) : false
+
+  const quickActions = [
+    { icon: <BookOpen className="h-5 w-5" />, label: 'Baca Quran', tab: 'quran' as ActiveTab },
+    { icon: <Bot className="h-5 w-5" />, label: 'Ustaz AI', tab: 'ustaz-ai' as ActiveTab },
+    { icon: <Clock className="h-5 w-5" />, label: 'Waktu Solat', tab: 'ibadah' as ActiveTab },
+    { icon: <GraduationCap className="h-5 w-5" />, label: 'Iqra Digital', tab: 'iqra' as ActiveTab },
+    { icon: <CircleDot className="h-5 w-5" />, label: 'Tasbih', tab: 'ibadah' as ActiveTab },
+    { icon: <Compass className="h-5 w-5" />, label: 'Kiblat', tab: 'ibadah' as ActiveTab },
+  ]
 
   return (
-    <div className="qp-scroll flex-1 overflow-y-auto px-4 pb-6 pt-2">
-      {/* Level Up Animation */}
+    <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-14 pb-6">
+      {/* Level Up Overlay */}
       <AnimatePresence>
         {showLevelUp && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center"
-            style={{ background: 'rgba(0,0,0,0.5)' }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="text-center"
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: [0.5, 1.2, 1], opacity: 1 }}
-              transition={{ type: 'tween', duration: 0.5 }}
+              className="rounded-3xl border border-[#d4af37]/40 bg-[#0a0a0a] px-8 py-6 text-center"
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
             >
-              <motion.div
-                className="text-6xl mb-4"
-                animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] }}
-                transition={{ type: 'tween', duration: 0.5, repeat: 3 }}
-              >
-                🎉
-              </motion.div>
-              <div className="text-3xl font-bold" style={{ color: '#d4af37' }}>
-                Level Up!
-              </div>
-              <div className="text-xl font-bold mt-2" style={{ color: '#ffffff' }}>
-                Level {level}
-              </div>
-              <div className="text-sm mt-1" style={{ color: 'rgba(204,204,204,0.7)' }}>
-                Tahniah! Anda naik level!
-              </div>
+              <Award className="mx-auto mb-3 h-10 w-10 text-[#d4af37]" />
+              <div className="text-2xl font-bold text-[#d4af37]">Level Up</div>
+              <div className="mt-1 text-lg font-semibold text-zinc-100">Level {level}</div>
+              <div className="mt-1 text-xs text-zinc-400">Istiqamah terus!</div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ═══ Bismillah Greeting Card ═══ */}
+      {/* ═══ Bismillah Header Card ═══ */}
       <motion.div
-        className="rounded-xl p-4 mb-3 relative overflow-hidden"
-        style={{
-          background: 'linear-gradient(135deg, rgba(212,175,55,0.12), rgba(74,74,166,0.08))',
-          border: '1px solid rgba(212,175,55,0.2)',
-        }}
-        initial={{ opacity: 0, y: -10 }}
+        className="relative mb-3 overflow-hidden rounded-2xl border border-[#d4af37]/25 p-4"
+        style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}
+        initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
       >
-        <div className="absolute inset-0 opacity-15 mix-blend-overlay pointer-events-none">
-          <img src="/splash-bg.png" alt="Bismillah BG" className="w-full h-full object-cover" />
+        <div className="pointer-events-none absolute inset-0 opacity-15 mix-blend-screen">
+          <img src="/icons/splash-bg.png" alt="" className="h-full w-full object-cover" />
         </div>
-        <motion.div
-          className="text-center font-arabic text-2xl"
-          style={{ color: '#d4af37', direction: 'rtl' }}
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2, duration: 0.6, ease: 'easeOut' }}
-        >
+        <div className="font-arabic relative z-10 text-center text-2xl text-[#d4af37]" style={{ direction: 'rtl' }}>
           بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
-        </motion.div>
-        <motion.div
-          className="text-center text-[10px] mt-1"
-          style={{ color: 'rgba(212,175,55,0.6)' }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
-        >
+        </div>
+        <div className="relative z-10 mt-1 text-center text-[10px] text-zinc-400">
           Dengan nama Allah Yang Maha Pemurah Lagi Maha Penyayang
-        </motion.div>
+        </div>
       </motion.div>
 
-      {/* ═══ Hijri + Gregorian Date Display ═══ */}
-      {mounted && (
-        <motion.div
-          className="flex items-center justify-center gap-2 mb-3"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.15, duration: 0.3 }}
-        >
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full" style={{ background: 'rgba(212,175,55,0.1)', border: '1px solid rgba(212,175,55,0.2)' }}>
-            <Calendar className="h-3.5 w-3.5 text-amber-500" strokeWidth={2.5} />
-            <span className="text-[10px] font-semibold" style={{ color: '#d4af37' }}>{hijriDate}</span>
+      {/* Date Pills */}
+      {isClient && (
+        <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-full border border-[#d4af37]/25 bg-[#0a0a0a] px-3 py-1">
+            <Calendar className="h-3 w-3 text-[#d4af37]" />
+            <span className="text-[10px] font-semibold text-[#d4af37]">{hijriDate}</span>
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full" style={{ background: 'rgba(74,74,166,0.1)', border: '1px solid rgba(74,74,166,0.2)' }}>
-            <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.6)' }}>{gregorianDate}</span>
+          <div className="rounded-full border border-white/10 bg-[#0a0a0a] px-3 py-1 text-[10px] text-zinc-400">
+            {gregorianDate}
           </div>
-        </motion.div>
+        </div>
       )}
 
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-      >
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold" style={{ color: '#ffffff' }}>
-              {mounted ? greeting : 'Assalamualaikum'} 👋
-            </h2>
-            <p className="text-sm mt-0.5" style={{ color: 'rgba(204,204,204,0.6)' }}>
-              Mari teruskan perjalanan Quran anda
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 px-2.5 py-1 rounded-full" style={{ background: 'rgba(74,74,166,0.15)', border: '1px solid rgba(74,74,166,0.3)' }}>
-              <Star className="h-3.5 w-3.5 text-amber-500" strokeWidth={2.5} />
-              <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>Lv.{level}</span>
-            </div>
-          </div>
+      {/* Greeting Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{greeting}</h2>
+          <p className="mt-0.5 text-xs text-zinc-400">Perjalanan Al-Quran &amp; ibadah harian</p>
         </div>
-      </motion.div>
-
-      {/* Streak & XP Cards with Glass Morphism */}
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <motion.div
-          className="rounded-xl p-4 relative overflow-hidden backdrop-blur-sm"
-          style={{
-            background: 'linear-gradient(135deg, rgba(74,74,166,0.25), rgba(74,74,166,0.08))',
-            border: '1px solid rgba(74,74,166,0.3)',
-            backdropFilter: 'blur(10px)',
-          }}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1, duration: 0.3 }}
-        >
-          <div className="absolute inset-0 opacity-30 pointer-events-none mix-blend-luminosity">
-            <img src="/bento/streak_bento.jpg" alt="Streak BG" className="w-full h-full object-cover" />
-          </div>
-          <div className="absolute -right-4 -top-4 opacity-20 transform rotate-12">
-            <Flame className="h-24 w-24 text-orange-500 drop-shadow-2xl" strokeWidth={1.5} />
-          </div>
-          <div className="text-3xl font-bold relative z-10" style={{ color: '#ffffff' }}>
-            <AnimatedNumber value={streak} />
-          </div>
-          <div className="text-xs text-white/80 mt-1 relative z-10">Hari Berturut-turut</div>
-          <div className="mt-2 h-1 rounded-full bg-white/20 overflow-hidden relative z-10">
-            <motion.div
-              className="h-full rounded-full"
-              style={{ background: 'rgba(74,74,166,0.6)' }}
-              initial={{ width: 0 }}
-              animate={{ width: `${Math.min((streak / 30) * 100, 100)}%` }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-            />
-          </div>
-        </motion.div>
-        <motion.div
-          className="rounded-xl p-4 relative overflow-hidden backdrop-blur-sm"
-          style={{
-            background: 'linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.05))',
-            border: '1px solid rgba(212,175,55,0.3)',
-            backdropFilter: 'blur(10px)',
-          }}
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2, duration: 0.3 }}
-        >
-          <div className="absolute inset-0 opacity-30 pointer-events-none mix-blend-luminosity">
-            <img src="/bento/xp_bento.jpg" alt="XP BG" className="w-full h-full object-cover" />
-          </div>
-          <div className="absolute -right-4 -top-4 opacity-20 transform rotate-12">
-            <Star className="h-24 w-24 text-amber-400 drop-shadow-2xl" strokeWidth={1.5} />
-          </div>
-          <div className="text-3xl font-bold relative z-10" style={{ color: '#ffffff' }}>
-            <AnimatedNumber value={xp} />
-          </div>
-          <div className="text-xs text-white/80 mt-1 relative z-10">XP · Level {level}</div>
-          <div className="mt-2 h-1 rounded-full bg-white/20 overflow-hidden relative z-10">
-            <motion.div
-              className="h-full rounded-full"
-              style={{ background: 'rgba(212,175,55,0.6)' }}
-              initial={{ width: 0 }}
-              animate={{ width: `${Math.min((xp % 500) / 500 * 100, 100)}%` }}
-              transition={{ delay: 0.6, duration: 0.8 }}
-            />
-          </div>
-        </motion.div>
+        <div className="flex items-center gap-1 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 py-1">
+          <Star className="h-3 w-3 text-[#d4af37]" />
+          <span className="text-xs font-semibold text-[#d4af37]">Lv.{level}</span>
+        </div>
       </div>
 
-      {/* Weekly Activity Heatmap */}
-      <motion.div
-        className="mt-4 rounded-xl p-4"
-        style={{
-          background: 'rgba(42,42,106,0.3)',
-          border: '1px solid rgba(74,74,166,0.1)',
-        }}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.4 }}
-      >
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold" style={{ color: '#ffffff' }}>Aktiviti Mingguan</span>
-          <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)' }}>Ibadah harian</span>
-        </div>
-        <div className="flex gap-1.5 items-end justify-between">
-          {activityData.map((day, i) => (
-            <div key={i} className="flex flex-col items-center gap-1">
-              <div
-                className="w-8 rounded-sm transition-all"
-                style={{
-                  height: `${Math.max(8, day.level * 10)}px`,
-                  background: day.level === 0
-                    ? 'rgba(74,74,166,0.08)'
-                    : day.level === 1
-                    ? 'rgba(74,74,166,0.2)'
-                    : day.level === 2
-                    ? 'rgba(74,74,166,0.35)'
-                    : day.level === 3
-                    ? 'rgba(74,74,166,0.5)'
-                    : 'rgba(74,74,166,0.7)',
-                }}
-              />
-              <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)' }}>{day.day}</span>
-            </div>
-          ))}
-        </div>
-      </motion.div>
-
-      {/* ═══ Monthly Challenge Tracker ═══ */}
-      <motion.div
-        className="mt-4 rounded-xl p-4"
-        style={{
-          background: 'rgba(42,42,106,0.3)',
-          border: '1px solid rgba(74,74,166,0.12)',
-        }}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.33, duration: 0.4 }}
-      >
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-1.5">
-            <Award className="h-3.5 w-3.5" style={{ color: '#d4af37' }} />
-            <span className="text-xs font-semibold" style={{ color: '#ffffff' }}>Cabaran Bulanan</span>
+      {/* Streak & XP Cards */}
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 p-4" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
+          <div className="pointer-events-none absolute inset-0 opacity-20 mix-blend-luminosity">
+            <img src="/bento/streak_bento.jpg" alt="" className="h-full w-full object-cover" />
           </div>
-          <span className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)' }}>Milestones Islam</span>
+          <Flame className="absolute -right-2 -top-2 h-16 w-16 text-[#d4af37]/15" />
+          <div className="relative z-10 text-3xl font-bold text-zinc-100">
+            <AnimatedNumber value={streak} />
+          </div>
+          <div className="relative z-10 mt-1 text-xs text-zinc-400">Hari Berturut-turut</div>
+          <div className="relative z-10 mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-[#d4af37]" style={{ width: `${Math.min((streak / 30) * 100, 100)}%` }} />
+          </div>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {ISLAMIC_MILESTONES.map((milestone, i) => (
-            <motion.button
-              key={milestone.id}
-              className="flex flex-col items-center gap-1 p-2 rounded-lg transition-transform active:scale-95"
-              style={{
-                background: 'rgba(74,74,166,0.08)',
-                border: '1px solid rgba(74,74,166,0.12)',
-              }}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.35 + i * 0.04 }}
-              onClick={() => {
-                addXp(5)
-                if (navigator.vibrate) navigator.vibrate(5)
-              }}
-              whileTap={{ scale: 0.92 }}
+
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 p-4" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
+          <div className="pointer-events-none absolute inset-0 opacity-20 mix-blend-luminosity">
+            <img src="/bento/xp_bento.jpg" alt="" className="h-full w-full object-cover" />
+          </div>
+          <Star className="absolute -right-2 -top-2 h-16 w-16 text-[#d4af37]/15" />
+          <div className="relative z-10 text-3xl font-bold text-zinc-100">
+            <AnimatedNumber value={xp} />
+          </div>
+          <div className="relative z-10 mt-1 text-xs text-zinc-400">XP · Level {level}</div>
+          <div className="relative z-10 mt-2 h-1 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-[#d4af37]" style={{ width: `${Math.min(((xp % 500) / 500) * 100, 100)}%` }} />
+          </div>
+        </div>
+      </div>
+
+      {/* Real Weekly Prayer Activity Heatmap */}
+      <div className="mt-4 rounded-2xl border border-white/10 p-4" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-xs font-semibold text-zinc-100">Aktiviti Solat 7 Hari</span>
+          <span className="text-[10px] text-zinc-500">{totalWeeklyLogged}/35 waktu direkod</span>
+        </div>
+        {totalWeeklyLogged === 0 ? (
+          <div className="rounded-xl border border-white/5 bg-black/50 p-3 text-center">
+            <p className="text-xs text-zinc-400">Belum ada rekod solat minggu ini.</p>
+            <button
+              onClick={() => setActiveTab('ibadah')}
+              className="mt-2 text-[11px] font-medium text-[#d4af37] hover:underline"
             >
-              <span className="text-lg">{milestone.icon}</span>
-              <span className="text-[10px] text-center leading-tight" style={{ color: 'rgba(204,204,204,0.7)' }}>{milestone.label}</span>
-              <span className="text-[10px] font-semibold" style={{ color: '#d4af37' }}>+{milestone.xp}XP</span>
-            </motion.button>
-          ))}
-        </div>
-      </motion.div>
+              Mula log solat di tab Ibadah →
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-end justify-between gap-2 pt-1">
+            {activityData.map((d) => (
+              <div key={d.dateKey} className="flex flex-1 flex-col items-center gap-1.5">
+                <div className="flex h-12 w-full items-end justify-center">
+                  <div
+                    className="w-full max-w-[28px] rounded-md transition-all"
+                    style={{
+                      height: `${Math.max(12, (d.count / 5) * 100)}%`,
+                      background:
+                        d.count === 0
+                          ? 'rgba(255,255,255,0.06)'
+                          : d.count >= 5
+                            ? '#d4af37'
+                            : `rgba(212,175,55,${0.25 + (d.count / 5) * 0.55})`,
+                    }}
+                    title={`${d.day}: ${d.count}/5 waktu`}
+                  />
+                </div>
+                <span className="text-[10px] text-zinc-500">{d.day}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Smart Prayer Countdown */}
-      {mounted ? (
-        <motion.div
-          className="mt-4 rounded-xl p-4 relative overflow-hidden"
-          style={{
-            background: 'linear-gradient(135deg, rgba(74,74,166,0.15), rgba(74,74,166,0.05))',
-            border: '1px solid rgba(74,74,166,0.2)',
-          }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.4 }}
-        >
-          <div className="absolute inset-0 opacity-30 pointer-events-none mix-blend-luminosity">
-            <img src="/bento/prayer_bento.jpg" alt="Prayer BG" className="w-full h-full object-cover" />
+      {isClient ? (
+        <div className="relative mt-4 overflow-hidden rounded-2xl border border-white/10 p-4" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
+          <div className="pointer-events-none absolute inset-0 opacity-20 mix-blend-luminosity">
+            <img src="/bento/prayer_bento.jpg" alt="" className="h-full w-full object-cover" />
           </div>
-          <div className="flex items-center justify-between">
+          <div className="relative z-10 flex items-center justify-between">
             <div className="flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-medium" style={{ color: '#4a4aa6' }}>
-                  Solat Seterusnya
-                </span>
-                {/* JAKIM Verified Badge */}
-                <div className="flex items-center gap-0.5 px-1.5 py-1.5 rounded-full" style={{ background: 'rgba(74,74,166,0.1)', border: '1px solid rgba(74,74,166,0.2)' }}>
-                  <Shield className="h-2.5 w-2.5" style={{ color: '#4a4aa6' }} />
-                  <span className="text-[9px] font-semibold" style={{ color: '#4a4aa6' }}>JAKIM</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-medium text-zinc-400">Solat Seterusnya</span>
+                <div className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-semibold ${
+                  prayerIsFallback
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                    : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                }`}>
+                  {prayerIsFallback ? <AlertTriangle className="h-2.5 w-2.5" /> : <Shield className="h-2.5 w-2.5" />}
+                  {prayerSource}
                 </div>
               </div>
-              <div className="text-xl font-bold mt-1" style={{ color: '#ffffff' }}>
-                {nextPrayerName}
+              <div className="mt-1 text-xl font-bold text-zinc-100">{nextPrayerName}</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-[#d4af37]">
+                {String(countdown.hours).padStart(2, '0')}:{String(countdown.minutes).padStart(2, '0')}:{String(countdown.seconds).padStart(2, '0')}
               </div>
-              <div className="text-2xl font-bold mt-1 font-mono" style={{ color: '#d4af37' }}>
-                <motion.span key={countdown.hours} initial={{ y: -5, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }}>
-                  {String(countdown.hours).padStart(2, '0')}
-                </motion.span>
-                :
-                <motion.span key={`m-${countdown.minutes}`} initial={{ y: -5, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.2 }}>
-                  {String(countdown.minutes).padStart(2, '0')}
-                </motion.span>
-                :
-                <motion.span key={`s-${countdown.seconds}`} initial={{ y: -5, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.15 }}>
-                  {String(countdown.seconds).padStart(2, '0')}
-                </motion.span>
-              </div>
-              <div className="text-[10px] mt-1" style={{ color: 'rgba(204,204,204,0.5)' }}>
-                lagi sehingga waktu solat
-              </div>
+              <div className="mt-0.5 text-[10px] text-zinc-500">lagi sehingga masuk waktu</div>
             </div>
             <div className="relative flex items-center justify-center">
-              <CircularProgressRing
-                progress={prayerProgress}
-                size={80}
-                strokeWidth={4}
-                color="#4a4aa6"
-              />
-              <div className="absolute flex flex-col items-center justify-center">
-                <Clock className="h-5 w-5" style={{ color: '#4a4aa6' }} />
-              </div>
+              <CircularProgressRing progress={prayerProgress} size={76} strokeWidth={4} color="#d4af37" />
+              <Clock className="absolute h-5 w-5 text-[#d4af37]" />
             </div>
           </div>
           <button
-            className="mt-3 flex items-center gap-1 text-xs"
-            style={{ color: '#4a4aa6' }}
+            className="relative z-10 mt-3 flex items-center gap-1 text-xs font-medium text-[#d4af37] hover:underline"
             onClick={() => setActiveTab('ibadah')}
           >
-            Lihat semua waktu solat <ChevronRight className="h-3 w-3" />
+            Lihat semua waktu solat <ChevronRight className="h-3.5 w-3.5" />
           </button>
-        </motion.div>
+        </div>
       ) : (
-        <div className="mt-4 rounded-xl p-4" style={{ background: 'rgba(74,74,166,0.08)', border: '1px solid rgba(74,74,166,0.2)' }}>
-          <ShimmerBlock className="h-3 w-24 rounded mb-3" />
-          <ShimmerBlock className="h-6 w-32 rounded mb-2" />
-          <ShimmerBlock className="h-8 w-40 rounded" />
+        <div className="mt-4 rounded-2xl border border-white/10 bg-[#0a0a0a] p-4">
+          <ShimmerBlock className="mb-3 h-3 w-24" />
+          <ShimmerBlock className="mb-2 h-6 w-32" />
+          <ShimmerBlock className="h-8 w-40" />
         </div>
       )}
 
       {/* Daily Verse Card */}
-      {mounted && dailyVerse ? (
-        <motion.div
-          className="mt-4 rounded-xl p-5 relative overflow-hidden"
-          style={{
-            background: 'rgba(74, 74, 166, 0.08)',
-            border: '1px solid rgba(74, 74, 166, 0.2)',
-            borderLeft: '3px solid #d4af37',
-          }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.4 }}
-        >
-          {/* Background image */}
-          <div className="absolute inset-0 opacity-30 pointer-events-none mix-blend-luminosity">
-             <img src="/bento/quran_bento.jpg" alt="Quran BG" className="w-full h-full object-cover" />
+      {isClient && dailyVerse ? (
+        <div className="relative mt-4 overflow-hidden rounded-2xl border border-white/10 border-l-2 border-l-[#d4af37] p-5" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
+          <div className="pointer-events-none absolute inset-0 opacity-15 mix-blend-luminosity">
+            <img src="/bento/quran_bento.jpg" alt="" className="h-full w-full object-cover" />
           </div>
-          {/* Decorative sparkle */}
-          <div className="absolute top-3 right-3 opacity-15">
-            <Sparkles className="h-8 w-8" style={{ color: '#d4af37' }} />
-          </div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold flex items-center gap-1.5" style={{ color: '#4a4aa6' }}>
-              📖 Ayat Hari Ini
-            </span>
-            <span className="text-[10px] px-2 py-1.5 rounded-full" style={{ background: 'rgba(212,175,55,0.15)', color: '#d4af37' }}>
-              {dailyVerse.reference}
-            </span>
-          </div>
-          <motion.p
-            className="text-right text-2xl leading-[2.2] font-arabic"
-            style={{ color: '#ffffff', direction: 'rtl' }}
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5, duration: 0.5 }}
-          >
-            {dailyVerse.arabic}
-          </motion.p>
-          <motion.p
-            className="mt-3 text-sm leading-relaxed"
-            style={{ color: 'rgba(204,204,204,0.7)' }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7, duration: 0.4 }}
-          >
-            {dailyVerse.translationMs}
-          </motion.p>
+          <div className="relative z-10">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-[#d4af37]">
+                <Sparkles className="h-3.5 w-3.5" /> Ayat Hari Ini
+              </span>
+              <span className="rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 py-0.5 text-[10px] font-medium text-[#d4af37]">
+                {dailyVerse.reference}
+              </span>
+            </div>
+            <p className="font-arabic text-right text-2xl leading-[2.2] text-zinc-100" style={{ direction: 'rtl' }}>
+              {dailyVerse.arabic}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-300">{dailyVerse.translationMs}</p>
 
-          {/* Action Buttons */}
-          <div className="flex gap-2 mt-3 flex-wrap">
-            <button
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs transition-transform active:scale-95"
-              style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6', border: '1px solid rgba(74,74,166,0.2)' }}
-              onClick={() => {
-                setIsPlayingAudio(!isPlayingAudio)
-                // TTS playback
-                if (!isPlayingAudio) {
-                  fetch('/api/tts', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: dailyVerse.arabic, lang: 'ar' }),
-                  }).catch(() => {})
-                }
-                setTimeout(() => setIsPlayingAudio(false), 5000)
-              }}
-            >
-              {isPlayingAudio ? <Headphones className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
-              {isPlayingAudio ? 'Bermain...' : 'Dengar'}
-            </button>
-            <button
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs transition-transform active:scale-95"
-              style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6', border: '1px solid rgba(74,74,166,0.2)' }}
-              onClick={() => setShowWordBreakdown(!showWordBreakdown)}
-            >
-              <Brain className="h-3 w-3" /> {showWordBreakdown ? 'Sembunyi' : 'Perkataan'}
-            </button>
-            <button
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs transition-transform active:scale-95"
-              style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6', border: '1px solid rgba(74,74,166,0.2)' }}
-            >
-              <Bookmark className="h-3 w-3" /> Simpan
-            </button>
-            <button
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs transition-transform active:scale-95"
-              style={{ background: 'rgba(212,175,55,0.15)', color: '#d4af37', border: '1px solid rgba(212,175,55,0.2)' }}
-            >
-              <Share2 className="h-3 w-3" /> Kongsi
-            </button>
-          </div>
-
-          {/* Word-by-word breakdown */}
-          <AnimatePresence>
-            {showWordBreakdown && (
-              <motion.div
-                className="mt-3 pt-3"
-                style={{ borderTop: '1px solid rgba(74,74,166,0.15)' }}
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-              >
-                <div className="text-[10px] font-semibold mb-2" style={{ color: '#4a4aa6' }}>
-                  Terjemahan Perkataan
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {dailyVerse.arabic.split(' ').map((word, i) => (
-                    <div
-                      key={i}
-                      className="px-2 py-1 rounded-lg text-center"
-                      style={{ background: 'rgba(42,42,106,0.4)', border: '1px solid rgba(74,74,166,0.1)' }}
-                    >
-                      <div className="font-arabic text-sm" style={{ color: '#ffffff', direction: 'rtl' }}>{word}</div>
-                      <div className="text-[10px] mt-0.5" style={{ color: 'rgba(204,204,204,0.4)' }}>perkataan {i + 1}</div>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  className="mt-3 w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium"
-                  style={{
-                    background: 'rgba(212,175,55,0.1)',
-                    color: '#d4af37',
-                    border: '1px solid rgba(212,175,55,0.2)',
-                  }}
-                  onClick={() => {
-                    addXp(10)
-                  }}
-                >
-                  <Target className="h-3.5 w-3.5" /> Hafaz Ayat Ini (+10 XP)
-                </button>
-              </motion.div>
+            {audioError && (
+              <p className="mt-2 flex items-center gap-1 text-[11px] text-amber-400">
+                <AlertTriangle className="h-3 w-3 shrink-0" /> {audioError}
+              </p>
             )}
-          </AnimatePresence>
 
-          {/* Rujuk islam.gov.my link */}
-          <div className="mt-3 pt-2" style={{ borderTop: '1px solid rgba(74,74,166,0.08)' }}>
-            <a
-              href="https://www.islam.gov.my"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-[9px] hover:underline"
-              style={{ color: 'rgba(204,204,204,0.4)' }}
-            >
-              <ExternalLink className="h-2.5 w-2.5" /> Rujuk islam.gov.my untuk tafsir rasmi
-            </a>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                onClick={handlePlayDailyVerse}
+                className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-200 transition-colors hover:border-[#d4af37]/40 hover:text-[#d4af37]"
+              >
+                {isPlayingAudio ? <Pause className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                {isPlayingAudio ? 'Henti' : 'Dengar'}
+              </button>
+              <button
+                onClick={() => setShowWordBreakdown((prev) => !prev)}
+                className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-200 transition-colors hover:border-[#d4af37]/40"
+              >
+                <Brain className="h-3.5 w-3.5" /> {showWordBreakdown ? 'Sembunyi' : 'Pecahan'}
+              </button>
+              <button
+                onClick={handleBookmarkDailyVerse}
+                className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors ${
+                  isDailyBookmarked
+                    ? 'border-[#d4af37]/50 bg-[#d4af37]/15 text-[#d4af37]'
+                    : 'border-white/10 bg-zinc-900 text-zinc-200 hover:border-[#d4af37]/40'
+                }`}
+              >
+                <Bookmark className="h-3.5 w-3.5" fill={isDailyBookmarked ? '#d4af37' : 'none'} />
+                {isDailyBookmarked ? 'Disimpan' : 'Simpan'}
+              </button>
+              <button
+                onClick={handleShareDailyVerse}
+                className="flex items-center gap-1.5 rounded-lg border border-[#d4af37]/30 bg-[#d4af37]/10 px-3 py-1.5 text-xs text-[#d4af37] transition-colors hover:bg-[#d4af37]/20"
+              >
+                <Share2 className="h-3.5 w-3.5" /> Kongsi
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {showWordBreakdown && (
+                <motion.div
+                  className="mt-3 border-t border-white/10 pt-3"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                >
+                  <div className="mb-2 text-[10px] font-medium text-zinc-400">
+                    Pecahan kalimah Arab (terjemahan harfiah per kata belum dibekalkan secara lokal)
+                  </div>
+                  <div className="flex flex-wrap justify-end gap-2" style={{ direction: 'rtl' }}>
+                    {dailyVerse.arabic.split(/\s+/).filter(Boolean).map((word, i) => (
+                      <div key={i} className="rounded-lg border border-white/10 bg-black/60 px-2.5 py-1.5 text-center">
+                        <div className="font-arabic text-base text-zinc-100">{word}</div>
+                        <div className="font-mono text-[9px] text-zinc-500">#{i + 1}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    disabled={isHafazDailyClaimed}
+                    onClick={() => handleClaim(hafazDailyClaimId, 10, `Hafaz ${dailyVerse.reference}`)}
+                    className={`mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border py-2 text-xs font-medium transition-colors ${
+                      isHafazDailyClaimed
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 cursor-default'
+                        : 'border-[#d4af37]/30 bg-[#d4af37]/10 text-[#d4af37] hover:bg-[#d4af37]/20'
+                    }`}
+                  >
+                    {isHafazDailyClaimed ? <Check className="h-3.5 w-3.5" /> : <Target className="h-3.5 w-3.5" />}
+                    {isHafazDailyClaimed ? 'Telah ditanda hari ini (+10 XP)' : 'Tandakan Dihafaz (+10 XP)'}
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="mt-3 border-t border-white/5 pt-2">
+              <a
+                href="https://www.islam.gov.my"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-[10px] text-zinc-500 hover:text-zinc-300 hover:underline"
+              >
+                <ExternalLink className="h-2.5 w-2.5" /> Rujuk islam.gov.my untuk tafsir rasmi
+              </a>
+            </div>
           </div>
-        </motion.div>
+        </div>
       ) : (
-        <div className="mt-4 rounded-xl p-5 relative overflow-hidden" style={{ background: 'rgba(74, 74, 166, 0.08)', border: '1px solid rgba(74, 74, 166, 0.2)', borderLeft: '3px solid #d4af37' }}>
-          <ShimmerBlock className="h-3 w-24 rounded mb-3" />
-          <ShimmerBlock className="mt-3 h-8 w-3/4 rounded mb-2" />
-          <ShimmerBlock className="mt-3 h-4 w-full rounded" />
+        <div className="mt-4 rounded-2xl border border-white/10 bg-[#0a0a0a] p-5">
+          <ShimmerBlock className="mb-3 h-3 w-24" />
+          <ShimmerBlock className="mb-2 h-8 w-3/4" />
+          <ShimmerBlock className="h-4 w-full" />
         </div>
       )}
 
-      {/* Hadith of the Day */}
-      {mounted ? (
-        <motion.div
-          className="mt-4 rounded-xl p-4"
-          style={{
-            background: 'linear-gradient(135deg, rgba(212,175,55,0.08), rgba(212,175,55,0.03))',
-            border: '1px solid rgba(212,175,55,0.15)',
-            borderLeft: '3px solid #d4af37',
-          }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45, duration: 0.4 }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold flex items-center gap-1.5" style={{ color: '#d4af37' }}>
-              📜 Hadis Hari Ini
-            </span>
+      {/* Quick Actions */}
+      <div className="mt-4">
+        <h3 className="mb-2.5 text-sm font-semibold text-zinc-100">Aksi Pantas</h3>
+        <div className="grid grid-cols-3 gap-2">
+          {quickActions.map((action) => (
             <button
-              className="text-[10px]"
-              style={{ color: 'rgba(204,204,204,0.4)' }}
-              onClick={() => setActiveTab('ibadah')}
+              key={action.label}
+              onClick={() => {
+                setActiveTab(action.tab)
+                if (navigator.vibrate) navigator.vibrate(5)
+              }}
+              className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 p-3 transition-colors hover:border-[#d4af37]/40 active:scale-95"
+              style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}
             >
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/10 text-[#d4af37]">
+                {action.icon}
+              </div>
+              <span className="text-[11px] font-medium text-zinc-300">{action.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Continue Reading + Daily Challenge */}
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {lastReadSurah && (
+          <button
+            onClick={() => setActiveTab('quran')}
+            className="rounded-2xl border border-white/10 p-3.5 text-left transition-colors hover:border-[#d4af37]/40"
+            style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}
+          >
+            <div className="mb-2 flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-[#d4af37]" />
+              <span className="text-[10px] font-medium text-zinc-400">Sambung Baca</span>
+            </div>
+            <div className="text-xs font-semibold text-zinc-100">{lastReadSurahName}</div>
+            <div className="text-[10px] text-zinc-500">Ayat {lastReadAyah}</div>
+          </button>
+        )}
+
+        <button
+          disabled={isDailyChallengeClaimed}
+          onClick={() => handleClaim(dailyChallengeClaimId, challenge.xp, challenge.title)}
+          className={`rounded-2xl border p-3.5 text-left transition-colors ${
+            isDailyChallengeClaimed
+              ? 'border-emerald-500/30 bg-emerald-500/5 cursor-default'
+              : 'border-[#d4af37]/25 bg-[#0a0a0a] hover:border-[#d4af37]/60'
+          } ${!lastReadSurah ? 'col-span-2' : ''}`}
+        >
+          <div className="mb-2 flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-[10px] font-medium text-zinc-400">
+              {isDailyChallengeClaimed ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Zap className="h-3.5 w-3.5 text-[#d4af37]" />}
+              Cabaran Hari Ini
+            </span>
+            <span className={`text-[10px] font-semibold ${isDailyChallengeClaimed ? 'text-emerald-400' : 'text-[#d4af37]'}`}>
+              {isDailyChallengeClaimed ? 'Selesai' : `+${challenge.xp} XP`}
+            </span>
+          </div>
+          <div className="text-xs font-semibold text-zinc-100">{challenge.title}</div>
+        </button>
+      </div>
+
+      {/* Monthly Milestones (one-time claim per month) */}
+      <div className="mt-4 rounded-2xl border border-white/10 p-4" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <Award className="h-3.5 w-3.5 text-[#d4af37]" />
+            <span className="text-xs font-semibold text-zinc-100">Sasaran Bulanan</span>
+          </div>
+          <span className="text-[10px] text-zinc-500">Tuntut sekali sebulan</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {ISLAMIC_MILESTONES.map((milestone) => {
+            const monthKey = todayKey ? todayKey.slice(0, 7) : 'current'
+            const claimId = `ms-${monthKey}:${milestone.id}`
+            const claimed = dailyClaimedIds.includes(claimId)
+            return (
+              <button
+                key={milestone.id}
+                disabled={claimed}
+                onClick={() => handleClaim(claimId, milestone.xp, milestone.label)}
+                className={`flex flex-col items-center gap-1 rounded-xl border p-2.5 text-center transition-colors ${
+                  claimed
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 cursor-default'
+                    : 'border-white/10 bg-black/40 text-zinc-300 hover:border-[#d4af37]/40'
+                }`}
+              >
+                {claimed ? <Check className="h-4 w-4 text-emerald-400" /> : <Target className="h-4 w-4 text-[#d4af37]" />}
+                <span className="text-[10px] leading-tight">{milestone.label}</span>
+                <span className={`text-[9px] font-semibold ${claimed ? 'text-emerald-400' : 'text-[#d4af37]'}`}>
+                  {claimed ? 'Dituntut' : `+${milestone.xp} XP`}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Hadith of the Day */}
+      {isClient && (
+        <div className="mt-4 rounded-2xl border border-white/10 border-l-2 border-l-[#d4af37] p-4" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#d4af37]">Hadis Hari Ini</span>
+            <button className="text-[10px] text-zinc-400 hover:text-[#d4af37]" onClick={() => setActiveTab('ibadah')}>
               Lihat semua →
             </button>
           </div>
-          <p className="text-sm leading-relaxed italic" style={{ color: 'rgba(204,204,204,0.8)' }}>
-            &ldquo;{hadith.text}&rdquo;
-          </p>
-          <p className="text-[10px] mt-2" style={{ color: 'rgba(204,204,204,0.4)' }}>
-            — {hadith.source}
-          </p>
-        </motion.div>
-      ) : (
-        <div className="mt-4 rounded-xl p-4" style={{ background: 'rgba(212,175,55,0.05)', border: '1px solid rgba(212,175,55,0.1)' }}>
-          <ShimmerBlock className="h-3 w-20 rounded mb-3" />
-          <ShimmerBlock className="h-4 w-full rounded mb-1" />
-          <ShimmerBlock className="h-4 w-3/4 rounded" />
+          <p className="text-sm italic leading-relaxed text-zinc-200">&ldquo;{hadith.text}&rdquo;</p>
+          <p className="mt-2 text-[10px] text-zinc-500">— {hadith.source}</p>
         </div>
       )}
 
-      {/* Quick Actions Grid */}
-      <motion.div
-        className="mt-4"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.4 }}
-      >
-        <h3 className="text-sm font-semibold mb-3" style={{ color: '#ffffff' }}>
-          Aksi Pantas
-        </h3>
-        <div className="grid grid-cols-3 gap-2">
-          {quickActions.map((action, i) => (
-            <motion.button
-              key={action.label}
-              className="flex flex-col items-center gap-2 rounded-xl p-3 transition-transform active:scale-95"
-              style={{
-                background: 'rgba(42, 42, 106, 0.5)',
-                border: '1px solid rgba(74, 74, 166, 0.12)',
-              }}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.55 + i * 0.05 }}
-              onClick={() => {
-                setActiveTab(action.tab)
-                addXp(2)
-                if (navigator.vibrate) navigator.vibrate(5)
-              }}
-              whileTap={{ scale: 0.92 }}
-            >
-              <motion.div
-                className="h-10 w-10 rounded-xl flex items-center justify-center backdrop-blur-md border border-white/10"
-                style={{
-                  background: `linear-gradient(135deg, ${action.color}30, ${action.color}10)`,
-                  boxShadow: `0 8px 16px -4px ${action.color}40`,
-                }}
-                whileTap={{ scale: 0.85, rotate: 5 }}
-              >
-                <div style={{ color: action.color, filter: `drop-shadow(0 0 6px ${action.color})` }}>{action.icon}</div>
-              </motion.div>
-              <span className="text-[11px] font-medium" style={{ color: 'rgba(204,204,204,0.7)' }}>
-                {action.label}
-              </span>
-            </motion.button>
-          ))}
-        </div>
-      </motion.div>
-
-      {/* Continue Reading + Daily Challenge Row */}
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {/* Continue Reading */}
-        {lastReadSurah && (
-          <motion.div
-            className="rounded-xl p-3 cursor-pointer transition-transform active:scale-[0.98]"
-            style={{
-              background: 'rgba(42, 42, 106, 0.5)',
-              border: '1px solid rgba(74, 74, 166, 0.15)',
-            }}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.4 }}
-            onClick={() => {
-              setActiveTab('quran')
-              addXp(5)
-            }}
-          >
-            <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-md backdrop-blur-md border border-white/10 shadow-lg" style={{ background: 'linear-gradient(135deg, rgba(74,74,166,0.3), rgba(74,74,166,0.1))', boxShadow: '0 4px 12px rgba(74,74,166,0.3)' }}>
-                <BookOpen className="h-3.5 w-3.5" style={{ color: '#8a8af6', filter: 'drop-shadow(0 0 4px #8a8af6)' }} />
-              </div>
-              <div className="text-[10px] font-medium" style={{ color: 'rgba(204,204,204,0.6)' }}>Sambung Baca</div>
-            </div>
-            <div className="text-xs font-semibold" style={{ color: '#ffffff' }}>
-              {lastReadSurahName}
-            </div>
-            <div className="text-[10px]" style={{ color: 'rgba(204,204,204,0.4)' }}>
-              Ayat {lastReadAyah}
-            </div>
-          </motion.div>
-        )}
-
-        {/* Daily Challenge */}
-        <motion.div
-          className="rounded-xl p-3 cursor-pointer transition-transform active:scale-[0.98]"
-          style={{
-            background: 'rgba(212, 175, 55, 0.08)',
-            border: '1px solid rgba(212, 175, 55, 0.15)',
-          }}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.65, duration: 0.4 }}
-          onClick={() => addXp(5)}
-        >
-          <div className="flex items-center gap-2 mb-2">
-            <div className="p-1.5 rounded-md backdrop-blur-md border border-white/10 shadow-lg" style={{ background: 'linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.1))', boxShadow: '0 4px 12px rgba(212,175,55,0.3)' }}>
-              <Zap className="h-3.5 w-3.5" style={{ color: '#f9d857', filter: 'drop-shadow(0 0 4px #f9d857)' }} />
-            </div>
-            <div className="text-[10px] font-medium" style={{ color: 'rgba(204,204,204,0.6)' }}>Cabaran Hari Ini</div>
-          </div>
-          <div className="text-xs font-semibold" style={{ color: '#ffffff' }}>
-            {challenge.icon} {challenge.title}
-          </div>
-          <div className="text-[10px] mt-0.5" style={{ color: '#d4af37' }}>
-            +{challenge.xp} XP
-          </div>
-        </motion.div>
-      </div>
-
       {/* Daily Hikmah */}
-      <motion.div
-        className="mt-4 mb-2 rounded-xl p-4"
-        style={{
-          background: 'linear-gradient(135deg, rgba(74,74,166,0.1), rgba(212,175,55,0.08))',
-          border: '1px solid rgba(212,175,55,0.15)',
-        }}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.4 }}
-      >
-        <div className="text-xs font-semibold mb-2" style={{ color: '#d4af37' }}>💡 Hikmah Hari Ini</div>
-        <p className="text-sm leading-relaxed italic" style={{ color: 'rgba(204,204,204,0.7)' }}>
-          {hikmah}
-        </p>
-      </motion.div>
-
-      {/* ═══ Malaysian Islamic Compliance Footer ═══ */}
-      <motion.div
-        className="mt-4 mb-2 rounded-xl p-3"
-        style={{
-          background: 'rgba(42,42,106,0.2)',
-          border: '1px solid rgba(74,74,166,0.08)',
-        }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8, duration: 0.4 }}
-      >
-        <div className="flex items-center gap-2 mb-1.5">
-          <Shield className="h-3 w-3" style={{ color: '#4a4aa6' }} />
-          <span className="text-[10px] font-semibold" style={{ color: '#4a4aa6' }}>Disahkan Oleh JAKIM Malaysia</span>
+      {isClient && hikmah && (
+        <div className="mt-4 rounded-2xl border border-white/10 p-4" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
+          <div className="mb-1.5 text-xs font-semibold text-[#d4af37]">Hikmah Hari Ini</div>
+          <p className="text-xs italic leading-relaxed text-zinc-300">{hikmah}</p>
         </div>
-        <p className="text-[10px] leading-relaxed" style={{ color: 'rgba(204,204,204,0.35)' }}>
+      )}
+
+      {/* Wakaf & Dedikasi (Calm OLED deep-link to IbadahTab ?view=wakaf) */}
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', '/?tab=ibadah&view=wakaf')
+          }
+          setActiveTab('ibadah')
+        }}
+        className="mt-4 flex w-full items-center justify-between rounded-2xl border border-[#d4af37]/20 bg-[#0a0a0a] p-3.5 text-left transition-colors hover:border-[#d4af37]/50"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/10 text-[#d4af37]">
+            <HeartHandshake className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-zinc-100">Wakaf &amp; Dedikasi</div>
+            <div className="text-[10px] text-zinc-400">
+              Wakaf manfaat digital, templat niat &amp; rujukan dalil
+            </div>
+          </div>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]" />
+      </button>
+
+      {/* Compliance Footer */}
+      <div className="mt-4 mb-2 rounded-2xl border border-white/10 bg-[#0a0a0a] p-3">
+        <div className="mb-1 flex items-center gap-1.5">
+          <Shield className="h-3 w-3 text-[#d4af37]" />
+          <span className="text-[10px] font-semibold text-zinc-300">Rujukan JAKIM Malaysia</span>
+        </div>
+        <p className="text-[10px] leading-relaxed text-zinc-500">
           Waktu solat berdasarkan data JAKIM e-Solat. Hukum fiqh mengikut mazhab Syafie. Rujuk mufti negeri untuk hukum rasmi.
         </p>
         <a
           href="https://www.islam.gov.my"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1 text-[10px] mt-1 hover:underline"
-          style={{ color: 'rgba(74,74,166,0.5)' }}
+          className="mt-1 flex items-center gap-1 text-[10px] text-[#d4af37]/80 hover:underline"
         >
-          <ExternalLink className="h-2 w-2" /> Rujuk islam.gov.my
+          <ExternalLink className="h-2.5 w-2.5" /> Rujuk islam.gov.my
         </a>
-      </motion.div>
+      </div>
     </div>
   )
 }

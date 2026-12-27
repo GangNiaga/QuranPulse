@@ -4,8 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Check, RotateCcw, Volume2, VolumeX, Vibrate, VibrateOff, History, Minus, Bell, BellOff } from 'lucide-react'
 import { DHIKR_CATEGORIES } from './types'
 import { useTasbih } from './useTasbih'
+import { useWakeLock } from '@/hooks/useWakeLock'
 
 export function TasbihView() {
+  useWakeLock(true)
   const {
     tasbihCount, tasbihTarget, tasbihTotal,
     resetTasbih, setTasbihTarget,
@@ -17,7 +19,6 @@ export function TasbihView() {
     showHistory, setShowHistory,
     showCelebration, setShowCelebration,
     adhanEnabled, setAdhanEnabled,
-    audioRef,
     progress, isComplete,
     dhikrList,
     handleTap,
@@ -354,7 +355,7 @@ export function TasbihView() {
         )}
       </AnimatePresence>
 
-      <audio ref={audioRef} />
+      {/* Gentle Web Audio chime replaces empty <audio> element */}
     </motion.div>
   )
 }

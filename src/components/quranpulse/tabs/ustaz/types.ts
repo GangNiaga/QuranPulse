@@ -4,22 +4,44 @@ import {
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
+export type ChatDepth = 'ringkas' | 'konteks' | 'mendalam'
+
+export interface FatwaCitation {
+  id: string
+  title: string
+  authority: string
+  year: number
+  citation_badge: string
+  status: string
+}
+
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant' | 'system'
   content: string
   timestamp: Date
   persona?: string
+  depth?: ChatDepth
   isVoice?: boolean
   imageUrl?: string
   isSearching?: boolean
   reactions?: string[]
   audioUrl?: string
+  citations?: FatwaCitation[]
+  matchedReferences?: FatwaCitation[]
+  isError?: boolean
+  isLocalFallback?: boolean
 }
 
 export type ChatMode = 'classic' | 'openclaw'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
+
+export const DEPTH_OPTIONS: Array<{ id: ChatDepth; label: string; desc: string }> = [
+  { id: 'ringkas', label: 'Ringkas', desc: 'Jawapan padat & terus' },
+  { id: 'konteks', label: 'Konteks & Asbab', desc: 'Latar belakang & dalil' },
+  { id: 'mendalam', label: 'Mendalam', desc: 'Analisis fiqh & perbandingan' },
+]
 
 export const PERSONAS = [
   {
@@ -27,7 +49,7 @@ export const PERSONAS = [
     label: 'Ustaz Azhar',
     emoji: '👳🏻‍♂️',
     desc: 'Fiqh & Hukum',
-    color: '#4a4aa6',
+    color: '#d4af37',
     specialization: 'Pakar dalam fiqh mazhab Syafie, hukum halal/haram, dan ibadah',
   },
   {
@@ -70,30 +92,3 @@ export const OPENCLAW_TOOLS = [
 ]
 
 export const REACTION_EMOJIS = ['👍', '❤️', '🤲', '✨', '🕌']
-
-// ─── Fallback responses ─────────────────────────────────────────────────────
-
-export function getFallbackResponse(message: string, persona: string): string {
-  const lower = message.toLowerCase()
-
-  const responses: Record<string, string[]> = {
-    ustaz: [
-      'Berdasarkan fiqh Islam, perkara ini perlu diteliti dengan lebih mendalam. Secara umumnya, kita perlu merujuk kepada Al-Quran dan Sunnah sebagai sumber utama hukum. Saya cadangkan anda berunding dengan ustaz di kawasan anda untuk pandangan yang lebih khusus.',
-      'Soalan yang baik! Dalam mazhab Syafie yang diamalkan di Malaysia, hukum ini bergantung kepada beberapa faktor. Sebagai panduan umum, kita perlu mengutamakan niat yang ikhlas dan mengikuti syariat yang ditetapkan.',
-      'Jazakallahu khairan untuk soalan ini. Dalam Islam, setiap perbuatan dinilai berdasarkan niat. Adalah penting untuk kita memahami hukum hakam dengan merujuk kepada ilmuwan yang berkelayakan.',
-    ],
-    ustazah: [
-      'Subhanallah, soalan yang sangat penting. Dari segi akidah, kita wajib meyakini bahawa Allah SWT adalah Tuhan Yang Maha Esa dan Muhammad SAW adalah Rasul terakhir. Perkara ini adalah asas keimanan kita.',
-      'Dalam berakhlak, Islam mengajar kita untuk sentiasa bersabar, bersyukur, dan bertaubat. Setiap ujian yang datang adalah cara Allah mengangkat darjat kita. Teruskan berdoa dan berusaha.',
-      'Penting untuk kita menjaga akidah dan akhlak dalam kehidupan harian. Sentiasa berzikir dan berdoa agar diberikan petunjuk oleh Allah SWT.',
-    ],
-    'ustaz-zak': [
-      'Dalam sejarah Islam, kita dapat melihat bagaimana kesabangan para Nabi dan Rasul dalam menghadapi ujian. Kisah ini mengajar kita tentang pentingnya tawakkal kepada Allah.',
-      'Sirah Nabi Muhammad SAW penuh dengan pengajaran yang berharga. Baginda sentiasa menunjukkan akhlak yang mulia dan sifat pemaaf dalam setiap situasi.',
-      'Sejarah peradaban Islam menunjukkan bahawa kejayaan datang dengan ilmu, iman, dan amal. Kita harus meneladani semangat para salafussoleh dalam menuntut ilmu.',
-    ],
-  }
-
-  const personaResponses = responses[persona] || responses.ustaz
-  return personaResponses[Math.floor(Math.random() * personaResponses.length)]
-}

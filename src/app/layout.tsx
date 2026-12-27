@@ -24,12 +24,11 @@ const amiri = Amiri({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  maximumScale: 5,
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
-    { media: "(prefers-color-scheme: light)", color: "#059669" }
+    { media: "(prefers-color-scheme: light)", color: "#000000" }
   ],
 };
 
@@ -70,9 +69,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ms" suppressHydrationWarning>
+    <html lang="ms" className="dark" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${amiri.variable} antialiased bg-black text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} ${amiri.variable} antialiased bg-[#000000] text-[#f4f4f5] theme-oled`}
+        data-theme="oled"
       >
         <ServiceWorkerRegister />
         {children}

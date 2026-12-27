@@ -1,11 +1,13 @@
 /* QuranPulse PWA Service Worker - Offline-First Engine */
 
-const CACHE_VERSION = 'v1.1.0';
+const CACHE_VERSION = 'v1.2.0';
 const AUDIO_CACHE = `quran-audio-${CACHE_VERSION}`;
 const STATIC_CACHE = `quran-static-${CACHE_VERSION}`;
 const API_CACHE = `quran-api-${CACHE_VERSION}`;
 const IMAGE_CACHE = `quran-images-${CACHE_VERSION}`;
 const PAGES_CACHE = `quran-pages-${CACHE_VERSION}`;
+
+const ACTIVE_CACHES = [AUDIO_CACHE, STATIC_CACHE, API_CACHE, IMAGE_CACHE, PAGES_CACHE];
 
 const PRECACHE_ASSETS = [
   '/',
@@ -41,18 +43,63 @@ function isStaticAsset(request, url) {
   return false;
 }
 
-// Helper: Determine if request is API / Data
-function isApiRequest(url) {
-  return url.pathname.startsWith('/api/') || url.pathname.startsWith('/iqra_json/') || url.hostname.includes('api.quran.com');
+// Helper: API requests that must NEVER be cached (auth, mutations, AI, ASR, TTS, health)
+function isNonCacheableApi(url) {
+  const p = url.pathname;
+  if (p === '/api' || p === '/api/') return true;
+  return (
+    p.startsWith('/api/supabase/') ||
+    p.startsWith('/api/openclaw/') ||
+    p.startsWith('/api/ustaz-ai') ||
+    p.startsWith('/api/asr') ||
+    p.startsWith('/api/tts')
+  );
+}
+
+// Helper: Public read-only reference API / Data eligible for Network-First cache
+function isCacheableDataApi(url) {
+  if (isNonCacheableApi(url)) return false;
+  return (
+    url.pathname.startsWith('/api/quran/') ||
+    url.pathname.startsWith('/api/jakim/') ||
+    url.pathname.startsWith('/iqra_json/') ||
+    url.hostname.includes('api.quran.com') ||
+    url.hostname.includes('api.alquran.cloud')
+  );
+}
+
+// Helper: Only cache clean HTTP 200 responses that are not flagged no-store or fallback JSON
+async function shouldCacheApiResponse(response) {
+  if (!response || !response.ok || response.status !== 200) return false;
+  const cacheControl = response.headers.get('cache-control') || '';
+  if (/\bno-store\b/i.test(cacheControl)) return false;
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    try {
+      const payload = await response.clone().json();
+      if (payload && payload.isFallback === true) return false;
+      if (payload && payload.success === false) return false;
+      if (Array.isArray(payload?.ayahs) && payload.ayahs.length === 0) return false;
+      if (Array.isArray(payload?.data?.ayahs) && payload.data.ayahs.length === 0) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => {
-      console.log('[QuranPulse SW] Pre-caching core app shell & assets');
-      return cache.addAll(PRECACHE_ASSETS).catch((err) => {
-        console.warn('[QuranPulse SW] Non-fatal precache error:', err);
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      console.log(`[QuranPulse SW ${CACHE_VERSION}] Pre-caching core app shell & assets`);
+      const results = await Promise.allSettled(
+        PRECACHE_ASSETS.map((asset) => cache.add(asset))
+      );
+      results.forEach((res, idx) => {
+        if (res.status === 'rejected') {
+          console.warn('[QuranPulse SW] Precache skipped:', PRECACHE_ASSETS[idx], res.reason);
+        }
       });
     })
   );
@@ -63,7 +110,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (![AUDIO_CACHE, STATIC_CACHE, API_CACHE, IMAGE_CACHE, PAGES_CACHE].includes(key)) {
+          if (!ACTIVE_CACHES.includes(key)) {
             console.log('[QuranPulse SW] Purging legacy cache:', key);
             return caches.delete(key);
           }
@@ -82,7 +129,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Audio Cache First Strategy (Al-Quran Audio Offline-First)
+  // 0. Non-cacheable API routes (always live network, never serve stale errors/fallbacks)
+  if (isNonCacheableApi(url)) {
+    event.respondWith(
+      fetch(request).catch(() =>
+        new Response(
+          JSON.stringify({ success: false, error: 'Offline: sambungan internet diperlukan.' }),
+          {
+            status: 503,
+            statusText: 'Service Unavailable',
+            headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+          }
+        )
+      )
+    );
+    return;
+  }
+
+  // 1. Audio Cache-First Strategy (only cache full HTTP 200; Cache API rejects 206)
   if (isAudioRequest(request, url)) {
     event.respondWith(
       caches.open(AUDIO_CACHE).then(async (cache) => {
@@ -92,11 +156,11 @@ self.addEventListener('fetch', (event) => {
         }
         try {
           const networkResponse = await fetch(request);
-          if (networkResponse && (networkResponse.status === 200 || networkResponse.status === 206)) {
+          if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
             cache.put(request, networkResponse.clone());
           }
           return networkResponse;
-        } catch (error) {
+        } catch {
           console.warn('[QuranPulse SW] Audio fetch failed & not cached:', url.pathname);
           return new Response('Audio unavailable offline', { status: 503, statusText: 'Service Unavailable' });
         }
@@ -111,13 +175,13 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
             const copy = networkResponse.clone();
             caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
           }
           return networkResponse;
         }).catch(() => {
-          return new Response('', { status: 404 });
+          return new Response('Asset unavailable offline', { status: 503, statusText: 'Service Unavailable' });
         });
       })
     );
@@ -130,29 +194,39 @@ self.addEventListener('fetch', (event) => {
       caches.open(IMAGE_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
         const fetchPromise = fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
             cache.put(request, networkResponse.clone());
           }
           return networkResponse;
-        }).catch(() => cached);
+        }).catch(() => cached || new Response('Image unavailable offline', { status: 503 }));
         return cached || fetchPromise;
       })
     );
     return;
   }
 
-  // 4. API Data Strategy (Stale-While-Revalidate with API Cache)
-  if (isApiRequest(url)) {
+  // 4. Read-only Data API Strategy (Network-First, never cache errors or fallback payloads)
+  if (isCacheableDataApi(url)) {
     event.respondWith(
       caches.open(API_CACHE).then(async (cache) => {
-        const cached = await cache.match(request);
-        const fetchPromise = fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+        try {
+          const networkResponse = await fetch(request);
+          if (await shouldCacheApiResponse(networkResponse)) {
             cache.put(request, networkResponse.clone());
           }
           return networkResponse;
-        }).catch(() => cached);
-        return cached || fetchPromise;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          return new Response(
+            JSON.stringify({ success: false, isOffline: true, error: 'Data tiada dalam cache offline.' }),
+            {
+              status: 503,
+              statusText: 'Service Unavailable',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' }
+            }
+          );
+        }
       })
     );
     return;
@@ -162,7 +236,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
+        if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
           const copy = networkResponse.clone();
           caches.open(PAGES_CACHE).then((cache) => cache.put(request, copy));
         }
@@ -172,6 +246,7 @@ self.addEventListener('fetch', (event) => {
         if (cachedPage) return cachedPage;
         const appShell = await caches.match('/');
         return appShell || new Response('<html><body><h1>QuranPulse Offline Mode</h1><p>Sila sambung internet untuk akses halaman baru.</p></body></html>', {
+          status: 503,
           headers: { 'Content-Type': 'text/html; charset=utf-8' }
         });
       })
@@ -179,8 +254,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Default Fetch
+  // Default Fetch (pass through network-first with cache fallback on failure)
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request))
+    fetch(request).catch(async () => {
+      const cached = await caches.match(request);
+      return cached || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+    })
   );
 });

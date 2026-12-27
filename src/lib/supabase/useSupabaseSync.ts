@@ -2,45 +2,122 @@
 
 import { useCallback, useEffect, useRef } from 'react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
-import { createClient } from '@/lib/supabase/client'
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client'
 
 /**
- * Hook to sync Zustand store state to Supabase.
- * Works in the background — when user data changes in the store,
- * it persists to Supabase for authenticated users.
+ * Clean async helpers for syncing individual domains to `/api/supabase/*`.
+ * Return `{ ok, status, data, error }` cleanly without throwing or faking success.
+ */
+async function postJson<T = unknown>(
+  url: string,
+  method: 'POST' | 'PATCH' | 'DELETE',
+  body: Record<string, unknown>
+): Promise<{ ok: boolean; status: number; data?: T; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, status: 503, error: 'Supabase not configured' }
+  }
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    const json = await res.json().catch(() => null)
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: json?.error || `HTTP ${res.status}`,
+      }
+    }
+    return { ok: true, status: res.status, data: json as T }
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      error: err instanceof Error ? err.message : 'Network error',
+    }
+  }
+}
+
+export function syncBookmarkToSupabase(
+  action: 'add' | 'remove',
+  type: 'verses' | 'surahs',
+  surahId: number,
+  verseNumber?: number
+) {
+  return postJson('/api/supabase/bookmarks', action === 'add' ? 'POST' : 'DELETE', {
+    type,
+    surah_id: surahId,
+    ...(type === 'verses' ? { verse_number: verseNumber } : {}),
+  })
+}
+
+export function syncChatMessageToSupabase(role: 'user' | 'assistant', content: string) {
+  return postJson('/api/supabase/chat', 'POST', { role, content })
+}
+
+export function syncIqraProgressToSupabase(bookNumber: number, pageNumber: number, completed: boolean) {
+  return postJson('/api/supabase/iqra', 'POST', {
+    book_number: bookNumber,
+    page_number: pageNumber,
+    completed,
+  })
+}
+
+export function syncReadingProgressToSupabase(surahId: number, verseNumber: number, surahName: string) {
+  return postJson('/api/supabase/reading', 'POST', {
+    surah_id: surahId,
+    verse_number: verseNumber,
+    surah_name: surahName,
+  })
+}
+
+export function syncTasbihToSupabase(count: number, target: number, total: number, dhikrText: string) {
+  return postJson('/api/supabase/tasbih', 'POST', {
+    count,
+    target,
+    total,
+    dhikr_text: dhikrText,
+  })
+}
+
+export function addXpToSupabase(amount: number, source: string) {
+  return postJson('/api/supabase/xp', 'POST', { amount, source })
+}
+
+/**
+ * Hook to sync non-privileged Zustand profile preferences (`username`, `font_size`)
+ * to Supabase for authenticated users.
+ *
+ * Waits for the initial GET load to complete before enabling debounced outbound
+ * PATCH sync so mount defaults never overwrite server state.
  */
 export function useSupabaseSync() {
-  const store = useQuranPulseStore()
-  const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const userName = useQuranPulseStore((s) => s.userName)
+  const fontSize = useQuranPulseStore((s) => s.fontSize)
+  const setUserName = useQuranPulseStore((s) => s.setUserName)
+  const addXp = useQuranPulseStore((s) => s.addXp)
+
+  const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastSyncRef = useRef<number>(0)
+  const initialLoadDoneRef = useRef<boolean>(false)
+  const configured = typeof window !== 'undefined' && isSupabaseConfigured()
 
-  // Check if Supabase is configured
-  const isSupabaseConfigured =
-    typeof window !== 'undefined' &&
-    !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  // Debounced sync function — uses refs to avoid stale closures
   const syncToSupabase = useCallback(async () => {
-    if (!isSupabaseConfigured) return
+    if (!configured || !initialLoadDoneRef.current) return
 
     try {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
 
-      if (!user) return // Only sync for authenticated users
-
-      // Sync profile data
       const res = await fetch('/api/supabase/profile', {
-        method: 'POST',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id: user.id,
-          username: store.userName,
-          xp: store.xp,
-          level: store.level,
-          streak: store.streak,
-          font_size: store.fontSize,
+          username: userName,
+          font_size: fontSize,
         }),
       })
 
@@ -52,57 +129,62 @@ export function useSupabaseSync() {
     } catch (error) {
       console.warn('[SupabaseSync] Sync error:', error instanceof Error ? error.message : 'Unknown error')
     }
-  }, [isSupabaseConfigured, store.userName, store.xp, store.level, store.streak, store.fontSize])
+  }, [configured, userName, fontSize])
 
-  // Debounce sync to avoid too many requests
-  const debouncedSync = useCallback(() => {
-    if (syncTimeoutRef.current) {
-      clearTimeout(syncTimeoutRef.current)
-    }
-    syncTimeoutRef.current = setTimeout(syncToSupabase, 2000)
-  }, [syncToSupabase])
-
-  // Watch for changes in key store values
+  // Load from Supabase first on mount before allowing outbound sync
   useEffect(() => {
-    if (!isSupabaseConfigured) return
-    debouncedSync()
-    return () => {
-      if (syncTimeoutRef.current) {
-        clearTimeout(syncTimeoutRef.current)
-      }
-    }
-  }, [isSupabaseConfigured, debouncedSync, store.xp, store.level, store.streak, store.userName, store.fontSize])
-
-  // Load from Supabase on mount
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
+    if (!configured) return
+    let cancelled = false
 
     async function loadFromSupabase() {
       try {
         const supabase = createClient()
         const { data: { user } } = await supabase.auth.getUser()
+        if (!user || cancelled) {
+          initialLoadDoneRef.current = true
+          return
+        }
 
-        if (!user) return
-
-        const res = await fetch(`/api/supabase/profile?user_id=${user.id}`)
-        if (res.ok) {
+        const res = await fetch('/api/supabase/profile')
+        if (res.ok && !cancelled) {
           const { profile } = await res.json()
           if (profile) {
-            if (profile.username) store.setUserName(profile.username)
-            if (profile.xp) {
-              const diff = profile.xp - store.xp
-              if (diff > 0) store.addXp(diff)
+            if (profile.username) setUserName(profile.username)
+            if (typeof profile.xp === 'number') {
+              const localXp = useQuranPulseStore.getState().xp
+              const diff = profile.xp - localXp
+              if (diff > 0) addXp(diff)
             }
           }
-        } else {
+        } else if (!cancelled) {
           console.warn('[SupabaseSync] Failed to load profile:', res.status)
         }
       } catch (error) {
         console.warn('[SupabaseSync] Load error:', error instanceof Error ? error.message : 'Unknown error')
+      } finally {
+        if (!cancelled) {
+          initialLoadDoneRef.current = true
+        }
       }
     }
 
     loadFromSupabase()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
-  }, [isSupabaseConfigured])
+    return () => {
+      cancelled = true
+    }
+  }, [configured, setUserName, addXp])
+
+  // Debounced outbound sync only after initial load has finished
+  useEffect(() => {
+    if (!configured || !initialLoadDoneRef.current) return
+    if (syncTimeoutRef.current) {
+      clearTimeout(syncTimeoutRef.current)
+    }
+    syncTimeoutRef.current = setTimeout(syncToSupabase, 2000)
+    return () => {
+      if (syncTimeoutRef.current) {
+        clearTimeout(syncTimeoutRef.current)
+      }
+    }
+  }, [configured, syncToSupabase, userName, fontSize])
 }

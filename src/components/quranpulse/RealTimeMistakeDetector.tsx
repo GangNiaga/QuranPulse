@@ -1,211 +1,386 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff, AlertCircle, CheckCircle2 } from 'lucide-react';
+'use client'
 
-// Mock data (Surah Al-Ikhlas)
-const MOCK_AYAH = "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ";
-const EXPECTED_WORDS = MOCK_AYAH.split(' ');
+import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { Mic, MicOff, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { SURAH_LIST, getSurahVerses } from '@/lib/quran-data'
+import {
+  compareArabicRecitation,
+  appendReciteHistory,
+  type RecitationComparisonResult,
+} from './tabs/quran/recitation-utils'
 
-// Utility function to remove Arabic diacritics (tashkeel) for better matching
-const normalizeArabic = (str: string) => str.replace(/[\u064B-\u065F\u0670]/g, '');
+interface SpeechRecognitionAlternativeLike {
+  transcript: string
+}
 
-export default function RealTimeMistakeDetector() {
-  const [isListening, setIsListening] = useState(false);
-  const [transcript, setTranscript] = useState('');
-  const [recognizedWords, setRecognizedWords] = useState<string[]>([]);
-  const [mistakes, setMistakes] = useState<number[]>([]);
-  const [matchedIndex, setMatchedIndex] = useState(-1);
-  const recognitionRef = useRef<any>(null);
+interface SpeechRecognitionResultLike {
+  0: SpeechRecognitionAlternativeLike
+  length: number
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>
+}
+
+interface SpeechRecognitionLike {
+  continuous: boolean
+  interimResults: boolean
+  lang: string
+  onresult: ((ev: SpeechRecognitionEventLike) => void) | null
+  onerror: ((ev: { error: string }) => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+
+interface RealTimeMistakeDetectorProps {
+  targetText?: string
+  surahId?: number
+  verseNumber?: number
+  onResult?: (result: RecitationComparisonResult) => void
+}
+
+export default function RealTimeMistakeDetector({
+  targetText: propTargetText,
+  surahId: propSurahId,
+  verseNumber: propVerseNumber,
+  onResult,
+}: RealTimeMistakeDetectorProps) {
+  const [selectedSurahId, setSelectedSurahId] = useState(propSurahId ?? 112)
+  const [selectedAyahNum, setSelectedAyahNum] = useState(propVerseNumber ?? 1)
+  const [fetchedAyahsBySurah, setFetchedAyahsBySurah] = useState<Record<number, { verseNumber: number; arabic: string }[]>>({})
+  const [loadingSurahId, setLoadingSurahId] = useState<number | null>(null)
+  const [loadErrorBySurah, setLoadErrorBySurah] = useState<Record<number, string>>({})
+
+  const [isListening, setIsListening] = useState(false)
+  const [transcript, setTranscript] = useState('')
+  const [comparison, setComparison] = useState<RecitationComparisonResult | null>(null)
+  const [speechError, setSpeechError] = useState<string | null>(null)
+
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
+  const isListeningRef = useRef(false)
+  const activeTargetRef = useRef('')
+
+  const localAyahs = React.useMemo(
+    () => getSurahVerses(selectedSurahId).map(v => ({ verseNumber: v.verseNumber, arabic: v.arabic })),
+    [selectedSurahId]
+  )
+  const loadedAyahs = localAyahs.length > 0 ? localAyahs : (fetchedAyahsBySurah[selectedSurahId] ?? [])
+  const isLoadingSurah = loadingSurahId === selectedSurahId && loadedAyahs.length === 0
+  const loadError = loadErrorBySurah[selectedSurahId] ?? null
+
+  const activeTargetText =
+    propTargetText ||
+    loadedAyahs.find(a => a.verseNumber === selectedAyahNum)?.arabic ||
+    loadedAyahs[0]?.arabic ||
+    ''
 
   useEffect(() => {
-    // Initialize Web Speech API
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = true;
-      recognitionRef.current.interimResults = true;
-      recognitionRef.current.lang = 'ar-SA';
+    activeTargetRef.current = activeTargetText
+  }, [activeTargetText])
 
-      recognitionRef.current.onresult = (event: any) => {
-        let currentTranscript = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          currentTranscript += event.results[i][0].transcript + ' ';
+  // Fetch real Surah text from API only when not bundled locally (setState strictly inside async callbacks)
+  useEffect(() => {
+    if (propTargetText || localAyahs.length > 0 || fetchedAyahsBySurah[selectedSurahId]?.length) return
+    const controller = new AbortController()
+    const targetId = selectedSurahId
+    fetch(`/api/quran/surah?number=${targetId}`, { signal: controller.signal })
+      .then(res => res.json())
+      .then(json => {
+        if (json.success && Array.isArray(json.data?.ayahs) && json.data.ayahs.length > 0) {
+          const mapped = json.data.ayahs.map((a: { numberInSurah: number; text: string }) => ({
+            verseNumber: a.numberInSurah,
+            arabic: a.text,
+          }))
+          setFetchedAyahsBySurah(prev => ({ ...prev, [targetId]: mapped }))
+          setLoadErrorBySurah(prev => {
+            const next = { ...prev }
+            delete next[targetId]
+            return next
+          })
+        } else {
+          setLoadErrorBySurah(prev => ({ ...prev, [targetId]: 'Gagal memuatkan ayat surah yang dipilih.' }))
         }
-        
-        const cleanTranscript = currentTranscript.trim();
-        setTranscript(cleanTranscript);
-        
-        const words = cleanTranscript.split(/\s+/).filter(w => w.length > 0);
-        setRecognizedWords(words);
-        checkMistakes(words);
-      };
+      })
+      .catch(err => {
+        if ((err as { name?: string })?.name !== 'AbortError') {
+          setLoadErrorBySurah(prev => ({ ...prev, [targetId]: 'Tidak dapat menghubungi /api/quran/surah.' }))
+        }
+      })
+      .finally(() => {
+        setLoadingSurahId(prev => (prev === targetId ? null : prev))
+      })
+    return () => controller.abort()
+  }, [selectedSurahId, propTargetText, localAyahs.length, fetchedAyahsBySurah])
 
-      recognitionRef.current.onerror = (event: any) => {
-        console.error("ASR Error:", event.error);
-        if (event.error !== 'no-speech') setIsListening(false);
-      };
-      
-      recognitionRef.current.onend = () => {
-         if (isListening) recognitionRef.current.start();
-      };
+  const stopListening = useCallback(() => {
+    isListeningRef.current = false
+    setIsListening(false)
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop() } catch { /* ignore */ }
+    }
+  }, [])
+
+  const startListening = useCallback(() => {
+    setSpeechError(null)
+    if (!activeTargetRef.current.trim()) {
+      setSpeechError('Sila pilih ayat rujukan yang sah terlebih dahulu.')
+      return
+    }
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionLike
+      webkitSpeechRecognition?: new () => SpeechRecognitionLike
+    }
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition
+    if (!SpeechRec) {
+      setSpeechError('Web Speech API tidak disokong pada pelayar ini. Gunakan Mod Baca (Groq ASR).')
+      return
     }
 
-    return () => {
-      if (recognitionRef.current) recognitionRef.current.stop();
-    };
-  }, [isListening]);
-  
-  const checkMistakes = (spokenWords: string[]) => {
-      let newMistakes: number[] = [];
-      let latestMatched = -1;
-      
-      const normalizedExpected = EXPECTED_WORDS.map(normalizeArabic);
-      const normalizedSpoken = spokenWords.map(normalizeArabic);
+    const rec = new SpeechRec()
+    rec.continuous = true
+    rec.interimResults = true
+    rec.lang = 'ar-SA'
 
-      let eIdx = 0;
-      let sIdx = 0;
-      
-      while (eIdx < normalizedExpected.length && sIdx < normalizedSpoken.length) {
-          if (normalizedExpected[eIdx] === normalizedSpoken[sIdx]) {
-              latestMatched = eIdx;
-              eIdx++;
-              sIdx++;
-          } else {
-              // Check if user skipped ahead
-              let foundAhead = false;
-              for (let lookahead = 1; lookahead <= 3; lookahead++) {
-                  if (eIdx + lookahead < normalizedExpected.length && normalizedExpected[eIdx + lookahead] === normalizedSpoken[sIdx]) {
-                      // Words between eIdx and eIdx + lookahead are skipped
-                      for (let m = 0; m < lookahead; m++) {
-                          newMistakes.push(eIdx + m);
-                      }
-                      eIdx += lookahead;
-                      foundAhead = true;
-                      break;
-                  }
-              }
-              
-              if (!foundAhead) {
-                  // Mumble or unknown word, just advance spoken index
-                  sIdx++;
-              }
-          }
+    rec.onresult = (event) => {
+      let combined = ''
+      for (let i = 0; i < event.results.length; i++) {
+        combined += event.results[i][0].transcript + ' '
       }
-      
-      setMistakes(newMistakes);
-      setMatchedIndex(latestMatched);
-  };
-
-  const toggleListening = () => {
-    if (isListening) {
-      recognitionRef.current?.stop();
-    } else {
-      setRecognizedWords([]);
-      setMistakes([]);
-      setTranscript('');
-      setMatchedIndex(-1);
-      recognitionRef.current?.start();
+      const clean = combined.trim()
+      setTranscript(clean)
+      const cmp = compareArabicRecitation(activeTargetRef.current, clean)
+      setComparison(cmp)
+      onResult?.(cmp)
     }
-    setIsListening(!isListening);
-  };
+
+    rec.onerror = (event) => {
+      setSpeechError(`Ralat pengecaman suara: ${event.error}`)
+      if (event.error !== 'no-speech') {
+        isListeningRef.current = false
+        setIsListening(false)
+      }
+    }
+
+    rec.onend = () => {
+      if (isListeningRef.current) {
+        try { rec.start() } catch { isListeningRef.current = false; setIsListening(false) }
+      }
+    }
+
+    recognitionRef.current = rec
+    setTranscript('')
+    setComparison(null)
+    isListeningRef.current = true
+    setIsListening(true)
+    try {
+      rec.start()
+    } catch {
+      setSpeechError('Gagal memulakan mikrofon.')
+      isListeningRef.current = false
+      setIsListening(false)
+    }
+  }, [onResult])
+
+  const handleToggle = () => {
+    if (isListening) {
+      stopListening()
+      if (comparison && activeTargetText) {
+        appendReciteHistory({
+          surahId: propSurahId ?? selectedSurahId,
+          verseNumber: propVerseNumber ?? selectedAyahNum,
+          accuracy: comparison.accuracy,
+          correctCount: comparison.correctCount,
+          partialCount: comparison.partialCount,
+          wrongCount: comparison.wrongCount,
+          skippedCount: comparison.skippedCount,
+          totalWords: comparison.expectedWords.length,
+          source: 'detector',
+        })
+      }
+    } else {
+      startListening()
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      isListeningRef.current = false
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop() } catch { /* ignore */ }
+      }
+    }
+  }, [])
+
+  const selectedSurahMeta = SURAH_LIST.find(s => s.id === selectedSurahId)
+  const expectedWords = activeTargetText.trim().split(/\s+/).filter(Boolean)
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#000000] text-zinc-300 p-6 rounded-xl border border-zinc-900 font-sans">
-      <div className="flex justify-between items-center mb-6 border-b border-zinc-800 pb-4">
+    <div className="flex flex-col w-full bg-black text-zinc-300 p-4 rounded-2xl border border-zinc-800 font-sans space-y-4">
+      {/* Header */}
+      <div className="flex justify-between items-center gap-2 flex-wrap border-b border-zinc-800 pb-3">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Mic className="w-5 h-5 text-zinc-400" />
-            Real-time Mistake Detection
+          <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <Mic className="w-4 h-4 text-amber-400" />
+            Pengesan Ralat Bacaan Langsung
           </h2>
-          <p className="text-xs text-zinc-500 mt-1 uppercase tracking-widest font-mono">ASR Engine • QuranPulse Beta 7</p>
+          <p className="text-[10px] text-zinc-500 mt-0.5 font-mono">
+            Web Speech API (ar-SA) · Padanan Dinormalkan
+          </p>
         </div>
         <button
-          onClick={toggleListening}
-          className={`flex items-center gap-2 px-4 py-2 rounded text-sm font-medium transition-all duration-300 ${
-            isListening 
-              ? 'bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500/20' 
-              : 'bg-zinc-800 text-white border border-zinc-700 hover:bg-zinc-700'
-          }`}
+          type="button"
+          onClick={handleToggle}
+          disabled={!activeTargetText || isLoadingSurah}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-all border ${
+            isListening
+              ? 'bg-red-500/15 text-red-400 border-red-500/40'
+              : 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
+          } disabled:opacity-40`}
         >
           {isListening ? (
             <>
-              <MicOff className="w-4 h-4 animate-pulse" /> Hentikan ASR
+              <MicOff className="w-3.5 h-3.5 animate-pulse" /> Hentikan
             </>
           ) : (
             <>
-              <Mic className="w-4 h-4" /> Mulakan Hafazan
+              <Mic className="w-3.5 h-3.5" /> Mula Semak
             </>
           )}
         </button>
       </div>
 
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 h-full">
-        {/* Expected Context (Bento Grid Style) */}
-        <div className="bg-[#111] border border-zinc-800/60 rounded-xl p-6 flex flex-col relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-             <AlertCircle className="w-32 h-32" />
+      {/* Surah/Ayah Selector (when no propTargetText passed) */}
+      {!propTargetText && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <select
+            value={selectedSurahId}
+            onChange={e => {
+              stopListening()
+              setSelectedSurahId(parseInt(e.target.value, 10))
+              setSelectedAyahNum(1)
+              setComparison(null)
+              setTranscript('')
+            }}
+            className="flex-1 min-w-[150px] rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-200 outline-none focus:border-amber-500/40"
+            aria-label="Pilih surah"
+          >
+            {SURAH_LIST.map(s => (
+              <option key={s.id} value={s.id}>
+                {s.id}. {s.nameMs} ({s.versesCount} ayat)
+              </option>
+            ))}
+          </select>
+          <input
+            type="number"
+            min={1}
+            max={selectedSurahMeta?.versesCount || 1}
+            value={selectedAyahNum}
+            onChange={e => {
+              stopListening()
+              setSelectedAyahNum(Math.max(1, Math.min(parseInt(e.target.value, 10) || 1, selectedSurahMeta?.versesCount || 1)))
+              setComparison(null)
+              setTranscript('')
+            }}
+            className="w-20 rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1.5 text-xs text-center text-zinc-200 outline-none focus:border-amber-500/40"
+            aria-label="Nombor ayat"
+          />
+        </div>
+      )}
+
+      {loadError && (
+        <div className="flex items-center gap-2 text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{loadError}</span>
+        </div>
+      )}
+
+      {speechError && (
+        <div className="flex items-center gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{speechError}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        {/* Expected Text */}
+        <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest">
+              Teks Rujukan {!propTargetText ? `(${selectedSurahMeta?.nameMs || selectedSurahId} : ${selectedAyahNum})` : ''}
+            </h3>
+            {comparison && (
+              <span className={`text-xs font-bold ${
+                comparison.accuracy >= 80 ? 'text-emerald-400' : comparison.accuracy >= 50 ? 'text-amber-300' : 'text-red-400'
+              }`}>
+                {comparison.accuracy}%
+              </span>
+            )}
           </div>
-          <h3 className="text-xs font-semibold text-zinc-500 mb-6 uppercase tracking-[0.2em]">Teks Rujukan (Surah Al-Ikhlas)</h3>
-          
-          <div className="flex-1 overflow-y-auto" dir="rtl">
-            <p className="text-3xl leading-[2.5] font-arabic text-zinc-400">
-              {EXPECTED_WORDS.map((word, index) => {
-                const isMistake = mistakes.includes(index);
-                const isMatched = index <= matchedIndex && !isMistake;
-                
-                return (
-                  <span 
-                    key={index} 
-                    className={`mx-1 px-1 rounded transition-all duration-300 ${
-                      isMistake 
-                        ? 'bg-red-950 text-red-500 border-b-2 border-red-500 font-bold' 
-                        : isMatched
-                          ? 'text-white'
-                          : ''
-                    }`}
-                  >
-                    {word}
-                  </span>
-                )
-              })}
-            </p>
-          </div>
-          
-          {/* Status Bar */}
-          <div className="mt-4 flex items-center justify-between border-t border-zinc-800/50 pt-4 text-xs font-mono">
-            <span className="text-zinc-500">Status Semakan:</span>
-            {mistakes.length > 0 ? (
-                <span className="text-red-500 bg-red-950/50 px-2 py-1 rounded border border-red-900/50 flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {mistakes.length} Perkataan Tertinggal
-                </span>
+
+          {isLoadingSurah ? (
+            <div className="py-8 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
+            </div>
+          ) : (
+            <div dir="rtl" className="min-h-[80px]">
+              <p className="text-2xl leading-[2.4] font-arabic text-zinc-300">
+                {expectedWords.map((word, index) => {
+                  const status = comparison?.words[index]?.status
+                  const styleClass =
+                    status === 'correct'
+                      ? 'bg-emerald-500/15 text-emerald-300 border-b-2 border-emerald-500'
+                      : status === 'partial'
+                        ? 'bg-amber-500/15 text-amber-300 border-b-2 border-amber-400'
+                        : status === 'wrong'
+                          ? 'bg-red-500/15 text-red-400 border-b-2 border-red-500'
+                          : status === 'skipped'
+                            ? 'bg-zinc-800/80 text-zinc-400 border-b-2 border-zinc-600'
+                            : 'text-zinc-200'
+
+                  return (
+                    <span key={index} className={`inline-block mx-0.5 px-1 rounded ${styleClass}`}>
+                      {word}
+                    </span>
+                  )
+                })}
+              </p>
+            </div>
+          )}
+
+          {/* Status Summary */}
+          <div className="flex items-center justify-between flex-wrap gap-2 border-t border-zinc-900 pt-2.5 text-[10px] font-mono">
+            {comparison ? (
+              <>
+                <span className="text-emerald-400">Betul: {comparison.correctCount}</span>
+                <span className="text-amber-300">Separa: {comparison.partialCount}</span>
+                <span className="text-red-400">Salah: {comparison.wrongCount}</span>
+                <span className="text-zinc-400">Tertinggal: {comparison.skippedCount}</span>
+              </>
             ) : (
-                <span className="text-green-500 bg-green-950/50 px-2 py-1 rounded border border-green-900/50 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Tiada Ralat
-                </span>
+              <span className="text-zinc-500 flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" /> Sedia menyemak bacaan
+              </span>
             )}
           </div>
         </div>
 
-        {/* ASR Real-time Output */}
-        <div className="bg-[#111] border border-zinc-800/60 rounded-xl p-6 flex flex-col">
-          <h3 className="text-xs font-semibold text-zinc-500 mb-6 uppercase tracking-[0.2em]">Live Transcript (Web Speech API)</h3>
-          <div className="flex-1 overflow-y-auto bg-black/40 rounded-lg p-4 border border-zinc-900/50" dir="rtl">
+        {/* Live Transcript */}
+        <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4 flex flex-col">
+          <h3 className="text-[10px] font-semibold text-zinc-500 mb-3 uppercase tracking-widest">
+            Transkripsi Langsung
+          </h3>
+          <div className="flex-1 min-h-[80px] bg-black rounded-lg p-3 border border-zinc-900" dir="rtl">
             {transcript ? (
-              <p className="text-2xl leading-relaxed text-zinc-300 font-arabic">
-                {transcript}
-              </p>
+              <p className="text-xl leading-relaxed text-zinc-200 font-arabic">{transcript}</p>
             ) : (
-              <div className="h-full flex items-center justify-center text-zinc-600 font-mono text-sm">
-                {isListening ? (
-                  <span className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
-                    Menunggu suara...
-                  </span>
-                ) : 'Sistem ASR bersedia.'}
+              <div className="h-full flex items-center justify-center text-zinc-600 font-mono text-xs" dir="ltr">
+                {isListening ? 'Menunggu suara anda...' : 'Tekan "Mula Semak" untuk bermula.'}
               </div>
             )}
           </div>
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -1,11 +1,9 @@
 import { logger } from '@/lib/logger'
 // ─── QuranPulse Quran Data Service ───────────────────────
 // Comprehensive Quran data service with API fetching and local fallback
-// Uses alquran.cloud API with in-memory caching and graceful degradation
+// Uses alquran.cloud API with in-memory caching and honest degradation (never caches empty failures)
 
-// ═══════════════════════════════════════════════════════════
-// Core Data Types
-// ═══════════════════════════════════════════════════════════
+import { SURAH_LIST } from './quran/data'
 
 export interface Surah {
   number: number
@@ -80,8 +78,11 @@ export interface TajwidRule {
 export interface TafsirEntry {
   surah: number
   ayah: number
-  textMs: string
+  textAr: string | null
+  textMs: string | null
+  language: 'ar' | 'ms' | 'none'
   source: string
+  isFallback: boolean
 }
 
 export interface Reciter {
@@ -90,25 +91,15 @@ export interface Reciter {
   nameAr: string
 }
 
-// ═══════════════════════════════════════════════════════════
-// Local Fallback Data - Complete 114 Surahs
-// ═══════════════════════════════════════════════════════════
-
-import { SURAH_LIST } from './quran/data'
-
-const SURAH_DATA: Surah[] = SURAH_LIST.map(s => ({
+const SURAH_DATA: Surah[] = SURAH_LIST.map((s) => ({
   number: s.id,
   name: s.name,
   englishName: s.nameEn,
   malayName: s.nameMs,
   numberOfAyahs: s.versesCount,
   revelationType: s.revelationType,
-  juz: s.juz
+  juz: s.juz,
 }))
-
-// ═══════════════════════════════════════════════════════════
-// 30 Juz Mapping
-// ═══════════════════════════════════════════════════════════
 
 const JUZ_DATA: JuzInfo[] = [
   { number: 1, startSurah: 1, startAyah: 1, endSurah: 2, endAyah: 141 },
@@ -143,77 +134,6 @@ const JUZ_DATA: JuzInfo[] = [
   { number: 30, startSurah: 78, startAyah: 1, endSurah: 114, endAyah: 6 },
 ]
 
-// ═══════════════════════════════════════════════════════════
-// 60 Hizb Mapping
-// ═══════════════════════════════════════════════════════════
-
-const HIZB_DATA: HizbInfo[] = [
-  { number: 1, startSurah: 1, startAyah: 1 },
-  { number: 2, startSurah: 2, startAyah: 26 },
-  { number: 3, startSurah: 2, startAyah: 44 },
-  { number: 4, startSurah: 2, startAyah: 60 },
-  { number: 5, startSurah: 2, startAyah: 75 },
-  { number: 6, startSurah: 2, startAyah: 92 },
-  { number: 7, startSurah: 2, startAyah: 106 },
-  { number: 8, startSurah: 2, startAyah: 124 },
-  { number: 9, startSurah: 2, startAyah: 142 },
-  { number: 10, startSurah: 2, startAyah: 158 },
-  { number: 11, startSurah: 2, startAyah: 177 },
-  { number: 12, startSurah: 2, startAyah: 189 },
-  { number: 13, startSurah: 2, startAyah: 203 },
-  { number: 14, startSurah: 2, startAyah: 219 },
-  { number: 15, startSurah: 2, startAyah: 233 },
-  { number: 16, startSurah: 2, startAyah: 243 },
-  { number: 17, startSurah: 2, startAyah: 253 },
-  { number: 18, startSurah: 2, startAyah: 265 },
-  { number: 19, startSurah: 2, startAyah: 283 },
-  { number: 20, startSurah: 3, startAyah: 15 },
-  { number: 21, startSurah: 3, startAyah: 33 },
-  { number: 22, startSurah: 3, startAyah: 52 },
-  { number: 23, startSurah: 3, startAyah: 75 },
-  { number: 24, startSurah: 3, startAyah: 93 },
-  { number: 25, startSurah: 3, startAyah: 113 },
-  { number: 26, startSurah: 3, startAyah: 133 },
-  { number: 27, startSurah: 3, startAyah: 153 },
-  { number: 28, startSurah: 3, startAyah: 171 },
-  { number: 29, startSurah: 4, startAyah: 1 },
-  { number: 30, startSurah: 4, startAyah: 24 },
-  { number: 31, startSurah: 4, startAyah: 36 },
-  { number: 32, startSurah: 4, startAyah: 58 },
-  { number: 33, startSurah: 4, startAyah: 74 },
-  { number: 34, startSurah: 4, startAyah: 88 },
-  { number: 35, startSurah: 4, startAyah: 100 },
-  { number: 36, startSurah: 4, startAyah: 114 },
-  { number: 37, startSurah: 4, startAyah: 135 },
-  { number: 38, startSurah: 4, startAyah: 148 },
-  { number: 39, startSurah: 4, startAyah: 163 },
-  { number: 40, startSurah: 5, startAyah: 1 },
-  { number: 41, startSurah: 5, startAyah: 12 },
-  { number: 42, startSurah: 5, startAyah: 27 },
-  { number: 43, startSurah: 5, startAyah: 41 },
-  { number: 44, startSurah: 5, startAyah: 51 },
-  { number: 45, startSurah: 5, startAyah: 67 },
-  { number: 46, startSurah: 5, startAyah: 82 },
-  { number: 47, startSurah: 5, startAyah: 97 },
-  { number: 48, startSurah: 5, startAyah: 109 },
-  { number: 49, startSurah: 6, startAyah: 13 },
-  { number: 50, startSurah: 6, startAyah: 36 },
-  { number: 51, startSurah: 6, startAyah: 59 },
-  { number: 52, startSurah: 6, startAyah: 74 },
-  { number: 53, startSurah: 6, startAyah: 95 },
-  { number: 54, startSurah: 6, startAyah: 111 },
-  { number: 55, startSurah: 6, startAyah: 127 },
-  { number: 56, startSurah: 6, startAyah: 141 },
-  { number: 57, startSurah: 7, startAyah: 1 },
-  { number: 58, startSurah: 7, startAyah: 31 },
-  { number: 59, startSurah: 7, startAyah: 47 },
-  { number: 60, startSurah: 7, startAyah: 65 },
-]
-
-// ═══════════════════════════════════════════════════════════
-// 7 Manzil Mapping
-// ═══════════════════════════════════════════════════════════
-
 const MANZIL_DATA: ManzilInfo[] = [
   { number: 1, startSurah: 1, startAyah: 1 },
   { number: 2, startSurah: 2, startAyah: 142 },
@@ -223,10 +143,6 @@ const MANZIL_DATA: ManzilInfo[] = [
   { number: 6, startSurah: 26, startAyah: 1 },
   { number: 7, startSurah: 37, startAyah: 1 },
 ]
-
-// ═══════════════════════════════════════════════════════════
-// 14 Sajda Ayah Positions
-// ═══════════════════════════════════════════════════════════
 
 const SAJDA_DATA: SajdaAyah[] = [
   { surah: 7, ayah: 206, type: 'recommended' },
@@ -245,10 +161,6 @@ const SAJDA_DATA: SajdaAyah[] = [
   { surah: 96, ayah: 19, type: 'obligatory' },
 ]
 
-// ═══════════════════════════════════════════════════════════
-// 10+ Reciters List
-// ═══════════════════════════════════════════════════════════
-
 const RECITER_DATA: Reciter[] = [
   { id: 'ar.alafasy', name: 'Mishary Alafasy', nameAr: 'مشاري العفاسي' },
   { id: 'ar.hudhaify', name: 'Ali Al-Hudhaify', nameAr: 'علي الحذيفي' },
@@ -260,10 +172,6 @@ const RECITER_DATA: Reciter[] = [
   { id: 'ar.muhammadjibreel', name: 'Muhammad Jibreel', nameAr: 'محمد جبريل' },
   { id: 'ar.shaatree', name: 'Abu Bakr Ash-Shaatree', nameAr: 'أبو بكر الشاطري' },
 ]
-
-// ═══════════════════════════════════════════════════════════
-// 8+ Tajwid Rules with Malay Descriptions
-// ═══════════════════════════════════════════════════════════
 
 const TAJWID_DATA: TajwidRule[] = [
   {
@@ -295,7 +203,7 @@ const TAJWID_DATA: TajwidRule[] = [
     descriptionMs: 'Bunyi pantulan yang dihasilkan apabila salah satu daripada lima huruf qalqalah (ق ط ب ج د) berbaris sukun. Terdapat Qalqalah Kubra (di akhir ayat) dan Qalqalah Sughra (di tengah ayat).',
     examples: [
       { ayah: 'وَقَبَ', surah: 113, ayahNumber: 3 },
-      { ayah: 'الْحَقُّ', surah: 1, ayahNumber: 4 },
+      { ayah: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', surah: 112, ayahNumber: 3 },
       { ayah: 'أَحَدٌ', surah: 112, ayahNumber: 1 },
     ],
   },
@@ -349,7 +257,7 @@ const TAJWID_DATA: TajwidRule[] = [
     description: 'Rules for pronouncing letters with emphasis/heaviness (Tafkhim) or lightness (Tarqiq). The 7 letters of Istila (خص ضغط قظ) are always Mufakhkam. Ra and Lam can be either.',
     descriptionMs: 'Hukum menyebut huruf dengan penekanan/berat (Tafkhim) atau ringan (Tarqiq). 7 huruf Istila (خص ضغط قظ) sentiasa Mufakhkam. Ra dan Lam boleh menjadi kedua-duanya.',
     examples: [
-      { ayah: 'طه', surah: 20, ayahNumber: 1 },
+      { ayah: 'ٱلصِّرَٰطَ', surah: 1, ayahNumber: 6 },
       { ayah: 'قُلْ هُوَ ٱللَّهُ', surah: 112, ayahNumber: 1 },
       { ayah: 'غَفُورٌ رَّحِيمٌ', surah: 2, ayahNumber: 173 },
     ],
@@ -378,10 +286,6 @@ const TAJWID_DATA: TajwidRule[] = [
   },
 ]
 
-// ═══════════════════════════════════════════════════════════
-// In-Memory Cache
-// ═══════════════════════════════════════════════════════════
-
 interface CacheEntry<T> {
   data: T
   expiry: number
@@ -403,10 +307,6 @@ function setCache<T>(key: string, data: T, ttlMs: number): void {
   cache.set(key, { data, expiry: Date.now() + ttlMs })
 }
 
-// ═══════════════════════════════════════════════════════════
-// Helper: Compute absolute ayah number (1-6236)
-// ═══════════════════════════════════════════════════════════
-
 function getAbsoluteAyahNumber(surahNumber: number, ayahInSurah: number): number {
   let total = 0
   for (let i = 0; i < surahNumber - 1 && i < SURAH_DATA.length; i++) {
@@ -415,15 +315,15 @@ function getAbsoluteAyahNumber(surahNumber: number, ayahInSurah: number): number
   return total + ayahInSurah
 }
 
-// ═══════════════════════════════════════════════════════════
-// QuranService Class
-// ═══════════════════════════════════════════════════════════
+interface AlQuranMetaRef {
+  surah: number
+  ayah: number
+}
 
 class QuranService {
   private readonly API_BASE = 'https://api.alquran.cloud/v1'
   private readonly CACHE_TTL = 3600000 // 1 hour
 
-  // ─── Fetch with timeout and error handling ─────────────
   private async fetchWithTimeout(url: string, timeoutMs = 10000): Promise<Response> {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -437,7 +337,60 @@ class QuranService {
     }
   }
 
-  // ─── Fetch surah list (114 surahs) ────────────────────
+  private async fetchMeta(): Promise<{ pages: PageInfo[]; hizbs: HizbInfo[] } | null> {
+    const cacheKey = 'alquran-meta'
+    const cached = getCached<{ pages: PageInfo[]; hizbs: HizbInfo[] }>(cacheKey)
+    if (cached) return cached
+
+    try {
+      const response = await this.fetchWithTimeout(`${this.API_BASE}/meta`, 10000)
+      if (!response.ok) throw new Error(`Meta API error: ${response.status}`)
+      const data = await response.json()
+      if (data?.code !== 200 || !data?.data) return null
+
+      const rawPages: AlQuranMetaRef[] = Array.isArray(data.data?.pages?.references)
+        ? data.data.pages.references
+        : Array.isArray(data.data?.pages)
+          ? data.data.pages
+          : []
+
+      const pages: PageInfo[] = rawPages.map((p, idx) => ({
+        number: idx + 1,
+        startSurah: p.surah,
+        startAyah: p.ayah,
+      }))
+
+      const rawQuarters: AlQuranMetaRef[] = Array.isArray(data.data?.hizbQuarters?.references)
+        ? data.data.hizbQuarters.references
+        : Array.isArray(data.data?.hizbQuarters)
+          ? data.data.hizbQuarters
+          : []
+
+      // Every 4th quarter (0, 4, 8, ..., 236) marks the exact start of Hizb 1..60 (Surah 1 -> 114)
+      const hizbs: HizbInfo[] = []
+      for (let i = 0; i < rawQuarters.length && hizbs.length < 60; i += 4) {
+        const ref = rawQuarters[i]
+        if (ref && typeof ref.surah === 'number' && typeof ref.ayah === 'number') {
+          hizbs.push({
+            number: hizbs.length + 1,
+            startSurah: ref.surah,
+            startAyah: ref.ayah,
+          })
+        }
+      }
+
+      if (pages.length > 0 || hizbs.length > 0) {
+        const result = { pages, hizbs }
+        setCache(cacheKey, result, this.CACHE_TTL * 24)
+        return result
+      }
+    } catch (error) {
+      logger.error(error instanceof Error ? error.message : String(error))
+    }
+
+    return null
+  }
+
   async getSurahList(): Promise<Surah[]> {
     const cacheKey = 'surah-list'
     const cached = getCached<Surah[]>(cacheKey)
@@ -450,7 +403,7 @@ class QuranService {
 
       if (data.code === 200 && data.data) {
         const surahs: Surah[] = data.data.map((s: { number: number; name: string; englishName: string; numberOfAyahs: number; revelationType: string }) => {
-          const localSurah = SURAH_DATA.find(ls => ls.number === s.number)
+          const localSurah = SURAH_DATA.find((ls) => ls.number === s.number)
           return {
             number: s.number,
             name: s.name,
@@ -465,65 +418,52 @@ class QuranService {
         return surahs
       }
     } catch (error) {
-      // Fallback to local data
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
-    setCache(cacheKey, SURAH_DATA, this.CACHE_TTL)
+    // Complete local 114-surah metadata is accurate offline
     return SURAH_DATA
   }
 
-  // ─── Fetch complete surah with all ayahs ──────────────
-  async getSurah(surahNumber: number, edition?: string): Promise<{ surah: Surah; ayahs: Ayah[] }> {
+  async getSurah(surahNumber: number, edition?: string): Promise<{ surah: Surah; ayahs: Ayah[]; isFallback: boolean }> {
     if (surahNumber < 1 || surahNumber > 114) {
       throw new Error('Surah number must be between 1 and 114')
     }
 
     const ed = edition || 'quran-uthmani'
     const cacheKey = `surah-${surahNumber}-${ed}`
-    const cached = getCached<{ surah: Surah; ayahs: Ayah[] }>(cacheKey)
+    const cached = getCached<{ surah: Surah; ayahs: Ayah[]; isFallback: boolean }>(cacheKey)
     if (cached) return cached
 
-    const localSurah = SURAH_DATA.find(s => s.number === surahNumber)
+    const localSurah = SURAH_DATA.find((s) => s.number === surahNumber)
     if (!localSurah) throw new Error(`Surah ${surahNumber} not found`)
 
     try {
-      // Fetch Arabic text
-      const arResponse = await this.fetchWithTimeout(`${this.API_BASE}/surah/${surahNumber}/${ed}`)
-      if (!arResponse.ok) throw new Error(`Arabic API error: ${arResponse.status}`)
-      const arData = await arResponse.json()
+      // Parallel fetches for Arabic + Malay + English
+      const [arRes, msRes, enRes] = await Promise.allSettled([
+        this.fetchWithTimeout(`${this.API_BASE}/surah/${surahNumber}/${ed}`),
+        this.fetchWithTimeout(`${this.API_BASE}/surah/${surahNumber}/ms.basmeih`),
+        this.fetchWithTimeout(`${this.API_BASE}/surah/${surahNumber}/en.sahih`),
+      ])
 
-      // Fetch Malay translation
+      if (arRes.status !== 'fulfilled' || !arRes.value.ok) {
+        throw new Error('Arabic surah fetch failed')
+      }
+      const arData = await arRes.value.json()
+
       let msAyahs: { number: number; numberInSurah: number; text: string }[] = []
-      try {
-        const msResponse = await this.fetchWithTimeout(`${this.API_BASE}/surah/${surahNumber}/ms.basmeih`)
-        if (msResponse.ok) {
-          const msData = await msResponse.json()
-          if (msData.code === 200 && msData.data?.ayahs) {
-            msAyahs = msData.data.ayahs
-          }
-        }
-      } catch (error) {
-        // Malay translation not available, continue without it
-        logger.error(error instanceof Error ? error.message : String(error))
-}
+      if (msRes.status === 'fulfilled' && msRes.value.ok) {
+        const msData = await msRes.value.json().catch(() => null)
+        if (msData?.code === 200 && msData?.data?.ayahs) msAyahs = msData.data.ayahs
+      }
 
-      // Fetch English translation
       let enAyahs: { number: number; numberInSurah: number; text: string }[] = []
-      try {
-        const enResponse = await this.fetchWithTimeout(`${this.API_BASE}/surah/${surahNumber}/en.sahih`)
-        if (enResponse.ok) {
-          const enData = await enResponse.json()
-          if (enData.code === 200 && enData.data?.ayahs) {
-            enAyahs = enData.data.ayahs
-          }
-        }
-      } catch (error) {
-        // English translation not available, continue without it
-        logger.error(error instanceof Error ? error.message : String(error))
-}
+      if (enRes.status === 'fulfilled' && enRes.value.ok) {
+        const enData = await enRes.value.json().catch(() => null)
+        if (enData?.code === 200 && enData?.data?.ayahs) enAyahs = enData.data.ayahs
+      }
 
-      if (arData.code === 200 && arData.data?.ayahs) {
+      if (arData?.code === 200 && Array.isArray(arData.data?.ayahs) && arData.data.ayahs.length > 0) {
         const surah: Surah = {
           number: arData.data.number,
           name: arData.data.name,
@@ -535,8 +475,8 @@ class QuranService {
         }
 
         const ayahs: Ayah[] = arData.data.ayahs.map((a: { number: number; numberInSurah: number; text: string; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => {
-          const msTranslation = msAyahs.find((m: { numberInSurah: number }) => m.numberInSurah === a.numberInSurah)
-          const enTranslation = enAyahs.find((e: { numberInSurah: number }) => e.numberInSurah === a.numberInSurah)
+          const msTranslation = msAyahs.find((m) => m.numberInSurah === a.numberInSurah)
+          const enTranslation = enAyahs.find((e) => e.numberInSurah === a.numberInSurah)
           const isSajda = typeof a.sajda === 'object' ? (a.sajda.recommended || a.sajda.obligatory) : a.sajda
 
           return {
@@ -550,27 +490,23 @@ class QuranService {
           }
         })
 
-        const result = { surah, ayahs }
+        const result = { surah, ayahs, isFallback: false }
         setCache(cacheKey, result, this.CACHE_TTL)
         return result
       }
     } catch (error) {
-      // Fallback: return surah info with empty ayahs
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
-    const result = { surah: localSurah, ayahs: [] as Ayah[] }
-    setCache(cacheKey, result, this.CACHE_TTL)
-    return result
+    // Never cache empty failure responses
+    return { surah: localSurah, ayahs: [], isFallback: true }
   }
 
-  // ─── Fetch single ayah ────────────────────────────────
   async getAyah(surahNumber: number, ayahNumber: number): Promise<Ayah> {
     const absoluteNumber = getAbsoluteAyahNumber(surahNumber, ayahNumber)
     return this.getAyahByNumber(absoluteNumber)
   }
 
-  // ─── Fetch ayah by absolute number (1-6236) ──────────
   async getAyahByNumber(number: number): Promise<Ayah> {
     if (number < 1 || number > 6236) {
       throw new Error('Ayah number must be between 1 and 6236')
@@ -580,66 +516,62 @@ class QuranService {
     const cached = getCached<Ayah>(cacheKey)
     if (cached) return cached
 
-    try {
-      const [arResponse, msResponse, enResponse] = await Promise.allSettled([
-        this.fetchWithTimeout(`${this.API_BASE}/ayah/${number}/quran-uthmani`),
-        this.fetchWithTimeout(`${this.API_BASE}/ayah/${number}/ms.basmeih`),
-        this.fetchWithTimeout(`${this.API_BASE}/ayah/${number}/en.sahih`),
-      ])
+    const [arResponse, msResponse, enResponse] = await Promise.allSettled([
+      this.fetchWithTimeout(`${this.API_BASE}/ayah/${number}/quran-uthmani`),
+      this.fetchWithTimeout(`${this.API_BASE}/ayah/${number}/ms.basmeih`),
+      this.fetchWithTimeout(`${this.API_BASE}/ayah/${number}/en.sahih`),
+    ])
 
-      let arabicText = ''
-      let numberInSurah = 0
-      let sajda = false
+    let arabicText = ''
+    let numberInSurah = 0
+    let sajda = false
 
-      if (arResponse.status === 'fulfilled' && arResponse.value.ok) {
-        const data = await arResponse.value.json()
-        if (data.code === 200 && data.data) {
-          arabicText = data.data.text
-          numberInSurah = data.data.numberInSurah
-          sajda = typeof data.data.sajda === 'object'
-            ? (data.data.sajda.recommended || data.data.sajda.obligatory)
-            : data.data.sajda
-        }
+    if (arResponse.status === 'fulfilled' && arResponse.value.ok) {
+      const data = await arResponse.value.json().catch(() => null)
+      if (data?.code === 200 && data?.data) {
+        arabicText = data.data.text || ''
+        numberInSurah = data.data.numberInSurah || 0
+        sajda = typeof data.data.sajda === 'object'
+          ? (data.data.sajda.recommended || data.data.sajda.obligatory)
+          : !!data.data.sajda
       }
+    }
 
-      let translationMs = ''
-      if (msResponse.status === 'fulfilled' && msResponse.value.ok) {
-        const data = await msResponse.value.json()
-        if (data.code === 200 && data.data) {
-          translationMs = data.data.text
-        }
-      }
+    let translationMs = ''
+    if (msResponse.status === 'fulfilled' && msResponse.value.ok) {
+      const data = await msResponse.value.json().catch(() => null)
+      if (data?.code === 200 && data?.data) translationMs = data.data.text || ''
+    }
 
-      let translationEn = ''
-      if (enResponse.status === 'fulfilled' && enResponse.value.ok) {
-        const data = await enResponse.value.json()
-        if (data.code === 200 && data.data) {
-          translationEn = data.data.text
-        }
-      }
+    let translationEn = ''
+    if (enResponse.status === 'fulfilled' && enResponse.value.ok) {
+      const data = await enResponse.value.json().catch(() => null)
+      if (data?.code === 200 && data?.data) translationEn = data.data.text || ''
+    }
 
-      const ayah: Ayah = {
-        number,
-        numberInSurah,
-        text: arabicText,
-        translationMs,
-        translationEn,
-        audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${number}.mp3`,
-        sajda,
-      }
-
-      setCache(cacheKey, ayah, this.CACHE_TTL)
-      return ayah
-    } catch {
+    if (!arabicText && !translationMs && !translationEn) {
       throw new Error(`Failed to fetch ayah ${number}`)
     }
+
+    const ayah: Ayah = {
+      number,
+      numberInSurah,
+      text: arabicText,
+      translationMs,
+      translationEn,
+      audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${number}.mp3`,
+      sajda,
+    }
+
+    // Only cache when Arabic text was successfully retrieved
+    if (arabicText) {
+      setCache(cacheKey, ayah, this.CACHE_TTL)
+    }
+    return ayah
   }
 
-  // ─── Search Quran ─────────────────────────────────────
   async searchQuran(query: string, language: 'ar' | 'ms' | 'en' = 'ar'): Promise<Ayah[]> {
-    if (!query || query.trim().length === 0) {
-      return []
-    }
+    if (!query || query.trim().length === 0) return []
 
     const cacheKey = `search-${language}-${query}`
     const cached = getCached<Ayah[]>(cacheKey)
@@ -661,7 +593,7 @@ class QuranService {
       if (!response.ok) throw new Error(`Search API error: ${response.status}`)
       const data = await response.json()
 
-      if (data.code === 200 && data.data?.matches) {
+      if (data.code === 200 && Array.isArray(data.data?.matches)) {
         const ayahs: Ayah[] = data.data.matches.map((m: { number: number; numberInSurah: number; text: string; surah: { number: number }; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => ({
           number: m.number,
           numberInSurah: m.numberInSurah,
@@ -672,33 +604,30 @@ class QuranService {
           sajda: typeof m.sajda === 'object' ? (m.sajda.recommended || m.sajda.obligatory) : m.sajda,
         }))
 
-        setCache(cacheKey, ayahs, this.CACHE_TTL / 2) // Cache search results for 30 min
+        setCache(cacheKey, ayahs, this.CACHE_TTL / 2)
         return ayahs
       }
     } catch (error) {
-      // Search failed
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
     return []
   }
 
-  // ─── Get Juz list (30 juz) ────────────────────────────
   async getJuzList(): Promise<JuzInfo[]> {
     return JUZ_DATA
   }
 
-  // ─── Get Juz ──────────────────────────────────────────
-  async getJuz(juzNumber: number): Promise<{ surahs: Surah[]; ayahs: Ayah[] }> {
+  async getJuz(juzNumber: number): Promise<{ surahs: Surah[]; ayahs: Ayah[]; isFallback: boolean }> {
     if (juzNumber < 1 || juzNumber > 30) {
       throw new Error('Juz number must be between 1 and 30')
     }
 
     const cacheKey = `juz-${juzNumber}`
-    const cached = getCached<{ surahs: Surah[]; ayahs: Ayah[] }>(cacheKey)
+    const cached = getCached<{ surahs: Surah[]; ayahs: Ayah[]; isFallback: boolean }>(cacheKey)
     if (cached) return cached
 
-    const juzInfo = JUZ_DATA.find(j => j.number === juzNumber)!
+    const juzInfo = JUZ_DATA.find((j) => j.number === juzNumber)!
 
     try {
       const response = await this.fetchWithTimeout(
@@ -709,11 +638,10 @@ class QuranService {
       if (!response.ok) throw new Error(`Juz API error: ${response.status}`)
       const data = await response.json()
 
-      if (data.code === 200 && data.data) {
-        // Get unique surahs in this juz
+      if (data.code === 200 && Array.isArray(data.data?.ayahs) && data.data.ayahs.length > 0) {
         const surahNumbers = [...new Set(data.data.ayahs.map((a: { surah: { number: number } }) => a.surah.number))] as number[]
         const surahs = surahNumbers
-          .map(n => SURAH_DATA.find(s => s.number === n))
+          .map((n) => SURAH_DATA.find((s) => s.number === n))
           .filter((s): s is Surah => s !== undefined)
 
         const ayahs: Ayah[] = data.data.ayahs.map((a: { number: number; numberInSurah: number; text: string; surah: { number: number }; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => ({
@@ -726,91 +654,49 @@ class QuranService {
           sajda: typeof a.sajda === 'object' ? (a.sajda.recommended || a.sajda.obligatory) : a.sajda,
         }))
 
-        const result = { surahs, ayahs }
+        const result = { surahs, ayahs, isFallback: false }
         setCache(cacheKey, result, this.CACHE_TTL)
         return result
       }
     } catch (error) {
-      // Fallback: return surah list from juz mapping
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
-    // Fallback from local data
     const surahsInRange: Surah[] = []
     for (let s = juzInfo.startSurah; s <= juzInfo.endSurah; s++) {
-      const surah = SURAH_DATA.find(sr => sr.number === s)
+      const surah = SURAH_DATA.find((sr) => sr.number === s)
       if (surah) surahsInRange.push(surah)
     }
 
-    const result = { surahs: surahsInRange, ayahs: [] as Ayah[] }
-    setCache(cacheKey, result, this.CACHE_TTL)
-    return result
+    // Never cache empty failure responses
+    return { surahs: surahsInRange, ayahs: [], isFallback: true }
   }
 
-  // ─── Get Hizb list (60 hizb) ─────────────────────────
+  // Exact 60 Hizb derived from api.alquran.cloud/v1/meta (240 quarters -> step 4).
+  // Returns [] if offline rather than emitting incorrect hardcoded rub' offsets.
   async getHizbList(): Promise<HizbInfo[]> {
-    return HIZB_DATA
+    const meta = await this.fetchMeta()
+    return meta?.hizbs || []
   }
 
-  // ─── Get Manzil list (7 manzil) ──────────────────────
   async getManzilList(): Promise<ManzilInfo[]> {
     return MANZIL_DATA
   }
 
-  // ─── Get Page list (604 pages) ────────────────────────
+  // Exact 604 pages derived from api.alquran.cloud/v1/meta.
+  // Returns [] if offline rather than fabricating approximate page starts.
   async getPageList(): Promise<PageInfo[]> {
-    const cacheKey = 'page-list'
-    const cached = getCached<PageInfo[]>(cacheKey)
-    if (cached) return cached
-
-    try {
-      const response = await this.fetchWithTimeout(`${this.API_BASE}/meta`)
-      if (!response.ok) throw new Error(`Meta API error: ${response.status}`)
-      const data = await response.json()
-
-      if (data.code === 200 && data.data?.pages) {
-        const pages: PageInfo[] = data.data.pages.map((p: { number: number; surah: number; ayah: number }) => ({
-          number: p.number,
-          startSurah: p.surah,
-          startAyah: p.ayah,
-        }))
-        setCache(cacheKey, pages, this.CACHE_TTL * 24) // Cache for 24 hours
-        return pages
-      }
-    } catch (error) {
-      // Fallback
-      logger.error(error instanceof Error ? error.message : String(error))
-}
-
-    // Generate approximate page mapping (604 pages)
-    const pages: PageInfo[] = []
-    // Simplified mapping - first few pages
-    const pageStarts: [number, number][] = [
-      [1, 1], [2, 1], [2, 26], [2, 44], [2, 60], [2, 75], [2, 92], [2, 106],
-      [2, 124], [2, 142], [2, 158], [2, 177], [2, 189], [2, 203], [2, 219],
-      [2, 233], [2, 243], [2, 253], [2, 265], [2, 283],
-    ]
-    for (let i = 0; i < 604; i++) {
-      if (i < pageStarts.length) {
-        pages.push({ number: i + 1, startSurah: pageStarts[i][0], startAyah: pageStarts[i][1] })
-      } else {
-        // Approximate for remaining pages
-        pages.push({ number: i + 1, startSurah: Math.min(114, Math.floor(i / 5) + 1), startAyah: 1 })
-      }
-    }
-
-    setCache(cacheKey, pages, this.CACHE_TTL)
-    return pages
+    const meta = await this.fetchMeta()
+    return meta?.pages || []
   }
 
-  // ─── Get Page ─────────────────────────────────────────
-  async getPage(pageNumber: number): Promise<{ ayahs: Ayah[] }> {
+  async getPage(pageNumber: number): Promise<{ ayahs: Ayah[]; isFallback: boolean }> {
     if (pageNumber < 1 || pageNumber > 604) {
       throw new Error('Page number must be between 1 and 604')
     }
 
     const cacheKey = `page-${pageNumber}`
-    const cached = getCached<{ ayahs: Ayah[] }>(cacheKey)
+    const cached = getCached<{ ayahs: Ayah[]; isFallback: boolean }>(cacheKey)
     if (cached) return cached
 
     try {
@@ -821,7 +707,7 @@ class QuranService {
       if (!response.ok) throw new Error(`Page API error: ${response.status}`)
       const data = await response.json()
 
-      if (data.code === 200 && data.data?.ayahs) {
+      if (data.code === 200 && Array.isArray(data.data?.ayahs) && data.data.ayahs.length > 0) {
         const ayahs: Ayah[] = data.data.ayahs.map((a: { number: number; numberInSurah: number; text: string; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => ({
           number: a.number,
           numberInSurah: a.numberInSurah,
@@ -832,29 +718,25 @@ class QuranService {
           sajda: typeof a.sajda === 'object' ? (a.sajda.recommended || a.sajda.obligatory) : a.sajda,
         }))
 
-        const result = { ayahs }
+        const result = { ayahs, isFallback: false }
         setCache(cacheKey, result, this.CACHE_TTL)
         return result
       }
     } catch (error) {
-      // Fallback
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
-    return { ayahs: [] }
+    return { ayahs: [], isFallback: true }
   }
 
-  // ─── Sajda ayahs (14 sajda ayahs in Quran) ───────────
   async getSajdaAyahs(): Promise<SajdaAyah[]> {
     return SAJDA_DATA
   }
 
-  // ─── Tajwid rules reference ───────────────────────────
   getTajwidRules(): TajwidRule[] {
     return TAJWID_DATA
   }
 
-  // ─── Audio recitation URLs ────────────────────────────
   getReciterList(): Reciter[] {
     return RECITER_DATA
   }
@@ -864,7 +746,6 @@ class QuranService {
     return `https://cdn.islamic.network/quran/audio/128/${reciter}/${absoluteNumber}.mp3`
   }
 
-  // ─── Tafsir ───────────────────────────────────────────
   async getTafsir(surahNumber: number, ayahNumber: number): Promise<TafsirEntry> {
     if (surahNumber < 1 || surahNumber > 114) {
       throw new Error('Surah number must be between 1 and 114')
@@ -875,7 +756,6 @@ class QuranService {
     if (cached) return cached
 
     try {
-      // Try fetching from alquran.cloud tafsir editions
       const response = await this.fetchWithTimeout(
         `${this.API_BASE}/ayah/${surahNumber}:${ayahNumber}/ar.muyassar`
       )
@@ -883,36 +763,35 @@ class QuranService {
       if (!response.ok) throw new Error(`Tafsir API error: ${response.status}`)
       const data = await response.json()
 
-      if (data.code === 200 && data.data) {
+      if (data.code === 200 && data.data?.text) {
         const entry: TafsirEntry = {
           surah: surahNumber,
           ayah: ayahNumber,
-          textMs: data.data.text || '',
+          textAr: data.data.text,
+          textMs: null,
+          language: 'ar',
           source: 'Tafsir Al-Muyassar (Arabic)',
+          isFallback: false,
         }
         setCache(cacheKey, entry, this.CACHE_TTL * 24)
         return entry
       }
     } catch (error) {
-      // Fallback
       logger.error(error instanceof Error ? error.message : String(error))
-}
+    }
 
-    // Return basic info as fallback
-    const surah = SURAH_DATA.find(s => s.number === surahNumber)
-    const entry: TafsirEntry = {
+    const surah = SURAH_DATA.find((s) => s.number === surahNumber)
+    // Never cache offline fallback for 1 hour
+    return {
       surah: surahNumber,
       ayah: ayahNumber,
-      textMs: `Tafsir untuk ${surah?.englishName || 'Surah'} :${ayahNumber} tidak tersedia pada masa ini. Sila rujuk kitab tafsir yang muktabar seperti Tafsir Al-Qurtubi, Ibnu Kathir, atau Tafsir Pimpinan Ar-Rahwan.`,
-      source: 'QuranPulse Offline',
+      textAr: null,
+      textMs: `Tafsir untuk ${surah?.englishName || 'Surah'} ${surahNumber}:${ayahNumber} tidak tersedia pada masa ini. Sila rujuk kitab tafsir yang muktabar seperti Tafsir Al-Qurtubi, Ibnu Kathir, atau Tafsir Pimpinan Ar-Rahman.`,
+      language: 'none',
+      source: 'offline-unavailable',
+      isFallback: true,
     }
-    setCache(cacheKey, entry, this.CACHE_TTL)
-    return entry
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-// Export as singleton
-// ═══════════════════════════════════════════════════════════
 
 export const quranService = new QuranService()

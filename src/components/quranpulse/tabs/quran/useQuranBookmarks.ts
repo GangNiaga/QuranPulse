@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
+import { useMemo, useCallback } from 'react'
 import { SURAH_LIST } from '@/lib/quran-data'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import type { VerseData } from './types'
@@ -13,60 +13,81 @@ interface UseQuranBookmarksParams {
 export function useQuranBookmarks({ selectedSurah, verses }: UseQuranBookmarksParams) {
   const store = useQuranPulseStore()
 
-  // Khatam tracking
-  const [khatamMarkedVerses, setKhatamMarkedVerses] = useState<Set<string>>(new Set())
+  const khatamMarkedVerses = useMemo(
+    () => new Set<string>(store.khatamMarkedVerses),
+    [store.khatamMarkedVerses]
+  )
 
   const totalQuranVerses = 6236
 
-  // Khatam progress
+  // Honest count of verses actually marked read (NOT surah index sum)
+  const versesRead = khatamMarkedVerses.size
+
   const khatamProgress = useMemo(() => {
-    const totalMarked = khatamMarkedVerses.size
-    return Math.min(Math.round((totalMarked / totalQuranVerses) * 100), 100)
+    return Math.min(Math.round((khatamMarkedVerses.size / totalQuranVerses) * 100), 100)
   }, [khatamMarkedVerses, totalQuranVerses])
+
+  const toggleVerseRead = useCallback((surahId: number, verseNumber: number) => {
+    store.toggleKhatamVerse(`${surahId}-${verseNumber}`)
+  }, [store])
+
+  const isVerseRead = useCallback((surahId: number, verseNumber: number) => {
+    return khatamMarkedVerses.has(`${surahId}-${verseNumber}`)
+  }, [khatamMarkedVerses])
 
   const markCurrentViewAsRead = useCallback(() => {
     if (verses.length === 0) return
-    const newMarked = new Set(khatamMarkedVerses)
-    verses.forEach(v => newMarked.add(`${selectedSurah}-${v.verseNumber}`))
-    setKhatamMarkedVerses(newMarked)
-    store.addXp(verses.length * 2)
+    const newKeys = verses
+      .map(v => `${selectedSurah}-${v.verseNumber}`)
+      .filter(k => !khatamMarkedVerses.has(k))
+    if (newKeys.length === 0) return
+    store.markKhatamVerses(newKeys)
+    store.addXp(newKeys.length * 2)
   }, [verses, selectedSurah, khatamMarkedVerses, store])
 
-  // Khatam journey milestones
+  // Completed juz where all verses in every surah mapped to the juz are marked read
   const khatamJuzCompleted = useMemo(() => {
-    const juzDone = new Set<number>()
+    const countsBySurah = new Map<number, number>()
     for (const key of khatamMarkedVerses) {
       const [sStr] = key.split('-')
-      const sId = parseInt(sStr)
-      const surah = SURAH_LIST.find(s => s.id === sId)
-      if (surah) surah.juz.forEach(j => juzDone.add(j))
+      const sId = parseInt(sStr, 10)
+      if (!Number.isNaN(sId)) {
+        countsBySurah.set(sId, (countsBySurah.get(sId) || 0) + 1)
+      }
+    }
+    const juzDone = new Set<number>()
+    for (let juz = 1; juz <= 30; juz++) {
+      const surahsInJuz = SURAH_LIST.filter(s => s.juz.includes(juz))
+      if (surahsInJuz.length === 0) continue
+      const allSurahsRead = surahsInJuz.every(s => (countsBySurah.get(s.id) || 0) >= s.versesCount)
+      if (allSurahsRead) juzDone.add(juz)
     }
     return juzDone
   }, [khatamMarkedVerses])
 
   const khatamJuzCount = khatamJuzCompleted.size
 
-  // Juz progress (deterministic)
+  // Juz progress computed from marked-read verses
   const getJuzProgress = useCallback((juz: number) => {
-    const bookmarkedInJuz = store.bookmarkedVerses.filter(v => {
-      const surah = SURAH_LIST.find(s => s.id === v.surahId)
-      return surah?.juz.includes(juz)
-    })
     const surahs = SURAH_LIST.filter(s => s.juz.includes(juz))
     const totalVerses = surahs.reduce((a, s) => a + s.versesCount, 0)
     if (totalVerses === 0) return 0
-    return Math.min(Math.round((bookmarkedInJuz.length / totalVerses) * 100), 100)
-  }, [store.bookmarkedVerses])
-
-  // Verses read count
-  const versesRead = useMemo(() => {
-    return SURAH_LIST.slice(0, selectedSurah - 1).reduce((acc, s) => acc + s.versesCount, 0)
-  }, [selectedSurah])
+    const surahIds = new Set(surahs.map(s => s.id))
+    let readInJuz = 0
+    for (const key of khatamMarkedVerses) {
+      const [sStr] = key.split('-')
+      const sId = parseInt(sStr, 10)
+      if (surahIds.has(sId)) readInJuz++
+    }
+    return Math.min(Math.round((readInJuz / totalVerses) * 100), 100)
+  }, [khatamMarkedVerses])
 
   return {
     khatamMarkedVerses,
     khatamProgress,
     markCurrentViewAsRead,
+    toggleVerseRead,
+    isVerseRead,
     khatamJuzCount,
     getJuzProgress,
     totalQuranVerses,

@@ -1,163 +1,339 @@
-import React from 'react';
-import { Activity, AlertTriangle, TrendingDown, TrendingUp, BarChart2, Calendar, Target } from 'lucide-react';
+'use client'
 
-// Mock Data
-const heatmapData = Array.from({ length: 30 }, (_, i) => ({
-  day: i + 1,
-  score: Math.floor(Math.random() * 100), // 0-100 fluency score
-}));
+import React, { useMemo, useState } from 'react'
+import {
+  Activity, AlertTriangle, TrendingDown, BarChart2, Calendar,
+  Target, Download, BookOpen,
+} from 'lucide-react'
+import { SURAH_LIST } from '@/lib/quran-data'
+import { useQuranPulseStore } from '@/stores/quranpulse-store'
+import { loadReciteHistory, type ReciteHistoryEntry } from './tabs/quran/recitation-utils'
 
-const tajweedTrend = [
-  { label: 'Week 1', mistakes: 45 },
-  { label: 'Week 2', mistakes: 32 },
-  { label: 'Week 3', mistakes: 28 },
-  { label: 'Week 4', mistakes: 15 },
-];
-
-const weakestAyahs = [
-  { surah: 'Al-Mulk', ayah: 14, errorCount: 12, type: 'Tajweed (Ikhfa)' },
-  { surah: 'Yasin', ayah: 35, errorCount: 8, type: 'Fluency' },
-  { surah: 'Ar-Rahman', ayah: 12, errorCount: 6, type: 'Pronunciation' },
-];
+type DateRange = '7d' | '30d' | 'all'
 
 export const HafazanAnalytics: React.FC = () => {
+  const store = useQuranPulseStore()
+  const [range, setRange] = useState<DateRange>('30d')
+  const [history] = useState<ReciteHistoryEntry[]>(() => loadReciteHistory())
+  const [nowMs] = useState(() => Date.now())
+
+  const cutoffMs = useMemo(() => {
+    if (range === '7d') return nowMs - 7 * 24 * 60 * 60 * 1000
+    if (range === '30d') return nowMs - 30 * 24 * 60 * 60 * 1000
+    return 0
+  }, [range, nowMs])
+
+  const filteredHistory = useMemo(() => {
+    if (cutoffMs === 0) return history
+    return history.filter(h => h.timestamp >= cutoffMs)
+  }, [history, cutoffMs])
+
+  const filteredHafazan = useMemo(() => {
+    if (cutoffMs === 0) return store.hafazanProgress
+    return store.hafazanProgress.filter(p => p.lastReviewed >= cutoffMs)
+  }, [store.hafazanProgress, cutoffMs])
+
+  const totalSessions = filteredHistory.length + filteredHafazan.length
+
+  // Real daily fluency chart from recitation history (no Math.random!)
+  const dailyBuckets = useMemo(() => {
+    const days = range === '7d' ? 7 : 30
+    const buckets: { dateKey: string; label: string; avgScore: number | null; count: number }[] = []
+    const grouped = new Map<string, number[]>()
+
+    for (const h of filteredHistory) {
+      const d = new Date(h.timestamp)
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      const arr = grouped.get(key) || []
+      arr.push(h.accuracy)
+      grouped.set(key, arr)
+    }
+
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(nowMs - i * 24 * 60 * 60 * 1000)
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      const scores = grouped.get(key) || []
+      const avg = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null
+      buckets.push({
+        dateKey: key,
+        label: `${d.getDate()}/${d.getMonth() + 1}`,
+        avgScore: avg,
+        count: scores.length,
+      })
+    }
+    return buckets
+  }, [filteredHistory, range, nowMs])
+
+  // Real overall fluency average
+  const overallFluency = useMemo(() => {
+    if (filteredHistory.length === 0) return null
+    const sum = filteredHistory.reduce((acc, h) => acc + h.accuracy, 0)
+    return Math.round(sum / filteredHistory.length)
+  }, [filteredHistory])
+
+  // Real weak ayahs from both recite history errors & store hafazanProgress
+  const weakAyahs = useMemo(() => {
+    const map = new Map<string, { surahId: number; ayah: number; errorCount: number; source: string; bestScore?: number }>()
+
+    for (const h of filteredHistory) {
+      const errs = h.wrongCount + h.skippedCount
+      if (errs > 0) {
+        const key = `${h.surahId}:${h.verseNumber}`
+        const existing = map.get(key)
+        if (existing) {
+          existing.errorCount += errs
+        } else {
+          map.set(key, { surahId: h.surahId, ayah: h.verseNumber, errorCount: errs, source: 'Bacaan ASR' })
+        }
+      }
+    }
+
+    for (const p of filteredHafazan) {
+      if (p.incorrectCount > 0) {
+        const key = `${p.surahId}:${p.verseNumber}`
+        const existing = map.get(key)
+        if (existing) {
+          existing.errorCount += p.incorrectCount
+          existing.source = 'ASR & SRS'
+        } else {
+          map.set(key, { surahId: p.surahId, ayah: p.verseNumber, errorCount: p.incorrectCount, source: 'Ulangan SRS' })
+        }
+      }
+    }
+
+    return Array.from(map.values())
+      .sort((a, b) => b.errorCount - a.errorCount)
+      .slice(0, 8)
+  }, [filteredHistory, filteredHafazan])
+
+  const masteredCount = store.hafazanProgress.filter(p => p.level === 'mastered').length
+  const totalWordsMistakes = filteredHistory.reduce((acc, h) => acc + h.wrongCount + h.skippedCount, 0)
+
+  // Real error trend across 4 quarters of the selected history
+  const mistakeTrend = useMemo(() => {
+    if (filteredHistory.length === 0) return []
+    const sorted = [...filteredHistory].sort((a, b) => a.timestamp - b.timestamp)
+    const bucketCount = Math.min(4, sorted.length)
+    const size = Math.ceil(sorted.length / bucketCount)
+    const out: { label: string; mistakes: number }[] = []
+    for (let i = 0; i < bucketCount; i++) {
+      const slice = sorted.slice(i * size, (i + 1) * size)
+      const mistakes = slice.reduce((acc, h) => acc + h.wrongCount + h.skippedCount, 0)
+      out.push({ label: `Sesi ${i + 1}`, mistakes })
+    }
+    return out
+  }, [filteredHistory])
+
+  const maxTrendMistake = Math.max(1, ...mistakeTrend.map(t => t.mistakes))
+
+  const handleExportJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      range,
+      summary: {
+        totalReciteAttempts: filteredHistory.length,
+        totalHafazanRecords: filteredHafazan.length,
+        masteredVerses: masteredCount,
+        overallFluencyPct: overallFluency,
+        totalWordsMistakes,
+        streak: store.streak,
+        xp: store.xp,
+        khatamPagesRead: store.khatamPages.length,
+      },
+      weakAyahs,
+      reciteHistory: filteredHistory,
+      hafazanProgress: filteredHafazan,
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `quranpulse-hafazan-analytics-${range}.json`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+  }
+
   return (
-    <div className="h-full w-full bg-black text-zinc-100 p-6 overflow-hidden flex flex-col font-sans">
+    <div className="w-full bg-black text-zinc-100 p-4 rounded-2xl border border-zinc-800 space-y-4 font-sans">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-100 flex items-center gap-2">
-            <Activity className="w-6 h-6 text-emerald-500" />
-            Hafazan Analytics & Mistake History
-          </h1>
-          <p className="text-zinc-500 text-sm mt-1">Real-time performance and fluency tracking</p>
+          <h2 className="text-base font-bold tracking-tight text-white flex items-center gap-2">
+            <Activity className="w-4 h-4 text-amber-400" />
+            Analitik Hafazan &amp; Sejarah Bacaan
+          </h2>
+          <p className="text-zinc-500 text-[11px] mt-0.5">
+            Dikira terus daripada rekod sebenar dalam peranti anda
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <button className="bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 px-4 py-2 rounded-lg text-sm transition-colors flex items-center gap-2">
-            <Calendar className="w-4 h-4" />
-            Last 30 Days
-          </button>
+
+        <div className="flex items-center gap-1.5">
+          <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+          {([
+            { id: '7d', label: '7 Hari' },
+            { id: '30d', label: '30 Hari' },
+            { id: 'all', label: 'Semua' },
+          ] as { id: DateRange; label: string }[]).map(opt => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setRange(opt.id)}
+              className={`px-2.5 py-1 rounded-lg text-[11px] border transition-colors ${
+                range === opt.id
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                  : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Bento Grid */}
-      <div className="flex-1 grid grid-cols-12 grid-rows-6 gap-4 min-h-0">
-        
-        {/* Heatmap Card (Spans 8 cols, 3 rows) */}
-        <div className="col-span-8 row-span-3 bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-5 flex flex-col relative overflow-hidden group">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-3xl transform translate-x-10 -translate-y-10"></div>
-          <div className="flex justify-between items-center mb-4 relative z-10">
-            <h2 className="text-zinc-200 font-semibold flex items-center gap-2">
-              <Target className="w-4 h-4 text-zinc-400" />
-              30-Day Fluency Heatmap
-            </h2>
-            <span className="text-emerald-400 text-sm font-medium bg-emerald-400/10 px-2 py-1 rounded-md">
-              Avg 86%
-            </span>
-          </div>
-          
-          <div className="flex-1 flex items-end gap-1.5 relative z-10">
-            {heatmapData.map((data, idx) => (
-              <div key={idx} className="flex-1 flex flex-col justify-end group/bar relative">
-                <div 
-                  className={`w-full rounded-sm transition-all duration-300 ${
-                    data.score > 80 ? 'bg-emerald-500/80 hover:bg-emerald-400' : 
-                    data.score > 50 ? 'bg-amber-500/80 hover:bg-amber-400' : 
-                    'bg-red-500/80 hover:bg-red-400'
-                  }`}
-                  style={{ height: `${data.score}%` }}
-                />
-                <div className="opacity-0 group-hover/bar:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-zinc-800 text-xs px-2 py-1 rounded shadow-lg pointer-events-none transition-opacity whitespace-nowrap z-20">
-                  Day {data.day}: {data.score}%
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* Honest Empty State */}
+      {totalSessions === 0 ? (
+        <div className="rounded-xl border border-dashed border-zinc-800 bg-[#0a0a0a] p-8 text-center space-y-2">
+          <BookOpen className="w-8 h-8 text-zinc-600 mx-auto" />
+          <h3 className="text-sm font-semibold text-zinc-200">Belum ada sesi hafazan atau bacaan direkodkan</h3>
+          <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+            Gunakan Mod Baca (ASR), Semak Langsung, atau Ulangan SRS untuk mula merekod skor kelancaran sebenar. Tiada data simulasi dipaparkan.
+          </p>
         </div>
-
-        {/* Weakest Ayahs Card (Spans 4 cols, 4 rows) */}
-        <div className="col-span-4 row-span-4 bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-5 flex flex-col">
-          <h2 className="text-zinc-200 font-semibold mb-4 flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-red-500" />
-            Critical Focus Areas
-          </h2>
-          
-          <div className="flex-1 overflow-y-auto pr-2 space-y-3 custom-scrollbar">
-            {weakestAyahs.map((item, idx) => (
-              <div key={idx} className="bg-zinc-950/50 border border-zinc-800/50 p-4 rounded-xl hover:border-zinc-700 transition-colors">
-                <div className="flex justify-between items-start mb-2">
-                  <div>
-                    <h3 className="font-medium text-zinc-200">{item.surah}</h3>
-                    <p className="text-xs text-zinc-500 mt-0.5">Ayah {item.ayah}</p>
-                  </div>
-                  <span className="bg-red-500/10 text-red-400 text-xs px-2 py-1 rounded-md font-medium">
-                    {item.errorCount} Errors
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 mt-3">
-                  <div className="h-1.5 flex-1 bg-zinc-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-red-500/80 w-3/4 rounded-full"></div>
-                  </div>
-                  <span className="text-xs text-zinc-400">{item.type}</span>
-                </div>
+      ) : (
+        <div className="space-y-4">
+          {/* Summary Stats Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-3 text-center">
+              <BarChart2 className="w-4 h-4 text-amber-400 mx-auto mb-1" />
+              <div className="text-xl font-bold text-white">
+                {overallFluency !== null ? `${overallFluency}%` : '—'}
               </div>
-            ))}
+              <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Purata Ketepatan</div>
+            </div>
+            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-3 text-center">
+              <Target className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
+              <div className="text-xl font-bold text-white">{masteredCount}</div>
+              <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Ayat Dikuasai</div>
+            </div>
+            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-3 text-center">
+              <Activity className="w-4 h-4 text-blue-400 mx-auto mb-1" />
+              <div className="text-xl font-bold text-white">{filteredHistory.length}</div>
+              <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Sesi Bacaan</div>
+            </div>
+            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-3 text-center">
+              <AlertTriangle className="w-4 h-4 text-red-400 mx-auto mb-1" />
+              <div className="text-xl font-bold text-white">{totalWordsMistakes}</div>
+              <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Perkataan Ralat</div>
+            </div>
           </div>
-        </div>
 
-        {/* Tajweed Mistake Trend (Spans 4 cols, 3 rows) */}
-        <div className="col-span-4 row-span-3 bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-5 flex flex-col">
-          <h2 className="text-zinc-200 font-semibold mb-4 flex items-center gap-2">
-            <TrendingDown className="w-4 h-4 text-emerald-500" />
-            Tajweed Mistake Trend
-          </h2>
-          <div className="flex-1 flex flex-col justify-end">
-            <div className="flex items-end justify-between h-full pt-4 pb-2">
-              {tajweedTrend.map((trend, idx) => (
-                <div key={idx} className="flex flex-col items-center gap-2 w-1/5">
-                  <div 
-                    className="w-full bg-gradient-to-t from-zinc-800 to-zinc-700 rounded-t-md relative group cursor-pointer transition-all hover:to-zinc-600"
-                    style={{ height: `${(trend.mistakes / 50) * 100}%` }}
-                  >
-                    <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-zinc-800 text-xs px-2 py-1 rounded shadow-lg pointer-events-none transition-opacity">
-                      {trend.mistakes}
-                    </div>
-                  </div>
-                  <span className="text-[10px] text-zinc-500 uppercase tracking-wider">{trend.label}</span>
+          {/* Daily Fluency Chart */}
+          <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-amber-400" />
+                Graf Ketepatan Harian ({range === '7d' ? '7 Hari' : '30 Hari'})
+              </h3>
+              <span className="text-[10px] text-zinc-400">
+                {overallFluency !== null ? `Purata ${overallFluency}%` : 'Tiada rekod ASR'}
+              </span>
+            </div>
+
+            <div className="h-28 flex items-end gap-1">
+              {dailyBuckets.map(b => (
+                <div key={b.dateKey} className="flex-1 flex flex-col justify-end h-full group relative">
+                  <div
+                    className={`w-full rounded-sm transition-all ${
+                      b.avgScore === null
+                        ? 'bg-zinc-900'
+                        : b.avgScore >= 80
+                          ? 'bg-emerald-500/80'
+                          : b.avgScore >= 50
+                            ? 'bg-amber-500/80'
+                            : 'bg-red-500/80'
+                    }`}
+                    style={{ height: b.avgScore === null ? '4%' : `${Math.max(8, b.avgScore)}%` }}
+                    title={b.avgScore === null ? `${b.label}: tiada sesi` : `${b.label}: ${b.avgScore}% (${b.count} sesi)`}
+                  />
                 </div>
               ))}
             </div>
           </div>
-        </div>
 
-        {/* Quick Stats (Spans 4 cols, 3 rows) */}
-        <div className="col-span-4 row-span-3 grid grid-cols-2 gap-4">
-          <div className="bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500/50"></div>
-            <BarChart2 className="w-6 h-6 text-zinc-400 mb-2" />
-            <span className="text-3xl font-bold text-zinc-100">89%</span>
-            <span className="text-xs text-zinc-500 mt-1 uppercase tracking-wider">Overall Fluency</span>
-          </div>
-          <div className="bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-amber-500/50"></div>
-            <TrendingUp className="w-6 h-6 text-zinc-400 mb-2" />
-            <span className="text-3xl font-bold text-zinc-100">+12%</span>
-            <span className="text-xs text-zinc-500 mt-1 uppercase tracking-wider">W/W Improvement</span>
+          {/* Mistake Trend & Weakest Ayahs */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4">
+              <h3 className="text-xs font-semibold text-zinc-200 mb-3 flex items-center gap-1.5">
+                <TrendingDown className="w-3.5 h-3.5 text-emerald-400" />
+                Trend Kesilapan Bacaan
+              </h3>
+              {mistakeTrend.length === 0 ? (
+                <p className="text-[11px] text-zinc-500 py-4 text-center">Tiada data bacaan dalam tempoh ini.</p>
+              ) : (
+                <div className="h-28 flex items-end justify-around gap-3 pt-2">
+                  {mistakeTrend.map((t, idx) => (
+                    <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                      <span className="text-[10px] text-zinc-300 font-mono">{t.mistakes}</span>
+                      <div
+                        className="w-full max-w-[36px] bg-zinc-700 rounded-t-md"
+                        style={{ height: `${Math.max(6, (t.mistakes / maxTrendMistake) * 100)}%` }}
+                      />
+                      <span className="text-[10px] text-zinc-500">{t.label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4">
+              <h3 className="text-xs font-semibold text-zinc-200 mb-3 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
+                Ayat Perlu Diberi Perhatian
+              </h3>
+              {weakAyahs.length === 0 ? (
+                <p className="text-[11px] text-zinc-500 py-4 text-center">Tiada ayat bermasalah direkodkan.</p>
+              ) : (
+                <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
+                  {weakAyahs.map(item => {
+                    const surah = SURAH_LIST.find(s => s.id === item.surahId)
+                    return (
+                      <div
+                        key={`${item.surahId}:${item.ayah}`}
+                        className="flex items-center justify-between bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-lg"
+                      >
+                        <div>
+                          <div className="text-xs font-medium text-white">
+                            {surah?.nameMs || `Surah ${item.surahId}`} : {item.ayah}
+                          </div>
+                          <div className="text-[10px] text-zinc-500">{item.source}</div>
+                        </div>
+                        <span className="bg-red-500/10 text-red-400 text-[10px] px-2 py-0.5 rounded font-medium">
+                          {item.errorCount} ralat
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </div>
+      )}
 
-        {/* Action Panel (Spans 4 cols, 2 rows) - Bottom Right */}
-        <div className="col-span-4 row-span-2 bg-gradient-to-br from-zinc-900 to-black border border-zinc-800 rounded-2xl p-5 flex items-center justify-between group cursor-pointer hover:border-zinc-700 transition-all">
-          <div>
-            <h3 className="font-semibold text-zinc-100 mb-1">Generate Report</h3>
-            <p className="text-xs text-zinc-500">Export detailed analytics</p>
-          </div>
-          <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center group-hover:bg-zinc-700 group-hover:scale-105 transition-all">
-            <Activity className="w-4 h-4 text-zinc-300" />
-          </div>
+      {/* Export Action */}
+      <button
+        type="button"
+        onClick={handleExportJson}
+        className="w-full flex items-center justify-between bg-[#0a0a0a] hover:bg-zinc-900 border border-zinc-800 hover:border-amber-500/40 rounded-xl px-4 py-3 transition-colors"
+      >
+        <div className="text-left">
+          <div className="text-xs font-semibold text-white">Muat Turun Laporan JSON</div>
+          <div className="text-[10px] text-zinc-500">Eksport semua data analitik hafazan &amp; bacaan</div>
         </div>
-
-      </div>
+        <Download className="w-4 h-4 text-amber-400" />
+      </button>
     </div>
-  );
-};
+  )
+}

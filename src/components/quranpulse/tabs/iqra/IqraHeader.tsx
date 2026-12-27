@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { motion } from 'framer-motion'
-import { BookOpen, Brain, Target, GraduationCap, Flame, Zap, Volume2, Play, Pause } from 'lucide-react'
+import { BookOpen, Brain, Target, GraduationCap, Flame, Zap } from 'lucide-react'
 import type { IqraSubTab } from './types'
 
 interface IqraHeaderProps {

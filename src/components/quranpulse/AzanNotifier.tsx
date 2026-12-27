@@ -1,196 +1,384 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Bell, BellOff, Volume2, VolumeX, X, Moon, Settings2, CheckCircle2 } from 'lucide-react';
+'use client'
 
-// Mock prayer times (format HH:mm)
-const MOCK_PRAYER_TIMES = {
-  Subuh: '05:45',
-  Zohor: '13:15',
-  Asar: '16:30',
-  Maghrib: '19:20',
-  Isyak: '20:35',
-};
+import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { Bell, Volume2, VolumeX, X, Moon, CheckCircle2, AlertTriangle } from 'lucide-react'
+import { useQuranPulseStore } from '@/stores/quranpulse-store'
+
+interface SolatTimesMap {
+  subuh: string
+  zohor: string
+  asar: string
+  maghrib: string
+  isyak: string
+}
+
+const PRAYER_LABELS: Record<keyof SolatTimesMap, string> = {
+  subuh: 'Subuh',
+  zohor: 'Zohor',
+  asar: 'Asar',
+  maghrib: 'Maghrib',
+  isyak: 'Isyak',
+}
+
+function getTodayIsoDate(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+function parseTimeToMinutes(hhmm: string): number | null {
+  const parts = hhmm.trim().split(':')
+  if (parts.length < 2) return null
+  const h = Number(parts[0])
+  const m = Number(parts[1])
+  if (!Number.isFinite(h) || !Number.isFinite(m) || h < 0 || h > 23 || m < 0 || m > 59) return null
+  return h * 60 + m
+}
+
+function playGentleChime(): void {
+  if (typeof window === 'undefined') return
+  const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!AudioCtx) return
+  try {
+    const ctx = new AudioCtx()
+    const notes = [523.25, 659.25, 783.99]
+    const now = ctx.currentTime
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(freq, now + idx * 0.25)
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.25)
+      gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.25 + 0.04)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.25 + 0.9)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now + idx * 0.25)
+      osc.stop(now + idx * 0.25 + 0.95)
+    })
+    window.setTimeout(() => {
+      ctx.close().catch(() => {})
+    }, 2200)
+  } catch {
+    // Web Audio API may be blocked before user gesture
+  }
+}
 
 export function AzanNotifier() {
-  const [azanEnabled, setAzanEnabled] = useState(true);
-  const [fastingNotificationEnabled, setFastingNotificationEnabled] = useState(true);
-  
-  const [showSettings, setShowSettings] = useState(false);
+  const selectedZone = useQuranPulseStore((s) => s.selectedZone)
+  const azanSettings = useQuranPulseStore((s) => s.azanSettings)
+  const setAzanSettings = useQuranPulseStore((s) => s.setAzanSettings)
+  const logPrayer = useQuranPulseStore((s) => s.logPrayer)
+  const prayerLogs = useQuranPulseStore((s) => s.prayerLogs)
+  const focusMode = useQuranPulseStore((s) => s.focusMode)
+
+  const [prayerTimes, setPrayerTimes] = useState<SolatTimesMap | null>(null)
+  const [sourceLabel, setSourceLabel] = useState<string>('Memuatkan...')
+  const [isFallback, setIsFallback] = useState<boolean>(false)
+  const [fetchError, setFetchError] = useState<boolean>(false)
+  const [showSettings, setShowSettings] = useState(false)
   const [activeNotification, setActiveNotification] = useState<{
-    type: 'azan' | 'fasting';
-    title: string;
-    message: string;
-  } | null>(null);
+    type: 'azan' | 'fasting'
+    prayerKey?: keyof SolatTimesMap
+    title: string
+    message: string
+    logged?: boolean
+  } | null>(null)
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const triggeredKeysRef = useRef<Set<string>>(new Set())
 
+  // Fetch live JAKIM prayer times for the user's selected zone
   useEffect(() => {
-    // Create an audio element for the Azan
-    // Note: In a real app, you'd use a real Azan MP3 file URL.
-    audioRef.current = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
-    
-    const interval = setInterval(() => {
-      const now = new Date();
-      const hours = now.getHours().toString().padStart(2, '0');
-      const minutes = now.getMinutes().toString().padStart(2, '0');
-      const currentTime = `${hours}:${minutes}`;
-      const currentSeconds = now.getSeconds();
+    let cancelled = false
+    const loadTimes = async () => {
+      try {
+        const res = await fetch(`/api/jakim/solat?zone=${encodeURIComponent(selectedZone)}`)
+        if (!res.ok) throw new Error('HTTP ' + res.status)
+        const json = await res.json()
+        const d = json?.data
+        if (!cancelled && json?.success && d) {
+          setPrayerTimes({
+            subuh: d.fajr || '',
+            zohor: d.dhuhr || '',
+            asar: d.asr || '',
+            maghrib: d.maghrib || '',
+            isyak: d.isha || '',
+          })
+          const fallbackFlag = Boolean(json.isFallback || d.isFallback)
+          setIsFallback(fallbackFlag)
+          setSourceLabel(fallbackFlag ? `Anggaran Offline (${selectedZone})` : (json.source || `JAKIM e-Solat (${selectedZone})`))
+          setFetchError(false)
+        }
+      } catch {
+        if (!cancelled) {
+          setPrayerTimes(null)
+          setIsFallback(true)
+          setFetchError(true)
+          setSourceLabel('Tidak dapat capai API JAKIM')
+        }
+      }
+    }
+    loadTimes()
+    return () => {
+      cancelled = true
+    }
+  }, [selectedZone])
 
-      // Check for Azan
-      if (azanEnabled && currentSeconds === 0) { // Only trigger at the start of the minute
-        for (const [prayer, time] of Object.entries(MOCK_PRAYER_TIMES)) {
-          if (time === currentTime) {
-            triggerAzan(prayer);
+  const triggerAzan = useCallback(
+    (prayerKey: keyof SolatTimesMap) => {
+      const label = PRAYER_LABELS[prayerKey]
+      const todayKey = getTodayIsoDate()
+      const alreadyLogged = Boolean(prayerLogs[todayKey]?.[prayerKey])
+      setActiveNotification({
+        type: 'azan',
+        prayerKey,
+        title: `Waktu ${label}`,
+        message: `Telah masuk waktu solat fardu ${label} bagi zon ${selectedZone}.`,
+        logged: alreadyLogged,
+      })
+      if (azanSettings.soundEnabled) {
+        playGentleChime()
+      }
+    },
+    [selectedZone, azanSettings.soundEnabled, prayerLogs]
+  )
+
+  const triggerFastingReminder = useCallback(
+    (maghribTime: string) => {
+      setActiveNotification({
+        type: 'fasting',
+        title: 'Peringatan Berbuka Puasa',
+        message: `Waktu Maghrib (${maghribTime}) akan masuk dalam 20 minit bagi zon ${selectedZone}.`,
+      })
+      if (azanSettings.soundEnabled) {
+        playGentleChime()
+      }
+    },
+    [selectedZone, azanSettings.soundEnabled]
+  )
+
+  // Check real prayer times once per minute without external audio URLs
+  useEffect(() => {
+    if (!prayerTimes) return
+    const checkSchedule = () => {
+      const now = new Date()
+      const today = getTodayIsoDate()
+      const currentTotal = now.getHours() * 60 + now.getMinutes()
+
+      if (azanSettings.enabled) {
+        const keys: Array<keyof SolatTimesMap> = ['subuh', 'zohor', 'asar', 'maghrib', 'isyak']
+        for (const key of keys) {
+          const pMin = parseTimeToMinutes(prayerTimes[key])
+          const dedup = `${today}:${key}`
+          if (pMin !== null && pMin === currentTotal && !triggeredKeysRef.current.has(dedup)) {
+            triggeredKeysRef.current.add(dedup)
+            triggerAzan(key)
           }
         }
       }
 
-      // Check for fasting reminder (e.g., 30 mins before Maghrib for Iftar or early morning for Sahur)
-      // Mocking it for 19:00 as an example for Iftar reminder
-      if (fastingNotificationEnabled && currentSeconds === 0) {
-        if (currentTime === '19:00') {
-          triggerFastingNotification('Peringatan Berbuka Puasa', 'Waktu Maghrib akan masuk dalam 20 minit. Sediakan juadah berbuka anda.');
+      if (azanSettings.berbukaAlert && prayerTimes.maghrib) {
+        const maghribMin = parseTimeToMinutes(prayerTimes.maghrib)
+        const berbukaDedup = `${today}:berbuka`
+        if (
+          maghribMin !== null &&
+          currentTotal === maghribMin - 20 &&
+          !triggeredKeysRef.current.has(berbukaDedup)
+        ) {
+          triggeredKeysRef.current.add(berbukaDedup)
+          triggerFastingReminder(prayerTimes.maghrib)
         }
       }
-      
-      // MOCK TEST: Un-comment to test notification every minute
-      // if (currentSeconds === 0) {
-      //   triggerAzan('Zohor (Test)');
-      // }
-      
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [azanEnabled, fastingNotificationEnabled]);
-
-  const triggerAzan = (prayer: string) => {
-    setActiveNotification({
-      type: 'azan',
-      title: `Waktu ${prayer}`,
-      message: `Telah masuk waktu solat fardu ${prayer} bagi kawasan anda.`,
-    });
-    
-    if (audioRef.current) {
-      audioRef.current.play().catch(e => console.log('Audio play failed (maybe user interaction required):', e));
     }
-  };
 
-  const triggerFastingNotification = (title: string, message: string) => {
-    setActiveNotification({
-      type: 'fasting',
-      title,
-      message,
-    });
-  };
+    const interval = window.setInterval(checkSchedule, 15000)
+    return () => window.clearInterval(interval)
+  }, [prayerTimes, azanSettings.enabled, azanSettings.berbukaAlert, triggerAzan, triggerFastingReminder])
 
-  const dismissNotification = () => {
-    setActiveNotification(null);
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
+  const handleLogPrayer = () => {
+    if (!activeNotification?.prayerKey) {
+      setActiveNotification(null)
+      return
     }
-  };
+    const today = getTodayIsoDate()
+    logPrayer(today, activeNotification.prayerKey, true)
+    setActiveNotification((prev) => (prev ? { ...prev, logged: true } : null))
+    window.setTimeout(() => setActiveNotification(null), 900)
+  }
+
+  if (focusMode && !activeNotification) return null
 
   return (
     <>
-      {/* Settings Panel Trigger */}
-      <div className="fixed bottom-24 right-4 z-40">
-        <button 
-          onClick={() => setShowSettings(!showSettings)}
-          className="p-3 bg-zinc-900 border border-zinc-800 text-zinc-300 rounded-full shadow-lg hover:bg-zinc-800 transition-colors"
-          title="Tetapan Notifikasi"
-        >
-          <Settings2 size={24} />
-        </button>
-      </div>
+      {/* Settings Trigger (compact OLED control aligned left of Focus & Theme) */}
+      {!focusMode && (
+        <div className="fixed top-4 right-[7rem] z-[45]">
+          <button
+            onClick={() => setShowSettings((prev) => !prev)}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-zinc-300 backdrop-blur-xl transition-colors hover:border-[#d4af37]/40 hover:text-[#d4af37]"
+            title="Tetapan Notifikasi Azan"
+            aria-label="Tetapan Notifikasi Azan"
+          >
+            <Bell className="h-4 w-4" />
+            {azanSettings.enabled && (
+              <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
+            )}
+          </button>
+        </div>
+      )}
 
-      {/* Settings Modal */}
+      {/* Settings Popover */}
       {showSettings && (
-        <div className="fixed bottom-40 right-4 w-72 bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden z-40 p-4">
-          <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-800/50">
-            <h3 className="text-white font-medium flex items-center gap-2">
-              <Bell size={18} className="text-emerald-500" />
-              Tetapan Notifikasi
-            </h3>
-            <button onClick={() => setShowSettings(false)} className="text-zinc-500 hover:text-white transition-colors">
-              <X size={18} />
+        <div className="fixed top-16 right-4 z-[55] w-72 overflow-hidden rounded-2xl border border-white/10 bg-[#0a0a0a]/95 p-4 shadow-2xl backdrop-blur-xl">
+          <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
+                <Bell className="h-4 w-4 text-[#d4af37]" />
+                Notifikasi Azan
+              </h3>
+              <p className="mt-0.5 flex items-center gap-1 text-[10px] text-zinc-400">
+                {(isFallback || fetchError) && (
+                  <AlertTriangle className="h-3 w-3 text-amber-400" />
+                )}
+                {sourceLabel}
+              </p>
+            </div>
+            <button
+              onClick={() => setShowSettings(false)}
+              className="rounded-lg p-1 text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-100"
+              aria-label="Tutup tetapan azan"
+            >
+              <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${azanEnabled ? 'bg-emerald-500/10 text-emerald-500' : 'bg-zinc-800 text-zinc-500'}`}>
-                  {azanEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              <div className="flex items-center gap-2.5">
+                <div className={`rounded-lg p-2 ${azanSettings.enabled ? 'bg-[#d4af37]/15 text-[#d4af37]' : 'bg-zinc-900 text-zinc-500'}`}>
+                  <Bell className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-white">Audio Azan</div>
-                  <div className="text-xs text-zinc-500">Mainkan azan waktu solat</div>
+                  <div className="text-xs font-medium text-zinc-100">Peringatan Solat</div>
+                  <div className="text-[10px] text-zinc-500">Ikut zon {selectedZone}</div>
                 </div>
               </div>
-              <button 
-                onClick={() => setAzanEnabled(!azanEnabled)}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${azanEnabled ? 'bg-emerald-500' : 'bg-zinc-700'}`}
+              <button
+                onClick={() => setAzanSettings({ enabled: !azanSettings.enabled })}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${azanSettings.enabled ? 'bg-[#d4af37]' : 'bg-zinc-800'}`}
+                aria-label="Togol peringatan solat"
               >
-                <span className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${azanEnabled ? 'translate-x-5' : 'translate-x-1'}`} />
+                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-black transition-transform ${azanSettings.enabled ? 'translate-x-4.5' : 'translate-x-1'}`} />
               </button>
             </div>
 
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${fastingNotificationEnabled ? 'bg-indigo-500/10 text-indigo-500' : 'bg-zinc-800 text-zinc-500'}`}>
-                  <Moon size={18} />
+              <div className="flex items-center gap-2.5">
+                <div className={`rounded-lg p-2 ${azanSettings.soundEnabled ? 'bg-emerald-500/15 text-emerald-400' : 'bg-zinc-900 text-zinc-500'}`}>
+                  {azanSettings.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-white">Peringatan Puasa</div>
-                  <div className="text-xs text-zinc-500">Iftar & Sahur notifikasi</div>
+                  <div className="text-xs font-medium text-zinc-100">Nada Loceng Lembut</div>
+                  <div className="text-[10px] text-zinc-500">Audio sintesis tempatan</div>
                 </div>
               </div>
-              <button 
-                onClick={() => setFastingNotificationEnabled(!fastingNotificationEnabled)}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${fastingNotificationEnabled ? 'bg-emerald-500' : 'bg-zinc-700'}`}
+              <button
+                onClick={() => setAzanSettings({ soundEnabled: !azanSettings.soundEnabled })}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${azanSettings.soundEnabled ? 'bg-emerald-500' : 'bg-zinc-800'}`}
+                aria-label="Togol bunyi azan"
               >
-                <span className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${fastingNotificationEnabled ? 'translate-x-5' : 'translate-x-1'}`} />
+                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-black transition-transform ${azanSettings.soundEnabled ? 'translate-x-4.5' : 'translate-x-1'}`} />
               </button>
             </div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className={`rounded-lg p-2 ${azanSettings.berbukaAlert ? 'bg-sky-500/15 text-sky-400' : 'bg-zinc-900 text-zinc-500'}`}>
+                  <Moon className="h-4 w-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-medium text-zinc-100">Peringatan Berbuka</div>
+                  <div className="text-[10px] text-zinc-500">
+                    {prayerTimes?.maghrib ? `20 min sebelum ${prayerTimes.maghrib}` : 'Ikut waktu Maghrib'}
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setAzanSettings({ berbukaAlert: !azanSettings.berbukaAlert })}
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${azanSettings.berbukaAlert ? 'bg-sky-500' : 'bg-zinc-800'}`}
+                aria-label="Togol peringatan berbuka"
+              >
+                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-black transition-transform ${azanSettings.berbukaAlert ? 'translate-x-4.5' : 'translate-x-1'}`} />
+              </button>
+            </div>
+
+            {prayerTimes && (
+              <div className="rounded-xl border border-white/5 bg-black/60 p-2.5 text-[10px] text-zinc-400">
+                <div className="mb-1 flex items-center justify-between text-zinc-300">
+                  <span>Jadual Hari Ini</span>
+                  <span className="font-mono text-[#d4af37]">{selectedZone}</span>
+                </div>
+                <div className="grid grid-cols-5 gap-1 text-center font-mono">
+                  {(['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] as Array<keyof SolatTimesMap>).map((k) => (
+                    <div key={k}>
+                      <div className="text-[9px] text-zinc-500">{PRAYER_LABELS[k].slice(0, 3)}</div>
+                      <div className="text-[10px] text-zinc-200">{prayerTimes[k] || '--'}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* Active Notification Toast (In-App) */}
+      {/* Active Notification Banner */}
       {activeNotification && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-zinc-900 border border-zinc-700 rounded-2xl shadow-2xl overflow-hidden z-50 animate-in slide-in-from-top-10 fade-in duration-300">
-          <div className={`h-1 w-full ${activeNotification.type === 'azan' ? 'bg-emerald-500' : 'bg-indigo-500'}`}></div>
-          <div className="p-4 flex gap-4 items-start">
-            <div className={`mt-1 p-2 rounded-full ${activeNotification.type === 'azan' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-indigo-500/20 text-indigo-400'}`}>
-              {activeNotification.type === 'azan' ? <Bell size={24} /> : <Moon size={24} />}
+        <div className="fixed top-6 left-1/2 z-[70] w-[92%] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a]/95 shadow-2xl backdrop-blur-xl">
+          <div className={`h-1 w-full ${activeNotification.type === 'azan' ? 'bg-[#d4af37]' : 'bg-sky-500'}`} />
+          <div className="flex items-start gap-3 p-4">
+            <div className={`mt-0.5 rounded-xl p-2 ${activeNotification.type === 'azan' ? 'bg-[#d4af37]/15 text-[#d4af37]' : 'bg-sky-500/15 text-sky-400'}`}>
+              {activeNotification.type === 'azan' ? <Bell className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </div>
             <div className="flex-1">
-              <h4 className="text-white font-semibold text-lg">{activeNotification.title}</h4>
-              <p className="text-zinc-400 text-sm mt-1">{activeNotification.message}</p>
-              
-              <div className="mt-4 flex gap-2">
-                <button 
-                  onClick={dismissNotification}
-                  className="px-4 py-2 bg-white text-black font-medium text-sm rounded-lg hover:bg-zinc-200 transition-colors"
+              <h4 className="text-sm font-semibold text-zinc-100">{activeNotification.title}</h4>
+              <p className="mt-0.5 text-xs text-zinc-400">{activeNotification.message}</p>
+
+              <div className="mt-3 flex gap-2">
+                <button
+                  onClick={() => setActiveNotification(null)}
+                  className="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
                 >
                   Tutup
                 </button>
-                {activeNotification.type === 'azan' && (
-                  <button 
-                    onClick={dismissNotification}
-                    className="px-4 py-2 bg-zinc-800 text-zinc-300 font-medium text-sm rounded-lg hover:bg-zinc-700 transition-colors flex flex-row items-center gap-1"
+                {activeNotification.type === 'azan' && activeNotification.prayerKey && (
+                  <button
+                    onClick={handleLogPrayer}
+                    disabled={activeNotification.logged}
+                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      activeNotification.logged
+                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                        : 'bg-[#d4af37] text-black hover:bg-[#e5c454]'
+                    }`}
                   >
-                    <CheckCircle2 size={16} /> Log Solat
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {activeNotification.logged ? 'Direkod' : 'Log Solat'}
                   </button>
                 )}
               </div>
             </div>
-            <button onClick={dismissNotification} className="text-zinc-500 hover:text-white transition-colors">
-              <X size={20} />
+            <button
+              onClick={() => setActiveNotification(null)}
+              className="text-zinc-500 transition-colors hover:text-zinc-200"
+              aria-label="Tutup notifikasi"
+            >
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
       )}
     </>
-  );
+  )
 }

@@ -87,3 +87,39 @@ export function calculateNextReview(
     nextReviewDate,
   };
 }
+
+export type SSMCategory = 'sabaq' | 'sabqi' | 'manzil';
+
+export interface HafazanSRSItem extends SRSRecord {
+  key: string;
+  surahId: number;
+  ayahNumber?: number;
+  nextReviewDate?: string;
+  lastReviewedAt?: string;
+}
+
+/**
+ * Group memorized hafazan items into the classical Sabaq–Sabqi–Manzil schedule:
+ * - Sabaq: new / unreviewed or recently lapsed (repetition === 0 or interval <= 1)
+ * - Sabqi: recent consolidation (interval 2..7 days)
+ * - Manzil: long-term retention (interval > 7 days)
+ */
+export function groupHafazanBySSM(items: HafazanSRSItem[]): Record<SSMCategory, HafazanSRSItem[]> {
+  const result: Record<SSMCategory, HafazanSRSItem[]> = {
+    sabaq: [],
+    sabqi: [],
+    manzil: [],
+  };
+
+  for (const item of items) {
+    if (item.repetition === 0 || item.interval <= 1) {
+      result.sabaq.push(item);
+    } else if (item.interval <= 7) {
+      result.sabqi.push(item);
+    } else {
+      result.manzil.push(item);
+    }
+  }
+
+  return result;
+}

@@ -13,8 +13,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: authError!.message }, { status: authError!.status })
     }
 
-    const rawLimit = parseInt(request.nextUrl.searchParams.get('limit') || '50')
-    // Cap limit to max 200
+    const parsedLimit = parseInt(request.nextUrl.searchParams.get('limit') || '50', 10)
+    const rawLimit = Number.isFinite(parsedLimit) ? parsedLimit : 50
     const limit = Math.min(Math.max(1, rawLimit), 200)
 
     const { data, error } = await supabase
@@ -49,13 +49,16 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { role, content } = body
 
-    if (!role || !content) {
-      return NextResponse.json({ error: 'role, content are required' }, { status: 400 })
+    if (role !== 'user' && role !== 'assistant') {
+      return NextResponse.json({ error: 'role must be "user" or "assistant"' }, { status: 400 })
+    }
+    if (typeof content !== 'string' || content.trim().length === 0 || content.length > 8000) {
+      return NextResponse.json({ error: 'content must be a non-empty string (max 8000 chars)' }, { status: 400 })
     }
 
     const { data, error } = await supabase
       .from('chat_messages')
-      .insert({ user_id: user.id, role, content })
+      .insert({ user_id: user.id, role, content: content.trim() })
       .select()
       .single()
 

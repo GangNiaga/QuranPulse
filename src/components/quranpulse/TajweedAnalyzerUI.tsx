@@ -14,21 +14,18 @@ export default function TajweedAnalyzerUI() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (isAnalyzing) {
-      const interval = setInterval(() => {
-        setProgress(p => {
-          if (p >= 100) {
-            clearInterval(interval);
-            return 100;
-          }
-          return p + 2;
-        });
-      }, 50);
-      return () => clearInterval(interval);
-    } else {
-      setProgress(0);
-    }
-  }, [isAnalyzing]);
+    if (!isAnalyzing) return
+    const interval = setInterval(() => {
+      setProgress(p => {
+        if (p >= 100) {
+          clearInterval(interval)
+          return 100
+        }
+        return p + 2
+      })
+    }, 50)
+    return () => clearInterval(interval)
+  }, [isAnalyzing])
 
   return (
     <div className="flex flex-col h-full bg-[#000000] text-gray-100 font-sans p-6 overflow-hidden">
@@ -59,7 +56,11 @@ export default function TajweedAnalyzerUI() {
           
           <div className="flex-1 flex items-center justify-center">
              <button 
-                onClick={() => setIsAnalyzing(!isAnalyzing)}
+                onClick={() => {
+                  const next = !isAnalyzing
+                  setIsAnalyzing(next)
+                  if (!next) setProgress(0)
+                }}
                 className={`w-32 h-32 rounded-full border border-[#333] flex items-center justify-center transition-all duration-500 cursor-pointer outline-none ${isAnalyzing ? 'bg-[#111] shadow-[0_0_40px_rgba(59,130,246,0.2)]' : 'bg-[#000] hover:bg-[#111]'}`}
              >
                 <Mic size={40} className={isAnalyzing ? 'text-blue-500 animate-bounce' : 'text-zinc-600'} />

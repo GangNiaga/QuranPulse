@@ -20,15 +20,23 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
       {isVisible && (
         <motion.div
           className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden"
-          style={{ background: 'linear-gradient(to bottom right, #000000, #0a192f)' }}
+          style={{ background: 'radial-gradient(circle at 50% 45%, #0d0d10 0%, #000000 72%)' }}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, filter: 'blur(10px)' }}
           transition={{ duration: 0.8 }}
         >
-          {/* 🌌 Background Atmosphere */}
+          {/* Background Atmosphere (pure CSS offline-safe) */}
           <div className="absolute inset-0">
-            <div className="absolute inset-0 opacity-[0.05] bg-[linear-gradient(to_right,#0891b2_1px,transparent_1px),linear-gradient(to_bottom,#0891b2_1px,transparent_1px)] bg-[size:40px_40px]"></div>
-            <div className="absolute inset-0 opacity-20 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] brightness-110 contrast-125 mix-blend-multiply"></div>
+            <div className="absolute inset-0 opacity-[0.04] bg-[linear-gradient(to_right,#d4af37_1px,transparent_1px),linear-gradient(to_bottom,#d4af37_1px,transparent_1px)] bg-[size:48px_48px]"></div>
+            <div
+              className="absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  'radial-gradient(rgba(212,175,55,0.22) 0.5px, transparent 0.5px), radial-gradient(rgba(255,255,255,0.08) 0.5px, transparent 0.5px)',
+                backgroundSize: '20px 20px',
+                backgroundPosition: '0 0, 10px 10px',
+              }}
+            ></div>
           </div>
 
           {/* 🧬 Animated Orbits (Premium Liquid Feel) */}

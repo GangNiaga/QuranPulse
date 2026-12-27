@@ -1,24 +1,46 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { jakimService } from '@/lib/jakim-service'
+import { getRateLimitResponse } from '@/lib/api-auth'
 
-export async function GET(request: Request) {
+export const dynamic = 'force-dynamic'
+
+export async function GET(request: NextRequest) {
+  const rateLimitResponse = getRateLimitResponse(request, 30, 60000)
+  if (rateLimitResponse) return rateLimitResponse
+
   try {
-    const { searchParams } = new URL(request.url)
+    const { searchParams } = request.nextUrl
     const date = searchParams.get('date') || undefined
 
-    const khutbahList = await jakimService.getKhutbah(date)
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return NextResponse.json(
+        { success: false, data: [], error: 'Date must be in YYYY-MM-DD format', isFallback: false },
+        { status: 400 }
+      )
+    }
 
-    return NextResponse.json({
-      success: true,
-      data: khutbahList,
-      count: khutbahList.length,
-      source: 'JAKIM e-Khutbah',
-    })
+    const result = await jakimService.getKhutbah(date)
+    const cacheControl = result.isFallback
+      ? 'public, s-maxage=60, stale-while-revalidate=300'
+      : 'public, s-maxage=3600, stale-while-revalidate=86400'
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: result.entries,
+        count: result.entries.length,
+        source: result.source,
+        isFallback: result.isFallback,
+      },
+      { headers: { 'Cache-Control': cacheControl } }
+    )
   } catch {
     return NextResponse.json(
       {
         success: false,
         data: [],
+        source: 'offline-error',
+        isFallback: true,
         error: 'Gagal mendapatkan data khutbah',
       },
       { status: 500 }

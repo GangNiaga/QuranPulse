@@ -14,6 +14,7 @@ interface IqraTajwidViewProps {
   addXp: (amount: number) => void
   audioSpeed: number
   completedPages: Set<string>
+  hafazanProgress?: Record<number, number>
   bookProgress: (bookId: number) => number
   xp: number
   streak: number
@@ -28,6 +29,7 @@ export function IqraTajwidView({
   addXp,
   audioSpeed,
   completedPages,
+  hafazanProgress,
   bookProgress,
   xp,
   streak,
@@ -46,9 +48,9 @@ export function IqraTajwidView({
             key={tab.key}
             className="px-3 py-1.5 rounded-full text-[10px] whitespace-nowrap font-medium transition-all"
             style={{
-              background: tajwidSubView === tab.key ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.4)',
-              color: tajwidSubView === tab.key ? 'var(--qp-text, #ffffff)' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
-              border: `1px solid ${tajwidSubView === tab.key ? 'rgba(74,74,166,0.3)' : 'transparent'}`,
+              background: tajwidSubView === tab.key ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
+              color: tajwidSubView === tab.key ? '#d4af37' : '#a1a1aa',
+              border: `1px solid ${tajwidSubView === tab.key ? 'rgba(212,175,55,0.35)' : 'rgba(255,255,255,0.06)'}`,
             }}
             onClick={() => setTajwidSubView(tab.key)}
           >
@@ -79,6 +81,7 @@ export function IqraTajwidView({
         <IqraWeakAreaDashboard
           completedPages={completedPages}
           tajwidMastered={tajwidMastered}
+          hafazanProgress={hafazanProgress}
           bookProgress={bookProgress}
           xp={xp}
           streak={streak}

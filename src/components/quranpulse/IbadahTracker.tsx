@@ -1,9 +1,10 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { Check, X, Moon, Sun, Sunset, Sunrise, CloudSun } from 'lucide-react'
-import { useQuranPulseStore } from '@/stores/quranpulse-store'
+import { Check, Moon, Sun, Sunset, Sunrise, CloudSun } from 'lucide-react'
+import { useQuranPulseStore, type IbadahRecord } from '@/stores/quranpulse-store'
+import { getLocalDateKey } from './tabs/ibadah/qibla-utils'
 
 const SOLAT_WAKTU = [
   { id: 'subuh', label: 'Subuh', icon: <Sunrise className="w-5 h-5 text-indigo-400" /> },
@@ -13,19 +14,15 @@ const SOLAT_WAKTU = [
   { id: 'isyak', label: 'Isyak', icon: <Moon className="w-5 h-5 text-blue-400" /> },
 ] as const
 
+const PUASA_OPTIONS: Array<{ id: IbadahRecord['puasa']; label: string }> = [
+  { id: 'none', label: 'Tidak Puasa' },
+  { id: 'sunat', label: 'Sunat' },
+  { id: 'fardu', label: 'Fardu' },
+]
+
 export default function IbadahTracker() {
-  const [currentDate, setCurrentDate] = useState<string>('')
-  
   const { getIbadahRecord, updateIbadahSolat, updateIbadahPuasa } = useQuranPulseStore()
-
-  useEffect(() => {
-    // Format: YYYY-MM-DD
-    const today = new Date().toISOString().split('T')[0]
-    setCurrentDate(today)
-  }, [])
-
-  if (!currentDate) return null
-
+  const currentDate = useMemo(() => getLocalDateKey(new Date()), [])
   const record = getIbadahRecord(currentDate)
 
   return (
@@ -39,7 +36,7 @@ export default function IbadahTracker() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Bento Box: Solat Tracker */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           className="bg-zinc-900/50 backdrop-blur-md border border-white/10 rounded-2xl p-5 shadow-2xl"
@@ -50,9 +47,9 @@ export default function IbadahTracker() {
               5 Waktu
             </span>
           </div>
-          
+
           <div className="space-y-3">
-            {SOLAT_WAKTU.map((waktu, index) => {
+            {SOLAT_WAKTU.map((waktu) => {
               const isCompleted = record.solat[waktu.id]
               return (
                 <motion.button
@@ -60,8 +57,8 @@ export default function IbadahTracker() {
                   whileTap={{ scale: 0.98 }}
                   onClick={() => updateIbadahSolat(currentDate, waktu.id, !isCompleted)}
                   className={`w-full flex items-center justify-between p-3 rounded-xl transition-all duration-300 ${
-                    isCompleted 
-                      ? 'bg-emerald-500/20 border border-emerald-500/30' 
+                    isCompleted
+                      ? 'bg-emerald-500/20 border border-emerald-500/30'
                       : 'bg-zinc-800/50 border border-white/5 hover:bg-zinc-800'
                   }`}
                 >
@@ -73,7 +70,7 @@ export default function IbadahTracker() {
                       {waktu.label}
                     </span>
                   </div>
-                  
+
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
                     isCompleted ? 'bg-emerald-500 text-zinc-950' : 'bg-zinc-700/50 text-transparent'
                   }`}>
@@ -86,7 +83,7 @@ export default function IbadahTracker() {
         </motion.div>
 
         {/* Bento Box: Puasa Tracker */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
@@ -100,17 +97,13 @@ export default function IbadahTracker() {
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            {[
-              { id: 'none', label: 'Tidak Puasa' },
-              { id: 'sunat', label: 'Sunat' },
-              { id: 'fardu', label: 'Fardu' },
-            ].map((type) => {
+            {PUASA_OPTIONS.map((type) => {
               const isSelected = record.puasa === type.id
               return (
                 <motion.button
                   key={type.id}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => updateIbadahPuasa(currentDate, type.id as any)}
+                  onClick={() => updateIbadahPuasa(currentDate, type.id)}
                   className={`flex flex-col items-center justify-center p-3 rounded-xl text-sm font-medium transition-all duration-300 ${
                     isSelected
                       ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/25'
@@ -122,13 +115,13 @@ export default function IbadahTracker() {
               )
             })}
           </div>
-          
+
           <div className="mt-6 p-4 rounded-xl bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-indigo-500/20">
-             <p className="text-xs text-indigo-300/80 leading-relaxed text-center italic">
-              "Amalan yang paling dicintai Allah ialah amalan yang berterusan walaupun sedikit."
+            <p className="text-xs text-indigo-300/80 leading-relaxed text-center italic">
+              &ldquo;Amalan yang paling dicintai Allah ialah amalan yang berterusan walaupun sedikit.&rdquo;
               <br />
-              <span className="font-semibold text-indigo-400 mt-2 block">- HR. Bukhari & Muslim</span>
-             </p>
+              <span className="font-semibold text-indigo-400 mt-2 block">- HR. Bukhari &amp; Muslim</span>
+            </p>
           </div>
         </motion.div>
       </div>
