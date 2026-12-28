@@ -6,7 +6,7 @@ import {
   BookOpen, Bot, GraduationCap, CircleDot, Compass, Clock,
   Share2, Bookmark, ChevronRight, Flame, Star, Volume2,
   Pause, Brain, Zap, Target, Shield, ExternalLink, Award,
-  Calendar, Sparkles, Check, AlertTriangle, HeartHandshake, ScrollText,
+  Calendar, Sparkles, Check, AlertTriangle, HeartHandshake, ScrollText, ShieldCheck,
 } from 'lucide-react'
 import { useQuranPulseStore, type ActiveTab } from '@/stores/quranpulse-store'
 import {
@@ -15,6 +15,10 @@ import {
 } from '@/lib/quran-data'
 import type { PrayerTimes } from '@/lib/jakim-service'
 import { jakimService } from '@/lib/jakim-service'
+import {
+  getMalaysiaSeasonalContext,
+  type SeasonalContextAction,
+} from '@/lib/malaysia-seasonal'
 import { toast } from '@/hooks/use-toast'
 import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
 
@@ -140,7 +144,7 @@ export function HomeTab() {
   const isClient = useIsClient()
   const {
     streak, xp, level, lastReadSurah, lastReadAyah, lastReadSurahName,
-    setActiveTab, selectedZone, prayerLogs, ibadahRecords,
+    setActiveTab, setLastRead, selectedZone, prayerLogs, ibadahRecords,
     toggleVerseBookmark, isVerseBookmarked, dailyClaimedIds, claimDailyReward,
   } = useQuranPulseStore()
 
@@ -167,10 +171,14 @@ export function HomeTab() {
   const todayKey = useMemo(() => (isClient ? formatDateKey(new Date()) : ''), [isClient])
   const hadith = HOME_HADITHS[dayOfYear % HOME_HADITHS.length]
   const challenge = DAILY_CHALLENGES[dayOfYear % DAILY_CHALLENGES.length]
-  const hijriDate = useMemo(() => {
-    if (!isClient) return ''
-    const hijri = jakimService.gregorianToHijri(new Date())
-    return `${hijri.day} ${hijri.monthNameMs} ${hijri.year}H`
+  const { hijriDate, seasonalContext } = useMemo(() => {
+    if (!isClient) return { hijriDate: '', seasonalContext: null }
+    const now = new Date()
+    const hijri = jakimService.gregorianToHijri(now)
+    return {
+      hijriDate: `${hijri.day} ${hijri.monthNameMs} ${hijri.year}H`,
+      seasonalContext: getMalaysiaSeasonalContext(now, hijri),
+    }
   }, [isClient])
   const gregorianDate = useMemo(
     () => (isClient ? new Date().toLocaleDateString('ms-MY', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : ''),
@@ -402,6 +410,20 @@ export function HomeTab() {
   const hafazDailyClaimId = dailyVerse ? `${todayKey}:hafaz-${dailyVerse.surahId}-${dailyVerse.verseNumber}` : ''
   const isHafazDailyClaimed = hafazDailyClaimId ? dailyClaimedIds.includes(hafazDailyClaimId) : false
 
+  const handleSeasonalAction = (action: SeasonalContextAction) => {
+    if (action.target.type === 'quran') {
+      if (typeof action.target.surahId === 'number') {
+        setLastRead(action.target.surahId, action.target.ayah ?? 1)
+      }
+      setActiveTab('quran')
+      return
+    }
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `/?tab=ibadah&view=${action.target.view}`)
+    }
+    setActiveTab('ibadah')
+  }
+
   const quickActions = [
     { icon: <BookOpen className="h-5 w-5" />, label: 'Baca Quran', tab: 'quran' as ActiveTab },
     { icon: <Bot className="h-5 w-5" />, label: 'Ustaz AI', tab: 'ustaz-ai' as ActiveTab },
@@ -478,6 +500,50 @@ export function HomeTab() {
           <span className="text-xs font-semibold text-[#d4af37]">Lv.{level}</span>
         </div>
       </div>
+
+      {/* Automatic Malaysian Seasonal & Friday Context Card */}
+      {isClient && seasonalContext && (
+        <section
+          aria-label={seasonalContext.badge}
+          className="mt-3 overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a] p-3.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#d4af37]">
+              <Sparkles className="h-3 w-3 shrink-0" />
+              <span className="truncate">{seasonalContext.badge}</span>
+            </span>
+            {seasonalContext.isFriday && seasonalContext.kind !== 'friday' && (
+              <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold text-emerald-400">
+                Jumaat
+              </span>
+            )}
+          </div>
+          <h3 className="mt-2 text-sm font-bold leading-snug text-zinc-100">
+            {seasonalContext.title}
+          </h3>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-400">
+            {seasonalContext.subtitle}
+          </p>
+          {seasonalContext.fridayNote && (
+            <p className="mt-2 rounded-xl border border-[#d4af37]/20 bg-black/50 px-2.5 py-1.5 text-[11px] leading-relaxed text-[#d4af37]/90">
+              {seasonalContext.fridayNote}
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {seasonalContext.actions.map((action) => (
+              <button
+                key={action.id}
+                type="button"
+                onClick={() => handleSeasonalAction(action)}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-900/90 px-3 py-1.5 text-left text-[11px] font-medium text-zinc-100 transition-colors hover:border-[#d4af37]/50 hover:text-[#d4af37] cursor-pointer"
+              >
+                <span className="truncate">{action.label}</span>
+                <ChevronRight className="h-3 w-3 shrink-0 text-[#d4af37]" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Streak & XP Cards */}
       <div className="mt-4 grid grid-cols-2 gap-3">
@@ -814,7 +880,16 @@ export function HomeTab() {
         <div className="mt-4 rounded-2xl border border-white/10 border-l-2 border-l-[#d4af37] p-4" style={{ background: 'var(--qp-card-bg, #0a0a0a)' }}>
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-semibold text-[#d4af37]">Hadis Hari Ini</span>
-            <button className="text-[10px] text-zinc-400 hover:text-[#d4af37]" onClick={() => setActiveTab('ibadah')}>
+            <button
+              type="button"
+              className="text-[10px] text-zinc-400 hover:text-[#d4af37] cursor-pointer"
+              onClick={() => {
+                if (typeof window !== 'undefined') {
+                  window.history.replaceState(null, '', '/?tab=ibadah&view=hadith')
+                }
+                setActiveTab('ibadah')
+              }}
+            >
               Lihat semua →
             </button>
           </div>
@@ -830,6 +905,31 @@ export function HomeTab() {
           <p className="text-xs italic leading-relaxed text-zinc-300">{hikmah}</p>
         </div>
       )}
+
+      {/* Semak Hadis & Tabayyun (deep-link to IbadahTab ?view=hadith) */}
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', '/?tab=ibadah&view=hadith')
+          }
+          setActiveTab('ibadah')
+        }}
+        className="mt-4 flex w-full items-center justify-between rounded-2xl border border-[#d4af37]/25 bg-[#0a0a0a] p-3.5 text-left transition-colors hover:border-[#d4af37]/50 cursor-pointer"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/10 text-[#d4af37]">
+            <ShieldCheck className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-zinc-100">Semak Hadis &amp; Tabayyun</div>
+            <div className="text-[10px] text-zinc-400">
+              Semak status hadis viral, rujukan sahih &amp; panduan tabayyun Malaysia
+            </div>
+          </div>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]" />
+      </button>
 
       {/* Tahlil & Doa Arwah (deep-link to IbadahTab ?view=tahlil) */}
       <button

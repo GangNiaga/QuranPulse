@@ -2,459 +2,231 @@
 
 # بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
 
-# QuranPulse v7.0
+# QuranPulse v7.0 (2027 Suite)
 
-### App Mengaji AI Pertama Malaysia
+### App Mengaji & Ibadah AI Pertama Malaysia
 
-*Malaysia's First AI-Powered Quran & Iqra Digital Learning App*
+*Malaysia's First AI-Powered Quran, Iqra & Ibadah Digital App — Calm OLED, Mobile-First, Free & Ad-Free*
 
-[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://www.typescriptlang.org/)
+[![Next.js 16.2.11](https://img.shields.io/badge/Next.js-16.2.11-black?logo=next.js)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-149eca?logo=react)](https://react.dev/)
+[![TypeScript 5](https://img.shields.io/badge/TypeScript-5_Strict-3178c6?logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e?logo=supabase)](https://supabase.com/)
-[![OpenClaw](https://img.shields.io/badge/OpenClaw-Agent-6366f1)](https://docs.openclaw.ai/)
-[![JAKIM Compliant](https://img.shields.io/badge/JAKIM-Compliant-d4af37)](https://www.islam.gov.my/)
+[![Bun Test](https://img.shields.io/badge/Bun_Test-48_Pass_(9_Files)-f472b6?logo=bun)](https://bun.sh/)
+[![Capacitor 6](https://img.shields.io/badge/Capacitor-6_Android_%2F_iOS-119eff?logo=capacitor)](https://capacitorjs.com/)
+[![Vercel sin1](https://img.shields.io/badge/Live-quranpulse--wine.vercel.app-d4af37?logo=vercel)](https://quranpulse-wine.vercel.app)
 
 </div>
 
 ---
 
-## Overview
+## Ringkasan & Status Semasa
 
-QuranPulse is a full-featured Al-Quran & Iqra digital application built specifically for Malaysian Muslims. It combines authentic JAKIM-compliant Islamic content with modern AI capabilities to deliver a comprehensive learning and ibadah experience. The app features Deep Blue + Gold theming inspired by Islamic geometric art, with a **stable PWA environment** and a modernized architecture following the **Refactoring Plan 2026**.
+**QuranPulse** ialah aplikasi Al-Quran, Iqra & Ibadah digital *mobile-first* yang dibangunkan khusus untuk umat Islam di Malaysia — percuma tanpa iklan sebagai **Wakaf Manfaat Digital** (lihat [WAQF.md](./WAQF.md)). Aplikasi ini menggabungkan estetika **Calm OLED (`#000000` + `#D4AF37`)** bersama 5 tema pilihan, rujukan waktu solat JAKIM, pembelajaran Iqra 1–6, modul **Tahlil & Doa Arwah**, **Studio Poster Ayat** berwatermark rasmi `QURAN PULSE`, dan **Ustaz AI** (Classic / Fatwa-RAG + OpenClaw *lazy*).
 
-## Features
+- **Repositori Aktif:** [github.com/GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`, commit terkini `e083dfe`)
+- **Produksi Live:** [quranpulse-wine.vercel.app](https://quranpulse-wine.vercel.app) (Vercel rantau `sin1` Singapura, *auto-deploy* daripada `main`)
+- **Liputan Ujian Unit:** `bun test` — **48 lulus** merentas **9 fail ujian** (`tests/*.test.ts`)
 
-### 📖 Al-Quran Reader
-- **114 Surahs** with Arabic Uthmani script, Malay (Abdullah Basmeih) & English (Sahih International) translations
-- **Real audio recitation** from CDN (Mishary Alafasy, Abdul Basit, Al-Sudais, Al-Hudhaify + 8 more)
-- **4 repeat modes**: None, Single Ayah, Whole Surah, Continuous
-- **Playback speed** control (0.5x - 2.0x)
-- **Word-by-word** breakdown with translation
-- **Tafsir Abdullah Basmeih** (Malay) integration
-- **Surah/Juz/Mushaf/Hafazan/Recite** reading modes
-- **Search** across Arabic, Malay, and English text
-- **Bookmark** verses and surahs with persistence
-- **Khatam progress tracker** (604-page Mushaf format)
-- **Night reading mode** and adjustable Arabic font sizes
-- **Audio sleep timer** for bedtime listening
-- **14 Sajda positions** with type classification (recommended/obligatory)
+---
 
-### 🎓 Iqra Digital
-- **6 Iqra books** with progressive learning system
-  - Iqra 1: Hijaiyah Letters (29 letters)
-  - Iqra 2: Harakat (Fathah, Kasrah, Dhammah)
-  - Iqra 3: Tanwin & Mad
-  - Iqra 4: Tajwid Lanjutan
-  - Iqra 5: Waqaf & Ibtida
-  - Iqra 6: Bacaan Al-Quran
-- **Interactive practice**: Flashcards, Quiz, Matching game
-- **Tajwid rules reference**: 14 rules across 5 categories with Quran examples
-- **12 AI/Hafazan Features** integrated, including advanced spaced repetition and real-time AI tutor
-- **Hafazan tracker**: 20 short surahs with spaced repetition (SM-2 algorithm)
-- **AI tutor** ("Tanya Cikgu") for real-time questions
-- **XP rewards** on page completion (+25), quiz correct (+10), matching (+15), hafazan (+100)
+## Peta Dokumentasi Lengkap
 
-### 🤖 Ustaz AI
-- **Multi-agent AI** with 5 specialized personas:
-  - Ustaz Azhar — Fiqh & Hukum (Mazhab Syafie)
-  - Ustazah Aishah — Akidah & Akhlak
-  - Ustaz Zak — Sirah & Sejarah Islam
-  - Cikgu Iqra — Iqra & Hafazan guidance
-  - Islamic Art Generator — Khat & Islamic art
-- **OpenClaw integration** with OpenAI-compatible API
-- **Multi-channel**: WebChat, WhatsApp, Telegram, Discord
-- **Voice input/output** via ASR/TTS
-- **Web search** for real-time information
-- **Islamic art generation** (non-figurative, geometric patterns)
-- **JAKIM disclaimer** always visible on AI responses
+| Dokumen | Skop & Tujuan |
+|---|---|
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | Seni bina sistem penuh: Next.js 16.2.11 App Router, `src/proxy.ts`, Zustand, Studio Poster Canvas, Tahlil, Supabase, & deployment |
+| [PRD.md](./PRD.md) | Keperluan produk, persona pengguna, dan spesifikasi ciri utama QuranPulse |
+| [DESIGN.md](./DESIGN.md) | Sistem reka bentuk Calm OLED, 5 tema token CSS, tipografi, Zero-Overlap *mobile shell*, dan spesifikasi Studio Poster |
+| [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md) | Panduan identiti jenama v2.0 (Nadi 60 SVG, `Outfit` + `Reem Kufi`, Splash Screen, & piawaian rasmi Watermark Poster) |
+| [WAQF.md](./WAQF.md) | Piagam Wakaf Manfaat Digital, dedikasi, pemisahan infaq operasi (DuitNow/TNG), audit IP, & rujukan syariah |
+| [ROADMAP.md](./ROADMAP.md) | Pelan hala tuju keluaran dan perancangan ciri fasa seterusnya |
+| [CHANGELOG.md](./CHANGELOG.md) | Rekod kronologi perubahan dan keluaran rasmi repositori |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Garis panduan sumbangan kod, piawaian UI/BM, dan semakan PR |
+| [SECURITY.md](./SECURITY.md) | Polisi keselamatan, pelaporan kerentanan, header HTTP, dan kawalan `src/proxy.ts` |
+| [PRIVACY.md](./PRIVACY.md) | Dasar privasi *local-first* (storan `localStorage` untuk doa arwah/progres & pemprosesan poster 100% pada peranti) |
+| [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) | Kod tatakelakuan komuniti penyumbang |
+| [IQRA_RESEARCH.md](./IQRA_RESEARCH.md) | Kajian pedagogi Iqra 1–6, tajwid, makhraj, dan pembelajaran huruf Hijaiyah |
+| [docs/API.md](./docs/API.md) | Rujukan penuh laluan API (`/api/quran/*`, `/api/jakim/*`, `/api/ustaz-ai`, `/api/supabase/*`, `/api/openclaw/*`, `/api/asr`, `/api/tts`) |
+| [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) | Panduan deployment Vercel (`sin1`), self-host standalone, dan binaan Capacitor Android/iOS |
+| [docs/COMPETITIVE-ANALYSIS.md](./docs/COMPETITIVE-ANALYSIS.md) | Analisis landskap dan penanda aras aplikasi Al-Quran & Ibadah |
+| [docs/RESEARCH-GUIDE.md](./docs/RESEARCH-GUIDE.md) | Panduan penyelidikan produk, UX, dan pengesahan pengguna |
+| [docs/SHARIAH-AND-CONTENT-VERIFICATION.md](./docs/SHARIAH-AND-CONTENT-VERIFICATION.md) | Protokol pengesahan kandungan syariah, teks Al-Quran, e-Fatwa, Tahlil, dan penafian AI |
+| [docs/TESTING-AND-QA.md](./docs/TESTING-AND-QA.md) | Strategi ujian unit (`bun test`), semakan jenis/lint/build, dan QA mudah alih (`360×800` / `390×844`) |
 
-### 🕌 Ibadah
-- **JAKIM prayer times** with 52 Malaysian zones across all 14 states
-- **Live countdown** to next prayer with circular progress ring
-- **Qibla compass** with device orientation API support (iOS 13+ permission)
-- **Tasbih counter** with:
-  - 4 dhikr categories (Azkar Pagi, Azkar Petang, Selepas Solat, Umum)
-  - Vibration & sound feedback
-  - Session history and statistics
-  - Customizable targets (1x - 1000x)
-- **Hijri calendar** with notable Islamic days
-- **Hadith of the Day** — 35 authentic hadiths in Bahasa Malaysia
-- **e-Khutbah reader** — JAKIM Friday/Eid/Ramadan khutbah
-- **Halal status checker** — JAKIM certification lookup
+---
 
-### 🏠 Home Dashboard
-- **Islamic greeting** based on time of day
-- **Streak & XP cards** with glass morphism and animated numbers
-- **Weekly activity heatmap** (7-bar contribution chart)
-- **Prayer countdown** with live timer
-- **Daily verse** with audio playback and word-by-word toggle
-- **Daily Hikmah** (Islamic wisdom quotes)
-- **Quick actions** grid with haptic feedback (+2 XP per tap)
-- **Daily challenges** with XP rewards
-- **Continue reading** card
-- **Level-up animation** with confetti overlay
+## 5 Tab Utama Mobile-First
 
-### 🇲🇾 Malaysian Compliance
-- **JAKIM-certified** prayer times (e-Solat data via waktusolat.app)
-- **Tafsir Abdullah Basmeih** — official Malay tafsir
-- **52 JAKIM zones** covering all Malaysian states and territories
-- **Hijri calendar** with Malaysian notable days (Maulidur Rasul, Israk Mikraj, etc.)
-- **e-Khutbah** from JAKIM (islam.gov.my)
-- **Bahasa Melayu** as primary language throughout
-- **Halal certification** lookup via JAKIM portal
+Antaramuka teras dikawal oleh `src/components/quranpulse/AppShell.tsx` dengan **Zero-Overlap sticky top bar** (`BrandMark`, `AzanNotifier`, `Mod Fokus`, `ThemeSwitcherModal` 5 tema) serta **satu bar navigasi bawah berzon selamat (`env(safe-area-inset-bottom)`)**:
 
-## Tech Stack
+### 1. 🏠 Home (`HomeTab.tsx`)
+- Ucapan mengikut waktu, kad **Streak & XP**, dan sasaran harian
+- **Countdown waktu solat** secara langsung mengikut zon JAKIM pilihan
+- **Ayat Harian** (*Daily Verse*) dengan audio & paparan kata demi kata
+- **Hikmah Harian**, pintasan pantas (*Quick Actions*), dan kad **Sambung Bacaan**
 
-| Layer | Technology | Version |
-|-------|-----------|---------|
-| **Framework** | Next.js (App Router) | 16.x |
-| **Language** | TypeScript | 5.x |
-| **UI Library** | React | 19.x |
-| **Styling** | Tailwind CSS | 4.x |
-| **Components** | shadcn/ui + Radix UI | Latest |
-| **Animation** | Framer Motion | 12.x |
-| **State** | Zustand (persist) | 5.x |
-| **Database** | Supabase (PostgreSQL) | - |
-| **Auth** | Supabase Auth + NextAuth | 4.x |
-| **ORM** | Prisma | 6.x |
-| **AI SDK** | z-ai-web-dev-sdk | 0.0.17 |
-| **Agents** | OpenClaw Gateway | 6.0 |
-| **Icons** | Lucide React | 0.525+ |
-| **Forms** | React Hook Form + Zod | Latest |
-| **Charts** | Recharts | 2.x |
+### 2. 📖 Quran (`QuranTab.tsx`)
+- **6 Mod Bacaan:** **Surah**, **Mushaf** (604 halaman), **Juz** (30 Juz), **Tanda** (*Bookmarks*), **Hafazan** (analitik & `JourneyPlanner` + SRS SM-2), dan **Baca** (*Recite* — ASR & `RealTimeMistakeDetector`)
+- **114 Surah** teks Arab Uthmani (`alquran.cloud`), terjemahan Bahasa Melayu (Abdullah Basmeih) & Bahasa Inggeris (Sahih International), Tafsir, carian teks & carian suara (`QuranVoiceSearch`)
+- **Audio Qari CDN** (`cdn.islamic.network` — Mishary Alafasy, Al-Sudais, Al-Husary, Al-Hudhaify), mod ulang (`none`, `single`, `surah`, `continuous`, `ab-repeat`), kelajuan bacaan, & penanda 14 ayat Sajdah
+- **Studio Poster Ayat** (`VersePosterModal.tsx` + `src/lib/verse-poster-canvas.ts`) — jana & kongsi kad ayat berwatermark rasmi `QURAN PULSE` terus dari mana-mana ayat
 
-## Getting Started
+### 3. 🤖 Ustaz AI (`UstazAITab.tsx` → `UstazAIChat.tsx`)
+- **Mod Classic / Fatwa-RAG (`/api/ustaz-ai`):** Carian rujukan `src/lib/fatwa-db.json` (12 entri e-Fatwa Malaysia) digabungkan dengan model LLM OpenAI-compatible / Groq, 3 tahap kedalaman jawapan (`ringkas`, `konteks`, `mendalam`), dan **penafian JAKIM wajib** sentiasa kelihatan
+- **Integrasi OpenClaw *Lazy* (`useOpenClaw(chatMode === 'openclaw')`):** Tidak melakukan *polling* rangkaian semasa mod Classic; laluan `/api/openclaw/*` dinyahaktifkan secara selamat (HTTP `404`) di produksi oleh `src/proxy.ts` jika `OPENCLAW_GATEWAY_URL` tidak ditetapkan
+- Sokongan input/output suara (`/api/asr`, `/api/tts`) dan sejarah perbualan tempatan (`localStorage`)
 
-### Prerequisites
+### 4. 🕌 Ibadah (`IbadahTab.tsx` — 9 Subtab)
+1. **Solat (`PrayerTimesView`):** Waktu solat JAKIM (52 zon seluruh 14 negeri Malaysia), kiraan detik azan, dan notifikasi
+2. **Tahlil & Doa Arwah (`TahlilView` + `src/lib/tahlil-data.ts`):** Susunan tahlil Malaysia mod **Ringkas** & **Lengkap**, pilihan kata ganti Arab (`Lelaki`, `Perempuan`, `Jamak`), senarai nama arwah peribadi **disimpan 100% di `localStorage` peranti sahaja**, sokongan *Wake Lock* (skrin kekal menyala), pintasan Surah Yasin, dan **Kongsi Poster Doa Arwah** berwatermark rasmi QuranPulse
+3. **Kiblat (`QiblaView`):** Kompas arah kiblat berasaskan pengiraan sfera dan orientasi peranti
+4. **Jejak (`TrackerView`):** Penjejak solat 5 waktu & amalan puasa harian
+5. **Tasbih (`TasbihView`):** 4 kategori zikir (Azkar Pagi, Azkar Petang, Selepas Solat, Umum), getaran haptik, bunyi, sasaran tersuai, & log sesi
+6. **Kalendar (`KalendarView`):** Takwim Hijri dengan hari kebesaran Islam Malaysia
+7. **Hadis (`HadithView`):** Koleksi 35 hadis sahih pilihan dalam Bahasa Melayu
+8. **Khutbah (`KhutbahView`):** Rujukan e-Khutbah Jumaat / Aidilfitri / Ramadan (JAKIM)
+9. **Wakaf & Dedikasi (`WakafView`):** Piagam Wakaf Manfaat Digital, dedikasi, & maklumat infaq operasi telus (rujuk [WAQF.md](./WAQF.md))
 
-- Node.js 18+ or Bun 1.x
-- npm, yarn, pnpm, or bun
-- Supabase account (for cloud database)
-- OpenClaw CLI (optional, for agent features)
+### 5. 🎓 Iqra (`IqraTab.tsx`)
+- **6 Buku Iqra Digital** (Iqra 1–6) dengan kawalan mod Kanak-kanak / Dewasa dan penjejak progres per halaman
+- **Subtab & Alat Interaktif:** **Belajar**, **Latihan** (Flashcard, Kuiz, Padanan, Qalqalah, Ikhfa/Iqlab, Lam Jalalah, Bacaan Pantas), **Tajwid** (rujukan hukum & penguasaan), **Hafazan** (surah lazim Juz 30), **Huruf Bersambung** (`IqraConnectedForms`), **Animasi Strok** (`IqraStrokeAnimation`), **Diagram Makhraj** (`IqraMakhrajDiagram`), dan **Tutor AI** (`IqraAITutorModal`)
 
-### Installation
+---
+
+## Studio Poster Ayat & Doa Arwah
+
+Dibina sepenuhnya di sisi klien menggunakan **HTML5 Canvas** ([src/lib/verse-poster-canvas.ts](./src/lib/verse-poster-canvas.ts) + [src/components/quranpulse/VersePosterModal.tsx](./src/components/quranpulse/VersePosterModal.tsx)) — **sifar muat naik foto atau dedikasi ke pelayan**:
+
+- **3 Nisbah Resolusi Tinggi (PNG):**
+  - `9:16 Story` — `1080×1920` (WhatsApp Status, IG Story, TikTok)
+  - `1:1 Feed` — `1080×1080` (WhatsApp Chat, Instagram, Facebook)
+  - `4:5 Portrait` — `1080×1350` (Instagram Feed, Threads, X)
+- **6 Tema Terbina + Foto Sendiri:** `Calm OLED`, `Raudhah`, `Kiswah`, `Mushaf` (mod terang), `Fajar`, dan `Nilam`, serta muat naik foto peribadi dengan *dark gradient scrim* automatik bagi memastikan teks Arab & terjemahan kekal jelas
+- **Gabung 1–3 Ayat Berturutan:** Sokongan pemilihan julat 1 hingga 3 ayat, 3 saiz fon (`S`/`M`/`L`), togol terjemahan BM/EN, dan baris dedikasi pilihan (maksimum 72 aksara)
+- **Watermark Rasmi Tertanam Kekal:** Emblem latar `qp-mark.svg` berkadar lutsinar halus + bar pil bawah rasmi **`QURAN PULSE · نبض القرآن`** bersama domain `quranpulse-wine.vercel.app` (rujuk [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md))
+- **Perkongsian Pintar:** Web Share API (`navigator.share` dengan fail PNG), *fallback* muat turun PNG + salin kapsyen untuk desktop, serta perkongsian teks terus ke WhatsApp (`wa.me`)
+
+---
+
+## Timbunan Teknologi (Tech Stack)
+
+| Lapisan | Teknologi | Versi / Catatan |
+|---|---|---|
+| **Framework** | Next.js (App Router + Turbopack + `src/proxy.ts`) | `16.2.11` |
+| **UI Library** | React | `19.x` |
+| **Bahasa** | TypeScript (`strict`, `ignoreBuildErrors: false`) | `5.x` |
+| **Gayaan** | Tailwind CSS + `tw-animate-css` | `4.x` |
+| **Komponen & Ikon** | Radix UI + shadcn/ui + Lucide React | `0.525+` |
+| **Animasi** | Framer Motion | `12.x` |
+| **Pengurusan Negeri** | Zustand (`persist` + `localStorage`) | `5.x` |
+| **Ujian** | Bun Test (`bun test`) | `48 pass` (9 fail) |
+| **Binaan Mudah Alih** | Capacitor (Android & iOS) | `6.2.x` |
+| **Pangkalan Data & Auth** | Supabase (PostgreSQL + RLS) & Prisma (opsyenal) | `@supabase/ssr` / Prisma `6.x` |
+| **AI & Suara** | OpenAI-compatible / Groq LLM + Fatwa-RAG + OpenClaw (opsyenal) | Server-side API routes |
+| **Hosting Produksi** | Vercel (rantau `sin1`, *auto-deploy*) | `quranpulse-wine.vercel.app` |
+
+---
+
+## Mula Pantas (Getting Started)
+
+### Prasyarat
+- **Bun 1.x** (disyorkan untuk ujian & skrip) atau **Node.js 20+**
+- Akaun Supabase *(opsyenal — aplikasi berfungsi sepenuhnya dalam mod local-first tanpa Supabase)*
+
+### Pemasangan & Pembangunan
 
 ```bash
-# Clone the repository
-git clone https://github.com/thisisniagahub/QuranPulseBeta7.git
-cd QuranPulseBeta7
+# Klon repositori rasmi
+git clone https://github.com/GangNiaga/QuranPulse.git
+cd QuranPulse
 
-# Install dependencies
-npm install
-# or
+# Pasang pakej
 bun install
 
-# Set up environment variables
+# Salin templat pembolehubah persekitaran
 cp .env.example .env.local
+
+# Jalankan pelayan pembangunan (port 3001 mengikut package.json)
+bun run dev
 ```
 
-### Environment Variables
+### Skrip Utama (`package.json`)
+
+```bash
+bun test              # Jalankan 48 ujian unit merentas 9 fail ujian
+bun run lint          # Semakan ESLint 9
+bun run build         # Binaan produksi Next.js 16 (Turbopack)
+bun run build:mobile  # Binaan eksport statik (out/) + npx cap sync untuk Android/iOS
+```
+
+### Pembolehubah Persekitaran (Templat Sahaja)
 
 ```env
-# Supabase
+# URL Aplikasi (untuk metadataBase & OpenGraph)
+NEXT_PUBLIC_APP_URL=https://quranpulse-wine.vercel.app
+
+# Supabase (opsyenal untuk penyegerakan awan)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 
-# Database (Prisma)
-DATABASE_URL=file:./dev.db
+# LLM & Suara (server-side sahaja; pilih satu atau kedua-dua)
+GROQ_API_KEY=your-groq-api-key
+OPENAI_API_KEY=your-openai-compatible-api-key
+OPENAI_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4o-mini
 
-# AI (z-ai-web-dev-sdk)
-Z_AI_API_KEY=your-z-ai-api-key
-
-# OpenClaw Gateway (optional)
+# OpenClaw Gateway (opsyenal; dinyahaktifkan di produksi jika kosong)
 OPENCLAW_GATEWAY_URL=http://localhost:18789
 OPENCLAW_AUTH_TOKEN=your-shared-secret
 ```
 
-### Database Setup
+---
 
-```bash
-# Run Supabase schema migration
-# Copy the SQL from supabase/schema.sql into your Supabase SQL Editor
+## Struktur Projek Ringkas
 
-# Or use Prisma with SQLite for local development
-npx prisma db push
-npx prisma generate
-```
-
-### Development
-
-```bash
-# Start the Next.js dev server
-npm run dev
-# App available at http://localhost:3000
-
-# Start OpenClaw Gateway (optional, in another terminal)
-cd mini-services/openclaw-gateway
-bun --hot index.ts
-# Gateway available at http://localhost:3030
-
-# Start Caddy reverse proxy (optional)
-caddy run
-# Proxy available at http://localhost:81
-```
-
-## Project Structure
-
-```
+```text
 QuranPulseBeta7/
 ├── src/
-│   ├── app/                          # Next.js App Router
-│   │   ├── api/                      # API routes
-│   │   │   ├── quran/                # Quran data endpoints
-│   │   │   │   ├── surah/route.ts    # GET surah list / single surah
-│   │   │   │   ├── search/route.ts   # GET search Quran text
-│   │   │   │   ├── juz/route.ts      # GET juz list / single juz
-│   │   │   │   └── tafsir/route.ts   # GET tafsir for ayah
-│   │   │   ├── jakim/                # JAKIM Malaysia endpoints
-│   │   │   │   ├── solat/route.ts    # GET prayer times by zone
-│   │   │   │   ├── zones/route.ts    # GET all 52 JAKIM zones
-│   │   │   │   └── khutbah/route.ts  # GET Friday/Eid khutbah
-│   │   │   ├── openclaw/             # OpenClaw agent endpoints
-│   │   │   │   ├── status/route.ts   # GET gateway health
-│   │   │   │   ├── chat/route.ts     # POST OpenAI-compat chat
-│   │   │   │   ├── message/route.ts  # POST send message
-│   │   │   │   ├── generate/route.ts # POST media generation
-│   │   │   │   ├── web-search/route.ts # GET web search
-│   │   │   │   ├── models/route.ts   # GET available models
-│   │   │   │   ├── skills/route.ts   # GET agent skills
-│   │   │   │   ├── sessions/route.ts # GET active sessions
-│   │   │   │   ├── cron/route.ts     # GET scheduled jobs
-│   │   │   │   └── schedule-prayer/route.ts # POST prayer schedule
-│   │   │   ├── supabase/             # Supabase CRUD endpoints
-│   │   │   │   ├── profile/route.ts  # GET/PUT user profile
-│   │   │   │   ├── bookmarks/route.ts # GET/POST/DELETE bookmarks
-│   │   │   │   ├── reading/route.ts  # GET/PUT reading progress
-│   │   │   │   ├── chat/route.ts     # GET/POST/DELETE chat messages
-│   │   │   │   ├── tasbih/route.ts   # GET/POST tasbih sessions
-│   │   │   │   ├── iqra/route.ts     # GET/PUT iqra progress
-│   │   │   │   └── xp/route.ts       # GET/POST XP log
-│   │   │   ├── ustaz-ai/route.ts     # POST AI chatbot (classic)
-│   │   │   ├── tts/route.ts          # POST text-to-speech
-│   │   │   └── asr/route.ts          # POST speech-to-text
-│   │   ├── globals.css               # Global styles + QuranPulse theme
-│   │   ├── layout.tsx                # Root layout
-│   │   └── page.tsx                  # Main page (AppShell + SplashScreen)
-│   ├── components/
-│   │   ├── quranpulse/               # Core app components
-│   │   │   ├── AppShell.tsx          # 5-tab app shell with bottom nav
-│   │   │   ├── SplashScreen.tsx      # Animated splash with Bismillah
-│   │   │   └── tabs/                 # Tab content components
-│   │   │       ├── HomeTab.tsx       # Dashboard, stats, daily verse
-│   │   │       ├── QuranTab.tsx      # Quran reader with audio
-│   │   │       ├── UstazAITab.tsx    # AI chat with OpenClaw
-│   │   │       ├── IbadahTab.tsx     # Prayer, Qibla, Tasbih, Calendar
-│   │   │       └── IqraTab.tsx       # Iqra learning system
-│   │   └── ui/                       # shadcn/ui components (45+)
-│   ├── lib/
-│   │   ├── quran-service.ts          # Quran API service (alquran.cloud)
-│   │   ├── quran-data.ts             # Static Quran data (114 surahs, daily verses)
-│   │   ├── jakim-service.ts          # JAKIM Malaysia service (prayer, halal, khutbah)
-│   │   ├── db.ts                     # Prisma client
-│   │   ├── utils.ts                  # Utility functions
-│   │   └── supabase/                 # Supabase integration
-│   │       ├── client.ts             # Browser client
-│   │       ├── server.ts             # Server client
-│   │       ├── middleware.ts         # Auth middleware
-│   │       ├── useSupabaseSync.ts    # State sync hook
-│   │       ├── types.ts              # Database types
-│   │       └── index.ts              # Re-exports
-│   ├── stores/
-│   │   └── quranpulse-store.ts       # Zustand store (persisted)
-│   ├── hooks/
-│   │   ├── useOpenClaw.ts            # OpenClaw integration hook
-│   │   ├── use-mobile.ts             # Mobile detection hook
-│   │   └── use-toast.ts              # Toast notification hook
-│   └── middleware.ts                  # Next.js middleware (auth)
-├── supabase/
-│   └── schema.sql                    # Full database schema (9 tables + RLS)
-├── openclaw-workspace/
-│   ├── openclaw.json                 # OpenClaw configuration
-│   ├── AGENTS.md                     # Agent directory
-│   └── skills/                       # 5 SKILL.md files
-│       ├── quranpulse-ustaz-ai.md
-│       ├── quranpulse-quran-search.md
-│       ├── quranpulse-prayer-ibadah.md
-│       ├── quranpulse-islamic-art.md
-│       └── quranpulse-iqra-hafazan.md
-├── mini-services/
-│   ├── openclaw-gateway/             # OpenClaw gateway bridge
-│   │   ├── index.ts                  # HTTP API server (port 3030)
-│   │   └── package.json
-│   └── quranpulse/                   # QuranPulse mini-service
-│       ├── index.ts
-│       └── package.json
-├── prisma/
-│   └── schema.prisma                 # Prisma schema (SQLite)
-├── public/                           # Static assets
-│   ├── icons/                        # App icons and logos
-│   ├── audio/hijaiyah/               # 29 hijaiyah letter audio files
-│   ├── iqra_json/                    # Iqra book data (JSON)
-│   ├── books/                        # Iqra PDF books (1-6)
-│   └── assets/                       # Images, backgrounds, patterns
-├── Caddyfile                         # Caddy reverse proxy config
-└── package.json
+│   ├── proxy.ts                      # Next.js 16 proxy (kawalan /api/openclaw/* & Supabase session)
+│   ├── app/
+│   │   ├── api/                      # Route handlers: quran/*, jakim/*, ustaz-ai, asr, tts, supabase/*, openclaw/*
+│   │   ├── globals.css               # 5 tema Calm OLED/Navy/Raudhah/Parchment/Sapphire & utiliti CSS
+│   │   ├── layout.tsx                # 5 fon Google (Geist, Geist Mono, Amiri, Outfit, Reem Kufi) + metadata PWA
+│   │   └── page.tsx                  # SplashScreen → AppShell
+│   ├── components/quranpulse/
+│   │   ├── AppShell.tsx              # 5-tab mobile-first shell (Zero-Overlap sticky top bar + bottom nav)
+│   │   ├── BrandMark.tsx             # Komponen markah SVG rasmi Nadi 60
+│   │   ├── SplashScreen.tsx          # Splash Calm OLED (#000000 + #D4AF37, prefers-reduced-motion)
+│   │   ├── ThemeSwitcherModal.tsx    # Penukar 5 tema
+│   │   ├── VersePosterModal.tsx      # Studio Poster Ayat & Doa Arwah (HTML5 Canvas)
+│   │   └── tabs/                     # HomeTab, QuranTab, UstazAITab, IbadahTab (9 subtab), IqraTab
+│   ├── hooks/                        # useOpenClaw (lazy), useWakeLock, audio hooks
+│   ├── lib/                          # quran-service, jakim-service, fatwa-db, tahlil-data, verse-poster-canvas, srs-engine, rate-limit, supabase/*
+│   └── stores/quranpulse-store.ts    # Zustand store (persisted localStorage)
+├── tests/                            # 9 fail ujian unit Bun (48 ujian lulus)
+├── public/
+│   ├── brand/                        # Aset vektor rasmi (qp-mark.svg, qp-icon.svg, lockup, monokrom)
+│   ├── icons/                        # Ikon PWA (192, 512, maskable, apple-touch-icon)
+│   └── manifest.json                 # PWA manifest & shortcuts (?tab=quran/iqra/ibadah/ustaz)
+├── docs/                             # Dokumentasi lanjutan (API, Deployment, Shariah, QA, Research)
+├── supabase/schema.sql               # Skema 9 jadual PostgreSQL + RLS
+├── next.config.ts                    # Konfigurasi output adaptif (Vercel / Capacitor / Standalone) & security headers
+└── vercel.json                       # Konfigurasi Vercel Next.js (region sin1)
 ```
 
-## API Routes
+---
 
-| Route | Method | Description |
-|-------|--------|-------------|
-| `/api/quran/surah` | GET | Fetch surah list or complete surah with ayahs |
-| `/api/quran/search` | GET | Search Quran text (ar/ms/en) |
-| `/api/quran/juz` | GET | Fetch juz list or specific juz |
-| `/api/quran/tafsir` | GET | Get tafsir for an ayah |
-| `/api/jakim/solat` | GET | JAKIM prayer times by zone & date |
-| `/api/jakim/zones` | GET | All 52 JAKIM zones grouped by state |
-| `/api/jakim/khutbah` | GET | JAKIM Friday/Eid/Ramadan khutbah |
-| `/api/ustaz-ai` | POST | Classic AI chatbot (LLM) |
-| `/api/tts` | POST | Text-to-speech |
-| `/api/asr` | POST | Speech-to-text |
-| `/api/openclaw/status` | GET | Gateway health check |
-| `/api/openclaw/chat` | POST | OpenAI-compatible chat completions |
-| `/api/openclaw/message` | POST | Send message to OpenClaw agent |
-| `/api/openclaw/generate` | POST | Media generation (image/video/music) |
-| `/api/openclaw/web-search` | GET | Web search via OpenClaw |
-| `/api/openclaw/models` | GET | Available AI models |
-| `/api/openclaw/skills` | GET | Agent skills list |
-| `/api/openclaw/sessions` | GET | Active sessions |
-| `/api/openclaw/cron` | GET | Scheduled cron jobs |
-| `/api/openclaw/schedule-prayer` | POST | Schedule prayer reminders |
-| `/api/supabase/profile` | GET/PUT | User profile CRUD |
-| `/api/supabase/bookmarks` | GET/POST/DELETE | Verse & surah bookmarks |
-| `/api/supabase/reading` | GET/PUT | Reading progress |
-| `/api/supabase/chat` | GET/POST/DELETE | Chat history |
-| `/api/supabase/tasbih` | GET/POST | Tasbih session log |
-| `/api/supabase/iqra` | GET/PUT | Iqra progress |
-| `/api/supabase/xp` | GET/POST | XP log |
+## Ringkasan Tema & Identiti
 
-## Supabase Schema
+Tema lalai QuranPulse ialah **Calm OLED (`oled`)** — hitam tulen `#000000` dengan aksen emas `#D4AF37`, disokong 4 tema tambahan (`navy`, `raudhah`, `parchment` mod terang, `sapphire`). Untuk token warna penuh, tipografi, ikonografi, dan spesifikasi watermark poster, rujuk [DESIGN.md](./DESIGN.md) dan [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md).
 
-The database consists of **9 tables** with Row Level Security (RLS):
+---
 
-| Table | Purpose | RLS |
-|-------|---------|-----|
-| `profiles` | User profiles (XP, level, streak, font) | Owner only |
-| `bookmarked_verses` | Verse bookmarks | Owner only |
-| `bookmarked_surahs` | Surah bookmarks | Owner only |
-| `reading_progress` | Last read position | Owner only |
-| `tasbih_sessions` | Tasbih counter sessions | Owner only |
-| `iqra_progress` | Iqra book progress per page | Owner only |
-| `chat_messages` | Ustaz AI chat history | Owner only |
-| `xp_log` | XP gain audit trail | Owner only |
-| `anonymous_sessions` | Non-auth user data (JSONB) | Public |
+## Lesen & Penghargaan
 
-Key database features:
-- Auto-profile creation on signup (trigger: `handle_new_user`)
-- Auto-updating `updated_at` timestamps (trigger: `update_updated_at`)
-- Full RLS with `auth.uid()` policy on all user-scoped tables
-- Anonymous sessions for non-authenticated usage
-
-## OpenClaw Integration
-
-QuranPulse integrates with [OpenClaw](https://docs.openclaw.ai/) for multi-agent AI capabilities:
-
-- **5 Specialized Agents**: Ustaz Azhar (Fiqh), Ustazah Aishah (Akidah), Ustaz Zak (Sirah), Cikgu Iqra (Iqra/Hafazan), Islamic Art Generator
-- **5 Custom Skills**: quranpulse-ustaz-ai, quranpulse-quran-search, quranpulse-prayer-ibadah, quranpulse-islamic-art, quranpulse-iqra-hafazan
-- **OpenAI-Compatible API**: Drop-in replacement for any OpenAI client via `/api/openclaw/chat`
-- **Multi-Channel Support**: WebChat (enabled), WhatsApp, Telegram, Discord (configurable)
-- **Graceful Fallback**: All features work in Classic Chat mode when Gateway is offline
-- **Gateway Bridge**: `mini-services/openclaw-gateway/` proxies requests to OpenClaw Gateway (port 18789)
-
-## Theme — Deep Blue + Gold
-
-The app uses a monochromatic deep blue palette with gold accents, inspired by Islamic geometric art:
-
-| Variable | Color | Usage |
-|----------|-------|-------|
-| `--qp-bg-deep` | `#1a1a4a` | Background |
-| `--qp-bg-medium` | `#2a2a6a` | Cards, surfaces |
-| `--qp-accent` | `#4a4aa6` | Primary accent, active states |
-| `--qp-accent-light` | `#6a6ab6` | Lighter accent, gradients |
-| `--qp-gold` | `#d4af37` | Gold highlights, badges, CTAs |
-| `--qp-gold-light` | `#e0c060` | Lighter gold, hover states |
-| `--qp-text` | `#ffffff` | Primary text |
-| `--qp-text-secondary` | `#cccccc` | Secondary text |
-| `--qp-text-muted` | `#8888aa` | Muted text |
-
-Custom CSS utilities: `.qp-geometric-bg` (Islamic star pattern), `.qp-card-shimmer`, `.qp-accent-glow`, `.qp-gold-glow`, `.qp-scroll` (custom scrollbar).
-
-## State Management
-
-The Zustand store (`src/stores/quranpulse-store.ts`) manages all client state with localStorage persistence:
-
-```typescript
-// Key state slices
-interface QuranPulseState {
-  // Navigation
-  activeTab: TabId
-
-  // User profile
-  xp: number          // Experience points
-  level: number       // Calculated: floor(xp / 500) + 1
-  streak: number      // Daily login streak
-
-  // Reading
-  lastReadSurah: number | null
-  lastReadVerse: number | null
-  khatamPages: number[]  // 1-604 pages read
-
-  // Bookmarks
-  bookmarkedVerses: BookmarkedVerse[]
-  bookmarkedSurahs: BookmarkedSurah[]
-
-  // Ibadah
-  prayerZone: string  // JAKIM zone code (e.g., 'WPKL01')
-  tasbihCount: number
-  tasbihSessions: TasbihSession[]
-
-  // Iqra
-  iqraBook: number    // 1-6
-  iqraPage: number
-
-  // Hafazan (spaced repetition)
-  hafazanProgress: HafazanVerseProgress[]
-}
-```
-
-Persistence uses `zustand/middleware/persist` with `createJSONStorage` for SSR-safe localStorage.
-
-## Contributing
-
-We welcome contributions from the community! Please follow these guidelines:
-
-1. **Fork** the repository and create a feature branch
-2. **Follow** the Deep Blue + Gold theme consistently
-3. **Maintain** JAKIM compliance for all religious content
-4. **Write** in Bahasa Melayu for UI text, English for code
-5. **Add** XP rewards for new gamification features
-6. **Test** all API routes with proper error handling
-7. **Ensure** graceful fallback when external APIs are unavailable
-8. **Submit** a pull request with a clear description
-
-### Code Style
-
-- TypeScript strict mode enabled
-- `'use client'` directive for all interactive components
-- Framer Motion for animations (no CSS animations for interactive elements)
-- Zustand for state (no React Context for app state)
-- API routes with 5-10 second timeouts and graceful error handling
-
-## License
-
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgements
-
-- **JABATAN KEMAJUAN ISLAM MALAYSIA (JAKIM)** — for e-Solat prayer time data, e-Khutbah, and Halal certification data
-- **[alquran.cloud API](https://alquran.cloud/)** — for Quran Arabic text, translations, audio, and tafsir
-- **[waktusolat.app](https://waktusolat.app/)** — for JAKIM prayer time API proxy
-- **Tafsir Abdullah Basmeih** — the official Malay tafsir of Al-Quran
-- **[OpenClaw](https://openclaw.ai/)** — for multi-agent AI framework and gateway
-- **[Supabase](https://supabase.com/)** — for authentication, database, and real-time features
-- **Islamic geometric art** — for the design inspiration behind our Deep Blue + Gold theme
+- **Lesen:** MIT License (lihat [LICENSE](./LICENSE)) dengan nota pemisahan hak cipta aset pihak ketiga dalam [WAQF.md](./WAQF.md).
+- **Penghargaan:** JAKIM (e-Solat, e-Khutbah, rujukan Halal), `alquran.cloud` & `cdn.islamic.network`, `waktusolat.app`, `aladhan.com`, Tafsir Abdullah Basmeih, dan komuniti sumber terbuka Malaysia.
 
 ---
 
@@ -462,6 +234,6 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 
 *بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ*
 
-**QuranPulse** — Mengaji, Beribadah, Bertanya. Semua dalam satu app.
+**QuranPulse** — *Dari Nadi 60 ke Nadi Al-Quran.*
 
 </div>

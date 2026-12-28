@@ -1,268 +1,116 @@
-# 🔍 Panduan Research Pesaing QuranPulse — Buat Sendiri
-> **Status Terkini**: Ciri-ciri kelemahan hasil daripada panduan research ini telah disuntik (12 fitur AI/Hafazan) melalui Refactoring Plan 2026 dalam persekitaran PWA yang stabil.
+# Panduan Penyelidikan Pesaing & Pengesahan Produk — QuranPulse
 
-### Template & Kata Kunci Carian
-
----
-
-## LANGKAH 1: Cari Pesaing (Discovery)
-
-### 🔎 Kata Kunci untuk Google Play Store / App Store
-
-Taip kata kunci ini satu per satu di Google Play atau App Store, dan catat **Top 10 hasil** untuk setiap carian:
-
-**Kategori Al-Quran:**
-```
-quran app
-al quran melayu
-quran word by word
-quran tajweed
-quran audio offline
-quran with translation malay
-mushaf digital
-```
-
-**Kategori Belajar Mengaji:**
-```
-belajar mengaji
-iqra digital
-belajar iqra
-learn quran
-quran for kids
-tajweed learning
-belajar huruf hijaiyah
-```
-
-**Kategori Hafazan:**
-```
-quran memorization
-hifz app
-hafazan quran
-quran companion
-spaced repetition quran
-```
-
-**Kategori Ibadah & Lifestyle:**
-```
-waktu solat malaysia
-prayer times
-qibla finder
-muslim app
-islamic app
-azan app malaysia
-```
-
-**Kategori AI Islam:**
-```
-AI quran
-quran recitation checker
-tajweed AI
-quran voice recognition
-```
-
-**Kategori KAFA Malaysia:**
-```
-KAFA
-UPKK
-belajar KAFA
-nota KAFA
-```
+> **Tarikh Kemas Kini:** 28 Disember 2026
+> **Tujuan:** Metodologi penyelidikan lapangan yang objektif, berulang, dan berasaskan bukti (*OBSERVED vs NOT TESTED*) untuk menanda aras QuranPulse terhadap 6 pesaing utama global & serantau serta pesaing niche Malaysia.
+> **Rujukan Berkaitan:** [COMPETITIVE-ANALYSIS.md](COMPETITIVE-ANALYSIS.md) · [../PRD.md](../PRD.md) · [../ROADMAP.md](../ROADMAP.md)
 
 ---
 
-### 🔎 Kata Kunci untuk Google Search
+## 1. Prinsip Penyelidikan Berasaskan Bukti
 
-```
-best quran app 2026
-best islamic app malaysia 2026
-quran app comparison 2026
-AI quran learning app
-tajweed evaluation app review
-quran memorization app review
-islamic education app malaysia
-KAFA digital learning app
-app belajar mengaji terbaik
-perbandingan app quran
-```
+Untuk mengelakkan andaian lapuk atau tuntutan berlebihan dalam pembangunan produk:
+1. **Pisahkan `OBSERVED` daripada `NOT TESTED`:** Catat versi aplikasi, tarikh ujian, dan peranti (Android/iOS/Web) bagi setiap penemuan.
+2. **Bandingkan Terhadap Realiti Codebase:** Jangan tanda ciri QuranPulse sebagai "Lengkap" hanya kerana fail UI wujud — uji aliran penuh (termasuk keadaan offline, tanpa kunci API luar, dan skrin kecil `360×800`).
+3. **Semak Model Privasi & Monetisasi Secara Langsung:** Catat kekerapan iklan, kebenaran peranti yang diminta (lokasi latar belakang, penjejak), serta ciri yang dikunci di sebalik langganan.
+4. **Dengar Suara Pengguna Malaysia:** Ulasan 1–2 bintang di Google Play / App Store Malaysia sering mendedahkan punca sebenar pengguna meninggalkan aplikasi pesaing (iklan, azan tidak berbunyi, bateri cepat habis, data JAKIM tidak tepat).
 
 ---
 
-### 🔎 Kata Kunci untuk YouTube
+## 2. Senarai Pesaing Wajib Uji (Kohort Penanda Aras 2026/2027)
 
-```
-best quran app 2026 review
-muslim pro vs tarteel ai
-app belajar mengaji terbaik
-quran app comparison
-tajweed AI app demo
-review app islam malaysia
-```
+### Kohort A — 6 Pesaing Teras Strategik (Wajib Diuji Setiap Suku Tahun)
+| # | Pesaing | Fokus Penanda Aras Utama | Platform Ujian |
+|---|---|---|---|
+| **1** | **Quran.com** | Standard emas teks/tafsir, multi-terjemahan, ad-free non-profit, kelajuan web Next.js & audio offline | Web, Android, iOS |
+| **2** | **Tarteel AI** | Latensi & ketepatan *Memorization Mistake Detection*, *Hide-Verse*, carian suara, sempadan langganan (~$9.99–$12.99/bln) | Android, iOS |
+| **3** | **Muslim Pro** | Kelengkapan super-app harian, kestabilan notifikasi azan latar belakang, Qalbox, beban iklan tier percuma & isu privasi | Android, iOS |
+| **4** | **TheNoor** | Pengalaman UI moden Malaysia/SEA, tema Paper, *Khatam Planner*, zon JAKIM, serta sekatan tier Pro | Android, iOS |
+| **5** | **QalbyApp** | Aliran tabiat rohani, *E-Journal*, pengalaman keluarga, dan pendekatan *Privacy-First* (proses lokal) | Android, iOS |
+| **6** | **Quranly** | Rekaan psikologi tabiat bacaan harian, gamifikasi, peringatan tidak menghukum, dan pengekalan harian | Android, iOS |
 
----
-
-### 🔎 Kata Kunci untuk Reddit / Forum
-
-```
-site:reddit.com best quran app 2026
-site:reddit.com/r/islam quran app recommendation
-site:reddit.com/r/malaysia app islam
-site:reddit.com tarteel vs muslim pro
-```
+### Kohort B — Pesaing Niche Malaysia (Semakan Separuh Tahun)
+| # | Pesaing | Fokus Penanda Aras |
+|---|---|---|
+| **7** | **Smart Quran (JAKIM)** | Kepatuhan teks rasmi Akta 326 & susun atur Mushaf Madinah |
+| **8** | **Al Quran Melayu** | Pengurus muat turun audio offline, transliterasi Rumi, jadual Imsakiyah |
+| **9** | **Pintas Iqra (FAQEH)** | Struktur pedagogi Iqra & rekod tasmik guru/ibu bapa |
+| **10** | **QariAI / Qara'a** | Tahap ketepatan maklum balas tajwid fonemik/AI |
 
 ---
 
-## LANGKAH 2: Muat Turun & Uji Sendiri
+## 3. Protokol Pengujian 5 Langkah (30 Minit Per Pesaing)
 
-Untuk setiap app yang dijumpai, **muat turun dan uji selama 15–30 minit**. Ambil screenshot.
+### Langkah 1: Penemuan & Kata Kunci Kedai Aplikasi (Malaysia)
+Semak kedudukan 10 teratas di Google Play Store & Apple App Store (rantau Malaysia):
+- **Al-Quran & Tafsir:** `al quran melayu`, `quran app`, `quran offline`, `mushaf digital`, `quran tajweed`
+- **Iqra & Kanak-Kanak:** `iqra digital`, `belajar mengaji`, `belajar iqra 1-6`, `huruf hijaiyah`
+- **Ibadah & Tradisi MY:** `waktu solat jakim`, `tahlil doa arwah`, `kiblat malaysia`, `azan malaysia`
+- **AI & Hafazan:** `ai quran`, `quran memorization`, `tajweed ai`, `hafazan quran`
 
-### Senarai App Wajib Uji:
+### Langkah 2: Ujian Fungsi & Geseran (*Friction Audit*)
+Jalankan senarai semak ini pada peranti fizikal sebenar (elakkan emulator semata-mata):
+1. **Onboarding & Privasi (0–3 minit):** Adakah wajib daftar akaun? Berapa banyak kebenaran peranti diminta? Adakah iklan muncul dalam 60 saat pertama?
+2. **Bacaan & Mod Luar Talian (3–10 minit):** Hidupkan *Airplane Mode* selepas cuba muat turun 1 surah + audio. Adakah teks & audio benar-benar berjalan tanpa internet?
+3. **Ciri Khusus Malaysia (10–18 minit):** Semak ketepatan waktu solat dengan portal rasmi e-Solat JAKIM; semak sokongan Iqra 1–6 dan Tahlil/Doa Arwah.
+4. **Ciri AI & Perkongsian (18–25 minit):** Uji kelajuan & ketepatan suara AI (jika ada) serta kualiti imej apabila berkongsi ayat/doa ke WhatsApp Status.
+5. **Kos Sebenar (25–30 minit):** Catat harga RM/USD bulanan/tahunan dan senaraikan ciri asas yang dikunci.
 
-| # | App | Platform | Keutamaan |
-|:---|:---|:---|:---|
-| 1 | Muslim Pro | Android/iOS | ⭐⭐⭐ Wajib |
-| 2 | Tarteel AI | Android/iOS | ⭐⭐⭐ Wajib |
-| 3 | Quran.com (app) | Android/iOS | ⭐⭐⭐ Wajib |
-| 4 | QariAI | Android/iOS | ⭐⭐ Penting |
-| 5 | SABR | Android/iOS | ⭐⭐ Penting |
-| 6 | Quranly | Android/iOS | ⭐⭐ Penting |
-| 7 | Quran Companion | Android/iOS | ⭐ Bagus |
-| 8 | Alafasy App | Android/iOS | ⭐ Bagus |
-| 9 | Smart Quran (JAKIM) | Android/iOS | ⭐⭐⭐ Wajib (MY) |
-| 10 | Al Quran Melayu | Android | ⭐⭐ Penting (MY) |
-| 11 | Mari Mengaji | Android | ⭐⭐ Penting (MY) |
-| 12 | Pintas Iqra (FAQEH) | Mobile | ⭐⭐ Penting (MY) |
-| 13 | KAFA Learn | Android | ⭐ Bagus (MY) |
-
----
-
-## LANGKAH 3: Nilai Setiap App (Evaluation Template)
-
-Untuk **setiap app** yang diuji, salin dan isi template ini:
-
----
+### Langkah 3: Templat Kad Skor Pesaing (Salin Untuk Setiap Sesi Ujian)
 
 ```markdown
-## 📱 Nama App: _______________
-**Pembangun:** _______________
-**Platform:** Android / iOS / Web
-**Harga:** Percuma / Freemium / Berbayar (RM___)
-**Muat Turun:** ___ (lihat di Play Store)
-**Rating:** ⭐ ___ / 5 (___ ulasan)
-**Terakhir Dikemaskini:** ___
+## Kad Penilaian Pesaing: [Nama App]
+- **Tarikh Ujian:** YYYY-MM-DD
+- **Versi App & OS:** vX.Y.Z (Android / iOS / Web)
+- **Model Harga:** Percuma / Freemium (RM___/bln) / Non-Profit
+- **Iklan (Tier Percuma):** Tiada / Ringan / Mengganggu
+- **Privasi & Akaun:** Boleh guna tanpa akaun? [Ya/Tidak] · Penjejak/kebenaran mencurigakan? [Catatan]
 
-### Ciri-ciri yang ADA ✅
-- [ ] Al-Quran penuh
-- [ ] Word-by-word translation
-- [ ] Word-by-word audio sync
-- [ ] Terjemahan Bahasa Melayu
-- [ ] Tafsir
-- [ ] Audio pelbagai qari
-- [ ] Tajweed warna (color-coded)
-- [ ] Iqra 1-6
-- [ ] AI Tajweed evaluation / ASR
-- [ ] AI Chatbot (soal-jawab agama)
-- [ ] Hafazan tracker
-- [ ] Spaced repetition (SRS)
-- [ ] Gamifikasi (streaks/badges/leaderboard)
-- [ ] Waktu solat
-- [ ] Qibla finder
-- [ ] Azan notification
-- [ ] Kalendar Hijriah
-- [ ] Doa & Zikir
-- [ ] Offline support
-- [ ] Dark mode
-- [ ] Multi-tema
-- [ ] Kurikulum KAFA/JAKIM
-- [ ] Rujukan fatwa rasmi
+### Bukti Ciri (`OBSERVED`)
+- [ ] Al-Quran 114 surah + Terjemahan BM (Basmeih / lain)
+- [ ] Audio Mushaf Offline Penuh Per Qari (diuji dalam Airplane Mode)
+- [ ] Pengecaman Bacaan / Tajwid AI Masa-Nyata (tanpa kunci API pengguna)
+- [ ] Modul Iqra 1–6 Malaysia
+- [ ] Waktu Solat JAKIM 52 Zon + Azan Latar Belakang
+- [ ] Tahlil & Doa Arwah (nama arwah & ganti nama dinamik)
+- [ ] Studio Poster Ayat / Doa 1080p terus ke WhatsApp
+- [ ] Pembantu AI Rujukan Fatwa / Hukum
+- [ ] Penyelarasan Awan Pilihan Pengguna (Opt-In)
+- [ ] Majlis Khatam / Tahlil Keluarga Berkumpulan
 
-### Apa yang BAGUS? 👍
-1. ___
-2. ___
-3. ___
+### 3 Kekuatan Utama (Apa Yang Mereka Buat Lebih Baik Dari QuranPulse)
+1. ...
+2. ...
+3. ...
 
-### Apa yang LEMAH? 👎
-1. ___
-2. ___
-3. ___
+### 3 Kelemahan / Aduan Utama Pengguna (Dari Ujian + Ulasan 1–2 Bintang)
+1. ...
+2. ...
+3. ...
 
-### Aduan Pengguna (baca ulasan 1-star):
-1. ___
-2. ___
-
-### Screenshot:
-- [ ] Skrin utama
-- [ ] Skrin bacaan Quran
-- [ ] Skrin Iqra/learning (jika ada)
-- [ ] Skrin settings/tema
-
-### Skor Keseluruhan: ___ / 10
+### Implikasi Tindakan Untuk `ROADMAP.md`
+- ...
 ```
 
----
+### Langkah 4: Ujian Perbandingan Silang Terhadap 5 Jurang Utama QuranPulse
+Setiap kali pusingan penyelidikan selesai, kemas kini status penutupan 5 jurang dalam [COMPETITIVE-ANALYSIS.md](COMPETITIVE-ANALYSIS.md) dan [../ROADMAP.md](../ROADMAP.md):
+1. **Audio Offline Penuh:** Masa muat turun 1 juzuk/surah & saiz storan berbanding Quran.com dan Muslim Pro.
+2. **Tajwid AI Tanpa API Luar:** Latensi & kadar ralat sebutan berbanding Tarteel AI.
+3. **Kestabilan Natif Capacitor:** Ketepatan notifikasi azan latar belakang pada Android (Doze mode) & iOS berbanding Muslim Pro dan TheNoor.
+4. **Sync Awan Pilihan Pengguna:** Kemudahan sandaran/pulih antara telefon lama & baharu tanpa melanggar prinsip *Privacy-First* (penanda aras QalbyApp).
+5. **Kolaborasi Keluarga:** Pengalaman jemputan pautan pantas untuk majlis khatam & tahlil keluarga berbanding Quranly/TheNoor.
 
-## LANGKAH 4: Buat Perbandingan (Spreadsheet)
-
-Buka **Google Sheets** atau **Excel**, dan buat jadual seperti ini:
-
-| Ciri | QuranPulse | Muslim Pro | Tarteel AI | Smart Quran | App 5 | App 6 |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Al-Quran Penuh | ✅ | ✅ | ✅ | ✅ | | |
-| Word-by-Word | ✅ | ❌ | ✅ | ❌ | | |
-| Iqra 1-6 | ✅ | ❌ | ❌ | ❌ | | |
-| AI Tajweed | ✅ | ❌ | ✅ | ❌ | | |
-| AI Chatbot | ✅ | ✅ | ❌ | ❌ | | |
-| Hafazan | ✅ | ❌ | ✅ | ❌ | | |
-| Waktu Solat | ✅ | ✅ | ❌ | ❌ | | |
-| KAFA/JAKIM | ✅ | ❌ | ❌ | ✅ | | |
-| Harga | | | | | | |
-| Rating | | | | | | |
-| Downloads | | | | | | |
+### Langkah 5: Kemas Kini Dokumen Kanonikal
+Selepas setiap sesi penyelidikan bermakna:
+1. Kemas kini jadual jurang di `docs/COMPETITIVE-ANALYSIS.md` dengan tarikh dan label `OBSERVED`.
+2. Selaraskan keutamaan fasa di `ROADMAP.md` jika wujud perubahan besar pasaran.
+3. Simpan tangkapan skrin ujian di luar repositori kod produksi (atau folder rujukan dalaman yang diabaikan git) supaya saiz repositori kekal ringan.
 
 ---
 
-## LANGKAH 5: Tulis Rumusan (Executive Summary)
+## 4. Sumber Rujukan Rasmi & Semakan Fakta Malaysia
 
-Selepas selesai uji semua app, tulis jawapan untuk soalan ini:
-
-```markdown
-## 📝 Rumusan Competitive Research
-
-### 1. Siapa pesaing paling kuat kita?
-→ ___
-
-### 2. Apa yang mereka buat LEBIH BAIK dari kita?
-→ ___
-
-### 3. Apa yang kita buat LEBIH BAIK dari semua pesaing?
-→ ___
-
-### 4. Ciri apa yang TIADA di mana-mana app lain?
-→ ___
-
-### 5. Siapa target user kita yang pesaing TIDAK sentuh?
-→ ___
-
-### 6. Berapa harga yang patut kita letak?
-→ Percuma / Freemium RM___/bulan / One-time RM___
-
-### 7. Apa 3 perkara yang perlu kita tambah baik SEGERA?
-1. ___
-2. ___
-3. ___
-```
-
----
-
-## 💡 Tips Pro
-
-> [!TIP]
-> **Baca ulasan 1-star dan 2-star pesaing di Play Store/App Store.** Di situlah anda akan jumpa apa yang pengguna *benci* tentang app pesaing — dan itulah peluang anda untuk buat lebih baik.
-
-> [!TIP]
-> **Screenshot setiap skrin pesaing.** Simpan dalam folder `Competitor Screenshots/[Nama App]/`. Ini berguna untuk rujukan design nanti.
-
-> [!TIP]
-> **Uji guna phone sebenar, bukan emulator.** Anda perlu rasa sendiri — berapa pantas ia load, adakah iklan mengganggu, adakah font terlalu kecil.
-
-> [!IMPORTANT]
-> **Jangan hanya baca ulasan — GUNA app tu sendiri.** Tulis nota sambil guna. Apa yang buat anda rasa "wah bagus" dan apa yang buat anda rasa "menyampah". Perasaan pertama itu penting.
+Apabila menyemak kesahihan data pesaing atau QuranPulse sendiri, gunakan sumber rasmi ini:
+- **Waktu Solat Rasmi Malaysia:** Portal e-Solat JAKIM (`e-solat.gov.my`) & API `waktusolat.app`.
+- **Rujukan Fatwa & Irsyad:** Portal e-SMAF JAKIM & Pejabat Mufti Wilayah Persekutuan (`muftiwp.gov.my`).
+- **Tadbir Urus Wakaf Tunai Rasmi:** Majlis Agama Islam Negeri (cth. MAIDAM `wakaf.maidam.gov.my`) & Yayasan Waqaf Malaysia (`gowakaf.ywm.gov.my`).
+- **Standard Teks Al-Quran Malaysia:** Garis panduan Lembaga Pengawalan dan Pelesenan Pencetakan Al-Quran (LPPPQ / KDN) di bawah Akta 326.

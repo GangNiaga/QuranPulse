@@ -21,7 +21,7 @@ Bagi menjaga amanah syariah dan ketelusan undang-undang wakaf di Malaysia, Quran
 
 | Kategori | Skop & Status | Ketelusan |
 |---|---|---|
-| **Wakaf Manfaat Digital** | Kod sumber asli milik sah pembangun serta akses manfaat teras aplikasi (bacaan Al-Quran, asas Iqra, waktu solat & kiblat) yang dibuka **100% percuma tanpa iklan**. | Tiada bayaran wajib, tiada kunci langganan untuk fungsi teras, dan tiada kutipan wang dalaman dalam aplikasi ini. |
+| **Wakaf Manfaat Digital** | Kod sumber asli milik sah pembangun serta akses manfaat teras aplikasi (bacaan Al-Quran, asas Iqra, waktu solat, kiblat, serta modul **Tahlil & Doa Arwah** + **Studio Poster Ayat & Doa Arwah**) yang dibuka **100% percuma tanpa iklan**. | Tiada bayaran wajib, tiada kunci langganan untuk fungsi teras, dan tiada kutipan wang dalaman dalam aplikasi ini. |
 | **Sumbangan / Infaq Operasi Sekali Bayar** | Sebarang sokongan sukarela bagi menampung kos pelayan (hosting), API suara/AI, penyelenggaraan keselamatan, serta upah kejuruteraan halal. | **Bukan** dilabel sebagai *"Wakaf Tunai"* kerana kutipan wakaf tunai rasmi hanya boleh dijalankan oleh atau dengan pelantikan **Majlis Agama Islam Negeri (MAIN)** / **Yayasan Waqaf Malaysia (YWM)**. |
 
 > **Status Semasa Kutipan (Kemas kini 27 Disember 2026 — Laluan A):**
@@ -36,8 +36,8 @@ Bagi menjaga amanah syariah dan ketelusan undang-undang wakaf di Malaysia, Quran
 Hanya aset dan kod yang **benar-benar dimiliki secara sah oleh pewakaf/pembangun** termasuk di bawah ikrar Wakaf Manfaat Digital ini. Komponen pihak ketiga kekal tertakluk kepada lesen, terma, dan hak cipta pemilik masing-masing:
 
 ### A. Aset Milik Pembangunan Sendiri
-- Kod sumber aplikasi web & integrasi antara muka asal dalam repositori `QuranPulseBeta7` (tidak termasuk pakej sumber terbuka dalam `node_modules`).
-- Reka bentuk antara muka **Calm OLED** dan logik utiliti dalaman (penjadualan SRS SM-2, pengiraan arah kiblat sfera, normalisasi perbandingan teks Arab, dll.).
+- Kod sumber aplikasi web & integrasi antara muka asal dalam repositori `QuranPulseBeta7` / `GangNiaga/QuranPulse` (tidak termasuk pakej sumber terbuka dalam `node_modules`).
+- Reka bentuk antara muka **Calm OLED** dan logik utiliti dalaman (penjadualan SRS SM-2, pengiraan arah kiblat sfera, normalisasi perbandingan teks Arab, modul **Tahlil & Doa Arwah** di `src/lib/tahlil-data.ts` & `src/components/quranpulse/tabs/ibadah/TahlilView.tsx`, serta enjin **Studio Poster Ayat & Doa Arwah** 100% *client-side* di `src/lib/verse-poster-canvas.ts` & `src/components/quranpulse/VersePosterModal.tsx`).
 
 ### B. Aset / Perkhidmatan Pihak Ketiga (Bukan Hak Milik Pewakaf)
 - **`public/books/` (6 fail PDF Iqra):** Fail buku digital ini **memerlukan pengesahan lesen penerbit/hak cipta** sebelum diedarkan secara terbuka atau komersial sebagai sebahagian daripada wakaf awam.
@@ -57,9 +57,20 @@ Selaras dengan prinsip amanah ilmiah, QuranPulse merekodkan had semasa aplikasi 
 3. **Ciri Yang Belum Dibina:** *Tadabbur Mengikut Emosi* masih berada di peringkat perancangan dan **belum dibangunkan** dalam `QuranPulseBeta7`.
 4. **Penilaian Sebutan (`/api/asr`):** Berasaskan transkripsi Groq Whisper serta padanan teks huruf Arab ternormal — **bukan** enjin analisis fonetik akustik makhraj bertauliah.
 
+5. **Privasi Modul Tahlil, Doa Arwah & Studio Poster:** Senarai nama arwah peribadi dan nota dedikasi dalam modul **Tahlil & Doa Arwah** (`Ibadah` → subtab `Tahlil`) disimpan **100% secara lokal dalam `localStorage` peranti pengguna** (`qp-tahlil-arwah-list`, `qp-tahlil-pronoun`) dan tidak dihantar ke pelayan. Penjanaan imej PNG **Studio Poster Ayat & Doa Arwah** (termasuk foto latar pilihan pengguna) turut diproses 100% di sisi klien menggunakan HTML5 Canvas. Rujuk [PRIVACY.md](./PRIVACY.md) untuk perincian dasar privasi.
+
 ---
 
-## 5. Rujukan Utama & Dalil (Al-Quran, Hadis, Fiqh & Enakmen)
+## 5. Rujukan Silang Dokumentasi Tadbir Urus
+
+- **Modul Tahlil & Doa Arwah:** Boleh diakses melalui tab `Ibadah` → subtab `Tahlil` (`src/components/quranpulse/tabs/ibadah/TahlilView.tsx` & `src/lib/tahlil-data.ts`) dengan sokongan mod Ringkas & Lengkap, pilihan kata ganti Arab (`Lelaki` / `Perempuan` / `Jamak`), *Wake Lock*, dan perkongsian poster doa arwah berwatermark rasmi QuranPulse.
+- **Dasar Privasi (`PRIVACY.md`):** Rujuk [PRIVACY.md](./PRIVACY.md) bagi jaminan simpanan lokal (*local-first*), pengendalian senarai nama arwah/nota doa, dan ketiadaan penjejakan iklan pihak ketiga.
+- **Pengesahan Kandungan & Syariah:** Rujuk [docs/SHARIAH-AND-CONTENT-VERIFICATION.md](./docs/SHARIAH-AND-CONTENT-VERIFICATION.md) bagi protokol semakan sumber teks Al-Quran, susunan Tahlil & Doa Arwah, rujukan e-Fatwa Malaysia, waktu solat JAKIM, serta penafian wajib Ustaz AI.
+- **Garis Panduan Jenama & Watermark Poster:** Rujuk [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md) bagi spesifikasi watermark rasmi pada setiap poster ayat dan doa arwah yang dikongsi.
+
+---
+
+## 6. Rujukan Utama & Dalil (Al-Quran, Hadis, Fiqh & Enakmen)
 
 1. **Al-Quran — Surah Ali-Imran (3:92):**
    - Menekankan bahawa kebaikan sempurna tidak akan dicapai sehingga seseorang menafkahkan sebahagian daripada harta yang dicintainya.
@@ -81,5 +92,5 @@ Selaras dengan prinsip amanah ilmiah, QuranPulse merekodkan had semasa aplikasi 
 
 ---
 
-*Disediakan untuk `QuranPulseBeta7` — 27 Disember 2026.*
+*Disediakan untuk `QuranPulseBeta7` (`GangNiaga/QuranPulse`) — 27 Disember 2026 (kemas kini rujukan silang Tahlil, Privasi & Pengesahan Syariah: 28 Disember 2026).*
 *Dokumen ini ialah piagam manfaat digital dan panduan pendidikan, bukan instrumen pewakafan undang-undang rasmi atau fatwa negeri. Untuk pewakafan rasmi, sila rujuk MAIN negeri masing-masing.*

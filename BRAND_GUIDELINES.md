@@ -181,7 +181,9 @@ Gabungkan dua kekuatan daripada penemuan PC anda:
 
 ---
 
-## 9. Pelan Pelaksanaan Pantas (Bila Anda Luluskan)
+## 9. Pelan Pelaksanaan Pantas (Status Semasa: Dilaksanakan v2.0)
+
+> **Status Semasa (`OBSERVED`):** Aset vektor master di `public/brand/` (`qp-mark.svg`, `qp-icon.svg`, `qp-lockup-horizontal.svg`, `qp-lockup-stacked.svg`, monokrom), pasangan fon `Outfit` + `Reem Kufi` di `src/app/layout.tsx`, komponen `BrandMark.tsx`, serta `SplashScreen.tsx` versi Calm OLED (`#000000` + `#D4AF37`, `useReducedMotion`) telah dilaksanakan dalam commit `523d70b` dan diselaraskan dengan Studio Poster Ayat dalam commit `e083dfe`.
 
 1. **Sahkan 2 keputusan:**
    - Pilih **Konsep Markah** (`Konsep 2: OLED Nadi 60` disyorkan — atau gabung dengan helaian mushaf *teal* Konsep 1).
@@ -194,3 +196,43 @@ Gabungkan dua kekuatan daripada penemuan PC anda:
    - Selaraskan `src/components/quranpulse/SplashScreen.tsx` (buang `Poppins 900` & cyan/teal → `#000000` + `#D4AF37` + `qp-mark.svg` + `prefers-reduced-motion`).
    - Simpan dokumen ini sebagai `G:\PROJECT-8\QuranPulseBeta7\BRAND_GUIDELINES.md`.
 4. **Sahkan:** `bun test`, `tsc --noEmit`, `eslint . --quiet`, `next build`, dan pratonton visual Playwright (gelap + *parchment* + `390×844` mudah alih).
+
+---
+
+## 10. Piawaian Rasmi Watermark Poster QuranPulse (*Studio Poster Ayat & Doa Arwah*)
+
+Setiap poster imej yang dijana melalui **Studio Poster Ayat** (`QuranTab`) dan **Studio Poster Doa Arwah** (`IbadahTab` → `TahlilView`) melalui enjin HTML5 Canvas 100% *client-side* (`src/lib/verse-poster-canvas.ts` + `src/components/quranpulse/VersePosterModal.tsx`) **wajib** membawa sistem watermark rasmi QuranPulse.
+
+### A. Tujuan & Prinsip Etika Watermark
+1. **Atribusi & Kebolehkesanan Sumber:** Memastikan setiap ayat Al-Quran atau doa arwah yang dikongsi ke WhatsApp, Instagram, TikTok, Facebook, atau Threads memaparkan rujukan surah/ayat yang jelas serta sumber aplikasi asal (`QuranPulse`).
+2. **Hormat Teks Wahyu:** Watermark tidak boleh sekali-kali menindih, mengaburkan, atau memotong huruf/harakat ayat Al-Quran; ia diletakkan secara berdisiplin di zon bawah selamat (*safe zone*) dan sebagai emblem latar belakang berkelegapan sangat rendah.
+3. **Sifar Pengumpulan Data:** Penjanaan PNG dan penanaman watermark berlaku 100% dalam pelayar pengguna tanpa memuat naik foto peribadi atau teks dedikasi ke mana-mana pelayan.
+
+### B. Anatomi 2-Lapisan Watermark Rasmi (`src/lib/verse-poster-canvas.ts`)
+
+| Lapisan | Lokasi & Dimensi | Spesifikasi Visual | Fallback Selamat |
+|---|---|---|---|
+| **1. Emblem Latar Halus** | Tengah kanvas (`52%` lebar kanvas) | `/brand/qp-mark.svg`, `opacity: 0.055` (tema terbina) / `0.06` (foto sendiri) | Lukisan vektor geometri 8-penjuru Rub el Hizb + garisan Nadi 60 (`drawFallbackBrandMark`) |
+| **2. Bar Pil Watermark Bawah *(Wajib & Kekal)*** | Tengah bawah (`540 × 82 px`, jejari bucu `41 px`)<br>• `story`: `min(height - 155, contentBottom + 108)`<br>• `square` / `portrait`: `height - 86` | Latar gelap `rgba(0,0,0,0.52)` (atau `rgba(255,252,245,0.82)` untuk tema terang `Mushaf`), sempadan `1.5 px` warna aksen (`opacity: 0.45`) | Sentiasa dirender pada langkah ke-8 kanvas; tiada togol untuk menyembunyikannya |
+
+**Kandungan Tepat di Dalam Bar Pil Watermark (`540 × 82 px`):**
+1. **Markah Ikon:** `/brand/qp-mark.svg` bersaiz **`48 × 48 px`** (`inset` kiri `26 px`).
+2. **Wordmark Latin:** **`QURAN`** (`#F4F4F5` pada gelap / `#18181B` pada terang) + **`PULSE`** (warna aksen tema, lalai `#D4AF37`) — fon **`Outfit 800`**, `24 px`.
+3. **Aksen Wordmark Arab:** **`·  نبض القرآن`** — fon **`Reem Kufi 600`**, `20 px`, warna `mutedColor`.
+4. **Baris Domain Rasmi:** **`quranpulse-wine.vercel.app`** (`DEFAULT_WATERMARK_DOMAIN`) — fon **`Geist Mono 500`**, `17 px`, warna `mutedColor`.
+
+### C. Zon Selamat Mengikut 3 Nisbah Kanvas & 6 Tema
+- **`9:16 Story` (`1080 × 1920 px`):** `topSafePx: 230`, `bottomSafePx: 290` (elak pertindihan UI kapsyen/butang WhatsApp Status, IG Story, dan TikTok).
+- **`1:1 Feed` (`1080 × 1080 px`):** `topSafePx: 92`, `bottomSafePx: 148`.
+- **`4:5 Portrait` (`1080 × 1350 px`):** `topSafePx: 112`, `bottomSafePx: 172`.
+- **6 Tema Rasmi Poster:** `Calm OLED` (`obsidian-gold`), `Raudhah` (`raudhah-emerald`), `Kiswah` (`kaabah-kiswah`), `Mushaf` (`makkah-parchment`, mod terang), `Fajar` (`fajr-horizon`), dan `Nilam` (`royal-sapphire`).
+- **Foto Sendiri:** Apabila pengguna memuat naik latar sendiri, enjin mengenakan *dark gradient scrim* automatik (`rgba(0,0,0,0.56)` → `0.46` → `0.68`) dan mengekalkan bar pil watermark gelap dengan aksen emas `#D4AF37` supaya kontras sentiasa mematuhi kebolehbacaan tinggi.
+
+### D. Piawaian Kapsyen & Larangan Keras
+- **Kapsyen Teks Kongsi (`buildPosterShareCaption`):** Setiap perkongsian Web Share API, WhatsApp (`wa.me`), atau Salin Teks mengakhiri mesej dengan baris kredit rasmi:
+  `Dikongsi melalui QuranPulse (quranpulse-wine.vercel.app)`
+- **Dedikasi Pilihan:** Terhad kepada maksimum **`72 aksara`** supaya kekal kemas di dalam kad tanpa menyentuh bar pil watermark.
+- **Larangan Keras:**
+  - Jangan buang, kaburkan, atau tutup bar pil watermark rasmi dalam keluaran aplikasi QuranPulse.
+  - Jangan ganti fon wordmark bar pil dengan fon bukan rasmi selain pasangan `Outfit` + `Reem Kufi` + `Geist Mono`.
+  - Jangan gunakan warna *cyan/teal* neon pada watermark tema lalai Calm OLED; kekalkan emas `#D4AF37` (atau warna aksen rasmi bagi 5 tema poster lain).
