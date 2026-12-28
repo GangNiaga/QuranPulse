@@ -14,7 +14,7 @@
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
 [![Bun Test](https://img.shields.io/badge/Bun_Test-48_Pass_(9_Files)-f472b6?logo=bun)](https://bun.sh/)
 [![Capacitor 6](https://img.shields.io/badge/Capacitor-6_Android_%2F_iOS-119eff?logo=capacitor)](https://capacitorjs.com/)
-[![Vercel sin1](https://img.shields.io/badge/Live-quranpulse--wine.vercel.app-d4af37?logo=vercel)](https://quranpulse-wine.vercel.app)
+[![Vercel sin1](https://img.shields.io/badge/Live-quranpulse.gangniaga.my-d4af37?logo=vercel)](https://quranpulse.gangniaga.my)
 
 </div>
 
@@ -25,7 +25,7 @@
 **QuranPulse** ialah aplikasi Al-Quran, Iqra & Ibadah digital *mobile-first* yang dibangunkan khusus untuk umat Islam di Malaysia — percuma tanpa iklan sebagai **Wakaf Manfaat Digital** (lihat [WAQF.md](./WAQF.md)). Aplikasi ini menggabungkan estetika **Calm OLED (`#000000` + `#D4AF37`)** bersama 5 tema pilihan, rujukan waktu solat JAKIM, pembelajaran Iqra 1–6, modul **Tahlil & Doa Arwah**, **Studio Poster Ayat** berwatermark rasmi `QURAN PULSE`, dan **Ustaz AI** (Classic / Fatwa-RAG + OpenClaw *lazy*).
 
 - **Repositori Aktif:** [github.com/GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`, commit terkini `e083dfe`)
-- **Produksi Live:** [quranpulse-wine.vercel.app](https://quranpulse-wine.vercel.app) (Vercel rantau `sin1` Singapura, *auto-deploy* daripada `main`)
+- **Produksi Live:** [quranpulse.gangniaga.my](https://quranpulse.gangniaga.my) (Vercel rantau `sin1` Singapura, *auto-deploy* daripada `main`)
 - **Liputan Ujian Unit:** `bun test` — **48 lulus** merentas **9 fail ujian** (`tests/*.test.ts`)
 
 ---
@@ -106,7 +106,7 @@ Dibina sepenuhnya di sisi klien menggunakan **HTML5 Canvas** ([src/lib/verse-pos
   - `4:5 Portrait` — `1080×1350` (Instagram Feed, Threads, X)
 - **6 Tema Terbina + Foto Sendiri:** `Calm OLED`, `Raudhah`, `Kiswah`, `Mushaf` (mod terang), `Fajar`, dan `Nilam`, serta muat naik foto peribadi dengan *dark gradient scrim* automatik bagi memastikan teks Arab & terjemahan kekal jelas
 - **Gabung 1–3 Ayat Berturutan:** Sokongan pemilihan julat 1 hingga 3 ayat, 3 saiz fon (`S`/`M`/`L`), togol terjemahan BM/EN, dan baris dedikasi pilihan (maksimum 72 aksara)
-- **Watermark Rasmi Tertanam Kekal:** Emblem latar `qp-mark.svg` berkadar lutsinar halus + bar pil bawah rasmi **`QURAN PULSE · نبض القرآن`** bersama domain `quranpulse-wine.vercel.app` (rujuk [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md))
+- **Watermark Rasmi Tertanam Kekal:** Emblem latar `qp-mark.svg` berkadar lutsinar halus + bar pil bawah rasmi **`QURAN PULSE · نبض القرآن`** bersama domain `quranpulse.gangniaga.my` (rujuk [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md))
 - **Perkongsian Pintar:** Web Share API (`navigator.share` dengan fail PNG), *fallback* muat turun PNG + salin kapsyen untuk desktop, serta perkongsian teks terus ke WhatsApp (`wa.me`)
 
 ---
@@ -126,7 +126,7 @@ Dibina sepenuhnya di sisi klien menggunakan **HTML5 Canvas** ([src/lib/verse-pos
 | **Binaan Mudah Alih** | Capacitor (Android & iOS) | `6.2.x` |
 | **Pangkalan Data & Auth** | Supabase (PostgreSQL + RLS) & Prisma (opsyenal) | `@supabase/ssr` / Prisma `6.x` |
 | **AI & Suara** | OpenAI-compatible / Groq LLM + Fatwa-RAG + OpenClaw (opsyenal) | Server-side API routes |
-| **Hosting Produksi** | Vercel (rantau `sin1`, *auto-deploy*) | `quranpulse-wine.vercel.app` |
+| **Hosting Produksi** | Vercel (rantau `sin1`, *auto-deploy*) | `quranpulse.gangniaga.my` |
 
 ---
 
@@ -166,7 +166,7 @@ bun run build:mobile  # Binaan eksport statik (out/) + npx cap sync untuk Androi
 
 ```env
 # URL Aplikasi (untuk metadataBase & OpenGraph)
-NEXT_PUBLIC_APP_URL=https://quranpulse-wine.vercel.app
+NEXT_PUBLIC_APP_URL=https://quranpulse.gangniaga.my
 
 # Supabase (opsyenal untuk penyegerakan awan)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co

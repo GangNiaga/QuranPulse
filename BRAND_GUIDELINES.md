@@ -1,7 +1,7 @@
 # Cadangan Brand Guidelines Lengkap — **QuranPulse** (`v2.0 · 2027`)
 
 > **Teras Jiwa Jenama:** *"Dari Nadi 60 ke Nadi Al-Quran"* — tenang, beramanah, bebas gangguan, moden berlandaskan tradisi keilmuan Islam Malaysia.
-> **Skop Dokumen:** Cadangan sistem identiti bersatu untuk `G:\PROJECT-8\QuranPulseBeta7` (`https://quranpulse-wine.vercel.app`), disusun berdasarkan audit sebenar aset PC (`33,019` fail diimbas, `213` imej unik) dan semakan kod semasa (`layout.tsx`, `globals.css`, `SplashScreen.tsx`).
+> **Skop Dokumen:** Cadangan sistem identiti bersatu untuk `G:\PROJECT-8\QuranPulseBeta7` (`https://quranpulse.gangniaga.my`), disusun berdasarkan audit sebenar aset PC (`33,019` fail diimbas, `213` imej unik) dan semakan kod semasa (`layout.tsx`, `globals.css`, `SplashScreen.tsx`).
 
 ---
 
@@ -219,7 +219,7 @@ Setiap poster imej yang dijana melalui **Studio Poster Ayat** (`QuranTab`) dan *
 1. **Markah Ikon:** `/brand/qp-mark.svg` bersaiz **`48 × 48 px`** (`inset` kiri `26 px`).
 2. **Wordmark Latin:** **`QURAN`** (`#F4F4F5` pada gelap / `#18181B` pada terang) + **`PULSE`** (warna aksen tema, lalai `#D4AF37`) — fon **`Outfit 800`**, `24 px`.
 3. **Aksen Wordmark Arab:** **`·  نبض القرآن`** — fon **`Reem Kufi 600`**, `20 px`, warna `mutedColor`.
-4. **Baris Domain Rasmi:** **`quranpulse-wine.vercel.app`** (`DEFAULT_WATERMARK_DOMAIN`) — fon **`Geist Mono 500`**, `17 px`, warna `mutedColor`.
+4. **Baris Domain Rasmi:** **`quranpulse.gangniaga.my`** (`DEFAULT_WATERMARK_DOMAIN`) — fon **`Geist Mono 500`**, `17 px`, warna `mutedColor`.
 
 ### C. Zon Selamat Mengikut 3 Nisbah Kanvas & 6 Tema
 - **`9:16 Story` (`1080 × 1920 px`):** `topSafePx: 230`, `bottomSafePx: 290` (elak pertindihan UI kapsyen/butang WhatsApp Status, IG Story, dan TikTok).
@@ -230,7 +230,7 @@ Setiap poster imej yang dijana melalui **Studio Poster Ayat** (`QuranTab`) dan *
 
 ### D. Piawaian Kapsyen & Larangan Keras
 - **Kapsyen Teks Kongsi (`buildPosterShareCaption`):** Setiap perkongsian Web Share API, WhatsApp (`wa.me`), atau Salin Teks mengakhiri mesej dengan baris kredit rasmi:
-  `Dikongsi melalui QuranPulse (quranpulse-wine.vercel.app)`
+  `Dikongsi melalui QuranPulse (quranpulse.gangniaga.my)`
 - **Dedikasi Pilihan:** Terhad kepada maksimum **`72 aksara`** supaya kekal kemas di dalam kad tanpa menyentuh bar pil watermark.
 - **Larangan Keras:**
   - Jangan buang, kaburkan, atau tutup bar pil watermark rasmi dalam keluaran aplikasi QuranPulse.

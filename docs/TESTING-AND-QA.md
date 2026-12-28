@@ -17,7 +17,7 @@ Keputusan terukur terkini daripada `bun test` (`2026-12-28`): **`48 pass, 0 fail
 | 5 | `tests/recitation.test.ts` | **7** | `src/components/quranpulse/tabs/quran/recitation-utils.ts` | Normalisasi teks Arab (buang tashkeel & tatweel, seragamkan alef/ya/ta marbuta); bacaan tepat 100%; transkrip kosong **0% (semua skipped — tiada fake 100% pass)**; transkrip salah 0%; penjajaran semula perkataan tertinggal di tengah ayat; pemarkahan separa berwajaran; sasaran kosong selamat tanpa `NaN`. |
 | 6 | `tests/srs-engine.test.ts` | **7** | `src/lib/srs-engine.ts` | Inisialisasi SM-2 (`repetition: 0, interval: 0, easinessFactor: 2.5`); kemajuan selang `1 -> 6 -> Math.round(6 * EF)`; reset *lapse* (`quality < 3`); lantai minimum `easinessFactor = 1.3`; pengapitan skor kualiti `[1, 5]` & pembundaran pecahan; ketakbolehubahan input (*immutability*); pengelasan `groupHafazanBySSM` (`sabaq`, `sabqi`, `manzil`). |
 | 7 | `tests/tahlil-data.test.ts` | **3** | `src/lib/tahlil-data.ts` | Tahlil Ringkas sebagai subset bersih Tahlil Lengkap dengan kiraan standard Malaysia (Al-Ikhlas 3x, zikir 10x ringkas / 33x lengkap); ganti nama Doa Arwah Arab & Rumi tepat bagi `male`, `female`, dan `plural`; pemperibadian terjemahan & payload poster dengan nama arwah. |
-| 8 | `tests/verse-poster.test.ts` | **4** | `src/lib/verse-poster-canvas.ts` | 3 nisbah aspek 1080p dengan *safe zones* (`story` 1080×1920, `square` 1080×1080, `portrait` 1080×1350); 6 tema kurasi dengan lalai `obsidian-gold` Calm OLED (`#000000` / `#D4AF37`) & `makkah-parchment` cerah; pembalutan teks Melayu/Arab tanpa kehilangan perkataan; kehadiran wajib watermark `QuranPulse` & domain `quranpulse-wine.vercel.app` dalam kapsyen kongsi serta pautan WhatsApp (`https://wa.me/?text=`). |
+| 8 | `tests/verse-poster.test.ts` | **4** | `src/lib/verse-poster-canvas.ts` | 3 nisbah aspek 1080p dengan *safe zones* (`story` 1080×1920, `square` 1080×1080, `portrait` 1080×1350); 6 tema kurasi dengan lalai `obsidian-gold` Calm OLED (`#000000` / `#D4AF37`) & `makkah-parchment` cerah; pembalutan teks Melayu/Arab tanpa kehilangan perkataan; kehadiran wajib watermark `QuranPulse` & domain `quranpulse.gangniaga.my` dalam kapsyen kongsi serta pautan WhatsApp (`https://wa.me/?text=`). |
 | 9 | `tests/wakaf-fatwa.test.ts` | **4** | `src/lib/fatwa-db.ts` | Padanan wakaf Al-Quran untuk arwah bapa kepada `ILMIAH-ZUL-2023-1542` (`Panduan Ilmiah (Bukan Fatwa Rasmi Negeri)`); padanan wakaf harta intelek digital kepada `IRSYAD-MWP-2017-647` (`[Al-Kafi #647]`); pertanyaan tidak berkaitan memulangkan `[]`; pengesahan tepat 12 entri dalam pangkalan data. |
 | | **JUMLAH** | **48** | **9 fail ujian** | **332 `expect()` assertions** |
 
@@ -92,7 +92,7 @@ Sebarang kegagalan pada mana-mana kriteria di bawah menyekat rilis:
    - Sahkan **bar watermark rasmi QuranPulse** sentiasa terlukis jelas di bahagian bawah kanvas (`pillWidth: 540`, `pillHeight: 82`) merangkumi:
      - Logo/lambang jenama QuranPulse
      - Teks lockup **`QURAN PULSE · نبض القرآن`**
-     - Baris domain **`quranpulse-wine.vercel.app`** (atau `watermarkDomain` tersuai)
+     - Baris domain **`quranpulse.gangniaga.my`** (atau `watermarkDomain` tersuai)
      - Tiada pertindihan antara teks ayat/terjemahan/rujukan dengan bar watermark.
    - Sahkan kapsyen perkongsian & pautan WhatsApp (`https://wa.me/?text=...`) mengekalkan kredit `QuranPulse`.
 

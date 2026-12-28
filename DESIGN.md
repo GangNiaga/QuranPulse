@@ -1,6 +1,6 @@
 # QuranPulse Design System (`Calm OLED · 2027`)
 
-> **Rujukan Visual & Kejuruteraan UI** untuk `QuranPulse` (`https://quranpulse-wine.vercel.app`)
+> **Rujukan Visual & Kejuruteraan UI** untuk `QuranPulse` (`https://quranpulse.gangniaga.my`)
 > Diselaraskan terus dengan [src/app/globals.css](./src/app/globals.css), [src/app/layout.tsx](./src/app/layout.tsx), [src/components/quranpulse/AppShell.tsx](./src/components/quranpulse/AppShell.tsx), [src/components/quranpulse/ThemeSwitcherModal.tsx](./src/components/quranpulse/ThemeSwitcherModal.tsx), dan [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md).
 
 ---
@@ -109,7 +109,7 @@ Ditakrifkan secara deterministik dalam [src/lib/verse-poster-canvas.ts](./src/li
 - **Bingkai Seni Bina Berganda:** Sudut bulat `34px` (`inset 44px`) + bingkai dalaman `26px` (`inset 56px`).
 - **Corak Geometri Rub el Hizb:** Bintang 8 penjuru halus pada latar tema.
 - **Lencana Eyebrow + Teks Arab RTL + Pemisah Nadi 60 + Terjemahan + Rujukan & Dedikasi (`<= 72` aksara).**
-- **Bar Pil Watermark Rasmi (Wajib & Kekal):** Pil `540×82px` di bahagian bawah memaparkan markah `qp-mark.svg`, **`QURAN PULSE · نبض القرآن`**, dan domain `quranpulse-wine.vercel.app`. Rujuk piawaian penuh dalam [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md#10-piawaian-rasmi-watermark-poster-quranpulse-studio-poster-ayat--doa-arwah).
+- **Bar Pil Watermark Rasmi (Wajib & Kekal):** Pil `540×82px` di bahagian bawah memaparkan markah `qp-mark.svg`, **`QURAN PULSE · نبض القرآن`**, dan domain `quranpulse.gangniaga.my`. Rujuk piawaian penuh dalam [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md#10-piawaian-rasmi-watermark-poster-quranpulse-studio-poster-ayat--doa-arwah).
 
 ---
 

@@ -44,7 +44,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://quranpulse-wine.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://quranpulse.gangniaga.my"),
   title: "QuranPulse - App Mengaji & Al-Quran AI Pertama Malaysia",
   description: "Belajar baca Al-Quran & Iqra 1-6 dengan AI Ustaz. Offline-first PWA, waktu solat JAKIM, dan 15+ tool ibadah.",
   keywords: ["app mengaji", "belajar quran", "iqra online", "waktu solat JAKIM", "AI ustaz", "quran malaysia", "quran pulse", "pwa quran"],

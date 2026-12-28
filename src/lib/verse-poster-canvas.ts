@@ -178,7 +178,7 @@ export const POSTER_THEMES: PosterThemeConfig[] = [
   },
 ]
 
-export const DEFAULT_WATERMARK_DOMAIN = 'quranpulse-wine.vercel.app'
+export const DEFAULT_WATERMARK_DOMAIN = 'quranpulse.gangniaga.my'
 
 export function getPosterTheme(themeId: PosterThemeId): PosterThemeConfig {
   return POSTER_THEMES.find((t) => t.id === themeId) || POSTER_THEMES[0]

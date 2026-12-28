@@ -6,7 +6,7 @@
 **Version:** 7.1 (2027 Suite)  
 **Last Updated:** 28 December 2026  
 **Active Repository:** [GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`, latest commit `e083dfe`)  
-**Live Production:** [https://quranpulse-wine.vercel.app](https://quranpulse-wine.vercel.app) (Vercel `sin1`, auto-deploy)
+**Live Production:** [https://quranpulse.gangniaga.my](https://quranpulse.gangniaga.my) (Vercel `sin1`, auto-deploy)
 
 **Status Terkini:** Aplikasi beroperasi pada **Next.js 16.2.11** (App Router + Turbopack + `src/proxy.ts`), **React 19**, **TypeScript strict**, **Tailwind CSS v4**, **Zustand 5**, **Framer Motion 12**, **Capacitor 6** (Android/iOS), dan **Bun test** (`48 pass` across `9` test files). Dilengkapi tema lalai **Calm OLED (`#000000` + `#D4AF37`)**, cangkerang mudah alih *Zero-Overlap*, **Studio Poster Ayat & Doa Arwah** 100% *client-side* berwatermark rasmi `QURAN PULSE`, modul **Tahlil & Doa Arwah**, serta **Ustaz AI** (Classic / Fatwa-RAG + *lazy* OpenClaw).
 
@@ -114,7 +114,7 @@ Both `QuranTab` (ayah sharing) and `TahlilView` (Doa Arwah sharing) invoke `Vers
 - **3 Aspect Ratios (`POSTER_ASPECTS`):** `story` (`1080×1920`, `topSafePx: 230`, `bottomSafePx: 290`), `square` (`1080×1080`, `topSafePx: 92`, `bottomSafePx: 148`), `portrait` (`1080×1350`, `topSafePx: 112`, `bottomSafePx: 172`).
 - **6 Built-in Themes (`POSTER_THEMES`) + Custom Photo:** `obsidian-gold` (Calm OLED), `raudhah-emerald` (Raudhah), `kaabah-kiswah` (Kiswah), `makkah-parchment` (Mushaf light mode), `fajr-horizon` (Fajar), `royal-sapphire` (Nilam), plus local `URL.createObjectURL` photo upload with automatic dark readability gradient scrim (`rgba(0,0,0,0.56)` → `0.46` → `0.68`).
 - **Multi-Verse Combining:** Combines 1–3 consecutive verses (`verseSpan: 1 | 2 | 3`) with RTL Arabic line wrapping, font scale (`sm`/`md`/`lg`), Malay/English translation toggles, and optional dedication (`<= 72` chars).
-- **Mandatory Permanent Official Watermark:** Subtle center `/brand/qp-mark.svg` emblem (`5.5%–6%` opacity) + bottom pill bar (`540×82px`) displaying `qp-mark.svg`, **`QURAN PULSE · نبض القرآن`**, and `quranpulse-wine.vercel.app` (with vector Rub el Hizb + Nadi 60 fallback if SVG fails).
+- **Mandatory Permanent Official Watermark:** Subtle center `/brand/qp-mark.svg` emblem (`5.5%–6%` opacity) + bottom pill bar (`540×82px`) displaying `qp-mark.svg`, **`QURAN PULSE · نبض القرآن`**, and `quranpulse.gangniaga.my` (with vector Rub el Hizb + Nadi 60 fallback if SVG fails).
 - **Share Pipeline:** `exportCanvasToPngBlob()` → Web Share API (`navigator.share({ files })` when `navigator.canShare({ files })` returns true), automatic desktop fallback (download PNG + copy caption), plus WhatsApp text share (`https://wa.me/?text=...`) and clipboard copy.
 
 ### 2.2.2 Tahlil & Doa Arwah Module (`src/lib/tahlil-data.ts` + `TahlilView.tsx`)
@@ -529,7 +529,7 @@ GitHub (GangNiaga/QuranPulse · main)
   → Vercel auto-deploy (region: sin1 Singapore, vercel.json)
     → Next.js 16.2.11 (Turbopack, native Vercel output)
       → Edge Proxy (src/proxy.ts) + Serverless Route Handlers (/api/*)
-        → Live URL: https://quranpulse-wine.vercel.app
+        → Live URL: https://quranpulse.gangniaga.my
 ```
 
 **Adaptive `next.config.ts` Output Modes:**
@@ -547,7 +547,7 @@ GitHub (GangNiaga/QuranPulse · main)
 
 ```env
 # Public app origin (metadataBase & OpenGraph)
-NEXT_PUBLIC_APP_URL=https://quranpulse-wine.vercel.app
+NEXT_PUBLIC_APP_URL=https://quranpulse.gangniaga.my
 
 # Server-side LLM / ASR / TTS (configure at least one LLM provider)
 OPENAI_API_KEY=                  # OpenAI-compatible API key
