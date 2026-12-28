@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { searchFatwaDB, formatFatwaContext, type FatwaItem } from '@/lib/fatwa-db'
 import { logger } from '@/lib/logger'
 import { getRateLimitResponse } from '@/lib/api-auth'
+import { JAKIM_2024_SYSTEM_GUARDRAILS, checkIslamicMediaPolicy } from '@/lib/jakim-content-policy'
 
 export const maxDuration = 30
 
@@ -88,6 +89,19 @@ export async function POST(req: NextRequest) {
 
     const cleanMessage = message.replace(/\[(Web Search Enabled|e-Fatwa Enabled)\]/g, '').trim()
 
+    // 0. Enforce Garis Panduan Kandungan Berunsur Islam Dalam Media Baharu (JAKIM 2024 — Perkara 7)
+    const policyCheck = checkIslamicMediaPolicy(cleanMessage)
+    if (!policyCheck.allowed) {
+      return NextResponse.json({
+        success: true,
+        response: policyCheck.refusalMessageMs,
+        policyGuard: policyCheck.violatedClause,
+        depth: depth === 'ringkas' || depth === 'konteks' || depth === 'mendalam' ? depth : 'konteks',
+        citations: [],
+        fatwaReferences: [],
+      })
+    }
+
     const depthTier: DepthTier =
       depth === 'ringkas' || depth === 'konteks' || depth === 'mendalam' ? depth : 'konteks'
 
@@ -132,7 +146,7 @@ export async function POST(req: NextRequest) {
     }
 
     const basePrompt = personaPrompts[personaKey] || personaPrompts.ustaz
-    const systemPrompt = `${basePrompt}\n${depthInstructions[depthTier]}${fatwaContext}`
+    const systemPrompt = `${basePrompt}\n\n${JAKIM_2024_SYSTEM_GUARDRAILS}\n\n${depthInstructions[depthTier]}${fatwaContext}`
 
     // Sanitize bounded history (only user/assistant strings)
     const sanitizedHistory = Array.isArray(history)

@@ -18,6 +18,8 @@ export interface TahlilStep {
   repeatRingkas: number
   repeatLengkap: number
   modes: TahlilMode[]
+  /** Ayat Al-Quran tidak dipaparkan dalam tulisan Rumi selaras Perkara 6(d) Garis Panduan JAKIM 2024 */
+  isQuranVerse?: boolean
   isDoaArwah?: boolean
 }
 
@@ -80,6 +82,7 @@ export const TAHLIL_STEPS: TahlilStep[] = [
     repeatRingkas: 1,
     repeatLengkap: 1,
     modes: ['ringkas', 'lengkap'],
+    isQuranVerse: true,
   },
   {
     id: 'al-ikhlas',
@@ -95,6 +98,7 @@ export const TAHLIL_STEPS: TahlilStep[] = [
     repeatRingkas: 3,
     repeatLengkap: 3,
     modes: ['ringkas', 'lengkap'],
+    isQuranVerse: true,
   },
   {
     id: 'al-falaq',
@@ -110,6 +114,7 @@ export const TAHLIL_STEPS: TahlilStep[] = [
     repeatRingkas: 1,
     repeatLengkap: 1,
     modes: ['ringkas', 'lengkap'],
+    isQuranVerse: true,
   },
   {
     id: 'an-nas',
@@ -125,6 +130,7 @@ export const TAHLIL_STEPS: TahlilStep[] = [
     repeatRingkas: 1,
     repeatLengkap: 1,
     modes: ['ringkas', 'lengkap'],
+    isQuranVerse: true,
   },
   {
     id: 'baqarah-1-5',
@@ -140,6 +146,7 @@ export const TAHLIL_STEPS: TahlilStep[] = [
     repeatRingkas: 1,
     repeatLengkap: 1,
     modes: ['ringkas', 'lengkap'],
+    isQuranVerse: true,
   },
   {
     id: 'baqarah-163-kursi',
@@ -155,6 +162,7 @@ export const TAHLIL_STEPS: TahlilStep[] = [
     repeatRingkas: 1,
     repeatLengkap: 1,
     modes: ['ringkas', 'lengkap'],
+    isQuranVerse: true,
   },
   {
     id: 'baqarah-284-286',
@@ -170,6 +178,7 @@ export const TAHLIL_STEPS: TahlilStep[] = [
     repeatRingkas: 1,
     repeatLengkap: 1,
     modes: ['lengkap'],
+    isQuranVerse: true,
   },
   {
     id: 'hud-ahzab',
@@ -185,6 +194,7 @@ export const TAHLIL_STEPS: TahlilStep[] = [
     repeatRingkas: 1,
     repeatLengkap: 3,
     modes: ['lengkap'],
+    isQuranVerse: true,
   },
   {
     id: 'selawat-nabi',

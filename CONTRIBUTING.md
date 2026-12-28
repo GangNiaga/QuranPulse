@@ -2,7 +2,7 @@
 
 Terima kasih kerana berminat menyumbang kepada **QuranPulse** (`QuranPulseBeta7`). Projek ini dibina sebagai **Wakaf Manfaat Digital** untuk memudahkan umat Islam membaca, mempelajari, dan menghayati Al-Quran serta ibadah harian dengan ketepatan ilmiah, privasi tinggi, dan kualiti kejuruteraan bertaraf antarabangsa.
 
-Semua penyumbang diwajibkan mematuhi [Tatakelakuan Komuniti](CODE_OF_CONDUCT.md), [Dasar Keselamatan](SECURITY.md), [Dasar Privasi](PRIVACY.md), dan [Dokumentasi Pematuhan Syariah & Pengesahan Kandungan](docs/SHARIAH-AND-CONTENT-VERIFICATION.md).
+Semua penyumbang diwajibkan mematuhi [Garis Panduan Kandungan Berunsur Islam (JAKIM 2024)](ISLAMIC_CONTENT_GUIDELINES.md), [Tatakelakuan Komuniti](CODE_OF_CONDUCT.md), [Dasar Keselamatan](SECURITY.md), [Dasar Privasi](PRIVACY.md), dan [Dokumentasi Pematuhan Syariah & Pengesahan Kandungan](docs/SHARIAH-AND-CONTENT-VERIFICATION.md).
 
 ---
 

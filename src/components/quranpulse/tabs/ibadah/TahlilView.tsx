@@ -57,7 +57,7 @@ export function TahlilView() {
   const [arwahList, setArwahList] = useState<ArwahEntry[]>([])
   const [hydrated, setHydrated] = useState(false)
   const [newName, setNewName] = useState('')
-  const [showRumi, setShowRumi] = useState(true)
+  const [showRumi, setShowRumi] = useState(false)
   const [showTranslation, setShowTranslation] = useState(true)
   const [arabicSize, setArabicSize] = useState<'sm' | 'md' | 'lg'>('md')
   const [stepCounts, setStepCounts] = useState<Record<string, number>>({})
@@ -338,8 +338,9 @@ export function TahlilView() {
                 ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
                 : 'border-white/10 bg-zinc-900 text-zinc-400'
             }`}
+            title="Panduan Rumi bagi zikir, selawat dan doa sahaja (ayat Al-Quran kekal teks Arab selaras Perkara 6(d) Garis Panduan JAKIM 2024)"
           >
-            Rumi
+            Rumi (Zikir/Doa)
           </button>
           <button
             type="button"
@@ -422,9 +423,14 @@ export function TahlilView() {
                 {arabicText}
               </p>
 
-              {showRumi && (
+              {showRumi && !step.isQuranVerse && (
                 <p className="mt-2.5 border-t border-white/5 pt-2 text-[11px] italic leading-relaxed text-amber-200/80">
                   {rumiText}
+                </p>
+              )}
+              {showRumi && step.isQuranVerse && (
+                <p className="mt-2 border-t border-white/5 pt-2 text-[10px] text-zinc-500">
+                  Ayat Al-Quran dipaparkan dalam teks Arab Rasm Uthmani sahaja (selaras Perkara 6(d) Garis Panduan JAKIM 2024).
                 </p>
               )}
 

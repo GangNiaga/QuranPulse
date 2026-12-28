@@ -39,6 +39,8 @@
 | [DESIGN.md](./DESIGN.md) | Sistem reka bentuk Calm OLED, 5 tema token CSS, tipografi, Zero-Overlap *mobile shell*, dan spesifikasi Studio Poster |
 | [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md) | Panduan identiti jenama v2.0 (Nadi 60 SVG, `Outfit` + `Reem Kufi`, Splash Screen, & piawaian rasmi Watermark Poster) |
 | [WAQF.md](./WAQF.md) | Piagam Wakaf Manfaat Digital, dedikasi, pemisahan infaq operasi (DuitNow/TNG), audit IP, & rujukan syariah |
+| [ISLAMIC_CONTENT_GUIDELINES.md](./ISLAMIC_CONTENT_GUIDELINES.md) | Garis Panduan Kandungan Berunsur Islam (rujukan rasmi JAKIM 2024: 6 Dasar Umum & 12 Kawalan Wajib Media Baharu) |
+| [docs/GARIS-PANDUAN-KANDUNGAN-BERUNSUR-ISLAM-MEDIA-BAHARU-2024.md](./docs/GARIS-PANDUAN-KANDUNGAN-BERUNSUR-ISLAM-MEDIA-BAHARU-2024.md) | Rekreasi Markdown struktur penuh Garis Panduan JAKIM 2024 (Tujuan, Pemakaian, 31 Tafsiran, Bahagian I & II) |
 | [ROADMAP.md](./ROADMAP.md) | Pelan hala tuju keluaran dan perancangan ciri fasa seterusnya |
 | [CHANGELOG.md](./CHANGELOG.md) | Rekod kronologi perubahan dan keluaran rasmi repositori |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | Garis panduan sumbangan kod, piawaian UI/BM, dan semakan PR |
@@ -51,6 +53,7 @@
 | [docs/COMPETITIVE-ANALYSIS.md](./docs/COMPETITIVE-ANALYSIS.md) | Analisis landskap dan penanda aras aplikasi Al-Quran & Ibadah |
 | [docs/RESEARCH-GUIDE.md](./docs/RESEARCH-GUIDE.md) | Panduan penyelidikan produk, UX, dan pengesahan pengguna |
 | [docs/SHARIAH-AND-CONTENT-VERIFICATION.md](./docs/SHARIAH-AND-CONTENT-VERIFICATION.md) | Protokol pengesahan kandungan syariah, teks Al-Quran, e-Fatwa, Tahlil, dan penafian AI |
+| [docs/MYHADITH-FORENSICS-AND-MALAYSIA-STRATEGY.md](./docs/MYHADITH-FORENSICS-AND-MALAYSIA-STRATEGY.md) | Laporan forensik `myhadith.islam.gov.my` & strategi keperluan harian rakyat Malaysia |
 | [docs/TESTING-AND-QA.md](./docs/TESTING-AND-QA.md) | Strategi ujian unit (`bun test`), semakan jenis/lint/build, dan QA mudah alih (`360×800` / `390×844`) |
 
 ---

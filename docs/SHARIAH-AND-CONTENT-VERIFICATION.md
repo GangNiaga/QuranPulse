@@ -2,7 +2,7 @@
 
 Dokumen ini merekodkan **audit teknikal dan sumber rujukan keagamaan** bagi aplikasi **QuranPulse** (`QuranPulseBeta7`). Selaras dengan athar Imam Abdullah bin al-Mubarak (*Muqaddimah Sahih Muslim*, 1/16) mengenai kepentingan sanad dan ketelitian sumber, setiap dakwaan dalam dokumen ini diikat terus kepada fail kod sebenar serta menyatakan batasan semasa secara jujur.
 
-> **Penafian Penting:** QuranPulse ialah aplikasi rujukan, pembelajaran, dan kemudahan ibadah digital. Ia **bukan** institusi fatwa, **bukan** pengganti mufti atau guru talaqqi bersanad, dan dokumen ini ialah rekod ketelusan audit kandungan — bukan perakuan fatwa negeri.
+> **Penafian Penting:** QuranPulse ialah aplikasi rujukan, pembelajaran, dan kemudahan ibadah digital. Ia **bukan** institusi fatwa, **bukan** pengganti mufti atau guru talaqqi bersanad, dan dokumen ini ialah rekod ketelusan audit kandungan — bukan perakuan fatwa negeri. Untuk piawaian penuh pematuhan **Garis Panduan Kandungan Berunsur Islam Dalam Media Baharu (JAKIM 2024)** (6 Dasar Umum & 12 Kawalan Wajib termasuk Perkara 6(d) larangan *romanise* Al-Quran & Perkara 7 larangan gambaran Nabi/Malaikat/Ghaibiyyat), rujuk [ISLAMIC_CONTENT_GUIDELINES.md](../ISLAMIC_CONTENT_GUIDELINES.md).
 
 ---
 
