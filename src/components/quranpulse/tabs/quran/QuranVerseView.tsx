@@ -17,6 +17,7 @@ import {
   type VerseData, type WordAnalysis, type Reciter, type RepeatMode, type TafsirResponse,
 } from './types'
 import { segmentTajweedText, TAJWID_COLOR_MAP, TAJWID_RULE_LIST } from './tajweed-utils'
+import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
 
 interface QuranVerseViewProps {
   selectedSurah: number
@@ -150,6 +151,7 @@ export function QuranVerseView({
   // Draft A-B repeat inputs
   const [abStartDraft, setAbStartDraft] = useState(abRepeatStart ?? 1)
   const [abEndDraft, setAbEndDraft] = useState(abRepeatEnd ?? Math.min(3, surahInfo?.versesCount || 1))
+  const [posterVerse, setPosterVerse] = useState<VerseData | null>(null)
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg)
@@ -211,31 +213,10 @@ export function QuranVerseView({
     }
   }, [selectedSurah])
 
-  // Real Share via Web Share API / Clipboard fallback
-  const handleShareVerse = useCallback(async (verse: VerseData) => {
-    const refLabel = `${surahInfo?.nameMs || `Surah ${selectedSurah}`} (${selectedSurah}:${verse.verseNumber})`
-    const text = `${verse.arabic}\n\n"${verse.translation}"\n— ${refLabel} (QuranPulse)`
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ title: refLabel, text })
-        showToast('Ayat dikongsi.')
-        return
-      }
-    } catch (err) {
-      // User canceled share dialog
-      if ((err as { name?: string })?.name === 'AbortError') return
-    }
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text)
-        showToast(`Disalin ke papan keratan (${refLabel})`)
-        return
-      }
-    } catch {
-      // clipboard denied
-    }
-    showToast('Tidak dapat berkongsi atau menyalin pada pelayar ini.')
-  }, [selectedSurah, surahInfo?.nameMs, showToast])
+  // Open Verse Poster Studio (Canvas PNG + official QURANPULSE watermark + WhatsApp/Social Share)
+  const handleShareVerse = useCallback((verse: VerseData) => {
+    setPosterVerse(verse)
+  }, [])
 
   // Render inline Arabic text with optional Tajweed color-coding & audio word highlight
   const renderArabicText = (verse: VerseData, isPlayingAyah: boolean) => {
@@ -647,8 +628,8 @@ export function QuranVerseView({
                     <button
                       type="button"
                       className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-amber-300 hover:border-amber-500/40"
-                      onClick={() => void handleShareVerse(verse)}
-                      title="Kongsi Ayat"
+                      onClick={() => handleShareVerse(verse)}
+                      title="Kongsi Poster Ayat (QuranPulse)"
                       aria-label={`Kongsi ayat ${verse.verseNumber}`}
                     >
                       <Share2 className="h-3.5 w-3.5" />
@@ -1120,6 +1101,20 @@ export function QuranVerseView({
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Verse Poster Studio Modal (with mandatory QURANPULSE watermark) */}
+      <VersePosterModal
+        isOpen={Boolean(posterVerse)}
+        onClose={() => setPosterVerse(null)}
+        arabic={posterVerse?.arabic || ''}
+        translationMs={posterVerse?.translation || ''}
+        translationEn={posterVerse?.translationEn || ''}
+        reference={`${surahInfo?.nameMs || `Surah ${selectedSurah}`} (${selectedSurah}:${posterVerse?.verseNumber || 1})`}
+        eyebrow="AYAT AL-QURAN"
+        surahName={surahInfo?.nameMs || `Surah ${selectedSurah}`}
+        surahNumber={selectedSurah}
+        surahVerses={verses}
+        initialVerseNumber={posterVerse?.verseNumber}
+      />
     </>
   )
 }

@@ -6,7 +6,7 @@ import {
   BookOpen, Bot, GraduationCap, CircleDot, Compass, Clock,
   Share2, Bookmark, ChevronRight, Flame, Star, Volume2,
   Pause, Brain, Zap, Target, Shield, ExternalLink, Award,
-  Calendar, Sparkles, Check, AlertTriangle, HeartHandshake,
+  Calendar, Sparkles, Check, AlertTriangle, HeartHandshake, ScrollText,
 } from 'lucide-react'
 import { useQuranPulseStore, type ActiveTab } from '@/stores/quranpulse-store'
 import {
@@ -16,6 +16,7 @@ import {
 import type { PrayerTimes } from '@/lib/jakim-service'
 import { jakimService } from '@/lib/jakim-service'
 import { toast } from '@/hooks/use-toast'
+import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
 
 const emptySubscribe = () => () => {}
 function useIsClient(): boolean {
@@ -151,6 +152,7 @@ export function HomeTab() {
   const [showWordBreakdown, setShowWordBreakdown] = useState(false)
   const [isPlayingAudio, setIsPlayingAudio] = useState(false)
   const [audioError, setAudioError] = useState<string | null>(null)
+  const [showDailyPoster, setShowDailyPoster] = useState(false)
 
   const prevLevel = useRef(level)
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -379,19 +381,9 @@ export function HomeTab() {
     })
   }
 
-  const handleShareDailyVerse = async () => {
+  const handleShareDailyVerse = () => {
     if (!dailyVerse) return
-    const text = `${dailyVerse.arabic}\n\n"${dailyVerse.translationMs}"\n— ${dailyVerse.reference} (QuranPulse)`
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: `Ayat Hari Ini — ${dailyVerse.reference}`, text })
-        return
-      }
-      await navigator.clipboard.writeText(text)
-      toast({ title: 'Disalin ke papan klip', description: dailyVerse.reference })
-    } catch {
-      toast({ title: 'Kongsi dibatalkan', description: 'Tidak dapat menyalin ayat.' })
-    }
+    setShowDailyPoster(true)
   }
 
   const handleClaim = (rewardId: string, rewardXp: number, label: string) => {
@@ -420,7 +412,7 @@ export function HomeTab() {
   ]
 
   return (
-    <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-14 pb-6">
+    <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-3 pb-6">
       {/* Level Up Overlay */}
       <AnimatePresence>
         {showLevelUp && (
@@ -658,9 +650,9 @@ export function HomeTab() {
               </button>
               <button
                 onClick={handleShareDailyVerse}
-                className="flex items-center gap-1.5 rounded-lg border border-[#d4af37]/30 bg-[#d4af37]/10 px-3 py-1.5 text-xs text-[#d4af37] transition-colors hover:bg-[#d4af37]/20"
+                className="flex items-center gap-1.5 rounded-lg border border-[#d4af37]/30 bg-[#d4af37]/10 px-3 py-1.5 text-xs text-[#d4af37] transition-colors hover:bg-[#d4af37]/20 cursor-pointer"
               >
-                <Share2 className="h-3.5 w-3.5" /> Kongsi
+                <Share2 className="h-3.5 w-3.5" /> Poster
               </button>
             </div>
 
@@ -839,6 +831,31 @@ export function HomeTab() {
         </div>
       )}
 
+      {/* Tahlil & Doa Arwah (deep-link to IbadahTab ?view=tahlil) */}
+      <button
+        type="button"
+        onClick={() => {
+          if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', '/?tab=ibadah&view=tahlil')
+          }
+          setActiveTab('ibadah')
+        }}
+        className="mt-4 flex w-full items-center justify-between rounded-2xl border border-[#d4af37]/25 bg-[#0a0a0a] p-3.5 text-left transition-colors hover:border-[#d4af37]/50 cursor-pointer"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/10 text-[#d4af37]">
+            <ScrollText className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-zinc-100">Tahlil &amp; Doa Arwah</div>
+            <div className="text-[10px] text-zinc-400">
+              Susunan ringkas &amp; lengkap, senarai nama arwah &amp; kongsi poster doa
+            </div>
+          </div>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]" />
+      </button>
+
       {/* Wakaf & Dedikasi (Calm OLED deep-link to IbadahTab ?view=wakaf) */}
       <button
         type="button"
@@ -882,6 +899,17 @@ export function HomeTab() {
           <ExternalLink className="h-2.5 w-2.5" /> Rujuk islam.gov.my
         </a>
       </div>
+      {/* Daily Verse Poster Modal (with mandatory QURANPULSE watermark) */}
+      {dailyVerse && (
+        <VersePosterModal
+          isOpen={showDailyPoster}
+          onClose={() => setShowDailyPoster(false)}
+          arabic={dailyVerse.arabic}
+          translationMs={dailyVerse.translationMs}
+          reference={dailyVerse.reference}
+          eyebrow="AYAT HARI INI"
+        />
+      )}
     </div>
   )
 }

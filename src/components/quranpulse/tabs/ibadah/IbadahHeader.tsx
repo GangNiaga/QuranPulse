@@ -14,7 +14,7 @@ export function IbadahHeader({ activeView, onViewChange }: IbadahHeaderProps) {
       <div className="px-4 pt-2 pb-2">
         <h2 className="text-lg font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>Ibadah</h2>
         <p className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
-          Solat, Kiblat, Tasbih, Khutbah &amp; Wakaf
+          Solat, Tahlil, Kiblat, Tasbih, Khutbah &amp; Wakaf
         </p>
       </div>
 

@@ -1,10 +1,11 @@
-import { Clock, Compass, CircleDot, Calendar, BookOpen, Moon, HeartHandshake, Sunrise, Sunset, MoonStar } from 'lucide-react'
+import { Clock, Compass, CircleDot, Calendar, BookOpen, Moon, HeartHandshake, ScrollText, Sunrise, Sunset, MoonStar } from 'lucide-react'
 import type { PrayerTimes, JakimZone, KhutbahEntry, IslamicCalendarEntry, HijriDate } from '@/lib/jakim-service'
 
-export type IbadahView = 'prayer' | 'qibla' | 'tracker' | 'tasbih' | 'kalendar' | 'hadith' | 'khutbah' | 'wakaf'
+export type IbadahView = 'prayer' | 'tahlil' | 'qibla' | 'tracker' | 'tasbih' | 'kalendar' | 'hadith' | 'khutbah' | 'wakaf'
 
 export const SUB_TABS: { key: IbadahView; label: string; icon: React.ReactNode }[] = [
   { key: 'prayer', label: 'Solat', icon: <Clock className="h-3.5 w-3.5" /> },
+  { key: 'tahlil', label: 'Tahlil', icon: <ScrollText className="h-3.5 w-3.5" /> },
   { key: 'qibla', label: 'Kiblat', icon: <Compass className="h-3.5 w-3.5" /> },
   { key: 'tracker', label: 'Jejak', icon: <CircleDot className="h-3.5 w-3.5" /> },
   { key: 'tasbih', label: 'Tasbih', icon: <CircleDot className="h-3.5 w-3.5" /> },

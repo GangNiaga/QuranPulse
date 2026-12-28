@@ -11,10 +11,12 @@ import { HadithView } from './ibadah/HadithView'
 import { TrackerView } from './ibadah/TrackerView'
 import { KhutbahView } from './ibadah/KhutbahView'
 import { WakafView } from './ibadah/WakafView'
+import { TahlilView } from './ibadah/TahlilView'
 import type { IbadahView as IbadahViewType } from './ibadah/types'
 
 const VALID_VIEWS: ReadonlySet<string> = new Set<IbadahViewType>([
   'prayer',
+  'tahlil',
   'qibla',
   'tracker',
   'tasbih',
@@ -45,6 +47,7 @@ export function IbadahTab() {
 
       <AnimatePresence mode="wait">
         {activeView === 'prayer' && <PrayerTimesView key="prayer" />}
+        {activeView === 'tahlil' && <TahlilView key="tahlil" />}
         {activeView === 'qibla' && <QiblaView key="qibla" />}
         {activeView === 'tracker' && <TrackerView key="tracker" />}
         {activeView === 'tasbih' && <TasbihView key="tasbih" />}
