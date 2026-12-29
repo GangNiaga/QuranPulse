@@ -2,28 +2,20 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  BookOpen, ChevronLeft, ChevronRight, Loader2, AlertCircle, Shield, Target, Sparkles,
-} from 'lucide-react'
-import { SURAH_LIST, type SurahInfo } from '@/lib/quran-data'
+import { BookOpen, Loader2, AlertCircle, Sparkles } from 'lucide-react'
+import type { SurahInfo } from '@/lib/quran-data'
 import { buildStudyModeUrl, buildStudyShareText } from '@/lib/quran/study-link'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { useQuranReaderStore } from '@/stores/quran-reader-store'
 import { apiUrl } from '@/lib/api-client'
-import {
-  SAJDA_AYAHS,
-  type VerseData,
-  type Reciter,
-  type RepeatMode,
-  type TafsirResponse,
-} from './types'
+import { SAJDA_AYAHS, type VerseData, type Reciter, type RepeatMode, type TafsirResponse } from './types'
 import { TAJWID_RULE_LIST } from './tajweed-utils'
 import { QuranReaderControls } from './QuranReaderControls'
 import { QuranVerseCard } from './QuranVerseCard'
+import { QuranVerseFooter } from './QuranVerseFooter'
 import { QuranVerseModals } from './QuranVerseModals'
 import { QuranLandscapeOverlay } from './QuranLandscapeOverlay'
 import { QuranAudioBar } from './QuranAudioBar'
-import { KuizMiniSurah } from './KuizMiniSurah'
 
 export interface QuranVerseViewProps {
   selectedSurah: number
@@ -36,6 +28,7 @@ export interface QuranVerseViewProps {
   onActiveAyahChange: (ayahNum: number) => void
   studyModeActive: boolean
   onDismissStudyMode: () => void
+  onActivateStudyMode: () => void
   showTranslation: boolean
   setShowTranslation: (v: boolean) => void
   showEnTranslation: boolean
@@ -76,6 +69,8 @@ export interface QuranVerseViewProps {
   goBack: () => void
   navigateSurah: (direction: -1 | 1) => void
   onSwitchToMushaf?: () => void
+  onOpenOfflineAudio?: () => void
+  onOpenQuickJump?: () => void
   isVerseRead?: (surahId: number, verseNumber: number) => boolean
   toggleVerseRead?: (surahId: number, verseNumber: number) => void
   markCurrentViewAsRead?: () => void
@@ -91,7 +86,7 @@ const AUTO_SCROLL_PX = { perlahan: 0.8, sederhana: 1.8, laju: 3.4 }
 export function QuranVerseView(props: QuranVerseViewProps) {
   const {
     selectedSurah, surahInfo, verses, isLoadingVerses, verseError, fetchSurahFromApi,
-    activeAyah, onActiveAyahChange, studyModeActive, onDismissStudyMode,
+    activeAyah, onActiveAyahChange, studyModeActive, onDismissStudyMode, onActivateStudyMode,
     showTranslation, setShowTranslation, showEnTranslation, showTajwid, setShowTajwid,
     showWordByWord, setShowWordByWord, selectedWord, setSelectedWord,
     isPlaying, currentPlayingAyah, isAudioLoading, audioError,
@@ -100,7 +95,7 @@ export function QuranVerseView(props: QuranVerseViewProps) {
     repeatMode, setRepeatMode, abRepeatStart, abRepeatEnd, setAbRepeatRange, clearAbRepeat,
     showAudioSettings, setShowAudioSettings,
     isVoiceFollowing, voiceFollowAyah, voiceFollowError, startVoiceFollowing, stopVoiceFollowing,
-    currentWordIndex, goBack, navigateSurah, onSwitchToMushaf,
+    currentWordIndex, goBack, navigateSurah, onSwitchToMushaf, onOpenOfflineAudio, onOpenQuickJump,
     isVerseRead, toggleVerseRead, markCurrentViewAsRead, registerAyahRef,
     onScrollToTop, scrollContainerRef, hijriDate, getJuzProgress,
   } = props
@@ -181,9 +176,7 @@ export function QuranVerseView(props: QuranVerseViewProps) {
         showToast(`Pautan Study Mode disalin (${selectedSurah}:${ayahNumber})`)
         return
       }
-    } catch {
-      // Fall through to toast notice
-    }
+    } catch { /* fall through */ }
     showToast(`Pautan Study Mode: ?tab=quran&surah=${selectedSurah}&ayah=${ayahNumber}&study=1`)
   }, [selectedSurah, showToast])
 
@@ -208,7 +201,8 @@ export function QuranVerseView(props: QuranVerseViewProps) {
         {toastMsg && (
           <motion.div
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
-            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] max-w-[90vw] px-4 py-2.5 rounded-xl bg-zinc-900 border border-[#d4af37]/45 text-xs text-zinc-100 shadow-xl"
+            className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] max-w-[90vw] px-4 py-2.5 rounded-xl text-xs shadow-xl"
+            style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-text, #f4f4f5)' }}
           >
             {toastMsg}
           </motion.div>
@@ -217,12 +211,14 @@ export function QuranVerseView(props: QuranVerseViewProps) {
 
       <QuranReaderControls
         selectedSurah={selectedSurah} surahInfo={surahInfo} activeAyah={effectiveActiveAyah}
-        studyModeActive={studyModeActive} onDismissStudyMode={onDismissStudyMode}
+        studyModeActive={studyModeActive} onDismissStudyMode={onDismissStudyMode} onActivateStudyMode={onActivateStudyMode}
         showTranslation={showTranslation} setShowTranslation={setShowTranslation}
         showTajwid={showTajwid} setShowTajwid={setShowTajwid}
         showWordByWord={showWordByWord} setShowWordByWord={setShowWordByWord}
+        isPlaying={isPlaying} isAudioLoading={isAudioLoading} togglePlay={togglePlay}
         isVoiceFollowing={isVoiceFollowing} startVoiceFollowing={startVoiceFollowing}
         stopVoiceFollowing={stopVoiceFollowing} goBack={goBack} onSwitchToMushaf={onSwitchToMushaf}
+        onOpenOfflineAudio={onOpenOfflineAudio} onOpenQuickJump={onOpenQuickJump}
         onMarkSurahRead={markCurrentViewAsRead ? handleMarkSurahRead : undefined}
         onShareStudyLink={(a) => void handleShareStudyLink(a)}
         onOpenAudioSettings={() => setShowAudioSettings(true)}
@@ -230,41 +226,38 @@ export function QuranVerseView(props: QuranVerseViewProps) {
       />
 
       {voiceFollowError && (
-        <div className="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+        <div className="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{voiceFollowError}</span>
         </div>
       )}
 
       {showWordByWord && (
-        <div className="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-xl bg-[#d4af37]/10 border border-[#d4af37]/25">
-          <Sparkles className="h-4 w-4 shrink-0 text-[#d4af37]" />
-          <span className="text-xs text-[#d4af37]">
-            Mod Kata Demi Kata BM — Ketik perkataan Arab untuk glos Bahasa Melayu (tanpa Rumi).
-          </span>
+        <div className="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-xl text-xs" style={{ background: 'rgba(212,175,55,0.12)', border: '1px solid rgba(212,175,55,0.3)', color: 'var(--qp-gold, #d4af37)' }}>
+          <Sparkles className="h-4 w-4 shrink-0" />
+          <span>Mod Kata Demi Kata BM — Ketik perkataan Arab untuk glos Bahasa Melayu (tanpa Rumi).</span>
         </div>
       )}
 
-      <div className="rounded-2xl p-4 mb-3 text-center bg-[#0a0a0a] border border-[#d4af37]/25">
-        <div className="text-3xl font-arabic mb-1 text-white">{surahInfo?.name}</div>
-        <div className="text-xs text-zinc-400">
-          {surahInfo?.nameEn} · {surahInfo?.versesCount} Ayat ·{' '}
-          {surahInfo?.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyyah'} · Juz {surahInfo?.juz.join(', ')}
+      <div className="glass-v7 rounded-2xl p-4 mb-3 text-center" style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid rgba(212,175,55,0.3)' }}>
+        <div className="text-3xl font-arabic mb-1" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{surahInfo?.name}</div>
+        <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+          {surahInfo?.nameEn} · {surahInfo?.versesCount} Ayat · {surahInfo?.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyyah'} · Juz {surahInfo?.juz.join(', ')}
         </div>
       </div>
 
       {selectedSurah !== 9 && selectedSurah !== 1 && (
         <div className="text-center mb-3 py-2">
-          <p className="text-2xl font-arabic text-[#d4af37]" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+          <p className="text-2xl font-arabic" style={{ color: 'var(--qp-gold, #d4af37)' }} dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
         </div>
       )}
 
       {showTajwid && (
-        <div className="flex flex-wrap gap-x-3 gap-y-1.5 mb-3 p-3 rounded-xl bg-zinc-950 border border-zinc-800">
+        <div className="flex flex-wrap gap-x-3 gap-y-1.5 mb-3 p-3 rounded-xl" style={{ background: 'var(--qp-bg-medium, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}>
           {TAJWID_RULE_LIST.map((rule) => (
             <div key={rule.key} className="flex items-center gap-1.5" title={rule.description}>
               <div className="h-2.5 w-2.5 rounded-full" style={{ background: rule.color }} />
-              <span className="text-xs text-zinc-300">{rule.label}</span>
+              <span className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>{rule.label}</span>
             </div>
           ))}
         </div>
@@ -272,16 +265,16 @@ export function QuranVerseView(props: QuranVerseViewProps) {
 
       {isLoadingVerses && (
         <div className="text-center py-8">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto text-[#d4af37]" />
-          <p className="text-xs mt-2 text-zinc-400">Memuatkan ayat...</p>
+          <Loader2 className="h-6 w-6 animate-spin mx-auto" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          <p className="text-xs mt-2" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Memuatkan ayat...</p>
         </div>
       )}
 
       {verseError && !isLoadingVerses && verses.length === 0 && (
         <div className="text-center py-8">
-          <AlertCircle className="h-10 w-10 mx-auto mb-3 text-zinc-500" />
-          <p className="text-sm text-zinc-400">Gagal memuatkan ayat</p>
-          <button type="button" className="mt-3 min-h-[44px] px-4 rounded-xl text-xs bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30 cursor-pointer" onClick={() => fetchSurahFromApi(selectedSurah)}>
+          <AlertCircle className="h-10 w-10 mx-auto mb-3" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
+          <p className="text-sm" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Gagal memuatkan ayat</p>
+          <button type="button" className="qp-press mt-3 min-h-[44px] px-4 rounded-xl text-xs cursor-pointer" style={{ background: 'rgba(212,175,55,0.15)', color: 'var(--qp-gold, #d4af37)', border: '1px solid rgba(212,175,55,0.35)' }} onClick={() => fetchSurahFromApi(selectedSurah)}>
             Cuba Lagi
           </button>
         </div>
@@ -309,62 +302,17 @@ export function QuranVerseView(props: QuranVerseViewProps) {
 
       {!isLoadingVerses && verses.length === 0 && !verseError && (
         <div className="text-center py-12">
-          <BookOpen className="h-12 w-12 mx-auto mb-3 text-zinc-700" />
-          <p className="text-sm text-zinc-400">Tiada ayat tempatan untuk {surahInfo?.nameMs}.</p>
+          <BookOpen className="h-12 w-12 mx-auto mb-3 opacity-40" />
+          <p className="text-sm" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Tiada ayat tempatan untuk {surahInfo?.nameMs}.</p>
         </div>
       )}
 
-      {!isLoadingVerses && verses.length > 0 && (
-        <div className="mt-4">
-          {showQuiz ? (
-            <KuizMiniSurah
-              surahId={selectedSurah} mode="surah"
-              onComplete={({ score, total }) => showToast(`Kuiz Mini Surah selesai: ${score}/${total}`)}
-            />
-          ) : (
-            <button
-              type="button" onClick={() => setShowQuiz(true)}
-              className="flex min-h-[48px] w-full items-center justify-between rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a] px-4 py-3 text-left hover:border-[#d4af37]/60 cursor-pointer"
-            >
-              <div>
-                <div className="text-xs font-semibold text-[#d4af37]">Tamat Membaca Surah?</div>
-                <div className="text-xs text-zinc-300">Uji kefahaman dengan Kuiz Mini Surah {surahInfo?.nameMs} (3 soalan)</div>
-              </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]" />
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className="flex justify-between gap-2 mt-4">
-        <button type="button" className="min-h-[44px] flex items-center gap-1 px-4 rounded-xl text-xs bg-[#0a0a0a] border border-zinc-800 text-zinc-300 disabled:opacity-30 cursor-pointer" disabled={selectedSurah <= 1} onClick={() => { setShowQuiz(false); navigateSurah(-1); onScrollToTop() }}>
-          <ChevronLeft className="h-4 w-4" /> Sebelum
-        </button>
-        <button type="button" className="min-h-[44px] flex items-center gap-1 px-4 rounded-xl text-xs bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37] disabled:opacity-30 cursor-pointer" disabled={selectedSurah >= 114} onClick={() => { setShowQuiz(false); navigateSurah(1); onScrollToTop() }}>
-          Seterusnya <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
-
-      {surahInfo && (
-        <div className="mt-3 rounded-xl p-3 bg-[#0a0a0a] border border-zinc-800">
-          <div className="flex items-center gap-2 mb-1.5">
-            <Target className="h-4 w-4 text-[#d4af37]" />
-            <span className="text-xs font-semibold text-[#d4af37]">Kemajuan Juz {surahInfo.juz[0]}</span>
-          </div>
-          <div className="h-2 rounded-full overflow-hidden bg-zinc-900">
-            <div className="h-full rounded-full bg-gradient-to-r from-[#b89428] to-[#d4af37]" style={{ width: `${getJuzProgress(surahInfo.juz[0])}%` }} />
-          </div>
-          <div className="text-xs mt-1 text-zinc-400">{getJuzProgress(surahInfo.juz[0])}% ayat ditanda dibaca</div>
-        </div>
-      )}
-
-      <div className="mt-3 rounded-xl p-3 text-center bg-zinc-950 border border-zinc-800">
-        <div className="flex items-center justify-center gap-1.5 mb-1">
-          <Shield className="h-4 w-4 text-emerald-400" />
-          <span className="text-xs font-semibold text-emerald-400">Rasm Uthmani &amp; Terjemahan BM (Basmeih) · Tanpa Rumi</span>
-        </div>
-        <div className="text-xs text-zinc-400">{SURAH_LIST.find((s) => s.id === selectedSurah)?.nameMs} · Offline-First</div>
-      </div>
+      <QuranVerseFooter
+        selectedSurah={selectedSurah} surahInfo={surahInfo} hasVerses={verses.length > 0}
+        isLoadingVerses={isLoadingVerses} showQuiz={showQuiz} setShowQuiz={setShowQuiz}
+        onQuizComplete={(score, total) => showToast(`Kuiz Mini Surah selesai: ${score}/${total}`)}
+        navigateSurah={navigateSurah} onScrollToTop={onScrollToTop} getJuzProgress={getJuzProgress}
+      />
 
       <QuranAudioBar
         isPlaying={isPlaying} isAudioLoading={isAudioLoading} currentPlayingAyah={currentPlayingAyah}

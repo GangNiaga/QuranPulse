@@ -9,7 +9,6 @@ import { parseStudyLinkSearch } from '@/lib/quran/study-link'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useQuranReaderStore } from '@/stores/quran-reader-store'
 import { getMalaysiaWallDate } from '../malaysia-time'
-
 import { useQuranSurahLoader } from './quran/useQuranSurahLoader'
 import { useQuranSearch } from './quran/useQuranSearch'
 import { useQuranAudio } from './quran/useQuranAudio'
@@ -23,6 +22,7 @@ import { QuranBookmarksView } from './quran/QuranBookmarksView'
 import { QuranHafazanView } from './quran/QuranHafazanView'
 import { QuranReciteView } from './quran/QuranReciteView'
 import { QuranModals } from './quran/QuranModals'
+import { QuranQuickJumpModal } from './quran/QuranQuickJumpModal'
 import { KhatamPlanCard } from './quran/KhatamPlanCard'
 import type { ReadingMode, HafazanPhase } from './quran/types'
 
@@ -47,14 +47,12 @@ export function QuranTab() {
   const [activeAyah, setActiveAyah] = useState(() => store.lastReadAyah || readerStore.lastReadAyah || 1)
   const [pendingScrollAyah, setPendingScrollAyah] = useState<number | null>(null)
   const [studyModeActive, setStudyModeActive] = useState(false)
-
   const [mushafPage, setMushafPage] = useState(1)
   const [selectedJuz, setSelectedJuz] = useState<number | null>(null)
   const [showVoiceSearch, setShowVoiceSearch] = useState(false)
   const [showOfflineManager, setShowOfflineManager] = useState(false)
-
+  const [showQuickJump, setShowQuickJump] = useState(false)
   const [showTranslation, setShowTranslation] = useState(true)
-  const [showEnTranslation] = useState(false)
   const [showTajwid, setShowTajwid] = useState(false)
   const [showWordByWord, setShowWordByWord] = useState(false)
   const [selectedWord, setSelectedWord] = useState<{ word: string; verseNum: number; wordIndex: number } | null>(null)
@@ -74,16 +72,25 @@ export function QuranTab() {
   const registerAyahRef = useCallback((verseNumber: number, el: HTMLDivElement | null) => {
     ayahRefs.current[verseNumber] = el
   }, [])
-
   const scrollToReaderTop = useCallback(() => {
     readerScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
+  // Keyboard shortcut Ctrl+K / Cmd+K for Quick-Jump Command Modal
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setShowQuickJump((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   // Precise scroll to exact target/last-read ayah once verses are mounted
   useEffect(() => {
-    if (view !== 'reader' || readingMode !== 'surah' || pendingScrollAyah === null || verses.length === 0) {
-      return
-    }
+    if (view !== 'reader' || readingMode !== 'surah' || pendingScrollAyah === null || verses.length === 0) return
     const targetNode = ayahRefs.current[pendingScrollAyah]
     if (!targetNode) return
     const timer = setTimeout(() => {
@@ -127,9 +134,7 @@ export function QuranTab() {
 
   const openSurah = useCallback(
     (id: number, targetVerse?: number) => {
-      const resolvedAyah =
-        targetVerse ??
-        (readerStore.lastReadSurah === id ? readerStore.lastReadAyah : 1)
+      const resolvedAyah = targetVerse ?? (readerStore.lastReadSurah === id ? readerStore.lastReadAyah : 1)
       setSelectedSurah(id)
       setActiveAyah(resolvedAyah)
       setReadingMode('surah')
@@ -164,62 +169,47 @@ export function QuranTab() {
     [selectedSurah, store, readerStore]
   )
 
-  const resumeSurahId = readerStore.lastReadUpdatedAt > 0
-    ? readerStore.lastReadSurah
-    : (store.lastReadSurah ?? 1)
-  const resumeAyahNum = readerStore.lastReadUpdatedAt > 0
-    ? readerStore.lastReadAyah
-    : (store.lastReadSurah ? store.lastReadAyah : 1)
+  const resumeSurahId = readerStore.lastReadUpdatedAt > 0 ? readerStore.lastReadSurah : (store.lastReadSurah ?? 1)
+  const resumeAyahNum = readerStore.lastReadUpdatedAt > 0 ? readerStore.lastReadAyah : (store.lastReadSurah ? store.lastReadAyah : 1)
   const resumeSurahName = getSurahName(resumeSurahId)?.nameMs || store.lastReadSurahName || 'Al-Fatihah'
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden px-4 pt-2">
-      {/* Sambung Bacaan Card + Khatam Auto-Adjust Plan (when on list) */}
       {!store.focusMode && view === 'list' && (
         <>
           <button
             type="button"
             onClick={() => openSurah(resumeSurahId, resumeAyahNum)}
-            className="mb-2.5 flex min-h-[58px] w-full items-center justify-between gap-3 rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a] px-3.5 py-2.5 text-left transition-colors hover:border-[#d4af37]/60 cursor-pointer"
+            className="qp-press glass-v7 mb-2.5 flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left transition-colors cursor-pointer"
+            style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid rgba(212, 175, 55, 0.35)' }}
           >
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/15 text-[#d4af37]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ border: '1px solid rgba(212,175,55,0.35)', background: 'rgba(212,175,55,0.14)', color: 'var(--qp-gold, #d4af37)' }}>
                 <BookOpen className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-semibold uppercase tracking-wide text-[#d4af37]">
-                  Sambung Bacaan
-                </div>
-                <div className="truncate text-sm font-semibold text-zinc-100">
-                  {`${resumeSurahName} · Ayat ${resumeAyahNum}`}
-                </div>
+                <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--qp-gold, #d4af37)' }}>Sambung Bacaan</div>
+                <div className="truncate text-sm font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{`${resumeSurahName} · Ayat ${resumeAyahNum}`}</div>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]" />
+            <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
           </button>
-
           <KhatamPlanCard onOpenSurah={(sId) => openSurah(sId)} />
         </>
       )}
 
       {!store.focusMode && (
         <QuranHeader
-          readingMode={readingMode}
-          setReadingMode={setReadingMode}
-          setView={setView}
-          searchQuery={search.searchQuery}
-          setSearchQuery={search.setSearchQuery}
-          showSearch={search.showSearch}
-          setShowSearch={search.setShowSearch}
-          filter={search.filter}
-          setFilter={search.setFilter}
+          readingMode={readingMode} setReadingMode={setReadingMode} setView={setView}
+          searchQuery={search.searchQuery} setSearchQuery={search.setSearchQuery}
+          showSearch={search.showSearch} setShowSearch={search.setShowSearch}
+          filter={search.filter} setFilter={search.setFilter}
           showStatsBar={readingMode === 'surah' && view === 'list'}
           onOpenVoiceSearch={() => setShowVoiceSearch(true)}
+          onOpenQuickJump={() => setShowQuickJump(true)}
           onOpenOfflineAudio={() => setShowOfflineManager(true)}
           onOpenUstazAI={() =>
-            store.openUstazWithPrompt(
-              `Saya sedang membaca Surah ${surahInfo?.nameMs || 'Al-Fatihah'}. Boleh terangkan ringkasan tema dan pengajaran utamanya?`
-            )
+            store.openUstazWithPrompt(`Saya sedang membaca Surah ${surahInfo?.nameMs || 'Al-Fatihah'}. Boleh terangkan ringkasan tema dan pengajaran utamanya?`)
           }
         />
       )}
@@ -228,17 +218,12 @@ export function QuranTab() {
         {readingMode === 'surah' && view === 'list' && (
           <>
             <QuranSearchResults
-              showSearch={search.showSearch}
-              setShowSearch={search.setShowSearch}
-              searchResults={search.searchResults}
-              isSearching={search.isSearching}
-              searchError={search.searchError}
-              openSurah={openSurah}
-              setSearchQuery={search.setSearchQuery}
+              showSearch={search.showSearch} setShowSearch={search.setShowSearch}
+              searchResults={search.searchResults} isSearching={search.isSearching}
+              searchError={search.searchError} openSurah={openSurah} setSearchQuery={search.setSearchQuery}
             />
             <QuranSurahList
-              filteredSurahs={search.filteredSurahs}
-              openSurah={openSurah}
+              filteredSurahs={search.filteredSurahs} openSurah={openSurah}
               isSurahBookmarked={(id) => store.isSurahBookmarked(id)}
               toggleSurahBookmark={(id) => store.toggleSurahBookmark(id)}
             />
@@ -247,73 +232,49 @@ export function QuranTab() {
 
         {readingMode === 'surah' && view === 'reader' && (
           <QuranVerseView
-            selectedSurah={selectedSurah}
-            surahInfo={surahInfo}
-            verses={verses}
-            isLoadingVerses={isLoadingVerses}
-            verseError={verseError}
+            selectedSurah={selectedSurah} surahInfo={surahInfo} verses={verses}
+            isLoadingVerses={isLoadingVerses} verseError={verseError}
             fetchSurahFromApi={(id) => void fetchSurahFromApi(id)}
-            activeAyah={activeAyah}
-            onActiveAyahChange={handleActiveAyahChange}
+            activeAyah={activeAyah} onActiveAyahChange={handleActiveAyahChange}
             studyModeActive={studyModeActive}
             onDismissStudyMode={() => setStudyModeActive(false)}
-            showTranslation={showTranslation}
-            setShowTranslation={setShowTranslation}
-            showEnTranslation={showEnTranslation}
-            showTajwid={showTajwid}
-            setShowTajwid={setShowTajwid}
-            showWordByWord={showWordByWord}
-            setShowWordByWord={setShowWordByWord}
-            selectedWord={selectedWord}
-            setSelectedWord={setSelectedWord}
-            isPlaying={audio.isPlaying}
-            currentPlayingAyah={audio.currentPlayingAyah}
-            isAudioLoading={audio.isAudioLoading}
-            audioError={audio.audioError}
-            isMuallimWaiting={audio.isMuallimWaiting}
-            muallimRemainingSec={audio.muallimRemainingSec}
+            onActivateStudyMode={() => setStudyModeActive(true)}
+            showTranslation={showTranslation} setShowTranslation={setShowTranslation}
+            showEnTranslation={false} showTajwid={showTajwid} setShowTajwid={setShowTajwid}
+            showWordByWord={showWordByWord} setShowWordByWord={setShowWordByWord}
+            selectedWord={selectedWord} setSelectedWord={setSelectedWord}
+            isPlaying={audio.isPlaying} currentPlayingAyah={audio.currentPlayingAyah}
+            isAudioLoading={audio.isAudioLoading} audioError={audio.audioError}
+            isMuallimWaiting={audio.isMuallimWaiting} muallimRemainingSec={audio.muallimRemainingSec}
             currentAyahRepetition={audio.currentAyahRepetition}
-            togglePlay={audio.togglePlay}
-            prevAyah={audio.prevAyah}
-            nextAyah={audio.nextAyah}
-            reciter={audio.reciter}
-            setReciter={audio.setReciter}
-            playbackSpeed={audio.playbackSpeed}
-            setPlaybackSpeed={audio.setPlaybackSpeed}
-            repeatMode={audio.repeatMode}
-            setRepeatMode={audio.setRepeatMode}
-            abRepeatStart={audio.abRepeatStart}
-            abRepeatEnd={audio.abRepeatEnd}
-            setAbRepeatRange={audio.setAbRepeatRange}
-            clearAbRepeat={audio.clearAbRepeat}
-            showAudioSettings={audio.showAudioSettings}
-            setShowAudioSettings={audio.setShowAudioSettings}
-            isVoiceFollowing={audio.isVoiceFollowing}
-            voiceFollowAyah={audio.voiceFollowAyah}
+            togglePlay={audio.togglePlay} prevAyah={audio.prevAyah} nextAyah={audio.nextAyah}
+            reciter={audio.reciter} setReciter={audio.setReciter}
+            playbackSpeed={audio.playbackSpeed} setPlaybackSpeed={audio.setPlaybackSpeed}
+            repeatMode={audio.repeatMode} setRepeatMode={audio.setRepeatMode}
+            abRepeatStart={audio.abRepeatStart} abRepeatEnd={audio.abRepeatEnd}
+            setAbRepeatRange={audio.setAbRepeatRange} clearAbRepeat={audio.clearAbRepeat}
+            showAudioSettings={audio.showAudioSettings} setShowAudioSettings={audio.setShowAudioSettings}
+            isVoiceFollowing={audio.isVoiceFollowing} voiceFollowAyah={audio.voiceFollowAyah}
             voiceFollowError={audio.voiceFollowError}
             startVoiceFollowing={() => void audio.startVoiceFollowing()}
-            stopVoiceFollowing={audio.stopVoiceFollowing}
-            currentWordIndex={audio.currentWordIndex}
-            goBack={goBack}
-            navigateSurah={navigateSurah}
+            stopVoiceFollowing={audio.stopVoiceFollowing} currentWordIndex={audio.currentWordIndex}
+            goBack={goBack} navigateSurah={navigateSurah}
             onSwitchToMushaf={() => setReadingMode('mushaf')}
+            onOpenOfflineAudio={() => setShowOfflineManager(true)}
+            onOpenQuickJump={() => setShowQuickJump(true)}
             isVerseRead={bookmarksWithVerses.isVerseRead}
             toggleVerseRead={bookmarksWithVerses.toggleVerseRead}
             markCurrentViewAsRead={bookmarksWithVerses.markCurrentViewAsRead}
-            registerAyahRef={registerAyahRef}
-            onScrollToTop={scrollToReaderTop}
-            scrollContainerRef={readerScrollRef}
-            hijriDate={hijriDate}
+            registerAyahRef={registerAyahRef} onScrollToTop={scrollToReaderTop}
+            scrollContainerRef={readerScrollRef} hijriDate={hijriDate}
             getJuzProgress={bookmarksWithVerses.getJuzProgress}
           />
         )}
 
         {readingMode === 'juz' && (
           <QuranJuzView
-            selectedJuz={selectedJuz}
-            setSelectedJuz={setSelectedJuz}
-            openSurah={openSurah}
-            getJuzProgress={bookmarksWithVerses.getJuzProgress}
+            selectedJuz={selectedJuz} setSelectedJuz={setSelectedJuz}
+            openSurah={openSurah} getJuzProgress={bookmarksWithVerses.getJuzProgress}
             onSelectJuzXp={() => store.addXp(3)}
           />
         )}
@@ -322,40 +283,25 @@ export function QuranTab() {
 
         {readingMode === 'hafazan' && (
           <QuranHafazanView
-            view={view}
-            setView={setView}
-            selectedSurah={selectedSurah}
-            setSelectedSurah={setSelectedSurah}
-            surahInfo={surahInfo}
-            verses={verses}
-            hafazanPhase={hafazanPhase}
-            setHafazanPhase={setHafazanPhase}
+            view={view} setView={setView} selectedSurah={selectedSurah} setSelectedSurah={setSelectedSurah}
+            surahInfo={surahInfo} verses={verses} hafazanPhase={hafazanPhase} setHafazanPhase={setHafazanPhase}
           />
         )}
 
         {readingMode === 'recite' && (
           <QuranReciteView
-            view={view}
-            setView={setView}
-            selectedSurah={selectedSurah}
-            setSelectedSurah={setSelectedSurah}
-            surahInfo={surahInfo}
-            verses={verses}
-            goBack={goBack}
-            aiTajweedFeedback={audio.aiTajweedFeedback}
-            isFetchingFeedback={audio.isFetchingFeedback}
+            view={view} setView={setView} selectedSurah={selectedSurah} setSelectedSurah={setSelectedSurah}
+            surahInfo={surahInfo} verses={verses} goBack={goBack}
+            aiTajweedFeedback={audio.aiTajweedFeedback} isFetchingFeedback={audio.isFetchingFeedback}
             fetchAiTajweedFeedback={audio.fetchAiTajweedFeedback}
           />
         )}
 
         {readingMode === 'mushaf' && (
           <DigitalMushafView
-            mushafPage={mushafPage}
-            setMushafPage={setMushafPage}
-            selectedSurah={selectedSurah}
-            fallbackVerses={verses}
-            showTajwid={showTajwid}
-            setShowTajwid={setShowTajwid}
+            mushafPage={mushafPage} setMushafPage={setMushafPage}
+            selectedSurah={selectedSurah} fallbackVerses={verses}
+            showTajwid={showTajwid} setShowTajwid={setShowTajwid}
             onSwitchToAyatView={(surahId) => {
               setSelectedSurah(surahId)
               setReadingMode('surah')
@@ -376,13 +322,16 @@ export function QuranTab() {
       </div>
 
       <QuranModals
-        showOfflineManager={showOfflineManager}
-        setShowOfflineManager={setShowOfflineManager}
-        showVoiceSearch={showVoiceSearch}
-        setShowVoiceSearch={setShowVoiceSearch}
-        reciter={audio.reciter}
-        setReciter={audio.setReciter}
-        openSurah={openSurah}
+        showOfflineManager={showOfflineManager} setShowOfflineManager={setShowOfflineManager}
+        showVoiceSearch={showVoiceSearch} setShowVoiceSearch={setShowVoiceSearch}
+        reciter={audio.reciter} setReciter={audio.setReciter} openSurah={openSurah}
+      />
+
+      <QuranQuickJumpModal
+        open={showQuickJump} onClose={() => setShowQuickJump(false)}
+        onJumpSurahAyah={(surahId, ayahNum) => openSurah(surahId, ayahNum)}
+        onJumpJuz={(juzNum) => { setSelectedJuz(juzNum); setReadingMode('juz'); setView('list') }}
+        onJumpMushafPage={(pageNum) => { setMushafPage(pageNum); setReadingMode('mushaf'); setView('list') }}
       />
     </div>
   )

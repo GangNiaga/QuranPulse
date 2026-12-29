@@ -11,6 +11,35 @@ interface QuranSurahListProps {
   toggleSurahBookmark: (id: number) => void
 }
 
+const MAX_STAGGER_ITEMS = 8
+
+function HexagonSurahBadge({ surahId }: { surahId: number }) {
+  return (
+    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
+      <svg
+        viewBox="0 0 40 40"
+        className="h-10 w-10"
+        aria-hidden="true"
+        fill="none"
+      >
+        <polygon
+          points="20,2 35.5,11 35.5,29 20,38 4.5,29 4.5,11"
+          fill="rgba(212, 175, 55, 0.14)"
+          stroke="var(--qp-gold, #d4af37)"
+          strokeWidth="1.4"
+          strokeOpacity="0.65"
+        />
+      </svg>
+      <span
+        className="qp-tabular absolute text-xs font-bold"
+        style={{ color: 'var(--qp-gold, #d4af37)' }}
+      >
+        {surahId}
+      </span>
+    </div>
+  )
+}
+
 export function QuranSurahList({
   filteredSurahs,
   openSurah,
@@ -18,35 +47,68 @@ export function QuranSurahList({
   toggleSurahBookmark,
 }: QuranSurahListProps) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       {filteredSurahs.map((surah, i) => {
         const bookmarked = isSurahBookmarked(surah.id)
+        const shouldAnimate = i < MAX_STAGGER_ITEMS
         return (
           <motion.div
             key={surah.id}
-            className="flex min-h-[60px] items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#0a0a0a] px-3 py-2.5 transition-colors hover:border-[#d4af37]/40"
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: Math.min(i * 0.01, 0.25) }}
+            className="glass-v7 relative flex min-h-[64px] items-center justify-between gap-2 overflow-hidden rounded-2xl px-3 py-2.5 transition-colors"
+            style={{
+              background: 'var(--qp-card-bg, #0a0a0a)',
+              border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+            }}
+            initial={shouldAnimate ? { opacity: 0, y: 6 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              shouldAnimate
+                ? { duration: 0.18, delay: i * 0.035, ease: [0.23, 1, 0.32, 1] }
+                : { duration: 0 }
+            }
           >
+            {/* Subtle Arabic Calligraphy Watermark */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none font-arabic absolute right-14 top-1/2 -translate-y-1/2 text-5xl opacity-[0.04]"
+              style={{ color: 'var(--qp-text, #f4f4f5)' }}
+            >
+              {surah.name}
+            </span>
+
             <button
               type="button"
               onClick={() => openSurah(surah.id)}
-              className="flex min-h-[44px] flex-1 items-center gap-3 text-left cursor-pointer min-w-0"
+              className="qp-press relative z-10 flex min-h-[48px] flex-1 items-center gap-3 text-left cursor-pointer min-w-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#d4af37]/15 text-xs font-bold text-[#d4af37]">
-                {surah.id}
-              </div>
+              <HexagonSurahBadge surahId={surah.id} />
               <div className="min-w-0">
-                <div className="truncate text-sm font-medium text-zinc-100">{surah.nameMs}</div>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <span className="text-xs text-zinc-400">{surah.versesCount} ayat</span>
+                <div
+                  className="truncate text-sm font-semibold"
+                  style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                >
+                  {surah.nameMs}
+                </div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                   <span
-                    className={`rounded px-1.5 py-0.5 text-xs font-medium ${
+                    className="qp-tabular text-xs"
+                    style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                  >
+                    {surah.versesCount} ayat
+                  </span>
+                  <span
+                    className="rounded-md px-1.5 py-0.5 text-xs font-medium"
+                    style={
                       surah.revelationType === 'Meccan'
-                        ? 'bg-[#d4af37]/15 text-[#d4af37]'
-                        : 'bg-emerald-500/15 text-emerald-300'
-                    }`}
+                        ? {
+                            background: 'rgba(212, 175, 55, 0.14)',
+                            color: 'var(--qp-gold, #d4af37)',
+                          }
+                        : {
+                            background: 'rgba(27, 107, 90, 0.16)',
+                            color: 'var(--qp-accent, #10b981)',
+                          }
+                    }
                   >
                     {surah.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyyah'}
                   </span>
@@ -54,18 +116,31 @@ export function QuranSurahList({
               </div>
             </button>
 
-            <div className="flex shrink-0 items-center gap-1.5">
-              <span className="text-lg font-arabic text-zinc-200">{surah.name}</span>
+            <div className="relative z-10 flex shrink-0 items-center gap-1.5">
+              <span
+                className="text-lg font-arabic"
+                style={{ color: 'var(--qp-text, #f4f4f5)' }}
+              >
+                {surah.name}
+              </span>
               <button
                 type="button"
-                className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-zinc-900 cursor-pointer"
+                className="qp-press flex h-11 w-11 items-center justify-center rounded-xl transition-colors cursor-pointer"
                 onClick={() => toggleSurahBookmark(surah.id)}
-                aria-label={bookmarked ? `Buang tanda Surah ${surah.nameMs}` : `Tanda Surah ${surah.nameMs}`}
+                aria-label={
+                  bookmarked
+                    ? `Buang tanda Surah ${surah.nameMs}`
+                    : `Tanda Surah ${surah.nameMs}`
+                }
               >
                 <Bookmark
                   className="h-4 w-4"
-                  style={{ color: bookmarked ? '#d4af37' : '#71717a' }}
-                  fill={bookmarked ? '#d4af37' : 'none'}
+                  style={{
+                    color: bookmarked
+                      ? 'var(--qp-gold, #d4af37)'
+                      : 'var(--qp-text-muted, #71717a)',
+                  }}
+                  fill={bookmarked ? 'var(--qp-gold, #d4af37)' : 'none'}
                 />
               </button>
             </div>
@@ -73,8 +148,10 @@ export function QuranSurahList({
         )
       })}
       {filteredSurahs.length === 0 && (
-        <div className="text-center py-8">
-          <p className="text-sm text-zinc-400">Tiada surah ditemui</p>
+        <div className="py-8 text-center">
+          <p className="text-sm" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+            Tiada surah ditemui
+          </p>
         </div>
       )}
     </div>

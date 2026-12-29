@@ -3,12 +3,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { resolveEffectiveTheme } from '@/components/quranpulse/ThemeSwitcherModal'
 
-describe('Final Integration — Auto-Solat Theme, Deep-Link, Tetapan Wiring & Iqra Polish', () => {
-  test('resolveEffectiveTheme switches parchment during daytime (Syuruk-Maghrib MYT) and oled at night', () => {
+describe('Final Integration — Raudhah V2027 + Calm OLED, Auto-Solat, Deep-Link, Tetapan Wiring & Iqra Polish', () => {
+  test('resolveEffectiveTheme switches raudhah V2027 during daytime (Syuruk-Maghrib MYT) and oled at night', () => {
     const windowTimes = { subuh: '05:55', syuruk: '07:10', maghrib: '19:15' }
     // 10:00 MYT === 02:00 UTC
     const morning = new Date('2026-12-29T02:00:00Z')
-    expect(resolveEffectiveTheme('auto-solat', windowTimes, morning)).toBe('parchment')
+    expect(resolveEffectiveTheme('auto-solat', windowTimes, morning)).toBe('raudhah')
 
     // 20:30 MYT === 12:30 UTC
     const night = new Date('2026-12-29T12:30:00Z')
@@ -16,6 +16,48 @@ describe('Final Integration — Auto-Solat Theme, Deep-Link, Tetapan Wiring & Iq
 
     // Non-auto themes pass through unchanged
     expect(resolveEffectiveTheme('raudhah', windowTimes, morning)).toBe('raudhah')
+    expect(resolveEffectiveTheme('parchment', windowTimes, night)).toBe('parchment')
+  })
+
+  test('globals.css defines Raudhah V2027 light palette, glass-v7, dot pattern & emil-design-eng tokens', () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'app', 'globals.css'),
+      'utf8'
+    )
+    expect(css).toContain('#FAFAF5')
+    expect(css).toContain('#1B6B5A')
+    expect(css).toContain('#C4972A')
+    expect(css).toContain('#2D2A26')
+    expect(css).toContain('.glass-v7')
+    expect(css).toContain('.bg-pattern-dots-raudhah')
+    expect(css).toContain('--ease-out: cubic-bezier(0.23, 1, 0.32, 1)')
+    expect(css).toContain('--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)')
+    expect(css).toContain('.qp-tabular')
+    expect(css).toContain('.qp-press')
+    expect(css).toContain('@media (hover: hover) and (pointer: fine)')
+  })
+
+  test('AppShell Floating Raudhah Dock and HomeTab PulseHero + Bento preserve 5-tab 3D WebP & zero clipping', () => {
+    const shellSrc = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'components', 'quranpulse', 'AppShell.tsx'),
+      'utf8'
+    )
+    expect(shellSrc).toContain('rounded-[2rem] glass-v7')
+    expect(shellSrc).toContain('/icons/nav-utama.webp')
+    expect(shellSrc).toContain('/icons/nav-tetapan.webp')
+    expect(shellSrc).toContain("e.key === 'Escape'")
+    expect(shellSrc).toContain('overscroll-contain')
+
+    const homeSrc = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'components', 'quranpulse', 'tabs', 'HomeTab.tsx'),
+      'utf8'
+    )
+    expect(homeSrc).toContain('rounded-[1.75rem] glass-v7')
+    expect(homeSrc).toContain('strokeDashoffset={ringOffset}')
+    expect(homeSrc).toContain('min-h-[148px]')
+    expect(homeSrc).not.toContain('h-[140px] overflow-hidden')
+    expect(homeSrc).toContain("navigateToIbadah('qadha')")
+    expect(homeSrc).toContain('openUstazWithPrompt(null)')
   })
 
   test('TetapanTab integrates SokongBeradab, quran-reader JSON export/import, 2027 zone confirmation & language persistence', () => {

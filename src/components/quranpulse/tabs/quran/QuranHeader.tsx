@@ -2,7 +2,7 @@
 
 import React from 'react'
 import {
-  Search, BookOpen, Bookmark, Mic, X,
+  Search, BookOpen, Bookmark, Mic, X, Command,
   Grid3X3, Brain, FileText, Sparkles, Download,
 } from 'lucide-react'
 import type { ReadingMode, FilterType } from './types'
@@ -19,6 +19,7 @@ interface QuranHeaderProps {
   setFilter: (f: FilterType) => void
   showStatsBar: boolean
   onOpenVoiceSearch: () => void
+  onOpenQuickJump?: () => void
   onOpenUstazAI?: () => void
   onOpenOfflineAudio?: () => void
 }
@@ -46,6 +47,7 @@ export function QuranHeader({
   setFilter,
   showStatsBar,
   onOpenVoiceSearch,
+  onOpenQuickJump,
   onOpenUstazAI,
   onOpenOfflineAudio,
 }: QuranHeaderProps) {
@@ -55,7 +57,11 @@ export function QuranHeader({
       <div
         role="tablist"
         aria-label="Mod Bacaan Al-Quran"
-        className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-[#0a0a0a] p-1"
+        className="glass-v7 grid grid-cols-3 gap-1.5 rounded-2xl p-1"
+        style={{
+          background: 'var(--qp-card-bg, #0a0a0a)',
+          border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+        }}
       >
         {PRIMARY_MODES.map((tab) => {
           const active = readingMode === tab.key
@@ -65,11 +71,19 @@ export function QuranHeader({
               type="button"
               role="tab"
               aria-selected={active}
-              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-all cursor-pointer ${
+              className="qp-press flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-all cursor-pointer"
+              style={
                 active
-                  ? 'border border-[#d4af37]/50 bg-[#d4af37]/15 text-[#d4af37]'
-                  : 'border border-transparent text-zinc-400 hover:text-zinc-200'
-              }`}
+                  ? {
+                      border: '1px solid rgba(212, 175, 55, 0.5)',
+                      background: 'rgba(212, 175, 55, 0.16)',
+                      color: 'var(--qp-gold, #d4af37)',
+                    }
+                  : {
+                      border: '1px solid transparent',
+                      color: 'var(--qp-text-secondary, #a1a1aa)',
+                    }
+              }
               onClick={() => {
                 setReadingMode(tab.key)
                 setView('list')
@@ -82,19 +96,54 @@ export function QuranHeader({
         })}
       </div>
 
-      {/* Compact Secondary Tools + Contextual Ustaz AI (>=44px touch targets, >=12px text) */}
+      {/* Compact Secondary Tools + Quick-Jump + Offline + Ustaz AI */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
+        {onOpenQuickJump && (
+          <button
+            type="button"
+            onClick={onOpenQuickJump}
+            className="qp-press flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold cursor-pointer"
+            style={{
+              background: 'rgba(212, 175, 55, 0.14)',
+              border: '1px solid rgba(212, 175, 55, 0.4)',
+              color: 'var(--qp-gold, #d4af37)',
+            }}
+            aria-label="Lompat Pantas (Ctrl+K)"
+          >
+            <Command className="h-3.5 w-3.5" />
+            <span>Lompat Pantas</span>
+            <kbd
+              className="hidden sm:inline-block rounded px-1.5 py-0.5 text-[11px] font-mono"
+              style={{
+                background: 'var(--qp-bg-medium, #0a0a0a)',
+                border: '1px solid var(--qp-border, rgba(255,255,255,0.12))',
+              }}
+            >
+              Ctrl+K
+            </kbd>
+          </button>
+        )}
+
         {SECONDARY_MODES.map((tab) => {
           const active = readingMode === tab.key
           return (
             <button
               key={tab.key}
               type="button"
-              className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer ${
+              className="qp-press flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-medium transition-colors cursor-pointer"
+              style={
                 active
-                  ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
-                  : 'border-white/10 bg-[#0a0a0a] text-zinc-400 hover:text-zinc-200'
-              }`}
+                  ? {
+                      border: '1px solid rgba(212, 175, 55, 0.45)',
+                      background: 'rgba(212, 175, 55, 0.16)',
+                      color: 'var(--qp-gold, #d4af37)',
+                    }
+                  : {
+                      border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                      background: 'var(--qp-card-bg, #0a0a0a)',
+                      color: 'var(--qp-text-secondary, #a1a1aa)',
+                    }
+              }
               onClick={() => {
                 setReadingMode(tab.key)
                 setView('list')
@@ -104,21 +153,33 @@ export function QuranHeader({
             </button>
           )
         })}
+
         {onOpenOfflineAudio && (
           <button
             type="button"
             onClick={onOpenOfflineAudio}
-            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+            className="qp-press flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold cursor-pointer"
+            style={{
+              border: '1px solid rgba(27, 107, 90, 0.35)',
+              background: 'rgba(27, 107, 90, 0.14)',
+              color: 'var(--qp-accent, #10b981)',
+            }}
             aria-label="Pengurus Audio & Teks Luar Talian"
           >
             <Download className="h-4 w-4" /> Offline
           </button>
         )}
+
         {onOpenUstazAI && (
           <button
             type="button"
             onClick={onOpenUstazAI}
-            className="ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/10 px-3 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/20 cursor-pointer"
+            className="qp-press ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold cursor-pointer"
+            style={{
+              border: '1px solid rgba(212, 175, 55, 0.35)',
+              background: 'rgba(212, 175, 55, 0.12)',
+              color: 'var(--qp-gold, #d4af37)',
+            }}
           >
             <Sparkles className="h-4 w-4" /> Tanya Ayat
           </button>
@@ -128,7 +189,7 @@ export function QuranHeader({
       {/* Search Bar */}
       <div className="relative">
         <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
-          <Search className="h-4 w-4 text-zinc-500" />
+          <Search className="h-4 w-4" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
         </div>
         <input
           type="text"
@@ -141,13 +202,23 @@ export function QuranHeader({
           onFocus={() => {
             if (searchQuery.trim().length >= 2) setShowSearch(true)
           }}
-          className="min-h-[44px] w-full rounded-xl border border-zinc-800 bg-[#0a0a0a] py-2 pl-10 pr-24 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-[#d4af37]/45"
+          className="min-h-[44px] w-full rounded-xl py-2 pl-10 pr-24 text-sm outline-none placeholder:opacity-60"
+          style={{
+            background: 'var(--qp-card-bg, #0a0a0a)',
+            border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
         />
         <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1">
           <button
             type="button"
             onClick={onOpenVoiceSearch}
-            className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#d4af37]/25 bg-[#d4af37]/10 text-[#d4af37] hover:bg-[#d4af37]/20 cursor-pointer"
+            className="qp-press flex h-11 w-11 items-center justify-center rounded-lg cursor-pointer"
+            style={{
+              border: '1px solid rgba(212, 175, 55, 0.3)',
+              background: 'rgba(212, 175, 55, 0.12)',
+              color: 'var(--qp-gold, #d4af37)',
+            }}
             title="Carian Suara Al-Quran"
             aria-label="Buka carian suara Al-Quran"
           >
@@ -160,7 +231,11 @@ export function QuranHeader({
                 setSearchQuery('')
                 setShowSearch(false)
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-lg bg-zinc-900 text-zinc-400 hover:bg-red-500/20 hover:text-red-400 cursor-pointer"
+              className="qp-press flex h-11 w-11 items-center justify-center rounded-lg cursor-pointer"
+              style={{
+                background: 'var(--qp-bg-light, #141417)',
+                color: 'var(--qp-text-secondary, #a1a1aa)',
+              }}
               aria-label="Padam carian"
             >
               <X className="h-4 w-4" />
@@ -172,20 +247,32 @@ export function QuranHeader({
       {/* Compact Filter Pills */}
       {showStatsBar && (
         <div className="flex gap-1.5">
-          {(['all', 'meccan', 'medinan'] as FilterType[]).map((f) => (
-            <button
-              key={f}
-              type="button"
-              className={`min-h-[44px] rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer ${
-                filter === f
-                  ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
-                  : 'border-zinc-800 bg-[#0a0a0a] text-zinc-400 hover:text-zinc-200'
-              }`}
-              onClick={() => setFilter(f)}
-            >
-              {f === 'all' ? 'Semua (114)' : f === 'meccan' ? 'Makkiyah' : 'Madaniyyah'}
-            </button>
-          ))}
+          {(['all', 'meccan', 'medinan'] as FilterType[]).map((f) => {
+            const active = filter === f
+            return (
+              <button
+                key={f}
+                type="button"
+                className="qp-press min-h-[44px] rounded-xl px-3 text-xs font-medium transition-colors cursor-pointer"
+                style={
+                  active
+                    ? {
+                        border: '1px solid rgba(212, 175, 55, 0.45)',
+                        background: 'rgba(212, 175, 55, 0.16)',
+                        color: 'var(--qp-gold, #d4af37)',
+                      }
+                    : {
+                        border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                        background: 'var(--qp-card-bg, #0a0a0a)',
+                        color: 'var(--qp-text-secondary, #a1a1aa)',
+                      }
+                }
+                onClick={() => setFilter(f)}
+              >
+                {f === 'all' ? 'Semua (114)' : f === 'meccan' ? 'Makkiyah' : 'Madaniyyah'}
+              </button>
+            )
+          })}
         </div>
       )}
     </div>

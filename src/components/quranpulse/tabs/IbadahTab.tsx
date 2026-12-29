@@ -11,8 +11,14 @@ import type { IbadahView as IbadahViewType } from './ibadah/types'
 
 function SubViewLoader() {
   return (
-    <div className="flex flex-1 items-center justify-center py-12 text-xs text-zinc-400">
-      <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#d4af37]" />
+    <div
+      className="flex flex-1 items-center justify-center py-12 text-xs"
+      style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+    >
+      <Loader2
+        className="mr-2 h-4 w-4 animate-spin"
+        style={{ color: 'var(--qp-gold, #d4af37)' }}
+      />
       Memuatkan modul...
     </div>
   )
@@ -38,10 +44,13 @@ const TrackerView = dynamic(() => import('./ibadah/TrackerView').then((m) => m.T
   ssr: false,
   loading: () => <SubViewLoader />,
 })
-const QadhaPuasaView = dynamic(() => import('./ibadah/QadhaPuasaView').then((m) => m.QadhaPuasaView), {
-  ssr: false,
-  loading: () => <SubViewLoader />,
-})
+const QadhaPuasaView = dynamic(
+  () => import('./ibadah/QadhaPuasaView').then((m) => m.QadhaPuasaView),
+  {
+    ssr: false,
+    loading: () => <SubViewLoader />,
+  }
+)
 const KhutbahView = dynamic(() => import('./ibadah/KhutbahView').then((m) => m.KhutbahView), {
   ssr: false,
   loading: () => <SubViewLoader />,
@@ -82,7 +91,10 @@ export function IbadahTab() {
   }, [setActiveView])
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div
+      className="flex flex-1 flex-col overflow-hidden"
+      style={{ color: 'var(--qp-text, #f4f4f5)' }}
+    >
       <IbadahHeader activeView={activeView} onViewChange={setActiveView} />
 
       <AnimatePresence mode="wait">

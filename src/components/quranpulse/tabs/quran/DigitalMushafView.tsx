@@ -227,37 +227,53 @@ export function DigitalMushafView({
         </div>
       )}
 
-      <div className="w-full rounded-2xl border border-[#d4af37]/20 bg-[#050505] p-5 min-h-[380px] shadow-inner" dir="rtl">
+      <div
+        className="glass-v7 w-full rounded-2xl p-5 min-h-[380px] shadow-inner"
+        style={{
+          background: 'var(--qp-card-bg, #050505)',
+          border: '1px solid rgba(212, 175, 55, 0.25)',
+        }}
+        dir="rtl"
+      >
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3" dir="ltr">
-            <Loader2 className="h-6 w-6 animate-spin text-[#d4af37]" />
-            <p className="text-xs text-zinc-400">Memuatkan muka surat {mushafPage}...</p>
+            <Loader2 className="h-6 w-6 animate-spin" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+            <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Memuatkan muka surat {mushafPage}...</p>
           </div>
         ) : groupedSections.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 gap-2 text-center" dir="ltr">
-            <BookOpen className="h-8 w-8 text-zinc-600" />
-            <p className="text-sm text-zinc-400">Tiada teks ayat untuk muka surat ini.</p>
+            <BookOpen className="h-8 w-8 opacity-40" />
+            <p className="text-sm" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Tiada teks ayat untuk muka surat ini.</p>
           </div>
         ) : (
           <div className="space-y-6">
             {groupedSections.map((section) => (
               <div key={section.surahNumber} className="space-y-3">
                 {(section.ayahs[0]?.numberInSurah === 1 || groupedSections.length > 1) && (
-                  <div className="rounded-xl border border-[#d4af37]/30 bg-zinc-950 px-4 py-2 text-center">
-                    <div className="font-arabic text-xl text-[#d4af37]">{section.surahNameAr}</div>
-                    <div className="text-xs text-zinc-400 font-sans" dir="ltr">
+                  <div
+                    className="rounded-xl px-4 py-2 text-center"
+                    style={{
+                      background: 'var(--qp-bg-medium, #0a0a0a)',
+                      border: '1px solid rgba(212, 175, 55, 0.3)',
+                    }}
+                  >
+                    <div className="font-arabic text-xl" style={{ color: 'var(--qp-gold, #d4af37)' }}>{section.surahNameAr}</div>
+                    <div className="text-xs font-sans" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }} dir="ltr">
                       Surah {section.surahNumber} · {section.surahNameMs}
                     </div>
                   </div>
                 )}
 
                 {section.ayahs[0]?.numberInSurah === 1 && section.surahNumber !== 1 && section.surahNumber !== 9 && (
-                  <p className="text-center font-arabic text-2xl text-[#d4af37]/90 py-1">
+                  <p className="text-center font-arabic text-2xl py-1" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                     بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
                   </p>
                 )}
 
-                <p className={`font-arabic text-right text-zinc-100 select-text ${getArabicFontClass(store.arabicFontSize, store.elderlyMode)}`}>
+                <p
+                  className={`font-arabic text-right select-text ${getArabicFontClass(store.arabicFontSize, store.elderlyMode)}`}
+                  style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                >
                   {section.ayahs.map((ayah) => {
                     const key = `${ayah.surahNumber}-${ayah.numberInSurah}`
                     const isBlurred = hideMode && !revealedKeys.has(key)
@@ -274,7 +290,10 @@ export function DigitalMushafView({
                               </span>
                             ))
                           : ayah.text}{' '}
-                        <span className="inline-flex items-center justify-center text-[#d4af37] text-[18px] mx-1 font-arabic">
+                        <span
+                          className="inline-flex items-center justify-center text-[18px] mx-1 font-arabic"
+                          style={{ color: 'var(--qp-gold, #d4af37)' }}
+                        >
                           ﴿{toArabicIndicDigits(ayah.numberInSurah)}﴾
                         </span>{' '}
                       </span>
@@ -290,7 +309,7 @@ export function DigitalMushafView({
       {!isFocusMode && (
         <div className="space-y-2.5">
           <div className="flex items-center gap-3">
-            <span className="text-xs text-zinc-400 font-mono">1</span>
+            <span className="qp-tabular text-xs font-mono" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>1</span>
             <input
               type="range"
               min={1}
@@ -300,22 +319,24 @@ export function DigitalMushafView({
                 setMushafPage(parseInt(e.target.value, 10))
                 setRevealedKeys(new Set())
               }}
-              className="flex-1 h-2 rounded-full appearance-none cursor-pointer bg-zinc-800 accent-[#d4af37]"
+              className="flex-1 h-2 rounded-full appearance-none cursor-pointer accent-[#d4af37]"
+              style={{ background: 'var(--qp-bg-light, #141417)' }}
               aria-label="Pilih muka surat Mushaf"
             />
-            <span className="text-xs text-zinc-400 font-mono">{TOTAL_PAGES}</span>
+            <span className="qp-tabular text-xs font-mono" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>{TOTAL_PAGES}</span>
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-zinc-400">Rasm Uthmani (604 muka)</span>
+            <span className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Rasm Uthmani (604 muka)</span>
             <button
               type="button"
               onClick={() => onMarkPageRead(mushafPage)}
-              className={`min-h-[44px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+              className="qp-press min-h-[44px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+              style={
                 isPageMarked
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-200 hover:border-[#d4af37]/40'
-              }`}
+                  ? { background: 'rgba(27,107,90,0.18)', border: '1px solid rgba(27,107,90,0.45)', color: 'var(--qp-accent, #10b981)' }
+                  : { background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))', color: 'var(--qp-text, #f4f4f5)' }
+              }
             >
               <CheckCircle2 className="h-4 w-4" />
               {isPageMarked ? 'Muka Ditanda Dibaca' : 'Tanda Muka Dibaca'}

@@ -82,68 +82,134 @@
   --font-logo: var(--font-outfit), var(--font-geist-sans), sans-serif;
   --font-kufi: var(--font-reem-kufi), var(--font-amiri), serif;
 
+  /* Motion & interaction tokens (emil-design-eng) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   /* QuranPulse 2027 Calm OLED Default Design Tokens (DESIGN.md) */
   --qp-bg-deep: #000000;
   --qp-bg-medium: #0a0a0a;
   --qp-bg-light: #141417;
   --qp-card-bg: #0a0a0a;
-  --qp-border: rgba(255, 255, 255, 0.08);
+  --qp-surface-glass: rgba(14, 14, 18, 0.88);
+  --qp-surface-subtle: rgba(255, 255, 255, 0.04);
+  --qp-border: rgba(255, 255, 255, 0.09);
   --qp-accent: #d4af37;
   --qp-accent-light: #e5c454;
+  --qp-accent-soft: rgba(212, 175, 55, 0.14);
+  --qp-accent-border: rgba(212, 175, 55, 0.38);
   --qp-gold: #d4af37;
+  --qp-gold-bright: #d4af37;
   --qp-gold-light: #e5c454;
   --qp-silver: #a1a1aa;
   --qp-text: #f4f4f5;
   --qp-text-secondary: #a1a1aa;
   --qp-text-muted: #71717a;
+  --qp-shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --qp-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --qp-dot-color: rgba(212, 175, 55, 0.06);
+  --qp-skeleton-base: rgba(255, 255, 255, 0.07);
+  --qp-skeleton-hi: rgba(212, 175, 55, 0.15);
+  --qp-emerald-soft: rgba(16, 185, 129, 0.12);
+  --qp-emerald-border: rgba(16, 185, 129, 0.32);
+  --qp-emerald-text: #34d399;
+  --qp-warn-bg: rgba(245, 158, 11, 0.12);
+  --qp-warn-border: rgba(245, 158, 11, 0.38);
+  --qp-warn-text: #fde68a;
 }
 
 /* ════════════════════════════════════════════════════════════
-   THEME SWITCHER DEFINITIONS (5 DISTINCT HIGH-AESTHETIC THEMES)
+   THEME SWITCHER DEFINITIONS (6 HIGH-CONTRAST THEMES + AUTO SOLAT)
    ════════════════════════════════════════════════════════════ */
-/* 1. Midnight Navy (Default) */
+/* 1. Midnight Navy */
 [data-theme="navy"], body.theme-navy, div.theme-navy {
+  color-scheme: dark;
   --qp-bg-deep: #060913 !important;
   --qp-bg-medium: #111628 !important;
   --qp-bg-light: #1b223c !important;
   --qp-card-bg: rgba(17, 22, 40, 0.95) !important;
+  --qp-surface-glass: rgba(17, 22, 40, 0.88) !important;
+  --qp-surface-subtle: rgba(255, 255, 255, 0.05) !important;
   --qp-border: rgba(74, 100, 220, 0.25) !important;
   --qp-accent: #3b82f6 !important;
   --qp-accent-light: #60a5fa !important;
+  --qp-accent-soft: rgba(59, 130, 246, 0.16) !important;
+  --qp-accent-border: rgba(59, 130, 246, 0.38) !important;
   --qp-gold: #fbbf24 !important;
+  --qp-gold-bright: #fbbf24 !important;
   --qp-text: #ffffff !important;
   --qp-text-secondary: #e2e8f0 !important;
   --qp-text-muted: #94a3b8 !important;
+  --qp-shadow-dock: 0 12px 32px rgba(3, 6, 18, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  --qp-shadow-card: 0 6px 22px rgba(3, 6, 18, 0.4) !important;
+  --qp-dot-color: rgba(96, 165, 250, 0.08) !important;
+  --qp-skeleton-base: rgba(255, 255, 255, 0.08) !important;
+  --qp-skeleton-hi: rgba(96, 165, 250, 0.18) !important;
 }
 
-/* 2. Raudhah Emerald Green */
+/* 2. Raudhah V2027 (Ivory Parchment + Deep Raudhah Teal + Islamic Gold) */
 [data-theme="raudhah"], body.theme-raudhah, div.theme-raudhah {
-  --qp-bg-deep: #021812 !important;
-  --qp-bg-medium: #052e23 !important;
-  --qp-bg-light: #0a4334 !important;
-  --qp-card-bg: rgba(5, 46, 35, 0.95) !important;
-  --qp-border: rgba(52, 211, 153, 0.25) !important;
-  --qp-accent: #10b981 !important;
-  --qp-accent-light: #34d399 !important;
-  --qp-gold: #fbbf24 !important;
-  --qp-text: #ffffff !important;
-  --qp-text-secondary: #ecfdf5 !important;
-  --qp-text-muted: #a7f3d0 !important;
+  color-scheme: light;
+  --qp-bg-deep: #FAFAF5 !important;
+  --qp-bg-medium: #F5F0E8 !important;
+  --qp-bg-light: #EBE3D5 !important;
+  --qp-card-bg: rgba(255, 255, 255, 0.84) !important;
+  --qp-surface-glass: rgba(255, 255, 255, 0.80) !important;
+  --qp-surface-subtle: rgba(27, 107, 90, 0.06) !important;
+  --qp-border: rgba(45, 42, 38, 0.12) !important;
+  --qp-accent: #1B6B5A !important;
+  --qp-accent-light: #248873 !important;
+  --qp-accent-soft: rgba(27, 107, 90, 0.11) !important;
+  --qp-accent-border: rgba(27, 107, 90, 0.30) !important;
+  --qp-gold: #9A7417 !important;
+  --qp-gold-bright: #C4972A !important;
+  --qp-gold-light: #D4AA3E !important;
+  --qp-text: #2D2A26 !important;
+  --qp-text-secondary: #534E46 !important;
+  --qp-text-muted: #6E685E !important;
+  --qp-shadow-dock: 0 12px 32px rgba(45, 42, 38, 0.14), 0 2px 8px rgba(27, 107, 90, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+  --qp-shadow-card: 0 6px 24px rgba(45, 42, 38, 0.06), 0 1px 3px rgba(45, 42, 38, 0.04) !important;
+  --qp-dot-color: rgba(27, 107, 90, 0.09) !important;
+  --qp-skeleton-base: rgba(45, 42, 38, 0.08) !important;
+  --qp-skeleton-hi: rgba(196, 151, 42, 0.22) !important;
+  --qp-emerald-soft: rgba(27, 107, 90, 0.10) !important;
+  --qp-emerald-border: rgba(27, 107, 90, 0.30) !important;
+  --qp-emerald-text: #1B6B5A !important;
+  --qp-warn-bg: rgba(180, 83, 9, 0.10) !important;
+  --qp-warn-border: rgba(180, 83, 9, 0.35) !important;
+  --qp-warn-text: #78350F !important;
 }
 
-/* 3. Pure OLED Obsidian Black (2027 Default) */
+/* 3. Pure OLED Obsidian Black (Calm OLED Dark Pair) */
 [data-theme="oled"], body.theme-oled, div.theme-oled {
+  color-scheme: dark;
   --qp-bg-deep: #000000 !important;
   --qp-bg-medium: #0a0a0a !important;
   --qp-bg-light: #141417 !important;
   --qp-card-bg: rgba(10, 10, 12, 0.98) !important;
-  --qp-border: rgba(255, 255, 255, 0.1) !important;
+  --qp-surface-glass: rgba(14, 14, 18, 0.88) !important;
+  --qp-surface-subtle: rgba(255, 255, 255, 0.04) !important;
+  --qp-border: rgba(255, 255, 255, 0.10) !important;
   --qp-accent: #d4af37 !important;
   --qp-accent-light: #e5c454 !important;
+  --qp-accent-soft: rgba(212, 175, 55, 0.14) !important;
+  --qp-accent-border: rgba(212, 175, 55, 0.38) !important;
   --qp-gold: #d4af37 !important;
+  --qp-gold-bright: #d4af37 !important;
   --qp-text: #f4f4f5 !important;
   --qp-text-secondary: #a1a1aa !important;
   --qp-text-muted: #71717a !important;
+  --qp-shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  --qp-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+  --qp-dot-color: rgba(212, 175, 55, 0.06) !important;
+  --qp-skeleton-base: rgba(255, 255, 255, 0.07) !important;
+  --qp-skeleton-hi: rgba(212, 175, 55, 0.15) !important;
+  --qp-emerald-soft: rgba(16, 185, 129, 0.12) !important;
+  --qp-emerald-border: rgba(16, 185, 129, 0.32) !important;
+  --qp-emerald-text: #34d399 !important;
+  --qp-warn-bg: rgba(245, 158, 11, 0.12) !important;
+  --qp-warn-border: rgba(245, 158, 11, 0.38) !important;
+  --qp-warn-text: #fde68a !important;
 }
 
 /* 4. Makkah Parchment (Warm High-Contrast Light Mode) */
@@ -152,29 +218,56 @@
   --qp-bg-deep: #fbf7ee !important;
   --qp-bg-medium: #f2e9d8 !important;
   --qp-bg-light: #e5d6be !important;
-  --qp-card-bg: rgba(242, 233, 216, 0.98) !important;
-  --qp-border: rgba(180, 83, 9, 0.3) !important;
+  --qp-card-bg: rgba(255, 252, 245, 0.90) !important;
+  --qp-surface-glass: rgba(255, 252, 245, 0.84) !important;
+  --qp-surface-subtle: rgba(180, 83, 9, 0.06) !important;
+  --qp-border: rgba(146, 64, 14, 0.22) !important;
   --qp-accent: #b45309 !important;
   --qp-accent-light: #d97706 !important;
+  --qp-accent-soft: rgba(180, 83, 9, 0.11) !important;
+  --qp-accent-border: rgba(180, 83, 9, 0.32) !important;
   --qp-gold: #92400e !important;
-  --qp-text: #0f172a !important;
-  --qp-text-secondary: #1e293b !important;
-  --qp-text-muted: #475569 !important;
+  --qp-gold-bright: #b45309 !important;
+  --qp-text: #1c1917 !important;
+  --qp-text-secondary: #44403c !important;
+  --qp-text-muted: #57534e !important;
+  --qp-shadow-dock: 0 12px 30px rgba(92, 54, 14, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  --qp-shadow-card: 0 6px 20px rgba(92, 54, 14, 0.07) !important;
+  --qp-dot-color: rgba(180, 83, 9, 0.09) !important;
+  --qp-skeleton-base: rgba(92, 54, 14, 0.09) !important;
+  --qp-skeleton-hi: rgba(180, 83, 9, 0.20) !important;
+  --qp-emerald-soft: rgba(27, 107, 90, 0.10) !important;
+  --qp-emerald-border: rgba(27, 107, 90, 0.28) !important;
+  --qp-emerald-text: #1B6B5A !important;
+  --qp-warn-bg: rgba(180, 83, 9, 0.12) !important;
+  --qp-warn-border: rgba(180, 83, 9, 0.36) !important;
+  --qp-warn-text: #78350F !important;
 }
 
 /* 5. Royal Sapphire Blue */
 [data-theme="sapphire"], body.theme-sapphire, div.theme-sapphire {
+  color-scheme: dark;
   --qp-bg-deep: #050b1e !important;
   --qp-bg-medium: #0c1738 !important;
   --qp-bg-light: #152554 !important;
   --qp-card-bg: rgba(12, 23, 56, 0.95) !important;
-  --qp-border: rgba(99, 102, 241, 0.3) !important;
+  --qp-surface-glass: rgba(12, 23, 56, 0.88) !important;
+  --qp-surface-subtle: rgba(255, 255, 255, 0.05) !important;
+  --qp-border: rgba(99, 102, 241, 0.30) !important;
   --qp-accent: #6366f1 !important;
   --qp-accent-light: #818cf8 !important;
+  --qp-accent-soft: rgba(99, 102, 241, 0.16) !important;
+  --qp-accent-border: rgba(99, 102, 241, 0.38) !important;
   --qp-gold: #fbbf24 !important;
+  --qp-gold-bright: #fbbf24 !important;
   --qp-text: #ffffff !important;
   --qp-text-secondary: #e0e7ff !important;
   --qp-text-muted: #a5b4fc !important;
+  --qp-shadow-dock: 0 12px 32px rgba(4, 8, 28, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  --qp-shadow-card: 0 6px 22px rgba(4, 8, 28, 0.4) !important;
+  --qp-dot-color: rgba(129, 140, 248, 0.08) !important;
+  --qp-skeleton-base: rgba(255, 255, 255, 0.08) !important;
+  --qp-skeleton-hi: rgba(129, 140, 248, 0.18) !important;
 }
 
 .dark {
@@ -492,40 +585,84 @@
   letter-spacing: 0.02em;
 }
 
-/* ─── Card Hover Effects ────────────────────────────────────── */
+/* ─── Card Hover Effects (Desktop fine-pointer only — zero mobile sticky hover) ─── */
 .qp-card-hover {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms var(--ease-out),
+              box-shadow 200ms var(--ease-out),
+              border-color 180ms var(--ease-out);
   will-change: transform;
 }
 
-.qp-card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(74, 74, 166, 0.2), 0 0 15px rgba(74, 74, 166, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .qp-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--qp-shadow-card, 0 8px 25px rgba(0, 0, 0, 0.25));
+  }
+
+  .qp-card-hover-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.16), 0 0 15px rgba(212, 175, 55, 0.08);
+  }
 }
 
 .qp-card-hover:active {
-  transform: translateY(0px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(0px) scale(0.985);
 }
 
 .qp-card-hover-gold {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 200ms var(--ease-out),
+              box-shadow 200ms var(--ease-out),
+              border-color 180ms var(--ease-out);
   will-change: transform;
 }
 
-.qp-card-hover-gold:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15), 0 0 15px rgba(212, 175, 55, 0.06);
+/* ─── V2027 Adaptive Glass Surface & Dot Pattern ────────────── */
+.glass-v7 {
+  background: var(--qp-surface-glass, rgba(14, 14, 18, 0.88));
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  border: 1px solid var(--qp-border, rgba(255, 255, 255, 0.10));
+  box-shadow: var(--qp-shadow-card, 0 4px 20px rgba(0, 0, 0, 0.35));
 }
 
-/* ─── Skeleton Loading ──────────────────────────────────────── */
+.bg-pattern-dots-raudhah {
+  background-image: radial-gradient(var(--qp-dot-color, rgba(212, 175, 55, 0.06)) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* ─── emil-design-eng Precision Utilities ───────────────────── */
+.qp-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.qp-press {
+  transition: transform 160ms var(--ease-out),
+              background-color 180ms var(--ease-out),
+              border-color 180ms var(--ease-out),
+              box-shadow 180ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.qp-press:active {
+  transform: scale(0.97);
+}
+
+.qp-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.qp-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Skeleton Loading (Visible in BOTH Light Raudhah & Dark OLED) ─── */
 .qp-skeleton {
   position: relative;
   overflow: hidden;
-  background: rgba(74, 74, 166, 0.08);
-  border-radius: 8px;
+  background: var(--qp-skeleton-base, rgba(255, 255, 255, 0.07));
+  border-radius: 10px;
 }
 
 .qp-skeleton::after {
@@ -535,9 +672,7 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(74, 74, 166, 0.06) 30%,
-    rgba(106, 106, 182, 0.1) 50%,
-    rgba(74, 74, 166, 0.06) 70%,
+    var(--qp-skeleton-hi, rgba(212, 175, 55, 0.16)) 50%,
     transparent 100%
   );
   animation: qp-shimmer-sweep 1.8s ease-in-out infinite;
@@ -548,11 +683,30 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(212, 175, 55, 0.04) 30%,
-    rgba(212, 175, 55, 0.08) 50%,
-    rgba(212, 175, 55, 0.04) 70%,
+    rgba(212, 175, 55, 0.14) 35%,
+    rgba(212, 175, 55, 0.24) 50%,
+    rgba(212, 175, 55, 0.14) 65%,
     transparent 100%
   );
+}
+
+/* ─── Reduced Motion Safeguard ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .qp-float,
+  .qp-pulse-soft,
+  .qp-shimmer::after,
+  .qp-skeleton::after,
+  .qp-geometric-spinner,
+  .qp-glow-gold-pulse,
+  .qp-card-shimmer {
+    animation: none !important;
+  }
+
+  .qp-press,
+  .qp-card-hover,
+  .qp-card-hover-gold {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ─── Golden Glow Pulse for Active Elements ─────────────────── */

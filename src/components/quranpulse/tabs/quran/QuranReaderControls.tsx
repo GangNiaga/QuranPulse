@@ -1,17 +1,14 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { useState } from 'react'
 import {
-  BookOpen, Bookmark, ChevronLeft, Eye, EyeOff, CheckCircle2,
-  Sparkles, Calendar, FileText, Radio, Headphones, Link2,
-  Maximize2, ChevronsDown, Repeat,
+  Bookmark, ChevronLeft, Calendar, Play, Pause, Loader2,
+  Type, Sparkles, SlidersHorizontal, Command,
 } from 'lucide-react'
 import type { SurahInfo } from '@/lib/quran-data'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
-import {
-  useQuranReaderStore,
-  type AutoScrollSpeed,
-} from '@/stores/quran-reader-store'
+import { useQuranReaderStore } from '@/stores/quran-reader-store'
+import { QuranAdvancedToolsDrawer } from './QuranAdvancedToolsDrawer'
 
 interface QuranReaderControlsProps {
   selectedSurah: number
@@ -19,12 +16,16 @@ interface QuranReaderControlsProps {
   activeAyah: number
   studyModeActive: boolean
   onDismissStudyMode: () => void
+  onActivateStudyMode: () => void
   showTranslation: boolean
   setShowTranslation: (v: boolean) => void
   showTajwid: boolean
   setShowTajwid: (v: boolean) => void
   showWordByWord: boolean
   setShowWordByWord: (v: boolean) => void
+  isPlaying: boolean
+  isAudioLoading: boolean
+  togglePlay: (ayah?: number) => void
   isVoiceFollowing: boolean
   startVoiceFollowing: () => void
   stopVoiceFollowing: () => void
@@ -33,15 +34,21 @@ interface QuranReaderControlsProps {
   onMarkSurahRead?: () => void
   onShareStudyLink: (ayahNumber: number) => void
   onOpenAudioSettings: () => void
+  onOpenOfflineAudio?: () => void
+  onOpenQuickJump?: () => void
   hijriDate: string
   hasVerses: boolean
 }
 
-const SCROLL_SPEEDS: Array<{ id: AutoScrollSpeed; label: string }> = [
-  { id: 'perlahan', label: 'Perlahan' },
-  { id: 'sederhana', label: 'Sederhana' },
-  { id: 'laju', label: 'Laju' },
+const FONT_CYCLE: Array<'small' | 'medium' | 'large' | 'x-large'> = [
+  'small', 'medium', 'large', 'x-large',
 ]
+const FONT_LABELS: Record<'small' | 'medium' | 'large' | 'x-large', string> = {
+  small: 'Kecil',
+  medium: 'Sederhana',
+  large: 'Besar',
+  'x-large': 'XL',
+}
 
 export function QuranReaderControls({
   selectedSurah,
@@ -49,12 +56,16 @@ export function QuranReaderControls({
   activeAyah,
   studyModeActive,
   onDismissStudyMode,
+  onActivateStudyMode,
   showTranslation,
   setShowTranslation,
   showTajwid,
   setShowTajwid,
   showWordByWord,
   setShowWordByWord,
+  isPlaying,
+  isAudioLoading,
+  togglePlay,
   isVoiceFollowing,
   startVoiceFollowing,
   stopVoiceFollowing,
@@ -63,216 +74,243 @@ export function QuranReaderControls({
   onMarkSurahRead,
   onShareStudyLink,
   onOpenAudioSettings,
+  onOpenOfflineAudio,
+  onOpenQuickJump,
   hijriDate,
   hasVerses,
 }: QuranReaderControlsProps) {
   const store = useQuranPulseStore()
   const autoScrollEnabled = useQuranReaderStore((s) => s.autoScrollEnabled)
-  const autoScrollSpeed = useQuranReaderStore((s) => s.autoScrollSpeed)
-  const setAutoScrollEnabled = useQuranReaderStore((s) => s.setAutoScrollEnabled)
-  const setAutoScrollSpeed = useQuranReaderStore((s) => s.setAutoScrollSpeed)
-  const setLandscapeFullscreen = useQuranReaderStore((s) => s.setLandscapeFullscreen)
   const muallimEnabled = useQuranReaderStore((s) => s.muallimEnabled)
   const ayahRepeatCount = useQuranReaderStore((s) => s.ayahRepeatCount)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+
+  const cycleFontSize = () => {
+    const idx = FONT_CYCLE.indexOf(store.arabicFontSize)
+    const next = FONT_CYCLE[(idx + 1) % FONT_CYCLE.length]
+    store.setArabicFontSize(next)
+  }
+
+  const activeAdvancedCount =
+    (autoScrollEnabled ? 1 : 0) +
+    (muallimEnabled ? 1 : 0) +
+    (ayahRepeatCount > 1 ? 1 : 0) +
+    (showTajwid ? 1 : 0) +
+    (isVoiceFollowing ? 1 : 0)
+
+  const bookmarked = store.isSurahBookmarked(selectedSurah)
 
   return (
     <div className="space-y-2.5 mb-3">
-      {/* Reader Header */}
-      <div className="flex items-center justify-between gap-1">
+      {/* Compact Top Bar */}
+      <div className="flex items-center justify-between gap-1.5">
         <button
           type="button"
-          className="flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-sm font-medium text-[#d4af37] cursor-pointer"
+          className="qp-press flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-sm font-semibold cursor-pointer"
+          style={{ color: 'var(--qp-gold, #d4af37)' }}
           onClick={goBack}
         >
           <ChevronLeft className="h-5 w-5" /> Kembali
         </button>
 
         <div className="min-w-0 text-center">
-          <div className="text-xs text-zinc-400">Surah {selectedSurah}</div>
-          <div className="truncate text-sm font-semibold text-white">{surahInfo?.nameMs}</div>
+          <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+            Surah {selectedSurah} {hijriDate ? `· ${hijriDate}` : ''}
+          </div>
+          <div className="truncate text-sm font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            {surahInfo?.nameMs}
+          </div>
         </div>
 
-        <button
-          type="button"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 cursor-pointer"
-          onClick={() => store.toggleSurahBookmark(selectedSurah)}
-          title="Tanda Surah"
-          aria-label="Tanda Surah"
-        >
-          <Bookmark
-            className="h-4 w-4"
-            style={{ color: store.isSurahBookmarked(selectedSurah) ? '#d4af37' : '#a1a1aa' }}
-            fill={store.isSurahBookmarked(selectedSurah) ? '#d4af37' : 'none'}
-          />
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          {onOpenQuickJump && (
+            <button
+              type="button"
+              onClick={onOpenQuickJump}
+              className="qp-press flex h-11 w-11 items-center justify-center rounded-xl cursor-pointer"
+              style={{
+                background: 'var(--qp-card-bg, #0a0a0a)',
+                border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                color: 'var(--qp-gold, #d4af37)',
+              }}
+              title="Lompat Pantas (Ctrl+K)"
+              aria-label="Lompat Pantas"
+            >
+              <Command className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="qp-press flex h-11 w-11 items-center justify-center rounded-xl cursor-pointer"
+            style={{
+              background: 'var(--qp-card-bg, #0a0a0a)',
+              border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+            }}
+            onClick={() => store.toggleSurahBookmark(selectedSurah)}
+            title="Tanda Surah"
+            aria-label="Tanda Surah"
+          >
+            <Bookmark
+              className="h-4 w-4"
+              style={{ color: bookmarked ? 'var(--qp-gold, #d4af37)' : 'var(--qp-text-muted, #71717a)' }}
+              fill={bookmarked ? 'var(--qp-gold, #d4af37)' : 'none'}
+            />
+          </button>
+        </div>
       </div>
 
       {/* Study Mode Deep-Link Active Banner */}
       {studyModeActive && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10 px-3 py-2">
+        <div
+          className="flex items-center justify-between gap-2 rounded-2xl px-3 py-2"
+          style={{
+            border: '1px solid rgba(212, 175, 55, 0.45)',
+            background: 'rgba(212, 175, 55, 0.12)',
+          }}
+        >
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-[#d4af37]">
+            <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
               Mod Study Aktif · {surahInfo?.nameMs} Ayat {activeAyah}
             </div>
-            <p className="text-xs text-zinc-300">
-              Terjemahan BM &amp; mod kata-demi-kata diaktifkan untuk tadabbur.
+            <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+              Terjemahan BM &amp; kata-demi-kata diaktifkan untuk tadabbur.
             </p>
           </div>
           <button
             type="button"
             onClick={onDismissStudyMode}
-            className="min-h-[44px] shrink-0 rounded-lg border border-[#d4af37]/30 px-2.5 text-xs font-medium text-[#d4af37] cursor-pointer"
+            className="qp-press min-h-[44px] shrink-0 rounded-xl px-3 text-xs font-semibold cursor-pointer"
+            style={{
+              border: '1px solid rgba(212, 175, 55, 0.4)',
+              color: 'var(--qp-gold, #d4af37)',
+            }}
           >
             Tutup
           </button>
         </div>
       )}
 
-      {/* Primary Reader Tool Strip (Scrollable horizontally, >=44px targets, >=12px text) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5" style={{ scrollbarWidth: 'none' }}>
+      {/* Clean 1-Click Primary Reader Bar: Play/Pause + Font Size + Study Mode + Advanced Tools Drawer */}
+      <div
+        className="glass-v7 grid grid-cols-4 gap-1.5 rounded-2xl p-1.5"
+        style={{
+          background: 'var(--qp-card-bg, #0a0a0a)',
+          border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+        }}
+      >
         <button
           type="button"
-          className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium cursor-pointer ${
-            showWordByWord
-              ? 'bg-[#d4af37]/15 border-[#d4af37]/45 text-[#d4af37]'
-              : 'bg-zinc-900 border-zinc-800 text-zinc-300'
-          }`}
-          onClick={() => setShowWordByWord(!showWordByWord)}
+          onClick={() => togglePlay(activeAyah)}
+          className="qp-press flex min-h-[44px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold cursor-pointer"
+          style={
+            isPlaying
+              ? { background: 'rgba(212,175,55,0.2)', border: '1px solid rgba(212,175,55,0.5)', color: 'var(--qp-gold, #d4af37)' }
+              : { background: 'var(--qp-bg-medium, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.08))', color: 'var(--qp-text, #f4f4f5)' }
+          }
+          aria-label={isPlaying ? 'Jeda audio' : 'Main audio'}
         >
-          <Sparkles className="h-3.5 w-3.5" /> Kata BM
+          {isAudioLoading ? (
+            <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          ) : isPlaying ? (
+            <Pause className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          ) : (
+            <Play className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          )}
+          <span className="truncate">{isPlaying ? 'Jeda' : 'Main'}</span>
         </button>
 
         <button
           type="button"
-          className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium cursor-pointer ${
-            showTajwid
-              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-              : 'bg-zinc-900 border-zinc-800 text-zinc-300'
-          }`}
-          onClick={() => setShowTajwid(!showTajwid)}
+          onClick={cycleFontSize}
+          className="qp-press flex min-h-[44px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-medium cursor-pointer"
+          style={{
+            background: 'var(--qp-bg-medium, #0a0a0a)',
+            border: '1px solid var(--qp-border, rgba(255,255,255,0.08))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
+          aria-label={`Tukar saiz fon Arab (semasa: ${FONT_LABELS[store.arabicFontSize]})`}
         >
-          <BookOpen className="h-3.5 w-3.5" /> Tajwid
+          <Type className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          <span className="truncate">{FONT_LABELS[store.arabicFontSize]}</span>
         </button>
 
         <button
           type="button"
-          className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 cursor-pointer"
-          onClick={() => setShowTranslation(!showTranslation)}
+          onClick={() => {
+            if (studyModeActive && showWordByWord) {
+              onDismissStudyMode()
+              setShowWordByWord(false)
+            } else {
+              onActivateStudyMode()
+              setShowTranslation(true)
+              setShowWordByWord(true)
+            }
+          }}
+          className="qp-press flex min-h-[44px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold cursor-pointer"
+          style={
+            studyModeActive || showWordByWord
+              ? { background: 'rgba(212,175,55,0.18)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-gold, #d4af37)' }
+              : { background: 'var(--qp-bg-medium, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.08))', color: 'var(--qp-text, #f4f4f5)' }
+          }
         >
-          {showTranslation ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          {showTranslation ? 'Sembunyi BM' : 'Tunjuk BM'}
+          <Sparkles className="h-4 w-4 shrink-0" />
+          <span className="truncate">Study</span>
         </button>
 
         <button
           type="button"
-          onClick={() => setAutoScrollEnabled(!autoScrollEnabled)}
-          className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium cursor-pointer ${
-            autoScrollEnabled
-              ? 'bg-[#d4af37]/15 border-[#d4af37]/45 text-[#d4af37]'
-              : 'bg-zinc-900 border-zinc-800 text-zinc-300'
-          }`}
+          onClick={() => setDrawerOpen(true)}
+          className="qp-press relative flex min-h-[44px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold cursor-pointer"
+          style={
+            activeAdvancedCount > 0
+              ? { background: 'rgba(27,107,90,0.16)', border: '1px solid rgba(27,107,90,0.45)', color: 'var(--qp-accent, #10b981)' }
+              : { background: 'var(--qp-bg-medium, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.08))', color: 'var(--qp-text, #f4f4f5)' }
+          }
+          aria-label="Buka alat bacaan lanjutan"
         >
-          <ChevronsDown className="h-3.5 w-3.5" /> Auto-Scroll
+          <SlidersHorizontal className="h-4 w-4 shrink-0" />
+          <span className="truncate">
+            Alat{activeAdvancedCount > 0 ? ` (${activeAdvancedCount})` : ''}
+          </span>
         </button>
-
-        <button
-          type="button"
-          onClick={() => setLandscapeFullscreen(true)}
-          className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 hover:border-[#d4af37]/40 cursor-pointer"
-        >
-          <Maximize2 className="h-3.5 w-3.5 text-[#d4af37]" /> Landskap
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenAudioSettings}
-          className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium cursor-pointer ${
-            muallimEnabled || ayahRepeatCount > 1
-              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-              : 'bg-zinc-900 border-zinc-800 text-zinc-300'
-          }`}
-        >
-          <Repeat className="h-3.5 w-3.5" />
-          {muallimEnabled ? "Mu'allim" : ayahRepeatCount > 1 ? `Ulang ${ayahRepeatCount}x` : "Mu'allim / Ulang"}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onShareStudyLink(activeAyah)}
-          className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 text-xs font-semibold text-[#d4af37] cursor-pointer"
-        >
-          <Link2 className="h-3.5 w-3.5" /> Kongsi Pautan Study Mode
-        </button>
-
-        {onSwitchToMushaf && (
-          <button
-            type="button"
-            className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs font-medium text-zinc-300 cursor-pointer"
-            onClick={onSwitchToMushaf}
-          >
-            <FileText className="h-3.5 w-3.5 text-[#d4af37]" /> Mushaf
-          </button>
-        )}
       </div>
 
-      {/* Auto-Scroll Speed Selector */}
-      {autoScrollEnabled && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#d4af37]/30 bg-[#0a0a0a] px-3 py-2">
-          <span className="text-xs font-medium text-[#d4af37]">Kelajuan Auto-Scroll:</span>
-          <div className="flex gap-1.5">
-            {SCROLL_SPEEDS.map((sp) => (
-              <button
-                key={sp.id}
-                type="button"
-                onClick={() => setAutoScrollSpeed(sp.id)}
-                className={`min-h-[36px] rounded-lg border px-2.5 text-xs font-medium cursor-pointer ${
-                  autoScrollSpeed === sp.id
-                    ? 'border-[#d4af37]/50 bg-[#d4af37]/20 text-[#d4af37]'
-                    : 'border-zinc-800 bg-zinc-900 text-zinc-400'
-                }`}
-              >
-                {sp.label}
-              </button>
-            ))}
+      {hijriDate && (
+        <div className="flex items-center justify-end">
+          <div
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs"
+            style={{
+              background: 'rgba(212, 175, 55, 0.1)',
+              border: '1px solid rgba(212, 175, 55, 0.25)',
+              color: 'var(--qp-gold, #d4af37)',
+            }}
+          >
+            <Calendar className="h-3.5 w-3.5" />
+            <span>{hijriDate}</span>
           </div>
         </div>
       )}
 
-      {/* Secondary Row: Voice Follow + Mark Surah Read + Hijri */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5">
-          <motion.button
-            type="button"
-            className={`min-h-[44px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer ${
-              isVoiceFollowing
-                ? 'bg-[#d4af37]/20 border-[#d4af37]/40 text-[#d4af37]'
-                : 'bg-zinc-900 border-zinc-800 text-zinc-300'
-            }`}
-            onClick={isVoiceFollowing ? stopVoiceFollowing : startVoiceFollowing}
-            whileTap={{ scale: 0.96 }}
-          >
-            {isVoiceFollowing ? <Radio className="h-4 w-4 animate-pulse" /> : <Headphones className="h-4 w-4" />}
-            {isVoiceFollowing ? 'Mendengar...' : 'Ikut Suara'}
-          </motion.button>
-
-          {onMarkSurahRead && hasVerses && (
-            <button
-              type="button"
-              onClick={onMarkSurahRead}
-              className="min-h-[44px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-emerald-500/40 hover:text-emerald-300 cursor-pointer"
-            >
-              <CheckCircle2 className="h-4 w-4" /> Tanda Dibaca
-            </button>
-          )}
-        </div>
-
-        {hijriDate && (
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#d4af37]/10 border border-[#d4af37]/25">
-            <Calendar className="h-3.5 w-3.5 text-[#d4af37]" />
-            <span className="text-xs text-[#d4af37]">{hijriDate}</span>
-          </div>
-        )}
-      </div>
+      <QuranAdvancedToolsDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        activeAyah={activeAyah}
+        showTranslation={showTranslation}
+        setShowTranslation={setShowTranslation}
+        showTajwid={showTajwid}
+        setShowTajwid={setShowTajwid}
+        showWordByWord={showWordByWord}
+        setShowWordByWord={setShowWordByWord}
+        isVoiceFollowing={isVoiceFollowing}
+        startVoiceFollowing={startVoiceFollowing}
+        stopVoiceFollowing={stopVoiceFollowing}
+        onSwitchToMushaf={onSwitchToMushaf}
+        onMarkSurahRead={onMarkSurahRead}
+        onShareStudyLink={onShareStudyLink}
+        onOpenAudioSettings={onOpenAudioSettings}
+        onOpenOfflineAudio={onOpenOfflineAudio}
+        hasVerses={hasVerses}
+      />
     </div>
   )
 }

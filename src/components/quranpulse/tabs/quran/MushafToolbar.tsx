@@ -118,22 +118,34 @@ export function MushafToolbar({
       )}
 
       {/* Page Navigation Bar */}
-      <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-[#0a0a0a] px-3 py-2">
+      <div
+        className="glass-v7 flex items-center justify-between rounded-xl px-3 py-2"
+        style={{
+          background: 'var(--qp-card-bg, #0a0a0a)',
+          border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+        }}
+      >
         <button
           type="button"
           onClick={() => { setMushafPage(Math.max(1, mushafPage - 1)); onResetRevealed() }}
           disabled={mushafPage <= 1}
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 disabled:opacity-30 cursor-pointer"
+          className="qp-press flex h-11 w-11 items-center justify-center rounded-xl disabled:opacity-30 cursor-pointer"
+          style={{
+            background: 'var(--qp-bg-light, #141417)',
+            border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
           aria-label="Muka surat sebelumnya"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
 
         <div className="text-center px-2">
-          <div className="text-sm font-semibold text-white">
-            Muka {mushafPage} <span className="text-zinc-400 font-normal">/ {totalPages}</span>
+          <div className="qp-tabular text-sm font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            Muka {mushafPage}{' '}
+            <span className="font-normal" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>/ {totalPages}</span>
           </div>
-          <div className="text-xs text-[#d4af37]">
+          <div className="text-xs" style={{ color: 'var(--qp-gold, #d4af37)' }}>
             {currentJuz ? `Juz ${currentJuz} · ` : ''}
             {sourceLabel === 'offline-bundled'
               ? 'Rasm Uthmani luar talian'
@@ -147,7 +159,12 @@ export function MushafToolbar({
           type="button"
           onClick={() => { setMushafPage(Math.min(totalPages, mushafPage + 1)); onResetRevealed() }}
           disabled={mushafPage >= totalPages}
-          className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 disabled:opacity-30 cursor-pointer"
+          className="qp-press flex h-11 w-11 items-center justify-center rounded-xl disabled:opacity-30 cursor-pointer"
+          style={{
+            background: 'var(--qp-bg-light, #141417)',
+            border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
           aria-label="Muka surat seterusnya"
         >
           <ChevronRight className="h-4 w-4" />

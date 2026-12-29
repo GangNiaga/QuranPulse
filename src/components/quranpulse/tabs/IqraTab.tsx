@@ -3,7 +3,16 @@
 import { useState, useCallback, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MessageCircle, Link2, PenTool, Volume2, AlertTriangle, Loader2, Users } from 'lucide-react'
+import {
+  MessageCircle,
+  Link2,
+  PenTool,
+  Volume2,
+  AlertTriangle,
+  Loader2,
+  Brain,
+  GraduationCap,
+} from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { apiUrl } from '@/lib/api-client'
 import {
@@ -23,8 +32,14 @@ import { IqraBelajarView } from './iqra/views/IqraBelajarView'
 
 function IqraSubLoader() {
   return (
-    <div className="flex items-center justify-center py-10 text-xs text-zinc-400">
-      <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#d4af37]" />
+    <div
+      className="flex items-center justify-center py-10 text-xs"
+      style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+    >
+      <Loader2
+        className="mr-2 h-4 w-4 animate-spin"
+        style={{ color: 'var(--qp-gold, #d4af37)' }}
+      />
       Memuatkan latihan...
     </div>
   )
@@ -70,10 +85,21 @@ const KuizMiniSurah = dynamic(
 
 export function IqraTab() {
   const {
-    iqraBook, iqraPage, setIqraBook, setIqraPage, xp, streak, addXp,
-    iqraCompletedPages, markIqraPageComplete, iqraTajwidMastered,
-    toggleTajwidRuleMastered, iqraHafazanProgress, updateIqraHafazanProgress,
-    setLastRead, setActiveTab,
+    iqraBook,
+    iqraPage,
+    setIqraBook,
+    setIqraPage,
+    xp,
+    streak,
+    addXp,
+    iqraCompletedPages,
+    markIqraPageComplete,
+    iqraTajwidMastered,
+    toggleTajwidRuleMastered,
+    iqraHafazanProgress,
+    updateIqraHafazanProgress,
+    setLastRead,
+    setActiveTab,
   } = useQuranPulseStore()
 
   const [subTab, setSubTab] = useState<IqraSubTab>('belajar')
@@ -92,12 +118,15 @@ export function IqraTab() {
   const completedPages = useMemo(() => new Set(iqraCompletedPages), [iqraCompletedPages])
   const tajwidMastered = useMemo(() => new Set(iqraTajwidMastered), [iqraTajwidMastered])
 
-  const bookProgress = useCallback((bId: number) => {
-    const bookMeta = IQRA_BOOKS.find(b => b.id === bId)
-    const total = bookMeta?.pages || 28
-    const done = [...completedPages].filter(p => p.startsWith(`${bId}-`)).length
-    return Math.min(100, Math.round((done / total) * 100))
-  }, [completedPages])
+  const bookProgress = useCallback(
+    (bId: number) => {
+      const bookMeta = IQRA_BOOKS.find((b) => b.id === bId)
+      const total = bookMeta?.pages || 28
+      const done = [...completedPages].filter((p) => p.startsWith(`${bId}-`)).length
+      return Math.min(100, Math.round((done / total) * 100))
+    },
+    [completedPages]
+  )
 
   const totalTajwidRules = TAJWID_CATEGORIES.reduce((s, c) => s + c.rules.length, 0)
   const totalHafazanVerses = HAFAZAN_SURAHS.reduce((s, v) => s + v.verses, 0)
@@ -106,20 +135,28 @@ export function IqraTab() {
     [iqraHafazanProgress]
   )
   const totalBookPages = IQRA_BOOKS.reduce((s, b) => s + b.pages, 0)
-  const overallProgress = Math.min(100, Math.round((completedPages.size / Math.max(1, totalBookPages)) * 100))
+  const overallProgress = Math.min(
+    100,
+    Math.round((completedPages.size / Math.max(1, totalBookPages)) * 100)
+  )
   const filteredLetters = useMemo(
-    () => (letterFilter === 'harakat' || letterFilter === 'tanwin' || letterFilter === 'mad')
-      ? []
-      : ENHANCED_LETTERS.filter(() => letterFilter === 'all' || letterFilter === 'hijaiyah'),
+    () =>
+      letterFilter === 'harakat' || letterFilter === 'tanwin' || letterFilter === 'mad'
+        ? []
+        : ENHANCED_LETTERS.filter(() => letterFilter === 'all' || letterFilter === 'hijaiyah'),
     [letterFilter]
   )
 
   const earnedBadges = useMemo(() => {
-    const book1DonePages = [...completedPages].filter(p => p.startsWith('1-')).length
+    const book1DonePages = [...completedPages].filter((p) => p.startsWith('1-')).length
     const completedLetters = Math.min(29, book1DonePages * 3)
-    const booksCompleted = IQRA_BOOKS.filter(b => bookProgress(b.id) >= 100).length
-    const harakaatMastered = (bookProgress(2) >= 50 ? 3 : bookProgress(2) >= 20 ? 1 : 0) + (bookProgress(4) >= 50 ? 3 : 0)
-    const surahsHafaz = HAFAZAN_SURAHS.filter(s => (iqraHafazanProgress[s.id] || 0) >= s.verses).length
+    const booksCompleted = IQRA_BOOKS.filter((b) => bookProgress(b.id) >= 100).length
+    const harakaatMastered =
+      (bookProgress(2) >= 50 ? 3 : bookProgress(2) >= 20 ? 1 : 0) +
+      (bookProgress(4) >= 50 ? 3 : 0)
+    const surahsHafaz = HAFAZAN_SURAHS.filter(
+      (s) => (iqraHafazanProgress[s.id] || 0) >= s.verses
+    ).length
 
     const ctx: BadgeCtx = {
       completedLetters,
@@ -129,46 +166,66 @@ export function IqraTab() {
       booksCompleted,
       streak,
     }
-    return BADGES.filter(b => b.condition(ctx)).map(b => b.id)
+    return BADGES.filter((b) => b.condition(ctx)).map((b) => b.id)
   }, [completedPages, bookProgress, tajwidMastered.size, iqraHafazanProgress, streak])
 
-  const playAudio = useCallback(async (text: string, id: string, speed?: number) => {
-    if (playingAudio === id) return
-    setPlayingAudio(id)
-    setAudioError(null)
-    try {
-      const res = await fetch(apiUrl('/api/tts'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, speed: speed || audioSpeed }),
-      })
-      if (res.ok) {
-        const blob = await res.blob()
-        const url = URL.createObjectURL(blob)
-        const audio = new Audio(url)
-        audio.onended = () => { URL.revokeObjectURL(url); setPlayingAudio(null) }
-        audio.onerror = () => {
-          URL.revokeObjectURL(url)
-          setPlayingAudio(null)
-          setAudioError('Audio tidak dapat dimainkan oleh pelayar.')
-        }
-        await audio.play()
-      } else {
-        setPlayingAudio(null)
-        if (res.status === 503) {
-          setAudioError('Servis audio TTS pelayan belum dikonfigurasi (503).')
+  const playAudio = useCallback(
+    async (text: string, id: string, speed?: number) => {
+      if (playingAudio === id) return
+      setPlayingAudio(id)
+      setAudioError(null)
+      try {
+        const res = await fetch(apiUrl('/api/tts'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, speed: speed || audioSpeed }),
+        })
+        if (res.ok) {
+          const blob = await res.blob()
+          const url = URL.createObjectURL(blob)
+          const audio = new Audio(url)
+          audio.onended = () => {
+            URL.revokeObjectURL(url)
+            setPlayingAudio(null)
+          }
+          audio.onerror = () => {
+            URL.revokeObjectURL(url)
+            setPlayingAudio(null)
+            setAudioError('Audio tidak dapat dimainkan oleh pelayar.')
+          }
+          await audio.play()
         } else {
-          setAudioError(`Audio TTS gagal (HTTP ${res.status}).`)
+          setPlayingAudio(null)
+          if (res.status === 503) {
+            setAudioError('Servis audio TTS pelayan belum dikonfigurasi (503).')
+          } else {
+            setAudioError(`Audio TTS gagal (HTTP ${res.status}).`)
+          }
         }
+      } catch {
+        setPlayingAudio(null)
+        setAudioError('Ralat rangkaian semasa memuat audio TTS.')
       }
-    } catch {
-      setPlayingAudio(null)
-      setAudioError('Ralat rangkaian semasa memuat audio TTS.')
-    }
-  }, [playingAudio, audioSpeed])
+    },
+    [playingAudio, audioSpeed]
+  )
+
+  const toolButtonStyle = (active: boolean) => ({
+    transition: 'all 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))',
+    background: active
+      ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, var(--qp-card-bg, #0a0a0a))'
+      : 'var(--qp-card-bg, #0a0a0a)',
+    borderColor: active
+      ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 52%, transparent)'
+      : 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+    color: active ? 'var(--qp-gold, #d4af37)' : 'var(--qp-text, #f4f4f5)',
+  })
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div
+      className="flex flex-1 flex-col overflow-hidden"
+      style={{ color: 'var(--qp-text, #f4f4f5)' }}
+    >
       <IqraHeader
         subTab={subTab}
         setSubTab={setSubTab}
@@ -181,63 +238,59 @@ export function IqraTab() {
         setAudioSpeed={setAudioSpeed}
       />
 
-      {/* Quick Tools Bar integrating Kelas Mengaji, Makhraj, Connected Forms, and Stroke Animation (>= 44px touch targets) */}
-      <div className="px-4 pb-2 flex items-center gap-1.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+      {/* Secondary Tools Strip (>= 44px touch targets, >= 12px text, theme-adaptive) */}
+      <div
+        className="px-4 pb-2 flex items-center gap-1.5 overflow-x-auto"
+        style={{ scrollbarWidth: 'none' }}
+      >
         <button
           type="button"
-          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
-          style={{
-            background: subTab === 'kelas' ? 'rgba(212,175,55,0.2)' : 'rgba(24,24,27,0.85)',
-            borderColor: subTab === 'kelas' ? 'rgba(212,175,55,0.5)' : 'rgba(255,255,255,0.1)',
-            color: subTab === 'kelas' ? '#d4af37' : '#e4e4e7',
-          }}
-          onClick={() => setSubTab(subTab === 'kelas' ? 'belajar' : 'kelas')}
+          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+          style={toolButtonStyle(subTab === 'latihan')}
+          onClick={() => setSubTab(subTab === 'latihan' ? 'tajwid' : 'latihan')}
         >
-          <Users className="h-3.5 w-3.5" /> Kelas Mengaji
+          <Brain className="h-3.5 w-3.5" /> Latihan Huruf
         </button>
         <button
           type="button"
-          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
-          style={{
-            background: makhrajLetter ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
-            borderColor: makhrajLetter ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.08)',
-            color: makhrajLetter ? '#d4af37' : '#d4d4d8',
-          }}
+          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+          style={toolButtonStyle(subTab === 'hafazan')}
+          onClick={() => setSubTab(subTab === 'hafazan' ? 'tajwid' : 'hafazan')}
+        >
+          <GraduationCap className="h-3.5 w-3.5" /> Hafazan
+        </button>
+        <button
+          type="button"
+          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+          style={toolButtonStyle(Boolean(makhrajLetter))}
           onClick={() => setMakhrajLetter(MAKHRAJ_DATA[1]?.letter || 'ب')}
         >
           <Volume2 className="h-3.5 w-3.5" /> Makhraj
         </button>
         <button
           type="button"
-          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
-          style={{
-            background: subTab === 'connected' ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
-            borderColor: subTab === 'connected' ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.08)',
-            color: subTab === 'connected' ? '#d4af37' : '#d4d4d8',
-          }}
+          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+          style={toolButtonStyle(subTab === 'connected')}
           onClick={() => setSubTab(subTab === 'connected' ? 'belajar' : 'connected')}
         >
           <Link2 className="h-3.5 w-3.5" /> Bersambung
         </button>
         <button
           type="button"
-          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
-          style={{
-            background: subTab === 'stroke' ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
-            borderColor: subTab === 'stroke' ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.08)',
-            color: subTab === 'stroke' ? '#d4af37' : '#d4d4d8',
-          }}
+          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+          style={toolButtonStyle(subTab === 'stroke')}
           onClick={() => setSubTab(subTab === 'stroke' ? 'belajar' : 'stroke')}
         >
           <PenTool className="h-3.5 w-3.5" /> Strok
         </button>
         <button
           type="button"
-          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
+          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold border cursor-pointer"
           style={{
-            background: 'rgba(212,175,55,0.16)',
-            borderColor: 'rgba(212,175,55,0.45)',
-            color: '#d4af37',
+            background:
+              'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, var(--qp-card-bg, #0a0a0a))',
+            borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 50%, transparent)',
+            color: 'var(--qp-gold, #d4af37)',
           }}
           onClick={() => setShowAITutor(true)}
           aria-label="Tanya Cikgu Iqra AI"
@@ -247,24 +300,70 @@ export function IqraTab() {
       </div>
 
       {audioError && (
-        <div className="mx-4 mb-2 rounded-xl px-3 py-2 bg-amber-950/40 border border-amber-500/30 flex items-center justify-between gap-2 text-xs text-amber-200">
+        <div
+          className="mx-4 mb-2 rounded-xl px-3 py-2 border flex items-center justify-between gap-2 text-xs"
+          style={{
+            background: 'color-mix(in srgb, #f59e0b 14%, var(--qp-card-bg, #0a0a0a))',
+            borderColor: 'color-mix(in srgb, #f59e0b 40%, transparent)',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
+        >
           <span className="flex items-center gap-1.5">
-            <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+            <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
             {audioError}
           </span>
-          <button className="text-amber-300 underline shrink-0" onClick={() => setAudioError(null)}>Tutup</button>
+          <button
+            type="button"
+            className="text-xs font-semibold underline shrink-0 cursor-pointer"
+            style={{ color: 'var(--qp-gold, #d4af37)' }}
+            onClick={() => setAudioError(null)}
+          >
+            Tutup
+          </button>
         </div>
       )}
 
       <AnimatePresence mode="wait">
-        <motion.div key={subTab} className="qp-scroll flex-1 overflow-y-auto px-4 pb-6" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>
+        <motion.div
+          key={subTab}
+          className="qp-scroll flex-1 overflow-y-auto px-4 pb-6"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.16 }}
+        >
           {subTab === 'belajar' && (
             <div className="space-y-4">
               <IqraBelajarView
-                iqraBook={iqraBook} iqraPage={iqraPage} setIqraBook={setIqraBook} setIqraPage={setIqraPage} xp={xp} streak={streak} addXp={addXp} completedPages={completedPages} markIqraPageComplete={markIqraPageComplete}
-                bookProgress={bookProgress} overallProgress={overallProgress} totalPagesCompleted={completedPages.size} tajwidMasteredSize={tajwidMastered.size} totalTajwidRules={totalTajwidRules} hafazanVersesDone={hafazanVersesDone}
-                totalHafazanVerses={totalHafazanVerses} earnedBadges={earnedBadges} learningMode={learningMode} geniusMode={false} letterFilter={letterFilter} setLetterFilter={setLetterFilter} filteredLetters={filteredLetters}
-                playingAudio={playingAudio} playAudio={playAudio} isAutoPlaying={isAutoPlaying} startAutoPlay={() => setIsAutoPlaying(p => !p)} setShowLetterDetail={setShowLetterDetail} setSubTab={setSubTab} setShowAITutor={setShowAITutor}
+                iqraBook={iqraBook}
+                iqraPage={iqraPage}
+                setIqraBook={setIqraBook}
+                setIqraPage={setIqraPage}
+                xp={xp}
+                streak={streak}
+                addXp={addXp}
+                completedPages={completedPages}
+                markIqraPageComplete={markIqraPageComplete}
+                bookProgress={bookProgress}
+                overallProgress={overallProgress}
+                totalPagesCompleted={completedPages.size}
+                tajwidMasteredSize={tajwidMastered.size}
+                totalTajwidRules={totalTajwidRules}
+                hafazanVersesDone={hafazanVersesDone}
+                totalHafazanVerses={totalHafazanVerses}
+                earnedBadges={earnedBadges}
+                learningMode={learningMode}
+                geniusMode={false}
+                letterFilter={letterFilter}
+                setLetterFilter={setLetterFilter}
+                filteredLetters={filteredLetters}
+                playingAudio={playingAudio}
+                playAudio={playAudio}
+                isAutoPlaying={isAutoPlaying}
+                startAutoPlay={() => setIsAutoPlaying((p) => !p)}
+                setShowLetterDetail={setShowLetterDetail}
+                setSubTab={setSubTab}
+                setShowAITutor={setShowAITutor}
               />
 
               {/* Blok Ulangan Harian: Kuiz Mini Surah */}
@@ -282,13 +381,42 @@ export function IqraTab() {
             </div>
           )}
           {subTab === 'latihan' && (
-            <IqraLatihanView iqraBook={iqraBook} addXp={addXp} learningMode={learningMode} filteredLetters={filteredLetters} playingAudio={playingAudio} playAudio={playAudio} practiceMode={practiceMode} setPracticeMode={setPracticeMode} />
+            <IqraLatihanView
+              iqraBook={iqraBook}
+              addXp={addXp}
+              learningMode={learningMode}
+              filteredLetters={filteredLetters}
+              playingAudio={playingAudio}
+              playAudio={playAudio}
+              practiceMode={practiceMode}
+              setPracticeMode={setPracticeMode}
+            />
           )}
           {subTab === 'tajwid' && (
-            <IqraTajwidView iqraBook={iqraBook} tajwidMastered={tajwidMastered} toggleTajwidRuleMastered={toggleTajwidRuleMastered} playingAudio={playingAudio} playAudio={playAudio} addXp={addXp} audioSpeed={audioSpeed} completedPages={completedPages} hafazanProgress={iqraHafazanProgress} bookProgress={bookProgress} xp={xp} streak={streak} />
+            <IqraTajwidView
+              iqraBook={iqraBook}
+              tajwidMastered={tajwidMastered}
+              toggleTajwidRuleMastered={toggleTajwidRuleMastered}
+              playingAudio={playingAudio}
+              playAudio={playAudio}
+              addXp={addXp}
+              audioSpeed={audioSpeed}
+              completedPages={completedPages}
+              hafazanProgress={iqraHafazanProgress}
+              bookProgress={bookProgress}
+              xp={xp}
+              streak={streak}
+            />
           )}
           {subTab === 'hafazan' && (
-            <IqraHafazanView hafazanProgress={iqraHafazanProgress} updateIqraHafazanProgress={updateIqraHafazanProgress} hafazanVersesDone={hafazanVersesDone} totalHafazanVerses={totalHafazanVerses} playAudio={playAudio} addXp={addXp} />
+            <IqraHafazanView
+              hafazanProgress={iqraHafazanProgress}
+              updateIqraHafazanProgress={updateIqraHafazanProgress}
+              hafazanVersesDone={hafazanVersesDone}
+              totalHafazanVerses={totalHafazanVerses}
+              playAudio={playAudio}
+              addXp={addXp}
+            />
           )}
           {subTab === 'kelas' && (
             <IqraKelasMengajiView
@@ -305,16 +433,37 @@ export function IqraTab() {
             <IqraConnectedForms playingAudio={playingAudio} playAudio={playAudio} />
           )}
           {subTab === 'stroke' && (
-            <IqraStrokeAnimation writingLetter={strokeLetterIdx} setWritingLetter={setStrokeLetterIdx} />
+            <IqraStrokeAnimation
+              writingLetter={strokeLetterIdx}
+              setWritingLetter={setStrokeLetterIdx}
+            />
           )}
         </motion.div>
       </AnimatePresence>
 
-      <IqraAITutorModal show={showAITutor} onClose={() => setShowAITutor(false)} playAudio={playAudio} />
+      <IqraAITutorModal
+        show={showAITutor}
+        onClose={() => setShowAITutor(false)}
+        playAudio={playAudio}
+      />
 
       <AnimatePresence>
         {showLetterDetail !== null && ENHANCED_LETTERS[showLetterDetail] && (
-          <LetterDetailModal letter={ENHANCED_LETTERS[showLetterDetail]} learningMode={learningMode} playingAudio={playingAudio} playAudio={playAudio} onClose={() => setShowLetterDetail(null)} onPrev={showLetterDetail > 0 ? () => setShowLetterDetail(showLetterDetail - 1) : undefined} onNext={showLetterDetail < ENHANCED_LETTERS.length - 1 ? () => setShowLetterDetail(showLetterDetail + 1) : undefined} />
+          <LetterDetailModal
+            letter={ENHANCED_LETTERS[showLetterDetail]}
+            learningMode={learningMode}
+            playingAudio={playingAudio}
+            playAudio={playAudio}
+            onClose={() => setShowLetterDetail(null)}
+            onPrev={
+              showLetterDetail > 0 ? () => setShowLetterDetail(showLetterDetail - 1) : undefined
+            }
+            onNext={
+              showLetterDetail < ENHANCED_LETTERS.length - 1
+                ? () => setShowLetterDetail(showLetterDetail + 1)
+                : undefined
+            }
+          />
         )}
       </AnimatePresence>
 

@@ -1,119 +1,64 @@
-# QuranPulse Design System (`Calm OLED · 2027`)
+# QuranPulse Malaysia Design System (`Raudhah V2027` + `Calm OLED`)
 
-> **Rujukan Visual & Kejuruteraan UI** untuk `QuranPulse` (`https://quranpulse.gangniaga.my`)
-> Diselaraskan terus dengan [src/app/globals.css](./src/app/globals.css), [src/app/layout.tsx](./src/app/layout.tsx), [src/components/quranpulse/AppShell.tsx](./src/components/quranpulse/AppShell.tsx), [src/components/quranpulse/ThemeSwitcherModal.tsx](./src/components/quranpulse/ThemeSwitcherModal.tsx), dan [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md).
-
----
-
-## 1. Falsafah Estetika Teras
-
-- **Tema Lalai:** **Calm OLED Obsidian (`oled`)** — latar `#000000` (jimat bateri OLED & tenang dibaca pada waktu malam) dengan permukaan `#0A0A0A` dan aksen emas berdisiplin `#D4AF37`.
-- **Protokol Anti-AI Slop:**
-  - Tiada kecerunan murahan atau *neon glow* berlebihan pada teks bacaan.
-  - Tiada emoji untuk ikon navigasi/kawalan teras — gunakan ikon vektor **Lucide React** (`stroke-width: 1.5–1.75`) dan markah SVG rasmi (`BrandMark`).
-  - Sempadan tajam `1px` (`rgba(255, 255, 255, 0.08–0.10)`) dengan susun atur **Bento-Box** padat dan mudah diimbas.
-- **Hierarki Warna 90-8-2:**
-  - **90%** neutral gelap/permukaan (`#000000`, `#0A0A0A`, `#F4F4F5`, `#A1A1AA`).
-  - **8%** sempadan halus dan latar sekunder (`#141417`, `rgba(255,255,255,0.08)`, `#D4AF37/15`).
-  - **2%** emas solid `#D4AF37` hanya untuk CTA utama, penanda tab aktif, dan elemen fokus.
-- **Inklusif & Aksesibel:** Sasaran sentuh minimum **`44×44 px`**, sokongan `prefers-reduced-motion` (seperti dalam `SplashScreen.tsx`), dan pilihan saiz teks Arab boleh laras (`A-` / `A+`).
+> Spesifikasi 9-Seksyen `open-design` untuk `QuranPulse Malaysia` (`https://quranpulse.gangniaga.my`).
+> Diselaraskan dengan [src/app/globals.css](./src/app/globals.css), [ThemeSwitcherModal.tsx](./src/components/quranpulse/ThemeSwitcherModal.tsx), [AppShell.tsx](./src/components/quranpulse/AppShell.tsx), dan [HomeTab.tsx](./src/components/quranpulse/tabs/HomeTab.tsx).
 
 ---
 
-## 2. Sistem 5 Tema (`globals.css` & `ThemeSwitcherModal.tsx`)
+## 1. Visual Theme & Atmosphere
+- **Pasangan Dwi-Tema Rasmi:**
+  - **Raudhah V2027 (`raudhah` · Light):** Ivory Parchment hangat (`#FAFAF5`), Warm Cream (`#F5F0E8`), Deep Raudhah Teal (`#1B6B5A`), Islamic Gold (`#C4972A` / teks kontras tinggi `#9A7417`), Charcoal Ink (`#2D2A26`).
+  - **Calm OLED Obsidian (`oled` · Dark):** Pure Black (`#000000`), Matte Surface (`#0A0A0A`), Gold Accent (`#D4AF37`), High-Contrast Text (`#F4F4F5`).
+  - **Auto (Ikut Waktu Solat · `auto-solat`):** Siang (`Syuruk/Subuh–Maghrib` MYT) bertukar automatik ke **Raudhah V2027**; Malam (`Maghrib–Subuh` MYT) bertukar ke **Calm OLED**.
+- **Atmosfera:** Permukaan kaca adaptif `.glass-v7` dan corak titik geometri halus `.bg-pattern-dots-raudhah` tanpa gangguan visual pada ayat Al-Quran.
 
-Semua tema diaktifkan secara dinamik melalui atribut `data-theme="<id>"` pada `<html>`/`<body>` dan disimpan dalam `localStorage` (`quranpulse_theme`):
-
-| ID Tema | Nama Paparan | `--qp-bg-deep` | `--qp-bg-medium` | `--qp-accent` | `--qp-gold` | Skim |
+## 2. Color Palette & Semantic Roles
+| Tema | `--qp-bg-deep` | `--qp-bg-medium` | `--qp-accent` | `--qp-gold` | `--qp-text` | `color-scheme` |
 |---|---|---|---|---|---|---|
-| `oled` *(Default)* | **Pure OLED Obsidian** | `#000000` | `#0a0a0a` | `#d4af37` | `#d4af37` | Dark |
-| `navy` | **Midnight Navy** | `#060913` | `#111628` | `#3b82f6` | `#fbbf24` | Dark |
-| `raudhah` | **Raudhah Emerald** | `#021812` | `#052e23` | `#10b981` | `#fbbf24` | Dark |
-| `parchment` | **Makkah Parchment** | `#fbf7ee` | `#f2e9d8` | `#b45309` | `#92400e` | Light |
-| `sapphire` | **Royal Sapphire** | `#050b1e` | `#0c1738` | `#6366f1` | `#fbbf24` | Dark |
+| `oled` *(Dark Default)* | `#000000` | `#0a0a0a` | `#d4af37` | `#d4af37` | `#f4f4f5` | `dark` |
+| `raudhah` *(V2027 Light)* | `#FAFAF5` | `#F5F0E8` | `#1B6B5A` | `#9A7417` (`#C4972A` bright) | `#2D2A26` | `light` |
+| `parchment` *(Light)* | `#fbf7ee` | `#f2e9d8` | `#b45309` | `#92400e` | `#1c1917` | `light` |
+| `navy` *(Dark)* | `#060913` | `#111628` | `#3b82f6` | `#fbbf24` | `#ffffff` | `dark` |
+| `sapphire` *(Dark)* | `#050b1e` | `#0c1738` | `#6366f1` | `#fbbf24` | `#ffffff` | `dark` |
 
-### Warna Semantik Merentas Tema
-- **Sah / Berjaya / Bacaan Tepat:** `#10B981` (Emerald 500)
-- **Peringatan / Tajwid / Fallback:** `#F59E0B` (Amber 500)
-- **Ralat / Bacaan Kurang Tepat:** `#F43F5E` (Rose 500)
-- **Maklumat / Pautan Rujukan:** `#38BDF8` (Sky 400 — kegunaan terhad)
+- **Peraturan Kontras Keras:** Dilarang meletakkan teks gelap di atas scrim gelap atau warna statik `bg-[#0a0a0a]` / `text-zinc-100` pada komponen kongsi; wajib gunakan CSS variables `var(--qp-*)`.
 
----
+## 3. Typography Rules
+- **UI & Badan:** `Geist` (`--font-geist-sans`), saiz minimum teks teras `>= 12px` (label tab bawah `>= 11px`).
+- **Angka & Undur Masa:** `Geist Mono` (`--font-geist-mono`) + `.qp-tabular` (`font-variant-numeric: tabular-nums`) pada semua countdown solat, jadual waktu, dan statistik Khatam.
+- **Al-Quran & Doa Arab:** `Amiri` (`--font-amiri`, `.font-arabic`, `dir="rtl"`, `line-height: 2.0–2.4`). **KDN Akta 326:** 0 transliterasi Rumi pada ayat Al-Quran.
+- **Jenama:** `Outfit` (`.font-logo`) & `Reem Kufi` (`.font-kufi`).
 
-## 3. Sistem Tipografi (`next/font/google` di `layout.tsx`)
+## 4. Layout Grid, Spacing & Elevation
+- **Shell Mobile-First:** `max-w-lg sm:max-w-xl md:max-w-2xl`, diuji pada `360×800` dan `390×844` dengan **0 horizontal overflow** dan **0 pertindihan dock bawah** (`paddingBottom: calc(6.25rem + env(safe-area-inset-bottom))`).
+- **Skala Spacing:** Asas `4px` (`gap-1.5` = 6px, `gap-2` = 8px, `gap-3` = 12px, `p-4` = 16px).
+- **Hierarki Laman Utama (`HomeTab.tsx`):**
+  1. `PulseHero` (`rounded-[1.75rem]` `.glass-v7`): Gelang SVG countdown bulat + kod zon JAKIM + jadual padat 6 waktu solat + Waktu Dhuha.
+  2. `RaudhahQuickActions`: 1 jalur skrol mendatar (`Waktu Solat · Kiblat · Tasbih · Tahlil · Ustaz AI · Qadha`).
+  3. **Bento 2-Lajur** (`grid-cols-1 sm:grid-cols-2`, `min-h-[148px]`, tiada klip `h-[140px] overflow-hidden`): **Sambung Bacaan + Khatam** & **Ayat Harian**.
+  4. 1 Kad Bermusim MYT + Footer Pematuhan Bebas.
 
-Kelima-lima fon dimuatkan secara *self-hosted* oleh Next.js Turbopack tanpa *layout shift*:
+## 5. Component Patterns & Navigation
+- **Sticky Top Bar (`52px`):** 1 baris padat (`BrandMark`, `AzanNotifier`, `Mod Fokus`, `Penukar Tema`) dengan `env(safe-area-inset-top)`.
+- **Floating Raudhah Dock (5 Tab):** Kapsul terapung `rounded-[2rem] glass-v7` dengan 5 ikon 3D WebP (`128×128`, jumlah `17.22 KB`: `nav-utama.webp`, `nav-quran.webp`, `nav-ibadah.webp`, `nav-belajar.webp`, `nav-tetapan.webp`), sasaran sentuh `>= 44×44px` (`min-h-[54px]`), dan pil aktif `layoutId="activeTabIndicator"`.
+- **Modal & Sheet:** Wajib `role="dialog"`, `aria-modal="true"`, sokongan kekunci `Escape`, dan `overscroll-behavior: contain`.
 
-| Peranan | Fon | Pembolehubah CSS | Kegunaan & Spesifikasi |
-|---|---|---|---|
-| **Wordmark Jenama** | `Outfit` | `--font-outfit` (`.font-logo`) | `QURAN PULSE` (`700–800`, `-0.02em`), Splash Screen & Header |
-| **Aksen Arab Jenama** | `Reem Kufi` | `--font-reem-kufi` (`.font-kufi`) | `نبض القرآن` (`600`), Splash Screen & Watermark Poster |
-| **UI & Teks Badan** | `Geist` | `--font-geist-sans` | Tajuk, kad Bento, terjemahan BM/EN, kawalan navigasi |
-| **Angka & Kod** | `Geist Mono` | `--font-geist-mono` | Countdown azan, tasbih, nombor akaun DuitNow, domain watermark |
-| **Mushaf & Doa Arab** | `Amiri` | `--font-amiri` (`.font-arabic`) | Ayat Al-Quran, Tahlil & Doa Arwah (`dir="rtl"`, `line-height: 2.0–2.4`) |
+## 6. Motion & Micro-Interaction Discipline (`emil-design-eng`)
+- **Lengkung Kanonikal:** `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` (`160–200ms`), `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)`.
+- **Maklum Balas Sentuh:** `.qp-press:active { transform: scale(0.97); }` + `touch-action: manipulation` + `-webkit-tap-highlight-color: transparent`.
+- **Anti Sticky-Hover:** Kesan hover kad (`.qp-card-hover`) dihadkan kepada `@media (hover: hover) and (pointer: fine)`.
+- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` melumpuhkan animasi berterusan.
 
----
+## 7. Loading, Empty & Error Honesty States
+- **Skeleton:** `.qp-skeleton` menggunakan `--qp-skeleton-base` & `--qp-skeleton-hi` supaya kelihatan jelas dalam kedua-dua mod Raudhah terang & OLED gelap.
+- **Ralat Jujur:** Kegagalan memuat e-Solat atau cache luput hari MYT wajib memaparkan amaran jelas + butang `Cuba Semula`; dilarang sama sekali memaparkan waktu solat rekaan.
 
-## 4. Seni Bina Shell Mobile-First (Zero-Overlap)
+## 8. Accessibility, Elderly Mode & Poster Studio
+- **Sasaran Sentuh:** Semua kawalan interaktif `>= 44px`.
+- **Mod Warga Emas (`elderlyMode`):** Paparan kontras tinggi bersaiz besar untuk Waktu Solat, Sambung Bacaan, Kiblat, Tasbih & Tetapan.
+- **Studio Poster 1080p:** 3 nisbah (`9:16`, `1:1`, `4:5`), 6 tema + foto peribadi, dan watermark kekal `QURAN PULSE · نبض القرآن · quranpulse.gangniaga.my`.
 
-Direka dalam [AppShell.tsx](./src/components/quranpulse/AppShell.tsx) untuk saiz telefon (`360×800`, `390×844`) hingga tablet/desktop (`max-w-lg sm:max-w-xl md:max-w-2xl`):
-
-1. **Sticky Top Bar (Zero-Overlap):**
-   - `position: sticky; top: 0; z-index: 40` dengan `paddingTop: max(8px, env(safe-area-inset-top, 0px))`.
-   - Kiri: `BrandMark` (`24px`) + wordmark `QURAN PULSE` + lencana `Fokus` (bila aktif).
-   - Kanan: `AzanNotifier` (*inline trigger*), butang **Mod Fokus** (`Maximize2`/`Minimize2`), dan **Penukar Tema** (`Palette`).
-   - Memastikan kepala subtab (`QuranHeader`, `IbadahHeader`, `IqraHeader`) tidak pernah bertindih dengan butang utiliti atas.
-2. **Satu Bar Navigasi Bawah Berzon Selamat:**
-   - `position: fixed; bottom: 0; z-index: 40` dengan `paddingBottom: max(6px, env(safe-area-inset-bottom, 0px))` dan `backdrop-filter: blur(24px) saturate(1.4)`.
-   - 5 tab teras: `Home`, `Quran`, `Ustaz AI` (pusat ternaik `-mt-3.5`), `Ibadah`, `Iqra`.
-   - Penanda aktif `layoutId="activeTabIndicator"` (garis emas `#D4AF37`).
-3. **Viewport-Locked & Mod Fokus:**
-   - Tab `ustaz-ai` dikunci kepada `h-[100dvh] overflow-hidden` supaya kawasan input sembang sentiasa melekat kemas di atas papan kekunci mudah alih.
-   - **Mod Fokus** menyembunyikan partikel terapung, bar navigasi bawah, dan butang tema untuk bacaan khusyuk tanpa gangguan.
-
----
-
-## 5. Piawaian Komponen & Interaksi
-
-- **Kad Bento:** `rounded-2xl`, `border border-white/10` (atau `border-[#d4af37]/30` untuk kad sorotan), latar `#0a0a0c` / `var(--qp-card-bg)`, *padding* `16px`.
-- **Modal & Bottom Sheet:** `rounded-t-3xl sm:rounded-3xl`, `max-h-[92dvh]`, *backdrop* `bg-black/80 backdrop-blur-sm`, butang aksi bawah melekat dengan `env(safe-area-inset-bottom)`.
-- **Animasi (`framer-motion`):**
-  - Peralihan tab: spring pantas (`stiffness: 360, damping: 32, mass: 0.7`, `x: ±8px`).
-  - Maklum balas sentuhan: `whileTap={{ scale: 0.92 }}` + haptik ringan (`navigator.vibrate(3–4)` bila disokong).
-  - Wajib hormati `useReducedMotion()` pada animasi berterusan seperti `SplashScreen.tsx`.
-- **Utiliti CSS Khusus (`globals.css`):** `.qp-geometric-bg`, `.qp-scroll`, `.qp-gold-glow`, `.qp-accent-glow`, `.qp-card-shimmer`.
-
----
-
-## 6. Spesifikasi Reka Bentuk Studio Poster Ayat & Doa Arwah
-
-Ditakrifkan secara deterministik dalam [src/lib/verse-poster-canvas.ts](./src/lib/verse-poster-canvas.ts) dan [VersePosterModal.tsx](./src/components/quranpulse/VersePosterModal.tsx):
-
-### A. 3 Nisbah Kanvas & Zon Selamat Media Sosial
-| ID | Label | Dimensi (px) | `topSafePx` | `bottomSafePx` | Sasaran Platform |
-|---|---|---|---|---|---|
-| `story` | `9:16 Story` | `1080 × 1920` | `230` | `290` | WhatsApp Status · IG Story · TikTok |
-| `square` | `1:1 Feed` | `1080 × 1080` | `92` | `148` | WhatsApp Chat · IG · Facebook |
-| `portrait` | `4:5 Portrait` | `1080 × 1350` | `112` | `172` | IG Feed · Threads · X |
-
-### B. 6 Tema Poster + Foto Peribadi
-1. **Calm OLED (`obsidian-gold`):** `#000000 → #14110B`, aksen `#D4AF37`, teks `#FAF6EB`.
-2. **Raudhah (`raudhah-emerald`):** `#021711 → #094435`, aksen `#EAB308`.
-3. **Kiswah (`kaabah-kiswah`):** `#050505 → #1C160A`, aksen `#F5D061`.
-4. **Mushaf (`makkah-parchment` · Light):** `#FBF7EE → #EAE0CA`, aksen `#9A6700`, teks `#18181B`.
-5. **Fajar (`fajr-horizon`):** `#081024 → #3B2848`, aksen `#F5C451`.
-6. **Nilam (`royal-sapphire`):** `#050B1E → #162756`, aksen `#E5C454`.
-- **Foto Sendiri (`customBackgroundUrl`):** Gambar dizum secara *cover-crop* dan dilapisi *dark gradient scrim* automatik (`rgba(0,0,0,0.56)` → `0.46` → `0.68`) serta teks putih/emas berkebolehbacaan tinggi.
-
-### C. Anatomi Susun Atur Kanvas & Watermark Rasmi
-- **Bingkai Seni Bina Berganda:** Sudut bulat `34px` (`inset 44px`) + bingkai dalaman `26px` (`inset 56px`).
-- **Corak Geometri Rub el Hizb:** Bintang 8 penjuru halus pada latar tema.
-- **Lencana Eyebrow + Teks Arab RTL + Pemisah Nadi 60 + Terjemahan + Rujukan & Dedikasi (`<= 72` aksara).**
-- **Bar Pil Watermark Rasmi (Wajib & Kekal):** Pil `540×82px` di bahagian bawah memaparkan markah `qp-mark.svg`, **`QURAN PULSE · نبض القرآن`**, dan domain `quranpulse.gangniaga.my`. Rujuk piawaian penuh dalam [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md#10-piawaian-rasmi-watermark-poster-quranpulse-studio-poster-ayat--doa-arwah).
-
----
-
-## 7. Pautan Berkaitan
-- Identiti visual, logo vektor, ikon PWA & garis panduan watermark: [BRAND_GUIDELINES.md](./BRAND_GUIDELINES.md)
-- Seni bina komponen, state & API: [ARCHITECTURE.md](./ARCHITECTURE.md)
-- Piagam manfaat digital & ketelusan UI wakaf: [WAQF.md](./WAQF.md)
+## 9. Anti-Patterns (Dilarang)
+- Dilarang menambah transliterasi Rumi pada ayat Al-Quran atau lencana `"JAKIM"`/`"Fatwa JAKIM"` tanpa izin.
+- Dilarang menambah emoji hiasan dalam UI kawalan profesional atau imej ikon melebihi `15 KB` setiap satu.
+- Dilarang membaca `localStorage`/Zustand terpersis tanpa `mounted` guard pada render pertama (mencegah ralat hidrasi React `#418`).

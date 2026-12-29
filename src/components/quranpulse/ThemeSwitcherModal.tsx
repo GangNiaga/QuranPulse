@@ -20,23 +20,43 @@ export interface ThemeOption {
 export const THEMES: ThemeOption[] = [
   {
     id: 'oled',
-    name: 'Pure OLED Obsidian',
-    desc: 'Hitam pekat Calm OLED dengan aksen emas (#d4af37) — tema lalai 2027',
+    name: 'Calm OLED Obsidian',
+    desc: 'Hitam pekat Calm OLED (#000000) dengan aksen emas (#d4af37) — pasangan mod gelap rasmi',
     bgDeep: '#000000',
     bgMedium: '#0a0a0a',
     accent: '#d4af37',
     gold: '#d4af37',
-    badge: 'Default'
+    badge: 'Dark Default'
+  },
+  {
+    id: 'raudhah',
+    name: 'Raudhah V2027',
+    desc: 'Ivory hangat (#FAFAF5), Deep Raudhah Teal (#1B6B5A) & Islamic Gold (#C4972A)',
+    bgDeep: '#FAFAF5',
+    bgMedium: '#F5F0E8',
+    accent: '#1B6B5A',
+    gold: '#C4972A',
+    badge: 'V2027 Light'
   },
   {
     id: 'auto-solat',
     name: 'Auto (Ikut Waktu Solat)',
-    desc: 'Siang (Subuh/Syuruk–Maghrib) guna Parchment; Malam (Maghrib–Subuh) guna OLED',
-    bgDeep: '#0d0d10',
-    bgMedium: '#18181b',
-    accent: '#d4af37',
+    desc: 'Siang (Subuh/Syuruk–Maghrib) guna Raudhah V2027; Malam (Maghrib–Subuh) guna Calm OLED',
+    bgDeep: '#101414',
+    bgMedium: '#1B6B5A',
+    accent: '#C4972A',
     gold: '#d4af37',
     badge: 'Auto MYT'
+  },
+  {
+    id: 'parchment',
+    name: 'Makkah Parchment',
+    desc: 'Kertas sepia lembut mesra mata untuk bacaan siang berpanjangan',
+    bgDeep: '#fbf7ee',
+    bgMedium: '#f3ece0',
+    accent: '#b45309',
+    gold: '#92400e',
+    badge: 'Light'
   },
   {
     id: 'navy',
@@ -47,26 +67,6 @@ export const THEMES: ThemeOption[] = [
     accent: '#3b82f6',
     gold: '#d4af37',
     badge: 'Dark'
-  },
-  {
-    id: 'raudhah',
-    name: 'Raudhah Emerald',
-    desc: 'Nuansa hijau tenang inspirasi Masjid Nabawi',
-    bgDeep: '#031e17',
-    bgMedium: '#06382b',
-    accent: '#059669',
-    gold: '#fbbf24',
-    badge: 'Sanctum'
-  },
-  {
-    id: 'parchment',
-    name: 'Makkah Parchment',
-    desc: 'Kertas sepia lembut mesra mata untuk bacaan siang',
-    bgDeep: '#fbf7ee',
-    bgMedium: '#f3ece0',
-    accent: '#b45309',
-    gold: '#92400e',
-    badge: 'Light'
   },
   {
     id: 'sapphire',
@@ -115,7 +115,7 @@ export function resolveEffectiveTheme(
   const dayEnd = parseClockToMinutes(prayerWindow?.maghrib) ?? 19 * 60 + 15
 
   const isDaytime = nowMinutes >= dayStart && nowMinutes < dayEnd
-  return isDaytime ? 'parchment' : 'oled'
+  return isDaytime ? 'raudhah' : 'oled'
 }
 
 export function applyTheme(
@@ -124,7 +124,7 @@ export function applyTheme(
 ) {
   if (typeof document === 'undefined') return
   const effectiveTheme = resolveEffectiveTheme(themeId, prayerWindow)
-  const scheme = effectiveTheme === 'parchment' ? 'light' : 'dark'
+  const scheme = effectiveTheme === 'parchment' || effectiveTheme === 'raudhah' ? 'light' : 'dark'
   document.documentElement.style.colorScheme = scheme
   document.documentElement.classList.toggle('dark', scheme === 'dark')
   document.documentElement.setAttribute('data-theme', effectiveTheme)
@@ -157,12 +157,17 @@ export function ThemeSwitcherModal({ isOpen, onClose }: ThemeSwitcherModalProps)
   const [currentTheme, setCurrentTheme] = useState<AppThemeId>(() => {
     if (typeof window === 'undefined') return 'oled'
     const saved = localStorage.getItem('quranpulse_theme') as AppThemeId | null
-    return saved && THEMES.some(t => t.id === saved) ? saved : 'oled'
+    return saved && THEMES.some((t) => t.id === saved) ? saved : 'oled'
   })
 
   useEffect(() => {
-    applyTheme(currentTheme)
-  }, [currentTheme])
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, onClose])
 
   const handleSelectTheme = (id: AppThemeId) => {
     setCurrentTheme(id)
@@ -173,71 +178,120 @@ export function ThemeSwitcherModal({ isOpen, onClose }: ThemeSwitcherModalProps)
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md overscroll-contain"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pilih Tema QuranPulse"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose()
+        }}
+      >
         <motion.div
-          initial={{ scale: 0.9, opacity: 0, y: 20 }}
+          initial={{ scale: 0.94, opacity: 0, y: 14 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.9, opacity: 0, y: 20 }}
-          className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 p-6 shadow-2xl backdrop-blur-xl"
-          style={{ background: 'var(--qp-bg-medium, #14192d)', color: 'var(--qp-text, #ffffff)' }}
+          exit={{ scale: 0.94, opacity: 0, y: 14 }}
+          transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+          className="relative w-full max-w-md overflow-hidden rounded-3xl p-5 shadow-2xl glass-v7 overscroll-contain"
+          style={{
+            background: 'var(--qp-bg-medium, #0a0a0a)',
+            color: 'var(--qp-text, #f4f4f5)',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+          }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-white/10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-400">
+          <div
+            className="flex items-center justify-between pb-3.5"
+            style={{ borderBottom: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
+                style={{
+                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.14))',
+                  color: 'var(--qp-gold, #d4af37)',
+                }}
+              >
                 <Palette className="h-5 w-5" />
               </div>
-              <div>
-                <h3 className="font-bold text-lg flex items-center gap-2">
+              <div className="min-w-0">
+                <h3 className="flex items-center gap-1.5 text-base font-bold truncate">
                   Pilih Tema QuranPulse
-                  <Sparkles className="h-4 w-4 text-amber-400 animate-pulse" />
+                  <Sparkles className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold-bright, #d4af37)' }} />
                 </h3>
-                <p className="text-xs text-[var(--qp-text-secondary,#cccccc)]">5 Pilihan Estetik Mengikut Keselesaan Anda</p>
+                <p className="text-xs truncate" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                  Raudhah V2027, Calm OLED &amp; Auto Ikut Waktu Solat
+                </p>
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="rounded-full p-2 text-[var(--qp-text-secondary,#cccccc)] hover:bg-white/10 hover:text-white transition-colors"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full qp-press cursor-pointer"
+              style={{
+                color: 'var(--qp-text-secondary, #a1a1aa)',
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
+              }}
+              aria-label="Tutup pemilih tema"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Theme List */}
-          <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-            {THEMES.map(theme => {
+          <div className="mt-4 max-h-[60vh] space-y-2.5 overflow-y-auto pr-1 overscroll-contain qp-scroll">
+            {THEMES.map((theme) => {
               const isSelected = currentTheme === theme.id
+              const isLightPreview = theme.id === 'parchment' || theme.id === 'raudhah'
               return (
-                <motion.div
+                <button
                   key={theme.id}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  type="button"
                   onClick={() => handleSelectTheme(theme.id)}
-                  className={`relative flex items-center justify-between rounded-2xl p-4 cursor-pointer border transition-all ${
-                    isSelected
-                      ? 'border-amber-400 shadow-lg shadow-amber-500/10'
-                      : 'border-white/10 hover:border-white/20'
-                  }`}
-                  style={{ background: theme.bgDeep }}
+                  className="relative flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left qp-press cursor-pointer"
+                  style={{
+                    background: theme.bgDeep,
+                    borderColor: isSelected
+                      ? theme.gold
+                      : isLightPreview
+                        ? 'rgba(45, 42, 38, 0.16)'
+                        : 'rgba(255, 255, 255, 0.12)',
+                    boxShadow: isSelected ? `0 0 0 1px ${theme.gold}` : undefined,
+                  }}
                 >
-                  <div className="flex items-center gap-3.5">
+                  <div className="flex items-center gap-3 min-w-0">
                     {/* Swatch */}
-                    <div className="relative flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden shadow-inner border border-white/20">
+                    <div
+                      className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border shadow-inner"
+                      style={{ borderColor: isLightPreview ? 'rgba(45,42,38,0.18)' : 'rgba(255,255,255,0.2)' }}
+                    >
                       <div className="absolute inset-0" style={{ background: theme.bgDeep }} />
                       <div className="absolute bottom-0 right-0 h-5 w-5 rounded-tl-lg" style={{ background: theme.accent }} />
                       <div className="absolute top-1 left-1 h-3 w-3 rounded-full" style={{ background: theme.gold }} />
                     </div>
 
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm" style={{ color: theme.id === 'parchment' ? '#1c1917' : 'var(--qp-text, #ffffff)' }}>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className="text-sm font-semibold"
+                          style={{ color: isLightPreview ? '#2D2A26' : '#f4f4f5' }}
+                        >
                           {theme.name}
                         </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-white/10 text-amber-300">
+                        <span
+                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                          style={{
+                            background: isLightPreview ? 'rgba(27, 107, 90, 0.12)' : 'rgba(255, 255, 255, 0.12)',
+                            color: isLightPreview ? '#1B6B5A' : '#fbbf24',
+                          }}
+                        >
                           {theme.badge}
                         </span>
                       </div>
-                      <p className="text-xs mt-0.5" style={{ color: theme.id === 'parchment' ? '#78716c' : 'rgba(255,255,255,0.6)' }}>
+                      <p
+                        className="mt-0.5 text-xs leading-snug"
+                        style={{ color: isLightPreview ? '#534E46' : 'rgba(244,244,245,0.72)' }}
+                      >
                         {theme.desc}
                       </p>
                     </div>
@@ -245,15 +299,14 @@ export function ThemeSwitcherModal({ isOpen, onClose }: ThemeSwitcherModalProps)
 
                   {/* Active Indicator */}
                   {isSelected && (
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-400 text-black shadow-md"
+                    <span
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-md"
+                      style={{ background: theme.gold, color: '#000000' }}
                     >
                       <Check className="h-4 w-4 stroke-[3]" />
-                    </motion.div>
+                    </span>
                   )}
-                </motion.div>
+                </button>
               )
             })}
           </div>

@@ -183,6 +183,16 @@ export function AppShell() {
     return () => window.clearInterval(themeTimer)
   }, [])
 
+  // Close Ustaz AI sheet on Escape key
+  useEffect(() => {
+    if (!ustazModalOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeUstazModal()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [ustazModalOpen, closeUstazModal])
+
   const renderTab = () => {
     switch (effectiveActiveTab) {
       case 'home':
@@ -205,24 +215,27 @@ export function AppShell() {
 
   return (
     <div
-      className={`relative mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col overflow-x-hidden transition-colors duration-300 sm:max-w-xl md:max-w-2xl ${
+      className={`relative mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col overflow-x-hidden bg-pattern-dots-raudhah transition-colors duration-300 sm:max-w-xl md:max-w-2xl ${
         effectiveElderlyMode ? 'text-[17px]' : ''
       }`}
-      style={{ background: 'var(--qp-bg-deep, #000000)' }}
+      style={{
+        backgroundColor: 'var(--qp-bg-deep, #000000)',
+        color: 'var(--qp-text, #f4f4f5)',
+      }}
     >
-      {/* ═══ Sticky Mobile-First Top Bar ═══ */}
+      {/* ═══ Compact Single-Row Sticky Header (52px) ═══ */}
       <header
-        className="sticky top-0 z-40 flex items-center justify-between gap-2 px-4 pb-2 backdrop-blur-xl"
+        className="sticky top-0 z-40 flex min-h-[52px] items-center justify-between gap-2 px-4 pb-1.5 backdrop-blur-xl"
         style={{
-          paddingTop: 'max(8px, env(safe-area-inset-top, 0px))',
-          background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.92))',
+          paddingTop: 'max(6px, env(safe-area-inset-top, 0px))',
+          background: 'var(--qp-surface-glass, rgba(14, 14, 18, 0.88))',
           borderBottom: '1px solid var(--qp-border, rgba(255, 255, 255, 0.08))',
         }}
       >
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="flex min-h-[44px] min-w-0 items-center gap-2 cursor-pointer"
+          className="flex min-h-[44px] min-w-0 items-center gap-2 qp-press cursor-pointer"
           aria-label="Ke laman utama QuranPulse"
         >
           <BrandMark size={24} className="shrink-0" />
@@ -233,12 +246,26 @@ export function AppShell() {
             QURAN <span style={{ color: 'var(--qp-gold, #d4af37)' }}>PULSE</span>
           </span>
           {effectiveFocusMode && (
-            <span className="rounded-full border border-[#d4af37]/35 bg-[#d4af37]/10 px-2 py-0.5 text-[10px] font-medium text-[#d4af37]">
+            <span
+              className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+              style={{
+                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.38))',
+                background: 'var(--qp-accent-soft, rgba(212,175,55,0.14))',
+                color: 'var(--qp-gold, #d4af37)',
+              }}
+            >
               Fokus
             </span>
           )}
           {effectiveElderlyMode && !effectiveFocusMode && (
-            <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+            <span
+              className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+              style={{
+                borderColor: 'var(--qp-emerald-border, rgba(16,185,129,0.35))',
+                background: 'var(--qp-emerald-soft, rgba(16,185,129,0.12))',
+                color: 'var(--qp-emerald-text, #34d399)',
+              }}
+            >
               Warga Emas
             </span>
           )}
@@ -247,32 +274,42 @@ export function AppShell() {
         <div className="flex shrink-0 items-center gap-1.5">
           <AzanNotifier inlineTrigger />
 
-          <motion.button
+          <button
             type="button"
-            whileTap={{ scale: 0.92 }}
             onClick={toggleFocusMode}
-            className={`flex h-11 w-11 items-center justify-center rounded-xl border transition-all cursor-pointer ${
-              effectiveFocusMode
-                ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
-                : 'border-white/10 bg-[#0a0a0a]/90 text-zinc-300 hover:border-[#d4af37]/40 hover:text-[#d4af37]'
-            }`}
+            className="flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer"
+            style={{
+              background: effectiveFocusMode
+                ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
+                : 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              borderColor: effectiveFocusMode
+                ? 'var(--qp-accent-border, rgba(212,175,55,0.55))'
+                : 'var(--qp-border, rgba(255,255,255,0.10))',
+              color: effectiveFocusMode
+                ? 'var(--qp-gold, #d4af37)'
+                : 'var(--qp-text-secondary, #a1a1aa)',
+            }}
             title={effectiveFocusMode ? 'Keluar Mod Fokus' : 'Mod Fokus (Bacaan Tenang)'}
             aria-label={effectiveFocusMode ? 'Keluar Mod Fokus' : 'Mod Fokus'}
           >
             {effectiveFocusMode ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-          </motion.button>
+          </button>
 
           {!effectiveFocusMode && (
-            <motion.button
+            <button
               type="button"
-              whileTap={{ scale: 0.92 }}
               onClick={() => setShowThemeModal(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-[#d4af37] transition-all hover:border-[#d4af37]/50 cursor-pointer"
-              title="Tukar Tema QuranPulse (5 Pilihan)"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.10))',
+                color: 'var(--qp-gold, #d4af37)',
+              }}
+              title="Tukar Tema QuranPulse (Raudhah V2027, Calm OLED & Auto Solat)"
               aria-label="Tukar Tema"
             >
               <Palette className="h-4 w-4" />
-            </motion.button>
+            </button>
           )}
         </div>
       </header>
@@ -287,7 +324,7 @@ export function AppShell() {
         style={{
           paddingBottom: effectiveFocusMode
             ? 'max(1.25rem, env(safe-area-inset-bottom, 0px))'
-            : 'calc(5.25rem + env(safe-area-inset-bottom, 0px))',
+            : 'calc(6.25rem + env(safe-area-inset-bottom, 0px))',
         }}
       >
         <AnimatePresence mode="wait">
@@ -297,29 +334,43 @@ export function AppShell() {
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
           >
             {renderTab()}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {/* ═══ Contextual Ustaz AI Sheet (Triggered from Quran "Tanya tentang ayat ini") ═══ */}
+      {/* ═══ Contextual Ustaz AI Sheet (Escape + overscroll-contain) ═══ */}
       <AnimatePresence>
         {isClient && ustazModalOpen && (
           <motion.div
-            className="fixed inset-0 z-[90] flex flex-col bg-black/95 backdrop-blur-md"
-            initial={{ opacity: 0, y: 24 }}
+            className="fixed inset-0 z-[90] flex flex-col backdrop-blur-md overscroll-contain"
+            style={{ background: 'var(--qp-bg-deep, #000000)' }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
             role="dialog"
             aria-modal="true"
             aria-label="Pembantu Rujukan Ustaz AI"
           >
-            <div className="mx-auto flex h-full w-full max-w-lg flex-col sm:max-w-xl md:max-w-2xl">
-              <div className="flex items-center justify-between border-b border-white/10 bg-[#0a0a0a] px-4 py-2.5">
+            <div className="mx-auto flex h-full w-full max-w-lg flex-col overscroll-contain sm:max-w-xl md:max-w-2xl">
+              <div
+                className="flex items-center justify-between px-4 py-2.5"
+                style={{
+                  background: 'var(--qp-bg-medium, #0a0a0a)',
+                  borderBottom: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                }}
+              >
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10">
+                  <div
+                    className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border"
+                    style={{
+                      borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
+                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                    }}
+                  >
                     <img
                       src="/icons/nav-ustaz.webp"
                       alt=""
@@ -330,20 +381,35 @@ export function AppShell() {
                     />
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-zinc-100">Ustaz AI · Bantuan Ayat &amp; Fiqh</div>
-                    <div className="truncate text-[10px] text-zinc-400">Rujukan ASWJ Malaysia &amp; Mazhab Al-Syafi&apos;i</div>
+                    <div
+                      className="truncate text-xs font-bold"
+                      style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                    >
+                      Ustaz AI · Bantuan Ayat &amp; Fiqh
+                    </div>
+                    <div
+                      className="truncate text-[10px]"
+                      style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                    >
+                      Rujukan ASWJ Malaysia &amp; Mazhab Al-Syafi&apos;i
+                    </div>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={closeUstazModal}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 hover:border-[#d4af37]/40 hover:text-white cursor-pointer"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border qp-press cursor-pointer"
+                  style={{
+                    borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                    background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
+                    color: 'var(--qp-text, #f4f4f5)',
+                  }}
                   aria-label="Tutup Ustaz AI"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain">
                 <UstazAIChat key={ustazContextPrompt ?? 'default'} initialPrompt={ustazContextPrompt} />
               </div>
             </div>
@@ -351,20 +417,21 @@ export function AppShell() {
         )}
       </AnimatePresence>
 
-      {/* ═══ 5-Tab Bahasa Melayu Bottom Navigation (Lightweight 128x128 3D WebP Icons, >= 44px Touch Targets) ═══ */}
+      {/* ═══ Floating Raudhah Dock — 5 Balanced Tabs (17KB 3D WebP Icons, >= 44px Targets) ═══ */}
       {!effectiveFocusMode && (
         <nav
           aria-label="Navigasi Utama"
-          className="fixed bottom-0 left-0 right-0 z-40"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-2.5"
           style={{
-            background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.96))',
-            backdropFilter: 'blur(20px) saturate(1.3)',
-            WebkitBackdropFilter: 'blur(20px) saturate(1.3)',
-            borderTop: '1px solid var(--qp-border, rgba(255, 255, 255, 0.08))',
-            paddingBottom: 'max(6px, env(safe-area-inset-bottom, 0px))',
+            paddingBottom: 'max(8px, env(safe-area-inset-bottom, 0px))',
           }}
         >
-          <div className="mx-auto grid max-w-lg grid-cols-5 items-center px-1 pt-1 sm:max-w-xl md:max-w-2xl">
+          <div
+            className="pointer-events-auto mx-auto grid max-w-lg grid-cols-5 items-center rounded-[2rem] glass-v7 px-1.5 py-1 sm:max-w-xl md:max-w-2xl"
+            style={{
+              boxShadow: 'var(--qp-shadow-dock)',
+            }}
+          >
             {TABS.map((tab) => {
               const isActive = effectiveActiveTab === tab.key || (tab.key === 'tetapan' && effectiveActiveTab === 'more')
               return (
@@ -375,18 +442,25 @@ export function AppShell() {
                     setActiveTab(tab.key)
                     if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(3)
                   }}
-                  className="relative flex min-h-[54px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer"
+                  className="relative flex min-h-[54px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[1.5rem] px-1 py-1 qp-press cursor-pointer"
                   aria-label={tab.label}
                   aria-current={isActive ? 'page' : undefined}
                 >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeTabIndicator"
+                      className="pointer-events-none absolute inset-0.5 rounded-[1.35rem] border"
+                      style={{
+                        background: 'var(--qp-accent-soft, rgba(212, 175, 55, 0.14))',
+                        borderColor: 'var(--qp-accent-border, rgba(212, 175, 55, 0.42))',
+                      }}
+                      transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                    />
+                  )}
                   <span
-                    className={`flex h-8 w-10 items-center justify-center rounded-xl border transition-all ${
-                      isActive ? 'ring-1 ring-[#d4af37]/60 shadow-[0_0_12px_rgba(212,175,55,0.22)]' : ''
+                    className={`relative z-[1] flex h-7 w-9 items-center justify-center rounded-xl transition-transform duration-200 ${
+                      isActive ? 'scale-105' : ''
                     }`}
-                    style={{
-                      background: isActive ? 'rgba(212, 175, 55, 0.16)' : 'rgba(255, 255, 255, 0.03)',
-                      borderColor: isActive ? 'rgba(212, 175, 55, 0.55)' : 'rgba(255, 255, 255, 0.06)',
-                    }}
                   >
                     <img
                       src={tab.iconSrc}
@@ -394,25 +468,21 @@ export function AppShell() {
                       width={26}
                       height={26}
                       decoding="async"
-                      className={`h-[26px] w-[26px] rounded-lg object-cover transition-all ${
-                        isActive ? 'opacity-100 scale-105' : 'opacity-75 grayscale-[15%]'
+                      className={`h-[26px] w-[26px] rounded-lg object-cover transition-opacity duration-200 ${
+                        isActive ? 'opacity-100' : 'opacity-75'
                       }`}
                     />
                   </span>
                   <span
-                    className="truncate text-[11px] font-medium leading-tight"
-                    style={{ color: isActive ? '#d4af37' : 'var(--qp-text-muted, #a1a1aa)' }}
+                    className="relative z-[1] truncate text-[11px] font-semibold leading-tight"
+                    style={{
+                      color: isActive
+                        ? 'var(--qp-accent, #d4af37)'
+                        : 'var(--qp-text-secondary, #a1a1aa)',
+                    }}
                   >
                     {tab.label}
                   </span>
-                  {isActive && (
-                    <motion.div
-                      className="h-0.5 w-5 rounded-full"
-                      style={{ background: '#d4af37' }}
-                      layoutId="activeTabIndicator"
-                      transition={{ type: 'spring', stiffness: 500, damping: 34 }}
-                    />
-                  )}
                 </button>
               )
             })}

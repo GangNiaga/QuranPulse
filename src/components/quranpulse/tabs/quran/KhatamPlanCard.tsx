@@ -43,44 +43,67 @@ export function KhatamPlanCard({ onOpenSurah }: KhatamPlanCardProps) {
   return (
     <section
       aria-label="Pelan Khatam Auto-Adjust & Streak Bacaan"
-      className="mb-2.5 rounded-2xl border border-zinc-800 bg-[#0a0a0a] p-3"
+      className="glass-v7 mb-2.5 rounded-2xl p-3"
+      style={{
+        background: 'var(--qp-card-bg, #0a0a0a)',
+        border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+      }}
     >
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="flex min-h-[44px] flex-1 items-center gap-2.5 text-left cursor-pointer min-w-0"
+          className="qp-press flex min-h-[44px] flex-1 items-center gap-2.5 text-left cursor-pointer min-w-0"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/15 text-[#d4af37]">
+          <div
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+            style={{
+              border: '1px solid rgba(212, 175, 55, 0.35)',
+              background: 'rgba(212, 175, 55, 0.14)',
+              color: 'var(--qp-gold, #d4af37)',
+            }}
+          >
             <Target className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="truncate text-xs font-semibold text-zinc-100">
+              <span className="truncate text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                 {khatamPlan ? khatamPlan.titleMs : 'Pelan Khatam Auto-Adjust'}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-300">
+              <span
+                className="qp-tabular inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold"
+                style={{
+                  border: '1px solid rgba(27, 107, 90, 0.35)',
+                  background: 'rgba(27, 107, 90, 0.14)',
+                  color: 'var(--qp-accent, #10b981)',
+                }}
+              >
                 <Flame className="h-3.5 w-3.5" />
                 {streak.currentStreak} hari
               </span>
             </div>
-            <p className="truncate text-xs text-zinc-400">
+            <p className="truncate text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
               {summary
                 ? `Hari ini: ${summary.readToday}/${summary.todayTargetAyahs} ayat · Esok: ${summary.tomorrowTargetAyahs} ayat`
                 : '1 ayat sehari kekalkan streak · 30/120/365 hari, Juz 30 & 20 Surah'}
             </p>
           </div>
           {expanded ? (
-            <ChevronUp className="h-4 w-4 shrink-0 text-zinc-400" />
+            <ChevronUp className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }} />
           ) : (
-            <ChevronDown className="h-4 w-4 shrink-0 text-zinc-400" />
+            <ChevronDown className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }} />
           )}
         </button>
 
         <button
           type="button"
           onClick={() => logAyahsRead(1, todayKey)}
-          className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/25 cursor-pointer"
+          className="qp-press flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-3 text-xs font-semibold cursor-pointer"
+          style={{
+            border: '1px solid rgba(212, 175, 55, 0.45)',
+            background: 'rgba(212, 175, 55, 0.14)',
+            color: 'var(--qp-gold, #d4af37)',
+          }}
           aria-label="Rekod bacaan 1 ayat hari ini"
         >
           <Plus className="h-3.5 w-3.5" />

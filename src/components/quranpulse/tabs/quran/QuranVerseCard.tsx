@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Bookmark, CheckCircle2, Loader2, MessageCircle,
-  MessageCircleQuestion, Pause, Play, Share2, StickyNote, Link2, Save, Trash2,
+  MessageCircleQuestion, Pause, Play, Share2, StickyNote, Link2,
 } from 'lucide-react'
 import type { SurahInfo } from '@/lib/quran-data'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useQuranReaderStore, makeAyahNoteKey } from '@/stores/quran-reader-store'
 import { segmentTajweedText, TAJWID_COLOR_MAP } from './tajweed-utils'
 import { getArabicFontClass } from '@/components/quranpulse/malaysia-time'
+import { QuranAyahNoteBox } from './QuranAyahNoteBox'
 import type { VerseData } from './types'
 
 interface QuranVerseCardProps {
@@ -40,73 +41,51 @@ interface QuranVerseCardProps {
 }
 
 export function QuranVerseCard({
-  selectedSurah,
-  surahInfo,
-  verse,
-  isPlayingAyah,
-  isHighlightedAyah,
-  isAudioLoading,
-  isSajda,
-  sajdaType,
-  showTranslation,
-  showEnTranslation,
-  showTajwid,
-  showWordByWord,
-  selectedWord,
-  setSelectedWord,
-  currentWordIndex,
-  togglePlay,
-  openTafsir,
-  handleShareVerse,
-  onShareStudyLink,
-  onSelectAyah,
-  isRead,
-  onToggleRead,
-  setAyahRef,
+  selectedSurah, surahInfo, verse, isPlayingAyah, isHighlightedAyah, isAudioLoading,
+  isSajda, sajdaType, showTranslation, showEnTranslation, showTajwid, showWordByWord,
+  selectedWord, setSelectedWord, currentWordIndex, togglePlay, openTafsir,
+  handleShareVerse, onShareStudyLink, onSelectAyah, isRead, onToggleRead, setAyahRef,
 }: QuranVerseCardProps) {
   const store = useQuranPulseStore()
-  const noteKey = makeAyahNoteKey(selectedSurah, verse.verseNumber)
-  const savedNote = useQuranReaderStore((s) => s.ayahNotes[noteKey])
-  const saveAyahNote = useQuranReaderStore((s) => s.saveAyahNote)
-  const deleteAyahNote = useQuranReaderStore((s) => s.deleteAyahNote)
-
+  const hasNote = useQuranReaderStore((s) => Boolean(s.ayahNotes[makeAyahNoteKey(selectedSurah, verse.verseNumber)]))
   const [editingNote, setEditingNote] = useState(false)
-  const [noteDraft, setNoteDraft] = useState(savedNote?.text ?? '')
 
   const isBookmarked = store.isVerseBookmarked(selectedSurah, verse.verseNumber)
   const arabicSizeClass = getArabicFontClass(store.arabicFontSize, store.elderlyMode)
 
+  const renderTajwidWord = (word: string) =>
+    segmentTajweedText(word).map((tok, ti) => (
+      <span key={ti} style={tok.rule ? { color: TAJWID_COLOR_MAP[tok.rule] } : undefined}>
+        {tok.text}
+      </span>
+    ))
+
   const renderArabicText = () => {
+    const baseStyle = { color: 'var(--qp-text, #f4f4f5)' }
     if (showWordByWord) {
       return (
-        <p className={`text-right font-arabic text-zinc-100 ${arabicSizeClass}`} dir="rtl">
+        <p className={`text-right font-arabic ${arabicSizeClass}`} style={baseStyle} dir="rtl">
           {verse.arabic.split(/\s+/).filter(Boolean).map((word, wi) => {
-            const isSelected =
-              selectedWord?.verseNum === verse.verseNumber && selectedWord?.wordIndex === wi
+            const isSelected = selectedWord?.verseNum === verse.verseNumber && selectedWord?.wordIndex === wi
             const isCurrentAudioWord = isPlayingAyah && currentWordIndex === wi
             return (
               <button
                 key={wi}
                 type="button"
-                className={`inline-block rounded px-1.5 py-0.5 transition-colors border-b-2 cursor-pointer ${
+                className="inline-block rounded px-1.5 py-0.5 transition-colors border-b-2 cursor-pointer"
+                style={
                   isSelected
-                    ? 'bg-[#d4af37]/20 border-[#d4af37]'
+                    ? { background: 'rgba(212,175,55,0.22)', borderColor: 'var(--qp-gold, #d4af37)' }
                     : isCurrentAudioWord
-                      ? 'bg-[#d4af37]/15 border-[#d4af37]/70'
-                      : 'border-transparent hover:bg-zinc-800/70'
-                }`}
+                      ? { background: 'rgba(212,175,55,0.14)', borderColor: 'rgba(212,175,55,0.65)' }
+                      : { borderColor: 'transparent' }
+                }
                 onClick={() => {
                   onSelectAyah(verse.verseNumber)
                   setSelectedWord({ word, verseNum: verse.verseNumber, wordIndex: wi })
                 }}
               >
-                {showTajwid
-                  ? segmentTajweedText(word).map((tok, ti) => (
-                      <span key={ti} style={tok.rule ? { color: TAJWID_COLOR_MAP[tok.rule] } : undefined}>
-                        {tok.text}
-                      </span>
-                    ))
-                  : word}
+                {showTajwid ? renderTajwidWord(word) : word}
               </button>
             )
           })}
@@ -116,31 +95,14 @@ export function QuranVerseCard({
 
     if (isPlayingAyah && currentWordIndex !== null) {
       return (
-        <p className={`text-right font-arabic text-zinc-100 ${arabicSizeClass}`} dir="rtl">
+        <p className={`text-right font-arabic ${arabicSizeClass}`} style={baseStyle} dir="rtl">
           {verse.arabic.split(/\s+/).filter(Boolean).map((word, wi) => (
             <span
               key={wi}
-              className={`inline-block transition-colors ${wi === currentWordIndex ? 'text-[#d4af37] font-bold' : ''}`}
+              className="inline-block transition-colors"
+              style={wi === currentWordIndex ? { color: 'var(--qp-gold, #d4af37)', fontWeight: 700 } : undefined}
             >
-              {showTajwid && wi !== currentWordIndex
-                ? segmentTajweedText(word).map((tok, ti) => (
-                    <span key={ti} style={tok.rule ? { color: TAJWID_COLOR_MAP[tok.rule] } : undefined}>
-                      {tok.text}
-                    </span>
-                  ))
-                : word}{' '}
-            </span>
-          ))}
-        </p>
-      )
-    }
-
-    if (showTajwid) {
-      return (
-        <p className={`text-right font-arabic text-zinc-100 ${arabicSizeClass}`} dir="rtl">
-          {segmentTajweedText(verse.arabic).map((tok, ti) => (
-            <span key={ti} style={tok.rule ? { color: TAJWID_COLOR_MAP[tok.rule] } : undefined}>
-              {tok.text}
+              {showTajwid && wi !== currentWordIndex ? renderTajwidWord(word) : word}{' '}
             </span>
           ))}
         </p>
@@ -148,36 +110,54 @@ export function QuranVerseCard({
     }
 
     return (
-      <p className={`text-right font-arabic text-zinc-100 ${arabicSizeClass}`} dir="rtl">
-        {verse.arabic}
+      <p className={`text-right font-arabic ${arabicSizeClass}`} style={baseStyle} dir="rtl">
+        {showTajwid ? renderTajwidWord(verse.arabic) : verse.arabic}
       </p>
     )
+  }
+
+  const highlighted = isPlayingAyah || isHighlightedAyah
+  const btnStyle = {
+    background: 'var(--qp-bg-light, #141417)',
+    border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+    color: 'var(--qp-text, #f4f4f5)',
   }
 
   return (
     <motion.div
       ref={(el) => setAyahRef(verse.verseNumber, el)}
       onClick={() => onSelectAyah(verse.verseNumber)}
-      className={`rounded-2xl p-4 transition-all border ${
-        isPlayingAyah || isHighlightedAyah
-          ? 'bg-[#d4af37]/10 border-[#d4af37]/50'
-          : 'bg-[#0a0a0a] border-zinc-800'
-      }`}
-      initial={{ opacity: 0, y: 6 }}
+      className="glass-v7 rounded-2xl p-4 transition-all"
+      style={{
+        background: highlighted ? 'rgba(212, 175, 55, 0.12)' : 'var(--qp-card-bg, #0a0a0a)',
+        border: highlighted
+          ? '1px solid rgba(212, 175, 55, 0.55)'
+          : '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+      }}
+      initial={verse.verseNumber <= 8 ? { opacity: 0, y: 6 } : false}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(verse.verseNumber * 0.01, 0.25) }}
+      transition={
+        verse.verseNumber <= 8
+          ? { duration: 0.18, delay: (verse.verseNumber - 1) * 0.03, ease: [0.23, 1, 0.32, 1] }
+          : { duration: 0 }
+      }
     >
       <div className="flex items-start gap-3">
         <div className="flex flex-col items-center gap-1.5">
-          <div className="flex-shrink-0 h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-[#d4af37]/15 text-[#d4af37]">
+          <div
+            className="qp-tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+            style={{ background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }}
+          >
             {verse.verseNumber}
           </div>
           {isSajda && (
             <span
-              className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-                sajdaType === 'wajib' ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'
-              }`}
-              title={`Sajda ${sajdaType}`}
+              className="rounded px-1.5 py-0.5 text-xs font-medium"
+              style={
+                sajdaType === 'wajib'
+                  ? { background: 'rgba(239,68,68,0.18)', color: '#ef4444' }
+                  : { background: 'rgba(27,107,90,0.18)', color: 'var(--qp-accent, #10b981)' }
+              }
             >
               Sajda
             </span>
@@ -188,126 +168,52 @@ export function QuranVerseCard({
           {renderArabicText()}
 
           {showTranslation && verse.translation && (
-            <p className="mt-2.5 text-sm leading-relaxed text-zinc-300">{verse.translation}</p>
+            <p className="mt-2.5 text-sm leading-relaxed" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+              {verse.translation}
+            </p>
           )}
 
           {showEnTranslation && verse.translationEn && (
-            <p className="mt-1 text-xs leading-relaxed italic text-zinc-400">{verse.translationEn}</p>
+            <p className="mt-1 text-xs leading-relaxed italic" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+              {verse.translationEn}
+            </p>
           )}
 
-          {/* Local Tadabbur Note Preview */}
-          {savedNote && !editingNote && (
-            <div className="mt-2.5 rounded-xl border border-[#d4af37]/25 bg-zinc-950 p-2.5">
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#d4af37]">
-                  <StickyNote className="h-3.5 w-3.5" /> Nota Tadabbur Lokal
-                </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setNoteDraft(savedNote.text)
-                    setEditingNote(true)
-                  }}
-                  className="text-xs text-zinc-400 hover:text-zinc-100 underline cursor-pointer"
-                >
-                  Sunting
-                </button>
-              </div>
-              <p className="text-xs leading-relaxed text-zinc-200 whitespace-pre-wrap">
-                {savedNote.text}
-              </p>
-            </div>
-          )}
-
-          {/* Local Tadabbur Note Editor */}
-          {editingNote && (
-            <div
-              className="mt-2.5 space-y-2 rounded-xl border border-[#d4af37]/35 bg-zinc-950 p-3"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <label className="block text-xs font-semibold text-[#d4af37]">
-                Nota / Tadabbur Ayat {selectedSurah}:{verse.verseNumber} (100% Lokal)
-              </label>
-              <textarea
-                rows={3}
-                value={noteDraft}
-                onChange={(e) => setNoteDraft(e.target.value)}
-                placeholder="Tulis pengajaran atau catatan tadabbur anda..."
-                className="w-full rounded-xl border border-zinc-800 bg-black p-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-[#d4af37]/50"
-              />
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    saveAyahNote(selectedSurah, verse.verseNumber, noteDraft)
-                    setEditingNote(false)
-                  }}
-                  className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#d4af37] px-3 text-xs font-bold text-black cursor-pointer"
-                >
-                  <Save className="h-3.5 w-3.5" /> Simpan Nota
-                </button>
-                {savedNote && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      deleteAyahNote(selectedSurah, verse.verseNumber)
-                      setNoteDraft('')
-                      setEditingNote(false)
-                    }}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 cursor-pointer"
-                    aria-label="Padam nota ayat"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setEditingNote(false)}
-                  className="min-h-[44px] rounded-xl border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-300 cursor-pointer"
-                >
-                  Batal
-                </button>
-              </div>
-            </div>
-          )}
+          <QuranAyahNoteBox
+            surahId={selectedSurah}
+            ayahNumber={verse.verseNumber}
+            editing={editingNote}
+            setEditing={setEditingNote}
+          />
         </div>
       </div>
 
-      {/* Action buttons (>=44px height for mobile accessibility, >=12px text) */}
       <div
-        className="flex flex-wrap items-center justify-between gap-1.5 mt-3 pt-2.5 border-t border-zinc-900"
+        className="flex flex-wrap items-center justify-between gap-1.5 mt-3 pt-2.5"
+        style={{ borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.08))' }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex gap-1.5 flex-wrap">
-          <button
-            type="button"
-            className="min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 text-zinc-200 hover:border-[#d4af37]/40 cursor-pointer"
-            onClick={() => togglePlay(verse.verseNumber)}
-          >
+          <button type="button" className="qp-press min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer" style={btnStyle} onClick={() => togglePlay(verse.verseNumber)}>
             {isPlayingAyah && isAudioLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-[#d4af37]" />
+              <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--qp-gold, #d4af37)' }} />
             ) : isPlayingAyah ? (
-              <Pause className="h-4 w-4 text-[#d4af37]" />
+              <Pause className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
             ) : (
-              <Play className="h-4 w-4 text-[#d4af37]" />
+              <Play className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
             )}
             <span>{isPlayingAyah && isAudioLoading ? 'Memuat...' : 'Dengar'}</span>
           </button>
 
-          <button
-            type="button"
-            className="min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 text-[#d4af37] hover:border-[#d4af37]/40 cursor-pointer"
-            onClick={() => openTafsir(verse)}
-            aria-label={`Baca tafsir ayat ${verse.verseNumber}`}
-          >
+          <button type="button" className="qp-press min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer" style={{ ...btnStyle, color: 'var(--qp-gold, #d4af37)' }} onClick={() => openTafsir(verse)} aria-label={`Baca tafsir ayat ${verse.verseNumber}`}>
             <MessageCircle className="h-4 w-4" />
             <span>Tafsir</span>
           </button>
 
           <button
             type="button"
-            className="min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 bg-[#d4af37]/10 border border-[#d4af37]/30 text-[#d4af37] hover:bg-[#d4af37]/20 cursor-pointer"
+            className="qp-press min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
+            style={{ background: 'rgba(212, 175, 55, 0.12)', border: '1px solid rgba(212, 175, 55, 0.35)', color: 'var(--qp-gold, #d4af37)' }}
             onClick={() =>
               store.openUstazWithPrompt(
                 `Terangkan maksud, pengajaran dan tafsir ringkas Surah ${surahInfo?.nameMs || selectedSurah} (${selectedSurah}:${verse.verseNumber}): "${verse.translation || ''}"`
@@ -321,42 +227,24 @@ export function QuranVerseCard({
 
           <button
             type="button"
-            className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border cursor-pointer ${
-              savedNote
-                ? 'bg-[#d4af37]/15 border-[#d4af37]/40 text-[#d4af37]'
-                : 'bg-zinc-900 border-zinc-800 text-zinc-300'
-            }`}
-            onClick={() => {
-              setNoteDraft(savedNote?.text ?? '')
-              setEditingNote((v) => !v)
-            }}
+            className="qp-press min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl cursor-pointer"
+            style={hasNote ? { background: 'rgba(212,175,55,0.16)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-gold, #d4af37)' } : btnStyle}
+            onClick={() => setEditingNote((v) => !v)}
             title="Nota Tadabbur Lokal"
             aria-label={`Nota tadabbur ayat ${verse.verseNumber}`}
           >
             <StickyNote className="h-4 w-4" />
           </button>
 
-          <button
-            type="button"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 hover:border-[#d4af37]/40 cursor-pointer"
-            onClick={() => store.toggleVerseBookmark(selectedSurah, verse.verseNumber)}
-            aria-label={`Tanda ayat ${verse.verseNumber}`}
-          >
-            <Bookmark
-              className="h-4 w-4"
-              style={{ color: isBookmarked ? '#d4af37' : '#a1a1aa' }}
-              fill={isBookmarked ? '#d4af37' : 'none'}
-            />
+          <button type="button" className="qp-press min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl cursor-pointer" style={btnStyle} onClick={() => store.toggleVerseBookmark(selectedSurah, verse.verseNumber)} aria-label={`Tanda ayat ${verse.verseNumber}`}>
+            <Bookmark className="h-4 w-4" style={{ color: isBookmarked ? 'var(--qp-gold, #d4af37)' : 'var(--qp-text-muted, #71717a)' }} fill={isBookmarked ? 'var(--qp-gold, #d4af37)' : 'none'} />
           </button>
 
           {onToggleRead && (
             <button
               type="button"
-              className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border cursor-pointer ${
-                isRead
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400'
-              }`}
+              className="qp-press min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl cursor-pointer"
+              style={isRead ? { background: 'rgba(27,107,90,0.18)', border: '1px solid rgba(27,107,90,0.45)', color: 'var(--qp-accent, #10b981)' } : btnStyle}
               onClick={() => onToggleRead(selectedSurah, verse.verseNumber)}
               aria-label={isRead ? 'Telah dibaca' : 'Tanda telah dibaca'}
             >
@@ -364,28 +252,16 @@ export function QuranVerseCard({
             </button>
           )}
 
-          <button
-            type="button"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-[#d4af37] cursor-pointer"
-            onClick={() => onShareStudyLink(verse.verseNumber)}
-            title="Kongsi Pautan Study Mode"
-            aria-label={`Kongsi pautan Study Mode ayat ${verse.verseNumber}`}
-          >
+          <button type="button" className="qp-press min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl cursor-pointer" style={btnStyle} onClick={() => onShareStudyLink(verse.verseNumber)} title="Kongsi Pautan Study Mode" aria-label={`Kongsi pautan Study Mode ayat ${verse.verseNumber}`}>
             <Link2 className="h-4 w-4" />
           </button>
 
-          <button
-            type="button"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-[#d4af37] cursor-pointer"
-            onClick={() => handleShareVerse(verse)}
-            title="Kongsi Poster Ayat"
-            aria-label={`Kongsi poster ayat ${verse.verseNumber}`}
-          >
+          <button type="button" className="qp-press min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl cursor-pointer" style={btnStyle} onClick={() => handleShareVerse(verse)} title="Kongsi Poster Ayat" aria-label={`Kongsi poster ayat ${verse.verseNumber}`}>
             <Share2 className="h-4 w-4" />
           </button>
         </div>
 
-        <span className="text-xs text-zinc-400">Juz {surahInfo?.juz[0] || '?'}</span>
+        <span className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Juz {surahInfo?.juz[0] || '?'}</span>
       </div>
     </motion.div>
   )
