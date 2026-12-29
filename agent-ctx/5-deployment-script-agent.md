@@ -22,8 +22,6 @@ From code analysis:
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase anon key (client + server)
 - `SUPABASE_SERVICE_ROLE_KEY` — Supabase service role key (server only)
 - `Z_AI_API_KEY` — Used by z-ai-web-dev-sdk (LLM, TTS, ASR, image generation)
-- `OPENCLAW_PORT` — OpenClaw gateway port (default 18789)
-- `OPENCLAW_GATEWAY_URL` — OpenClaw gateway URL (default http://localhost:3030)
 - `TTS_API_URL` — Custom TTS endpoint (optional)
 - `NEXTAUTH_URL`, `NEXTAUTH_SECRET` — NextAuth.js (optional, referenced but not actively used)
 - `NODE_ENV`, `PORT` — Standard runtime
@@ -36,7 +34,6 @@ Comprehensive environment variable template with:
 - DATABASE_URL with examples for VPS and local dev
 - Supabase vars with descriptions of each key's purpose and security level
 - Z_AI_API_KEY with description of what it powers
-- OpenClaw gateway configuration
 - Optional TTS and NextAuth sections
 - Clear instructions to `cp .env.example .env`
 
@@ -89,7 +86,7 @@ Full VPS deployment script with 7 sections:
 **Section 5: Environment Variables Check**
 - Sources `.env` file for checking
 - Validates required vars: Z_AI_API_KEY, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
-- Checks optional vars: DATABASE_URL, OPENCLAW_PORT, OPENCLAW_GATEWAY_URL, TTS_API_URL
+- Checks optional vars: DATABASE_URL, TTS_API_URL
 - Detects placeholder values (your-, placeholder, changeme, etc.)
 - **NEVER echoes actual secret values** — only reports set/not-set status
 - Color-coded output: ✓ green for set, ✗ red for missing, ⚠ yellow for suspicious

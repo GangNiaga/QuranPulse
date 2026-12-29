@@ -9,6 +9,7 @@ export interface FatwaItem {
   summary: string
   citation_badge: string
   status: string
+  sourceUrl: string
   keywords: string[]
 }
 
@@ -128,16 +129,17 @@ export function formatFatwaContext(fatwas: FatwaItem[]): string {
   if (!fatwas || fatwas.length === 0) return ''
 
   return (
-    '\n\n[Rujukan e-Fatwa Rasmi JAKIM & Mufti Negeri]:\n' +
+    '\n\n[Rujukan Rasmi Mufti & Institusi Agama Malaysia]:\n' +
     fatwas
       .map(
         (f, i) =>
           `${i + 1}. Tajuk: "${f.title}" (${f.authority}, ${f.year})\n` +
           `   Citation Badge: ${f.citation_badge}\n` +
           `   Ringkasan: ${f.summary}\n` +
-          `   Status: ${f.status}`
+          `   Status: ${f.status}\n` +
+          `   Sumber Rasmi: ${f.sourceUrl}`
       )
       .join('\n\n') +
-    `\n\n[Arahan Wajib Citation]: Apabila anda memberi penjelasan yang berkaitan dengan fatwa di atas, anda WAJIB memasukkan citation badge rasmi tepat seperti ${fatwas[0]?.citation_badge || '[Fatwa JAKIM 2024]'} di dalam teks jawapan anda.`
+    `\n\n[Arahan Wajib Citation]: Apabila anda memberi penjelasan yang berkaitan dengan rujukan di atas, anda WAJIB memasukkan citation badge tepat seperti ${fatwas[0]?.citation_badge || '[Rujukan Rasmi Mufti]'} dan pautan rasmi HTTPS berkaitan di dalam teks jawapan anda.`
   )
 }

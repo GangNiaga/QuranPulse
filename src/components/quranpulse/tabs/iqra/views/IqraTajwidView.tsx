@@ -40,13 +40,13 @@ export function IqraTajwidView({
     <div>
       <div className="flex gap-1 mb-3 overflow-x-auto pb-1">
         {([
-          { key: 'explorer', label: '🧭 Hukum' },
-          { key: 'tajwid-reading', label: '🎨 Bacaan' },
-          { key: 'weak-area', label: '📊 Analisis' },
+          { key: 'explorer', label: ' Hukum' },
+          { key: 'tajwid-reading', label: ' Bacaan' },
+          { key: 'weak-area', label: ' Analisis' },
         ] as const).map(tab => (
           <button
             key={tab.key}
-            className="px-3 py-1.5 rounded-full text-[10px] whitespace-nowrap font-medium transition-all"
+            className="px-3 py-1.5 rounded-full text-xs whitespace-nowrap font-medium transition-all"
             style={{
               background: tajwidSubView === tab.key ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
               color: tajwidSubView === tab.key ? '#d4af37' : '#a1a1aa',

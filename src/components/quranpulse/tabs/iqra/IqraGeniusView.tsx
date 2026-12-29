@@ -63,7 +63,7 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
           <Sparkles className="h-5 w-5" style={{ color: '#8b5cf6' }} />
           <h3 className="text-sm font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>IQRA&apos; Genius — Panduan Warna Tajwid</h3>
         </div>
-        <p className="text-[10px] leading-relaxed" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
           Semua 6 buku Iqra&apos; dalam satu paparan. Setiap halaman berkod warna mengikut hukum tajwid — seperti buku IQRA&apos; Genius yang berwarna-warni!
         </p>
 
@@ -72,7 +72,7 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
           {Object.entries(TAJWID_COLORS).map(([key, val]) => (
             <div key={key} className="flex items-center gap-1.5 px-2 py-1 rounded-lg" style={{ background: `${val.color}10` }}>
               <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: val.color }} />
-              <span className="text-[9px] font-medium" style={{ color: val.color }}>{val.label}</span>
+              <span className="text-xs font-medium" style={{ color: val.color }}>{val.label}</span>
             </div>
           ))}
         </div>
@@ -82,7 +82,7 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
           {Object.entries(HARAKAT_COLORS).map(([key, color]) => (
             <div key={key} className="flex items-center gap-1 px-1.5 py-1 rounded-lg" style={{ background: `${color}10` }}>
               <span className="h-2 w-2 rounded-full shrink-0" style={{ background: color }} />
-              <span className="text-[8px] font-medium capitalize" style={{ color }}>{key === 'tanwinFath' ? 'TN Fath' : key === 'tanwinKasr' ? 'TN Kasr' : key === 'tanwinDham' ? 'TN Dham' : key}</span>
+              <span className="text-xs font-medium capitalize" style={{ color }}>{key === 'tanwinFath' ? 'TN Fath' : key === 'tanwinKasr' ? 'TN Kasr' : key === 'tanwinDham' ? 'TN Dham' : key}</span>
             </div>
           ))}
         </div>
@@ -99,7 +99,7 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
       >
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4" style={{ color: '#d4af37' }} />
-          <span className="text-[11px] font-semibold" style={{ color: '#d4af37' }}>Tafsir Huruf Fungsi</span>
+          <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>Tafsir Huruf Fungsi</span>
         </div>
         <ChevronRight
           className="h-4 w-4 transition-transform"
@@ -131,12 +131,12 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: h.color }} />
-                  <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>{h.category}</span>
+                  <span className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>{h.category}</span>
                 </div>
                 <div className="text-lg font-arabic mb-1" style={{ color: h.color, direction: 'rtl' as const, letterSpacing: '0.15em' }}>
                   {h.letters}
                 </div>
-                <div className="text-[9px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{h.desc}</div>
+                <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{h.desc}</div>
               </motion.div>
             ))}
 
@@ -144,25 +144,25 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
             <div className="rounded-xl p-3" style={{ background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.15)', borderLeft: '3px solid #ef4444' }}>
               <div className="flex items-center gap-2 mb-1">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#ef4444' }} />
-                <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>Qalqalah — قطب جد</span>
+                <span className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>Qalqalah — قطب جد</span>
               </div>
               <div className="text-lg font-arabic mb-1" style={{ color: '#ef4444', direction: 'rtl' as const }}>
                 {QALQALAH_DETAIL.letters.map(l => l.letter).join(' ')}
               </div>
-              <div className="text-[9px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{QALQALAH_DETAIL.desc}</div>
+              <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{QALQALAH_DETAIL.desc}</div>
             </div>
 
             <div className="rounded-xl p-3" style={{ background: 'rgba(59,130,246,0.05)', border: '1px solid rgba(59,130,246,0.15)', borderLeft: '3px solid #3b82f6' }}>
               <div className="flex items-center gap-2 mb-1">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: '#3b82f6' }} />
-                <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>Hukum Mad — 6 Jenis</span>
+                <span className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>Hukum Mad — 6 Jenis</span>
               </div>
               <div className="space-y-1 mt-1">
                 {MAD_DETAIL.map(m => (
                   <div key={m.id} className="flex items-center gap-2">
                     <span className="h-1.5 w-1.5 rounded-full" style={{ background: m.color }} />
-                    <span className="text-[9px]" style={{ color: m.color }}>{m.name}</span>
-                    <span className="text-[9px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>— {m.length}</span>
+                    <span className="text-xs" style={{ color: m.color }}>{m.name}</span>
+                    <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>— {m.length}</span>
                   </div>
                 ))}
               </div>
@@ -208,12 +208,12 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
                     <span className="text-[12px] font-bold" style={{ color: bookColor }}>{book.title}</span>
                     {progress === 100 && <CheckCircle className="h-3.5 w-3.5" style={{ color: '#22c55e' }} />}
                   </div>
-                  <div className="text-[9px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{book.desc}</div>
-                  <div className="text-[8px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>{book.level} • {book.pages} halaman</div>
+                  <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{book.desc}</div>
+                  <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>{book.level} • {book.pages} halaman</div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <div className="flex items-center gap-1">
-                    <span className="text-[10px] font-bold" style={{ color: bookColor }}>{progress}%</span>
+                    <span className="text-xs font-bold" style={{ color: bookColor }}>{progress}%</span>
                     {progress > 0 && progress < 100 && <Star className="h-3 w-3" style={{ color: '#d4af37' }} />}
                   </div>
                   <ChevronRight
@@ -238,7 +238,7 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
                 {bookRules.map(rule => (
                   <span
                     key={rule.name}
-                    className="px-1.5 py-0.5 rounded text-[8px] font-medium"
+                    className="px-1.5 py-0.5 rounded text-xs font-medium"
                     style={{ background: `${rule.color}10`, color: rule.color, border: `1px solid ${rule.color}20` }}
                   >
                     {rule.name}
@@ -282,16 +282,16 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
                           >
                             {/* Page Number */}
                             <div className="h-7 w-7 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${bookColor}10` }}>
-                              <span className="text-[9px] font-bold" style={{ color: bookColor }}>{page.page}</span>
+                              <span className="text-xs font-bold" style={{ color: bookColor }}>{page.page}</span>
                             </div>
 
                             {/* Page Content Preview */}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-1.5 mb-0.5">
-                                <span className="text-[10px] font-medium" style={{ color: 'var(--qp-text, #ffffff)' }}>{page.titleMs}</span>
-                                <span className="px-1 py-0.5 rounded text-[7px]" style={{ background: `${typeBadge.color}15`, color: typeBadge.color }}>{typeBadge.label}</span>
+                                <span className="text-xs font-medium" style={{ color: 'var(--qp-text, #ffffff)' }}>{page.titleMs}</span>
+                                <span className="px-1 py-0.5 rounded text-xs" style={{ background: `${typeBadge.color}15`, color: typeBadge.color }}>{typeBadge.label}</span>
                                 {page.ruleFocus && (
-                                  <span className="px-1 py-0.5 rounded text-[7px]" style={{ background: 'rgba(139,92,246,0.1)', color: '#8b5cf6' }}>{page.ruleFocus}</span>
+                                  <span className="px-1 py-0.5 rounded text-xs" style={{ background: 'rgba(139,92,246,0.1)', color: '#8b5cf6' }}>{page.ruleFocus}</span>
                                 )}
                               </div>
                               <div className="text-sm font-arabic truncate" style={{ color: 'rgba(255,255,255,0.6)', direction: 'rtl' as const }}>
@@ -332,7 +332,7 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
                         onClick={() => openBook(book.id)}
                       >
                         <BookOpen className="h-4 w-4" />
-                        <span className="text-[11px] font-semibold">Buka {book.title}</span>
+                        <span className="text-xs font-semibold">Buka {book.title}</span>
                       </button>
                     </div>
                   </motion.div>
@@ -356,13 +356,13 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
       >
         <div className="flex items-center gap-2 mb-2">
           <Award className="h-4 w-4" style={{ color: '#d4af37' }} />
-          <span className="text-[11px] font-bold" style={{ color: '#d4af37' }}>Ringkasan 6 Siri IQRA&apos;</span>
+          <span className="text-xs font-bold" style={{ color: '#d4af37' }}>Ringkasan 6 Siri IQRA&apos;</span>
         </div>
         <div className="grid grid-cols-3 gap-2">
           {IQRA_BOOKS.map(b => (
             <div key={b.id} className="text-center rounded-lg p-2" style={{ background: `${b.color}08` }}>
-              <div className="text-[10px] font-bold" style={{ color: b.color }}>{b.title}</div>
-              <div className="text-[9px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>{b.pages} hlm</div>
+              <div className="text-xs font-bold" style={{ color: b.color }}>{b.title}</div>
+              <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>{b.pages} hlm</div>
               <div className="h-1 rounded-full mt-1 overflow-hidden" style={{ background: `${b.color}15` }}>
                 <div className="h-full rounded-full" style={{ background: b.color, width: `${bookProgress(b.id)}%` }} />
               </div>
@@ -370,7 +370,7 @@ export function IqraGeniusView({ bookProgress, setIqraBook, setIqraPage, playAud
           ))}
         </div>
         <div className="text-center mt-3">
-          <span className="text-[9px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+          <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
             Jumlah: 169 halaman • {Object.values(TAJWID_COLORS).flatMap(v => v.rules).length} hukum tajwid
           </span>
         </div>

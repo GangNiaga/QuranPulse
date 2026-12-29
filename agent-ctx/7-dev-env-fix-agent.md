@@ -7,7 +7,7 @@ Fixed 4 development environment issues and resolved a bonus lint error.
 
 ### 1. Created `.env.example`
 - **File**: `/home/z/my-project/.env.example`
-- Added documented environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENCLAW_PORT`, `TTS_API_URL`
+- Added documented environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TTS_API_URL`
 
 ### 2. Fixed Prisma logging in `src/lib/db.ts`
 - **Before**: `log: ['query']` (logs every query, leaks sensitive data)
@@ -33,7 +33,6 @@ Fixed 4 development environment issues and resolved a bonus lint error.
 - **Before**: `const DIST_DIR = "/home/z/QuranPulse-v6.0/dist"` (hardcoded absolute path)
 - **After**: `const DIST_DIR = process.env.DIST_DIR || path.join(process.cwd(), "dist")` (relative path with env override)
 - Added `import path from "path"` for `path.join()`
-- `openclaw-gateway/index.ts` had no hardcoded paths (uses env vars and localhost only)
 
 ### 5. Bonus: Fixed lint error
 - Renamed `src/components/quranpulse/tabs/ibadah/types.ts` → `types.tsx`

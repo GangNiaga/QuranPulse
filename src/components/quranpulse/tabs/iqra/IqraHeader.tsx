@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { motion } from 'framer-motion'
-import { BookOpen, Brain, Target, GraduationCap, Flame, Zap } from 'lucide-react'
+import { BookOpen, Brain, Target, GraduationCap, Flame, Zap, User, Smile, Gauge } from 'lucide-react'
 import type { IqraSubTab } from './types'
 
 interface IqraHeaderProps {
@@ -31,100 +31,112 @@ export function IqraHeader({
   audioSpeed, setAudioSpeed,
 }: IqraHeaderProps) {
   return (
-    <div className="px-4 pt-2 pb-2">
-      <div className="flex items-start justify-between gap-2 mb-2">
+    <div className="px-4 pt-2.5 pb-2 space-y-2.5">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <h2 className="text-lg font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>Iqra Digital</h2>
+            <h2 className="text-lg font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>
+              Belajar Iqra &amp; Tajwid
+            </h2>
             {playingAudio && (
               <motion.span
-                className="text-sm"
-                style={{ color: '#d4af37' }}
-                animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9] }}
+                className="inline-block h-2 w-2 rounded-full bg-[#d4af37]"
+                animate={{ opacity: [0.3, 1, 0.3], scale: [0.9, 1.2, 0.9] }}
                 transition={{ type: 'tween', duration: 1.2, repeat: Infinity }}
-              >&curren;</motion.span>
+              />
             )}
-            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold" style={{ background: 'rgba(212,175,55,0.15)', color: '#d4af37', border: '1px solid rgba(212,175,55,0.25)' }}>JAKIM</span>
           </div>
-          <p className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Belajar membaca Al-Quran</p>
+          <p className="text-xs text-zinc-400">
+            Siri Iqra 1–6, Makhraj huruf &amp; asas tajwid
+          </p>
         </div>
+
         <div className="flex items-center gap-1.5 shrink-0">
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'rgba(212,175,55,0.12)' }}>
-            <Flame className="h-3 w-3" style={{ color: '#d4af37' }} />
-            <span className="text-[10px] font-bold" style={{ color: '#d4af37' }}>{streak}</span>
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/10">
+            <Flame className="h-3.5 w-3.5 text-[#d4af37]" />
+            <span className="text-xs font-bold text-[#d4af37]">{streak}</span>
           </div>
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'rgba(74,74,166,0.12)' }}>
-            <Zap className="h-3 w-3" style={{ color: '#4a4aa6' }} />
-            <span className="text-[10px] font-bold" style={{ color: '#4a4aa6' }}>{xp}</span>
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl border border-white/10 bg-zinc-900">
+            <Zap className="h-3.5 w-3.5 text-amber-300" />
+            <span className="text-xs font-bold text-zinc-200">{xp}</span>
           </div>
         </div>
       </div>
 
-      {/* Mode & Audio Speed Row (Mobile-first wrap) */}
-      <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-        <div className="flex gap-1">
+      {/* Mode & Audio Speed Row (>= 44px touch targets, SVG icons, zero emojis) */}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex gap-1.5">
           <button
             type="button"
-            className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all"
-            style={{
-              background: learningMode === 'kids' ? 'rgba(212,175,55,0.15)' : 'transparent',
-              color: learningMode === 'kids' ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
-              border: learningMode === 'kids' ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(255,255,255,0.06)',
-            }}
+            className={`flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer ${
+              learningMode === 'kids'
+                ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
+                : 'border-white/10 bg-[#0a0a0a] text-zinc-400 hover:text-zinc-200'
+            }`}
             onClick={() => setLearningMode('kids')}
-          >{'\uD83E\uDDD2'} Kanak-kanak</button>
+          >
+            <Smile className="h-3.5 w-3.5" /> Kanak-kanak
+          </button>
           <button
             type="button"
-            className="px-2.5 py-1 rounded-full text-[10px] font-medium transition-all"
-            style={{
-              background: learningMode === 'adult' ? 'rgba(212,175,55,0.15)' : 'transparent',
-              color: learningMode === 'adult' ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
-              border: learningMode === 'adult' ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(255,255,255,0.06)',
-            }}
+            className={`flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors cursor-pointer ${
+              learningMode === 'adult'
+                ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
+                : 'border-white/10 bg-[#0a0a0a] text-zinc-400 hover:text-zinc-200'
+            }`}
             onClick={() => setLearningMode('adult')}
-          >{'\uD83D\uDC68'} Dewasa</button>
+          >
+            <User className="h-3.5 w-3.5" /> Dewasa
+          </button>
         </div>
 
         <div className="flex items-center gap-1">
-          <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Laju:</span>
+          <Gauge className="h-3.5 w-3.5 text-zinc-500 mr-0.5" aria-hidden="true" />
           {[
-            { label: '\uD83D\uDC22', speed: 0.6, tip: 'Perlahan (kanak-kanak)' },
-            { label: '\uD83D\uDD04', speed: 1.0, tip: 'Biasa' },
-            { label: '\uD83D\uDE80', speed: 1.3, tip: 'Pantas' },
-          ].map(s => (
-            <button
-              key={s.speed}
-              type="button"
-              className="px-1.5 py-1 rounded text-[10px]"
-              style={{
-                background: Math.abs(audioSpeed - s.speed) < 0.01 ? 'rgba(212,175,55,0.15)' : 'transparent',
-                border: Math.abs(audioSpeed - s.speed) < 0.01 ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
-                color: Math.abs(audioSpeed - s.speed) < 0.01 ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
-              }}
-              onClick={() => setAudioSpeed(s.speed)}
-              title={s.tip}
-            >{s.label}</button>
-          ))}
+            { label: '0.6x', speed: 0.6, tip: 'Perlahan' },
+            { label: '1.0x', speed: 1.0, tip: 'Biasa' },
+            { label: '1.3x', speed: 1.3, tip: 'Pantas' },
+          ].map((s) => {
+            const active = Math.abs(audioSpeed - s.speed) < 0.01
+            return (
+              <button
+                key={s.speed}
+                type="button"
+                className={`min-h-[44px] min-w-[44px] rounded-xl border px-2 text-xs font-medium transition-colors cursor-pointer ${
+                  active
+                    ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
+                    : 'border-white/10 bg-[#0a0a0a] text-zinc-400 hover:text-zinc-200'
+                }`}
+                onClick={() => setAudioSpeed(s.speed)}
+                title={s.tip}
+              >
+                {s.label}
+              </button>
+            )
+          })}
         </div>
       </div>
 
-      {/* Sub-tab Navigation */}
-      <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'rgba(42,42,106,0.4)' }}>
-        {SUB_TABS.map(tab => (
-          <button
-            key={tab.key}
-            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg text-[11px] font-medium transition-all"
-            style={{
-              background: subTab === tab.key ? 'rgba(74,74,166,0.25)' : 'transparent',
-              color: subTab === tab.key ? 'var(--qp-text, #ffffff)' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
-              border: subTab === tab.key ? '1px solid rgba(74,74,166,0.3)' : '1px solid transparent',
-            }}
-            onClick={() => setSubTab(tab.key)}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
+      {/* Sub-tab Navigation (>= 44px touch targets) */}
+      <div className="grid grid-cols-4 gap-1 rounded-2xl border border-white/10 bg-[#0a0a0a] p-1">
+        {SUB_TABS.map((tab) => {
+          const active = subTab === tab.key
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              className={`flex min-h-[44px] items-center justify-center gap-1 rounded-xl px-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                active
+                  ? 'border border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
+                  : 'border border-transparent text-zinc-400 hover:text-zinc-200'
+              }`}
+              onClick={() => setSubTab(tab.key)}
+            >
+              {tab.icon}
+              <span className="truncate">{tab.label}</span>
+            </button>
+          )
+        })}
       </div>
     </div>
   )

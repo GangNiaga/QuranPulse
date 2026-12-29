@@ -10,7 +10,9 @@ export async function GET(request: NextRequest) {
   if (rateLimitResponse) return rateLimitResponse
 
   try {
-    const zones = jakimService.getZones()
+    const forceRefresh = request.nextUrl.searchParams.get('refresh') === '1'
+    const { zones, source, isStaticFallback, updatedAt } =
+      await jakimService.fetchZonesWithMeta({ forceRefresh })
 
     const groupedByState = Object.groupBy(zones, (zone) => zone.state)
 
@@ -20,8 +22,17 @@ export async function GET(request: NextRequest) {
         total: zones.length,
         data: zones,
         groupedByState,
+        source,
+        isStaticFallback,
+        updatedAt,
       },
-      { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } }
+      {
+        headers: {
+          'Cache-Control': isStaticFallback
+            ? 'public, s-maxage=300, stale-while-revalidate=3600'
+            : 'public, s-maxage=3600, stale-while-revalidate=86400',
+        },
+      }
     )
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to fetch zones'

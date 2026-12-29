@@ -1,7 +1,7 @@
 import { HIJAIYAH_LETTERS } from '@/lib/quran-data'
 
 // === Type definitions ===
-export type IqraSubTab = 'belajar' | 'latihan' | 'tajwid' | 'hafazan' | 'weak-area' | 'tajwid-reading' | 'explorer' | 'makhraj' | 'genius' | 'reader' | 'books' | 'combined' | 'connected' | 'tafsir' | 'stroke' | 'letters'
+export type IqraSubTab = 'belajar' | 'latihan' | 'tajwid' | 'hafazan' | 'kelas' | 'weak-area' | 'tajwid-reading' | 'explorer' | 'makhraj' | 'genius' | 'reader' | 'books' | 'combined' | 'connected' | 'tafsir' | 'stroke' | 'letters'
 export type PracticeMode = 'flashcard' | 'quiz' | 'matching' | 'tulis' | 'sebut' | 'qalqalah' | 'speed' | 'ikhfa-iqlab' | 'lam-jalalah'
 export type LetterFilter = 'all' | 'hijaiyah' | 'harakat' | 'tanwin' | 'mad'
 
@@ -84,12 +84,12 @@ export interface IqraPageContent {
 
 // === Constant data ===
 export const IQRA_BOOKS: IqraBook[] = [
-  { id: 1, title: 'Iqra 1', desc: 'Huruf Hijaiyah & Fathah', icon: '🔤', color: '#4a4aa6', pages: 29, letters: 29, focus: 'Pengenalan 28 huruf hijaiyah tunggal dengan harakat fathah', level: 'Pemula' },
-  { id: 2, title: 'Iqra 2', desc: 'Huruf Bersambung & Mad Asli', icon: '🔗', color: '#6a6ab6', pages: 28, letters: 0, focus: 'Huruf bersambung + fathah + mad asli (alif)', level: 'Asas' },
-  { id: 3, title: 'Iqra 3', desc: 'Kasrah, Dhammah & Mad', icon: '〰️', color: '#d4af37', pages: 28, letters: 0, focus: 'Harakat kasrah, dhammah, mad ya & mad waw', level: 'Pertengahan' },
-  { id: 4, title: 'Iqra 4', desc: 'Tanwin, Qalqalah & Izhar', icon: '🎯', color: '#e0c060', pages: 28, letters: 0, focus: 'Tanwin 3 jenis, qalqalah, izhar halqi, sukun, tasydid', level: 'Lanjutan' },
-  { id: 5, title: 'Iqra 5', desc: 'Qamariyyah, Syamsiyyah & Idgham', icon: '🌙', color: '#3a3a8a', pages: 28, letters: 0, focus: 'Al-Qamariyyah, As-Syamsiyyah, wakaf, mad far\'i, lam jalalah, idgham', level: 'Mahir' },
-  { id: 6, title: 'Iqra 6', desc: 'Tajwid Lengkap & Bacaan Quran', icon: '📖', color: '#2a2a6a', pages: 28, letters: 0, focus: 'Ikhfa\', iqlab, tajwid lengkap, bacaan Al-Quran, Juz Amma', level: 'Mumtaz' },
+  { id: 1, title: 'Iqra 1', desc: 'Huruf Hijaiyah & Fathah', icon: 'IQ', color: '#4a4aa6', pages: 29, letters: 29, focus: 'Pengenalan 28 huruf hijaiyah tunggal dengan harakat fathah', level: 'Pemula' },
+  { id: 2, title: 'Iqra 2', desc: 'Huruf Bersambung & Mad Asli', icon: 'IQ', color: '#6a6ab6', pages: 28, letters: 0, focus: 'Huruf bersambung + fathah + mad asli (alif)', level: 'Asas' },
+  { id: 3, title: 'Iqra 3', desc: 'Kasrah, Dhammah & Mad', icon: 'IQ', color: '#d4af37', pages: 28, letters: 0, focus: 'Harakat kasrah, dhammah, mad ya & mad waw', level: 'Pertengahan' },
+  { id: 4, title: 'Iqra 4', desc: 'Tanwin, Qalqalah & Izhar', icon: 'IQ', color: '#e0c060', pages: 28, letters: 0, focus: 'Tanwin 3 jenis, qalqalah, izhar halqi, sukun, tasydid', level: 'Lanjutan' },
+  { id: 5, title: 'Iqra 5', desc: 'Qamariyyah, Syamsiyyah & Idgham', icon: 'IQ', color: '#3a3a8a', pages: 28, letters: 0, focus: 'Al-Qamariyyah, As-Syamsiyyah, wakaf, mad far\'i, lam jalalah, idgham', level: 'Mahir' },
+  { id: 6, title: 'Iqra 6', desc: 'Tajwid Lengkap & Bacaan Quran', icon: 'IQ', color: '#2a2a6a', pages: 28, letters: 0, focus: 'Ikhfa\', iqlab, tajwid lengkap, bacaan Al-Quran, Juz Amma', level: 'Mumtaz' },
 ]
 
 export const MAKHRAJ_DATA = [
@@ -607,34 +607,34 @@ export const TAJWID_CATEGORIES = [
 ]
 
 export const BADGES = [
-  { id: 'hijaiyah-master', name: 'Hijaiyah Master', icon: '🔤', desc: 'Lengkapkan semua 29 huruf', condition: (ctx: BadgeCtx) => ctx.completedLetters >= 29 },
-  { id: 'harakat-hero', name: 'Harakat Hero', icon: '📌', desc: 'Kuasai semua 3 harakat', condition: (ctx: BadgeCtx) => ctx.harakaatMastered >= 3 },
+  { id: 'hijaiyah-master', name: 'Hijaiyah Master', icon: 'IQ', desc: 'Lengkapkan semua 29 huruf', condition: (ctx: BadgeCtx) => ctx.completedLetters >= 29 },
+  { id: 'harakat-hero', name: 'Harakat Hero', icon: 'IQ', desc: 'Kuasai semua 3 harakat', condition: (ctx: BadgeCtx) => ctx.harakaatMastered >= 3 },
   { id: 'tajwid-star', name: 'Tajwid Star', icon: '⭐', desc: 'Kuasai 5+ hukum tajwid', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 5 },
-  { id: 'hafazan-champ', name: 'Hafazan Champion', icon: '🏆', desc: 'Hafaz 5+ surah', condition: (ctx: BadgeCtx) => ctx.surahsHafaz >= 5 },
-  { id: 'iqra-graduate', name: 'Iqra Graduate', icon: '🎓', desc: 'Lengkapkan semua 6 buku Iqra', condition: (ctx: BadgeCtx) => ctx.booksCompleted >= 6 },
-  { id: 'streak-warrior', name: 'Streak Warrior', icon: '🔥', desc: '7 hari berturut-turut', condition: (ctx: BadgeCtx) => ctx.streak >= 7 },
-  { id: 'fathah-fan', name: 'Fathah Fan', icon: '🔴', desc: 'Kuasai semua huruf berbaris fathah', condition: (ctx: BadgeCtx) => ctx.completedLetters >= 28 },
-  { id: 'qalqalah-king', name: 'Qalqalah King', icon: '💥', desc: 'Kuasai hukum Qalqalah', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 2 },
-  { id: 'mad-master', name: 'Mad Master', icon: '🎵', desc: 'Kuasai 3+ hukum mad', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 3 },
-  { id: 'idgham-expert', name: 'Idgham Expert', icon: '🔗', desc: 'Kuasai hukum Idgham', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 4 },
-  { id: 'book1-done', name: 'Buku 1 Selesai', icon: '📘', desc: 'Lengkapkan Iqra 1', condition: (ctx: BadgeCtx) => ctx.booksCompleted >= 1 },
-  { id: 'book3-done', name: 'Buku 3 Selesai', icon: '📙', desc: 'Lengkapkan Iqra 3', condition: (ctx: BadgeCtx) => ctx.booksCompleted >= 3 },
-  { id: 'makhraj-pro', name: 'Makhraj Pro', icon: '🗣️', desc: 'Kenali semua makhraj huruf', condition: (ctx: BadgeCtx) => ctx.completedLetters >= 28 },
+  { id: 'hafazan-champ', name: 'Hafazan Champion', icon: 'IQ', desc: 'Hafaz 5+ surah', condition: (ctx: BadgeCtx) => ctx.surahsHafaz >= 5 },
+  { id: 'iqra-graduate', name: 'Iqra Graduate', icon: 'IQ', desc: 'Lengkapkan semua 6 buku Iqra', condition: (ctx: BadgeCtx) => ctx.booksCompleted >= 6 },
+  { id: 'streak-warrior', name: 'Streak Warrior', icon: 'IQ', desc: '7 hari berturut-turut', condition: (ctx: BadgeCtx) => ctx.streak >= 7 },
+  { id: 'fathah-fan', name: 'Fathah Fan', icon: 'IQ', desc: 'Kuasai semua huruf berbaris fathah', condition: (ctx: BadgeCtx) => ctx.completedLetters >= 28 },
+  { id: 'qalqalah-king', name: 'Qalqalah King', icon: 'IQ', desc: 'Kuasai hukum Qalqalah', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 2 },
+  { id: 'mad-master', name: 'Mad Master', icon: 'IQ', desc: 'Kuasai 3+ hukum mad', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 3 },
+  { id: 'idgham-expert', name: 'Idgham Expert', icon: 'IQ', desc: 'Kuasai hukum Idgham', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 4 },
+  { id: 'book1-done', name: 'Buku 1 Selesai', icon: 'IQ', desc: 'Lengkapkan Iqra 1', condition: (ctx: BadgeCtx) => ctx.booksCompleted >= 1 },
+  { id: 'book3-done', name: 'Buku 3 Selesai', icon: 'IQ', desc: 'Lengkapkan Iqra 3', condition: (ctx: BadgeCtx) => ctx.booksCompleted >= 3 },
+  { id: 'makhraj-pro', name: 'Makhraj Pro', icon: 'IQ', desc: 'Kenali semua makhraj huruf', condition: (ctx: BadgeCtx) => ctx.completedLetters >= 28 },
   // === NEW: Additional IQRA-specific badges ===
-  { id: 'tanwin-master', name: 'Tanwin Master', icon: '✨', desc: 'Kuasai semua tanwin', condition: (ctx: BadgeCtx) => ctx.harakaatMastered >= 6 },
-  { id: 'qamariyyah-star', name: 'Qamariyyah Star', icon: '🌙', desc: 'Kuasai Al-Qamariyyah', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 6 },
-  { id: 'syamsiyyah-star', name: 'Syamsiyyah Star', icon: '☀️', desc: 'Kuasai As-Syamsiyyah', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 7 },
-  { id: 'speed-reader', name: 'Speed Reader', icon: '⚡', desc: 'Baca 10 halaman sehari', condition: (ctx: BadgeCtx) => ctx.streak >= 14 },
-  { id: 'genius-mode', name: 'Genius Mode', icon: '🧠', desc: 'Aktifkan Tafsir Huruf Fungsi', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 10 },
+  { id: 'tanwin-master', name: 'Tanwin Master', icon: 'IQ', desc: 'Kuasai semua tanwin', condition: (ctx: BadgeCtx) => ctx.harakaatMastered >= 6 },
+  { id: 'qamariyyah-star', name: 'Qamariyyah Star', icon: 'IQ', desc: 'Kuasai Al-Qamariyyah', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 6 },
+  { id: 'syamsiyyah-star', name: 'Syamsiyyah Star', icon: 'IQ', desc: 'Kuasai As-Syamsiyyah', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 7 },
+  { id: 'speed-reader', name: 'Speed Reader', icon: 'IQ', desc: 'Baca 10 halaman sehari', condition: (ctx: BadgeCtx) => ctx.streak >= 14 },
+  { id: 'genius-mode', name: 'Genius Mode', icon: 'IQ', desc: 'Aktifkan Tafsir Huruf Fungsi', condition: (ctx: BadgeCtx) => ctx.tajwidRules >= 10 },
 ]
 
 export const LEARNING_PATH = [
-  { step: 1, name: 'Huruf Hijaiyah', desc: 'Pelajari 28 huruf + fathah', icon: '🔤', book: 1 },
-  { step: 2, name: 'Bersambung & Mad', desc: 'Huruf sambung + fathah + mad asli', icon: '🔗', book: 2 },
-  { step: 3, name: 'Kasrah & Dhammah', desc: '3 harakat + mad ya/waw', icon: '〰️', book: 3 },
-  { step: 4, name: 'Tanwin & Qalqalah', desc: 'Tanwin, qalqalah, izhar', icon: '🎯', book: 4 },
-  { step: 5, name: 'Tajwid Praktikal', desc: 'Qamariyyah, syamsiyyah, idgham, wakaf', icon: '🌙', book: 5 },
-  { step: 6, name: 'Bacaan Quran', desc: 'Tajwid lengkap + Juz Amma', icon: '📖', book: 6 },
+  { step: 1, name: 'Huruf Hijaiyah', desc: 'Pelajari 28 huruf + fathah', icon: 'IQ', book: 1 },
+  { step: 2, name: 'Bersambung & Mad', desc: 'Huruf sambung + fathah + mad asli', icon: 'IQ', book: 2 },
+  { step: 3, name: 'Kasrah & Dhammah', desc: '3 harakat + mad ya/waw', icon: 'IQ', book: 3 },
+  { step: 4, name: 'Tanwin & Qalqalah', desc: 'Tanwin, qalqalah, izhar', icon: 'IQ', book: 4 },
+  { step: 5, name: 'Tajwid Praktikal', desc: 'Qamariyyah, syamsiyyah, idgham, wakaf', icon: 'IQ', book: 5 },
+  { step: 6, name: 'Bacaan Quran', desc: 'Tajwid lengkap + Juz Amma', icon: 'IQ', book: 6 },
 ]
 
 export const JAKIM_TAJWID_REFS: Record<string, string> = {

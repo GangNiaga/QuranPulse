@@ -30,17 +30,16 @@ export function calculateQiblaBearing(lat: number, lon: number): number {
 }
 
 /**
- * Format a Date as YYYY-MM-DD in local device timezone (avoids UTC off-by-one in Malaysia UTC+8).
+ * Format a Date as YYYY-MM-DD in Asia/Kuala_Lumpur timezone (avoids UTC off-by-one 00:00–08:00 MYT).
  */
 export function getLocalDateKey(date: Date = new Date()): string {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur',
+  }).format(date)
 }
 
 /**
- * Approximate city-center coordinates for all 52 Malaysian JAKIM zones.
+ * Approximate city-center coordinates for the canonical 52 Malaysian JAKIM zones.
  */
 export const JAKIM_ZONE_COORDS: Record<string, GeoCoords> = {
   // Wilayah Persekutuan
@@ -124,7 +123,30 @@ export const JAKIM_ZONE_COORDS: Record<string, GeoCoords> = {
   PLS01: { lat: 6.4414, lon: 100.1986, label: 'Kangar' },
 }
 
+const EXTENDED_ZONE_COORDS: Record<string, GeoCoords> = {
+  WLY01: { lat: 3.139, lon: 101.6869, label: 'Kuala Lumpur & Putrajaya' },
+  WLY02: { lat: 5.2831, lon: 115.2308, label: 'Labuan' },
+  NGS01: { lat: 2.8169, lon: 102.3712, label: 'Tampin & Jempol' },
+  NGS02: { lat: 2.7524, lon: 102.1869, label: 'Jelebu, Kuala Pilah & Rembau' },
+  NGS03: { lat: 2.7258, lon: 101.9424, label: 'Port Dickson & Seremban' },
+  PHG01: { lat: 2.8136, lon: 104.1604, label: 'Pulau Tioman' },
+  PHG02: { lat: 3.8077, lon: 103.326, label: 'Kuantan, Pekan & Muadzam Shah' },
+  PHG03: { lat: 3.9371, lon: 102.3627, label: 'Jerantut, Temerloh, Maran & Bera' },
+  PHG04: { lat: 3.5223, lon: 101.9086, label: 'Bentong, Lipis & Raub' },
+  PHG05: { lat: 3.4236, lon: 101.7932, label: 'Genting Sempah, Janda Baik & Bukit Tinggi' },
+  PHG06: { lat: 4.4721, lon: 101.3801, label: 'Cameron Highlands, Genting Highlands & Bukit Fraser' },
+  PHG07: { lat: 2.814, lon: 103.489, label: 'Zon Khas Rompin' },
+  SGR05: { lat: 3.1073, lon: 101.6067, label: 'Petaling' },
+  SGR06: { lat: 2.8174, lon: 101.7498, label: 'Sepang' },
+  SGR07: { lat: 3.0056, lon: 101.7874, label: 'Hulu Langat' },
+  SGR08: { lat: 3.5567, lon: 101.6531, label: 'Hulu Selangor' },
+  SGR09: { lat: 3.3401, lon: 101.2489, label: 'Kuala Selangor' },
+  SGR10: { lat: 3.7695, lon: 100.9879, label: 'Sabak Bernam' },
+  SGR11: { lat: 3.0449, lon: 101.4456, label: 'Klang' },
+  SGR12: { lat: 2.8062, lon: 101.4981, label: 'Kuala Langat' },
+}
+
 export function getZoneCoordinates(zoneCode: string): GeoCoords {
   const key = zoneCode.toUpperCase()
-  return JAKIM_ZONE_COORDS[key] || JAKIM_ZONE_COORDS.WPKL01
+  return JAKIM_ZONE_COORDS[key] || EXTENDED_ZONE_COORDS[key] || JAKIM_ZONE_COORDS.WPKL01
 }

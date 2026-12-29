@@ -16,6 +16,7 @@ node_modules
 # next.js
 /.next/
 /out/
+/.mobile-export-stash/
 
 # production
 /build
@@ -51,13 +52,16 @@ prompt
 
 server.log
 # Skills directory
+skills/
 /skills/
 
-# Research/data JSON files
+# Research/audit/data JSON files
 iqra_page_*.json
 iqra_research_*.json
-oc_*.json
-openclaw_*.json
+rea_*.json
+
+# Local SQLite scratch DB
+db/custom.db
 
 # AI tooling dot-config dirs (transient scratch, not source of truth)
 .kilo

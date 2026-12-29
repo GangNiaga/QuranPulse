@@ -62,7 +62,7 @@ Bagi membekalkan teks Al-Quran sahih, waktu solat rasmi Malaysia, serta ciri AI/
 | **Pembekal LLM / TTS Serasi OpenAI** *(jika dikonfigurasi pengendali)* | Menjana jawapan teks (`/api/ustaz-ai` jika `OPENAI_API_KEY` ditetapkan) dan bacaan suara TTS (`/api/tts` jika `TTS_API_KEY` / `OPENAI_API_KEY` ditetapkan). | Hanya apabila anda menggunakan Ustaz AI atau butang bacaan suara TTS. |
 | **Pautan Luaran Pilihan (`payment.tngdigital.com.my`, `wakaf.maidam.gov.my`, `gowakaf.ywm.gov.my`)** | Pautan luaran untuk sumbangan sukarela operasi atau portal wakaf tunai rasmi pihak berkuasa agama Malaysia. | Hanya apabila anda sendiri memilih untuk mengklik pautan luaran tersebut; QuranPulse tidak memproses atau menyimpan maklumat kad/perbankan anda. |
 
-**Nota Keselamatan Cache API:** Semua laluan dinamik dan peribadi (`/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*`, `/api/openclaw/*`) ditetapkan dengan header `Cache-Control: no-store` di `next.config.ts` supaya input anda tidak pernah di-cache oleh proksi CDN.
+**Nota Keselamatan Cache API:** Semua laluan dinamik dan peribadi (`/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*`) ditetapkan dengan header `Cache-Control: no-store` di `next.config.ts` supaya input anda tidak pernah di-cache oleh proksi CDN.
 
 ---
 

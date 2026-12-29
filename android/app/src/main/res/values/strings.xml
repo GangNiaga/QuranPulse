@@ -1,7 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">QuranPulse</string>
-    <string name="title_activity_main">QuranPulse</string>
+    <string name="app_name">QuranPulse Malaysia</string>
+    <string name="title_activity_main">QuranPulse Malaysia</string>
     <string name="package_name">com.quranpulse.app</string>
     <string name="custom_url_scheme">com.quranpulse.app</string>
+    <string name="widget_prayer_label">Waktu Solat QuranPulse</string>
+    <string name="widget_prayer_description">Papar waktu solat JAKIM seterusnya, kiraan detik dan kod zon (Tema Calm OLED Emas).</string>
 </resources>

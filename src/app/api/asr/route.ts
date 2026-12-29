@@ -1,20 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logger } from '@/lib/logger'
-import { getRateLimitResponse } from '@/lib/api-auth'
+import { getDistributedRateLimitResponse } from '@/lib/api-auth'
+import type { WordEvaluation } from '@/lib/asr-types'
+
+export type { WordEvaluation }
 
 export const maxDuration = 30
-
-export interface WordEvaluation {
-  wordIndex: number
-  word: string
-  transcribedWord: string
-  accuracy: number
-  status: 'green' | 'yellow' | 'red'
-  color: string
-  feedback: string
-  tajweedRule: string
-  makhrajDetail: string
-}
 
 // Keep limits safely under Vercel Serverless Functions 4.5 MB request body cap
 const MAX_AUDIO_BYTES = Math.floor(3.5 * 1024 * 1024) // 3.5 MiB binary multipart cap
@@ -199,7 +190,7 @@ function toArrayBufferBytes(input: ArrayBuffer): Uint8Array<ArrayBuffer> {
 }
 
 export async function POST(req: NextRequest) {
-  const rateLimitResponse = getRateLimitResponse(req, 15, 60000)
+  const rateLimitResponse = await getDistributedRateLimitResponse(req, 15, 60000)
   if (rateLimitResponse) return rateLimitResponse
 
   try {
@@ -308,7 +299,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Perkhidmatan transkripsi suara belum dikonfigurasi (GROQ_API_KEY tiada).',
+          error: 'Perkhidmatan transkripsi suara buat sementara waktu tidak tersedia.',
         },
         { status: 503 }
       )

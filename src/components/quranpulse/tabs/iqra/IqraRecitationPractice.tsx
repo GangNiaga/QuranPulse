@@ -277,10 +277,10 @@ export function IqraRecitationPractice({
           <span className="text-lg">{currentBook.icon}</span>
           <div>
             <div className="text-xs font-semibold text-[#d4af37]">{currentBook.title}</div>
-            <div className="text-[9px] text-zinc-400">Perbandingan huruf ternormal (Web Speech API)</div>
+            <div className="text-xs text-zinc-400">Perbandingan huruf ternormal (Web Speech API)</div>
           </div>
         </div>
-        <span className="text-[10px] text-zinc-400 tabular-nums">
+        <span className="text-xs text-zinc-400 tabular-nums">
           {(currentIndex % practiceItems.length) + 1}/{practiceItems.length}
         </span>
       </div>
@@ -291,14 +291,14 @@ export function IqraRecitationPractice({
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
       >
-        <div className="text-[10px] mb-2 text-zinc-400">Baca teks ini:</div>
+        <div className="text-xs mb-2 text-zinc-400">Baca teks ini:</div>
         <div
           className={`${learningMode === 'kids' ? 'text-5xl' : 'text-4xl'} font-arabic leading-loose text-white`}
           style={{ direction: 'rtl' }}
         >
           {currentItem?.text}
         </div>
-        <div className="text-[10px] mt-2 text-[#d4af37]">{currentItem?.label}</div>
+        <div className="text-xs mt-2 text-[#d4af37]">{currentItem?.label}</div>
       </motion.div>
 
       <div className="flex items-center justify-center gap-4">
@@ -371,7 +371,7 @@ export function IqraRecitationPractice({
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-2xl font-bold" style={{ color: getScoreColor(score) }}>{score}%</span>
-                  <span className="text-[8px] text-zinc-400">padanan</span>
+                  <span className="text-xs text-zinc-400">padanan</span>
                 </div>
               </div>
 
@@ -380,11 +380,11 @@ export function IqraRecitationPractice({
                   {getScoreLabel(score)}
                 </div>
                 {transcript && (
-                  <p className="text-[11px] text-zinc-300">
+                  <p className="text-xs text-zinc-300">
                     Dikesan: <span className="font-arabic text-base text-white" dir="rtl">{transcript}</span>
                   </p>
                 )}
-                <p className="text-[9px] text-zinc-500">
+                <p className="text-xs text-zinc-500">
                   Skor berdasarkan padanan huruf tanpa baris, bukan penilaian tajwid fonetik.
                 </p>
               </div>
@@ -410,11 +410,11 @@ export function IqraRecitationPractice({
 
             {letterResults.some(r => !r.correct) && (
               <div className="rounded-xl p-3 bg-zinc-950 border border-white/10 space-y-1">
-                <div className="text-[10px] font-semibold text-[#d4af37]">Panduan Makhraj</div>
+                <div className="text-xs font-semibold text-[#d4af37]">Panduan Makhraj</div>
                 {Array.from(new Set(letterResults.filter(r => !r.correct).map(r => r.letter))).map(ch => {
                   const tip = getMakhrajTip(ch)
                   return tip ? (
-                    <div key={ch} className="text-[10px] text-zinc-300">
+                    <div key={ch} className="text-xs text-zinc-300">
                       <span className="font-arabic text-sm text-white">{ch}</span> — {tip}
                     </div>
                   ) : null
@@ -427,16 +427,16 @@ export function IqraRecitationPractice({
 
       <div className="flex items-center justify-between">
         <button
-          className="flex items-center gap-1 px-3 py-2 rounded-xl text-[11px] bg-zinc-900 border border-white/10 text-zinc-300"
+          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs bg-zinc-900 border border-white/10 text-zinc-300"
           onClick={goToPrev}
         >
           <ChevronLeft className="h-3.5 w-3.5" /> Sebelum
         </button>
-        <span className="flex items-center gap-1 text-[10px] text-zinc-500">
+        <span className="flex items-center gap-1 text-xs text-zinc-500">
           <Play className="h-3 w-3" /> {audioSpeed}x
         </span>
         <button
-          className="flex items-center gap-1 px-3 py-2 rounded-xl text-[11px] bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37]"
+          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37]"
           onClick={goToNext}
         >
           Seterusnya <ChevronRight className="h-3.5 w-3.5" />
@@ -444,7 +444,7 @@ export function IqraRecitationPractice({
       </div>
 
       {!speechSupported && !errorMsg && (
-        <div className="rounded-lg p-2.5 text-center bg-zinc-900 border border-white/10 text-[10px] text-zinc-400">
+        <div className="rounded-lg p-2.5 text-center bg-zinc-900 border border-white/10 text-xs text-zinc-400">
           Pelayar ini tidak menyokong Web Speech API. Gunakan butang Dengar untuk rujukan audio.
         </div>
       )}

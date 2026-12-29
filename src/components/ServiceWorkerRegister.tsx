@@ -26,6 +26,11 @@ export default function ServiceWorkerRegister() {
         });
     };
 
+    if (document.readyState === "complete") {
+      onLoad();
+      return;
+    }
+
     window.addEventListener("load", onLoad);
     return () => window.removeEventListener("load", onLoad);
   }, []);

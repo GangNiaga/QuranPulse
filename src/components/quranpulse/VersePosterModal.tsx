@@ -27,6 +27,7 @@ import {
   type PosterThemeId,
   type PosterFontScale,
 } from '@/lib/verse-poster-canvas'
+import { SokongBeradab } from './tabs/ibadah/SokongBeradab'
 
 export interface PosterVerseItem {
   verseNumber: number
@@ -76,6 +77,7 @@ export function VersePosterModal({
   const [customBgUrl, setCustomBgUrl] = useState<string | null>(null)
   const [isRendering, setIsRendering] = useState(false)
   const [isSharing, setIsSharing] = useState(false)
+  const [hasSharedPoster, setHasSharedPoster] = useState(false)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
@@ -89,6 +91,7 @@ export function VersePosterModal({
       setDedication(initialDedication)
       setVerseSpan(1)
       setStatusMessage(null)
+      setHasSharedPoster(false)
     }, 0)
     return () => window.clearTimeout(t)
   }, [isOpen, initialDedication, reference])
@@ -234,6 +237,7 @@ export function VersePosterModal({
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(caption).catch(() => {})
       }
+      setHasSharedPoster(true)
       setStatusMessage('Pelayar ini tidak menyokong kongsi fail terus — PNG telah dimuat turun & kapsyen disalin untuk tampal ke WhatsApp / Sosial.')
     } catch (err) {
       if ((err as { name?: string })?.name !== 'AbortError') {
@@ -252,6 +256,7 @@ export function VersePosterModal({
       dedication,
     })
     window.open(buildWhatsAppShareUrl(caption), '_blank', 'noopener,noreferrer')
+    setHasSharedPoster(true)
   }
 
   const handleCopyText = async () => {
@@ -559,6 +564,9 @@ export function VersePosterModal({
                 {statusMessage}
               </div>
             )}
+
+            {/* Momen Sokongan Beradab: Selepas Kongsi Poster 1080p */}
+            {hasSharedPoster && <SokongBeradab moment="poster" compact />}
           </div>
 
           {/* Sticky Action Footer */}

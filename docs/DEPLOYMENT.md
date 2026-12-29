@@ -52,8 +52,7 @@ Tetapan penting lain dalam `next.config.ts`:
 
 - **Tempoh Fungsi (`maxDuration = 30`)**: Ditetapkan secara eksplisit pada `/api/asr`, `/api/tts`, dan `/api/ustaz-ai`.
 - **Had Saiz Request Body Vercel (4.5 MB)**: `/api/asr` menguatkuasakan had selamat lebih rendah (`3.5 MiB` multipart / `4.2 MB` base64 -> `HTTP 413`) supaya muatan ditolak dengan mesej jelas sebelum diputuskan oleh infrastruktur Vercel.
-- **Sekatan Automatik `/api/openclaw/*`**: Selagi `OPENCLAW_GATEWAY_URL` **tidak** ditetapkan di Vercel, `src/proxy.ts` memulangkan **HTTP 404** untuk kesemua 10 laluan OpenClaw.
-- **Edge CDN Caching**: Laluan awam `/api/jakim/*` dan `/api/quran/*` menggunakan `public, s-maxage=3600, stale-while-revalidate=86400`, manakala laluan sensitif/dinamik (`/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*`, `/api/openclaw/*`) dikunci dengan `Cache-Control: no-store`.
+- **Edge CDN Caching**: Laluan awam `/api/jakim/*` dan `/api/quran/*` menggunakan `public, s-maxage=3600, stale-while-revalidate=86400`, manakala laluan sensitif/dinamik (`/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*`) dikunci dengan `Cache-Control: no-store`.
 
 ### 2.3 Senarai Penuh Pemboleh Ubah Persekitaran (`.env.example`)
 
@@ -73,7 +72,6 @@ Semua pemboleh ubah berikut dirujuk terus daripada `.env.example`:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth & Cloud Sync | Disyorkan | Kunci Awam Anon Supabase | Sama seperti di atas. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Pentadbir (Bypass RLS) | **Jangan set melainkan perlu** | Rahsia (Server-only) | Tidak digunakan oleh mana-mana endpoint pengguna. |
 | `ALLOW_SERVICE_ROLE` | Pengawal Bypass RLS | **Biarkan kosong di prod** | Kosong (`1` hanya untuk skrip admin) | Menghalang `createServiceRoleClient()` daripada dijalankan secara tidak sengaja dalam produksi. |
-| `OPENCLAW_GATEWAY_URL` | OpenClaw Bridge | **Biarkan kosong di Vercel** | `http://localhost:3030` (dev) | Apabila kosong di produksi, `src/proxy.ts` menyekat `/api/openclaw/*` dengan **HTTP 404**. |
 | `DATABASE_URL` | Prisma SQLite (Dev/Luar Talian) | Tidak digunakan di Vercel | `file:./db/custom.db` | Hanya untuk pembangunan/alat SQLite tempatan (`prisma/schema.prisma`). |
 | `DIST_DIR` | Mini-service statik | Tidak digunakan di Vercel | `./dist` | Hanya digunakan oleh `mini-services/quranpulse/index.ts`. |
 | `NEXT_PUBLIC_SUPPORT_QR_PATH` | Sokongan Operasi (QR TNG Statik) | Opsyenal | `/images/tng-qr.jpg` | Memaparkan imej QR sokongan lalai (infaq operasi / upah kejuruteraan halal, bukan kutipan wakaf tunai rasmi MAIN). |
@@ -91,9 +89,8 @@ Semua pemboleh ubah berikut dirujuk terus daripada `.env.example`:
 
 Selepas deploy selesai, sahkan perkara berikut:
 1. `GET https://<domain-vercel>/api` mengembalikan HTTP `200` dengan `status: "ok"` dan bendera `capabilities` sepadan dengan env yang dikonfigurasi.
-2. `GET https://<domain-vercel>/api/openclaw/status` mengembalikan **HTTP 404** jika `OPENCLAW_GATEWAY_URL` tidak ditetapkan.
-3. `GET https://<domain-vercel>/api/jakim/zones` mengembalikan `200` dengan `total: 52` dan header `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`.
-4. Sahkan skema pangkalan data Supabase (`supabase/schema.sql`) dan polisi RLS telah digunakan sekiranya Cloud Sync diaktifkan.
+2. `GET https://<domain-vercel>/api/jakim/zones` mengembalikan `200` dengan `total: 52` dan header `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`.
+3. Sahkan skema pangkalan data Supabase (`supabase/schema.sql`) dan polisi RLS telah digunakan sekiranya Cloud Sync diaktifkan.
 
 ---
 
@@ -161,7 +158,6 @@ docker run -d --name quranpulse -p 3000:3000 --env-file .env.local quranpulse:st
 ### 3.3 Reverse Proxy (`Caddyfile`) & Mini-Services
 
 - **`Caddyfile`** (sedia ada di akar projek): Mendengar pada port `:81` dan melakukan `reverse_proxy` ke `localhost:3000` (atau `localhost:{query.XTransformPort}`) sambil menghantar header `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`, dan `X-Real-IP` yang diperlukan oleh rate limiter (`src/lib/api-auth.ts`). Untuk produksi internet awam, tambahkan blok domain HTTPS/TLS automatik Caddy.
-- **`mini-services/openclaw-gateway/index.ts`** (opsyenal untuk self-host): Jambatan HTTP pada port `3030` yang menyambung ke OpenClaw Gateway (`127.0.0.1:18789`) dengan CORS terhad kepada `localhost`/`127.0.0.1` port `3000` & `3001`.
 - **`mini-services/quranpulse/index.ts`** (opsyenal): Pelayan statik Bun pada port `5173` yang melayani direktori `DIST_DIR` dengan SPA fallback ke `index.html`.
 - **Prisma SQLite (Pembangunan Luar Talian)**: `prisma/schema.prisma` mencerminkan jadual Supabase ke fail SQLite (`DATABASE_URL=file:./db/custom.db`) menggunakan `bun run db:generate` dan `bun run db:push`. Produksi menggunakan Supabase PostgreSQL (`supabase/schema.sql`).
 

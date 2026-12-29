@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { CheckCircle2, Circle, Sun, Moon, Sunrise, Sunset, Flame, AlertTriangle, CloudSun } from 'lucide-react'
+import { CheckCircle2, Circle, Sun, Moon, Sunrise, Sunset, Flame, AlertTriangle, CloudSun, Heart, PauseCircle } from 'lucide-react'
 import { useQuranPulseStore, type IbadahRecord } from '@/stores/quranpulse-store'
 import { usePrayerTimes } from './usePrayerTimes'
 import { getLocalDateKey } from './qibla-utils'
@@ -22,8 +22,23 @@ export function TrackerView() {
     ibadahRecords,
     updateIbadahSolat,
     updateIbadahPuasa,
+    uzurMode,
+    toggleUzurMode,
+    streak,
+    qadhaPuasaEntries,
+    setIbadahTargetView,
   } = useQuranPulseStore()
   const { livePrayers, loading, isFallback, prayerZone, currentZone } = usePrayerTimes()
+
+  const qadhaRemaining = useMemo(() => {
+    let owed = 0
+    let done = 0
+    for (const e of qadhaPuasaEntries) {
+      if (e.type === 'owed') owed += e.days
+      else done += e.days
+    }
+    return Math.max(0, owed - done)
+  }, [qadhaPuasaEntries])
 
   const todayKey = useMemo(() => getLocalDateKey(new Date()), [])
   const record: IbadahRecord = ibadahRecords[todayKey] || {
@@ -103,11 +118,74 @@ export function TrackerView() {
 
         {/* Honest fallback banner */}
         {isFallback && !loading && (
-          <div className="rounded-xl p-3 bg-amber-500/10 border border-amber-500/30 flex items-center gap-2 text-[11px] text-amber-200">
+          <div className="rounded-xl p-3 bg-amber-500/10 border border-amber-500/30 flex items-center gap-2 text-xs text-amber-200">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span>Waktu solat menggunakan anggaran offline (API JAKIM tidak tersedia).</span>
           </div>
         )}
+
+        {/* Mod Uzur / Haid (Pause Prayer Streak — 100% Local) */}
+        <div
+          className={`rounded-2xl border p-4 transition-all ${
+            uzurMode.active
+              ? 'border-rose-400/45 bg-rose-500/10'
+              : 'border-white/10 bg-[#111114]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <div
+                className={`p-2.5 rounded-xl shrink-0 ${
+                  uzurMode.active
+                    ? 'bg-rose-500/20 text-rose-300'
+                    : 'bg-white/5 text-zinc-400'
+                }`}
+              >
+                {uzurMode.active ? <PauseCircle className="w-5 h-5" /> : <Heart className="w-5 h-5" />}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-semibold text-sm text-white">Mod Uzur / Haid</h3>
+                  {uzurMode.active && (
+                    <span className="rounded-full border border-rose-400/40 bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-200">
+                      Streak Dijeda ({uzurMode.pausedStreakValue ?? streak} hari)
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                  {uzurMode.active
+                    ? `Aktif sejak ${uzurMode.startedDate || todayKey}. Streak solat anda kekal terpelihara (100% lokal).`
+                    : 'Jedakan streak solat semasa uzur syar\'ie tanpa hilang rekod istiqamah (simpanan lokal).'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={uzurMode.active}
+              onClick={() => toggleUzurMode(todayKey)}
+              className={`relative flex h-11 w-14 shrink-0 items-center rounded-full border p-1 transition-colors cursor-pointer ${
+                uzurMode.active ? 'border-rose-400 bg-rose-500/30' : 'border-white/15 bg-zinc-900'
+              }`}
+              aria-label="Aktifkan Mod Uzur atau Haid untuk jeda streak solat"
+            >
+              <span
+                className={`h-7 w-7 rounded-full transition-transform ${
+                  uzurMode.active ? 'translate-x-5 bg-rose-300' : 'translate-x-0 bg-zinc-500'
+                }`}
+              />
+            </button>
+          </div>
+          {uzurMode.active && (
+            <button
+              type="button"
+              onClick={() => setIbadahTargetView('qadha')}
+              className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-rose-400/35 bg-black/40 px-3 text-xs font-semibold text-rose-200 hover:bg-black/60 cursor-pointer"
+            >
+              Buka Penjejak Qadha Puasa (Baki: {qadhaRemaining} hari)
+            </button>
+          )}
+        </div>
 
         {/* Puasa Tracker Bento */}
         <motion.button

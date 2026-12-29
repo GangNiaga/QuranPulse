@@ -4,11 +4,13 @@ import {
 } from '@/components/quranpulse/tabs/ibadah/qibla-utils'
 
 /**
- * Standard Malaysian 2 marhalah threshold per JAKIM & Pejabat Mufti Wilayah Persekutuan (Mazhab Syafie).
+ * Standard Malaysian 2 marhalah threshold per JAKIM & Pejabat Mufti Wilayah Persekutuan (Mazhab Al-Syafi'i).
  */
 export const MARHALAH_TWO_KM = 81 as const
 
 export const MUSAFIR_HOME_ZONE_STORAGE_KEY = 'qp-musafir-home-zone'
+
+export const MUSAFIR_GUIDE_TITLE_MS = "Panduan Musafir (Mazhab Syafi'i)" as const
 
 const EARTH_RADIUS_KM = 6371
 const DEG_TO_RAD = Math.PI / 180
@@ -19,15 +21,29 @@ export interface NearestJakimZoneResult {
   distanceKm: number
 }
 
-export interface MusafirEligibilityResult {
+export interface MusafirConditionChecklistItem {
+  id: 'sempadan-kariah' | 'jarak-darat-81km' | 'tempoh-3-hari' | 'niat-bukan-maksiat'
+  titleMs: string
+  detailMs: string
+  requiresSelfVerification: boolean
+}
+
+export interface MusafirGuidanceResult {
+  titleMs: string
   homeZoneCode: string
   homeZoneLabel: string
   nearestZoneCode: string
   nearestZoneLabel: string
+  /** Straight-line Haversine distance estimate in kilometers (road distance is typically longer). */
+  straightLineDistanceKm: number
+  /** Alias preserved for reading distance value consistently. */
   distanceKm: number
-  isEligibleJamakQasar: boolean
   thresholdKm: number
+  /** Informational distance indicator only — NEVER a standalone hukum/fatwa decision. */
+  exceedsStraightLineReference: boolean
+  checklist: readonly MusafirConditionChecklistItem[]
   summaryMs: string
+  consultationNoteMs: string
 }
 
 export interface JamakQasarGuideSection {
@@ -37,6 +53,44 @@ export interface JamakQasarGuideSection {
   pointsMs: string[]
   referenceMs: string
 }
+
+/**
+ * Structured checklist of valid Syafi'i Musafir conditions (Malaysia).
+ * Users must self-verify every condition rather than relying on an automated hukum verdict.
+ */
+export const SYAFII_MUSAFIR_CHECKLIST: readonly MusafirConditionChecklistItem[] = [
+  {
+    id: 'sempadan-kariah',
+    titleMs: 'Melepasi sempadan kariah / mukim bermastautin',
+    detailMs:
+      'Rukhsah solat musafir hanya bermula selepas keluar melepasi sempadan kariah atau bandar tempat tinggal tetap.',
+    requiresSelfVerification: true,
+  },
+  {
+    id: 'jarak-darat-81km',
+    titleMs: 'Perjalanan darat sehala >= 81 km (2 marhalah)',
+    detailMs:
+      'Ukuran muktabar ialah jarak laluan sebenar perjalanan sehala (sekurang-kurangnya 2 marhalah ≈ 81 km), bukan sekadar jarak garis lurus GPS.',
+    requiresSelfVerification: true,
+  },
+  {
+    id: 'tempoh-3-hari',
+    titleMs: 'Tempoh tinggal <= 3 hari penuh (tidak termasuk hari pergi & pulang)',
+    detailMs:
+      'Jika sejak awal berniat menetap 4 hari penuh atau lebih di destinasi, status menjadi mukim sebaik tiba dan wajib solat tamam.',
+    requiresSelfVerification: true,
+  },
+  {
+    id: 'niat-bukan-maksiat',
+    titleMs: 'Niat perjalanan harus dan bukan untuk maksiat',
+    detailMs:
+      'Tujuan perjalanan mesti diketahui destinasinya serta diharuskan syarak, bukan bertujuan melakukan maksiat.',
+    requiresSelfVerification: true,
+  },
+] as const
+
+export const MUSAFIR_CONSULTATION_NOTE_MS =
+  "Anggaran jarak GPS hanyalah panduan garis lurus dan bukan keputusan hukum automatik. Bagi kes perjalanan kompleks (berulang-alik kerja, singgah beberapa negeri, atau tempoh tidak pasti), sila rujuk ustaz bertauliah atau Pejabat Mufti Negeri (https://muftiwp.gov.my / https://e-smaf.islam.gov.my)."
 
 /**
  * Pure Haversine great-circle distance between two WGS-84 coordinates in kilometers.
@@ -110,14 +164,16 @@ export function findNearestJakimZone(
 }
 
 /**
- * Evaluate Malaysian Musafir Jamak & Qasar eligibility (>= 81 km / 2 marhalah)
- * from a saved home JAKIM zone to current GPS coordinates.
+ * Compute Panduan Musafir (Mazhab Syafi'i) straight-line distance estimate
+ * plus the 4 mandatory Syafi'i verification checklist conditions.
+ *
+ * Intentionally does NOT emit an automated hukum verdict ("Layak" / "Tidak Layak").
  */
-export function evaluateMusafirEligibility(
+export function buildMusafirGuidance(
   homeZoneCode: string,
   currentLat: number,
   currentLng: number
-): MusafirEligibilityResult {
+): MusafirGuidanceResult {
   const upperCode = (homeZoneCode || '').trim().toUpperCase()
   const resolvedHomeCode = JAKIM_ZONE_COORDS[upperCode] ? upperCode : 'WPKL01'
   const homeCoords = getZoneCoordinates(resolvedHomeCode)
@@ -129,30 +185,34 @@ export function evaluateMusafirEligibility(
     currentLat,
     currentLng
   )
-  const distanceKm = Math.round(rawDistanceKm * 100) / 100
-  const isEligibleJamakQasar = distanceKm >= MARHALAH_TWO_KM
+  const straightLineDistanceKm = Math.round(rawDistanceKm * 100) / 100
+  const exceedsStraightLineReference = straightLineDistanceKm >= MARHALAH_TWO_KM
 
-  const summaryMs = isEligibleJamakQasar
-    ? `Anggaran jarak garis lurus ${distanceKm.toFixed(1)} km dari zon asal ${resolvedHomeCode} (${homeCoords.label}) melepasi had 2 marhalah (${MARHALAH_TWO_KM} km). Layak Jamak & Qasar sekiranya memenuhi semua syarat sah musafir.`
-    : `Anggaran jarak garis lurus ${distanceKm.toFixed(1)} km dari zon asal ${resolvedHomeCode} (${homeCoords.label}) belum mencapai had 2 marhalah (${MARHALAH_TWO_KM} km). Kekal solat tamam kecuali jarak jalan darat sebenar melebihi ${MARHALAH_TWO_KM} km.`
+  const summaryMs = exceedsStraightLineReference
+    ? `Anggaran jarak garis lurus dari zon asal ${resolvedHomeCode} (${homeCoords.label}) ialah ${straightLineDistanceKm.toFixed(1)} km (melebihi rujukan 2 marhalah ${MARHALAH_TWO_KM} km). Sila sahkan keempat-empat syarat sah musafir Mazhab Syafi'i di bawah sebelum melaksanakan Jamak atau Qasar.`
+    : `Anggaran jarak garis lurus dari zon asal ${resolvedHomeCode} (${homeCoords.label}) ialah ${straightLineDistanceKm.toFixed(1)} km (di bawah rujukan garis lurus ${MARHALAH_TWO_KM} km). Semak jarak perjalanan darat sebenar serta keempat-empat syarat sah musafir Mazhab Syafi'i sebelum menentukan rukhsah.`
 
   return {
+    titleMs: MUSAFIR_GUIDE_TITLE_MS,
     homeZoneCode: resolvedHomeCode,
     homeZoneLabel: homeCoords.label,
     nearestZoneCode: nearest.zoneCode,
     nearestZoneLabel: nearest.label,
-    distanceKm,
-    isEligibleJamakQasar,
+    straightLineDistanceKm,
+    distanceKm: straightLineDistanceKm,
     thresholdKm: MARHALAH_TWO_KM,
+    exceedsStraightLineReference,
+    checklist: SYAFII_MUSAFIR_CHECKLIST,
     summaryMs,
+    consultationNoteMs: MUSAFIR_CONSULTATION_NOTE_MS,
   }
 }
 
 export const JAMAK_QASAR_SOURCE_CITATION = {
-  authorityMs: 'Pejabat Mufti Wilayah Persekutuan & JAKIM (Mazhab Syafie)',
+  authorityMs: "Pejabat Mufti Wilayah Persekutuan & JAKIM (Mazhab Al-Syafi'i)",
   url: 'https://muftiwp.gov.my',
   noteMs:
-    'Rujukan ringkas fiqh musafir mengikut Mazhab Syafie di Malaysia. Pengiraan GPS menggunakan jarak garis lurus antara pusat zon asal dan lokasi semasa; jarak jalan darat sebenar mungkin lebih jauh.',
+    "Panduan Musafir (Mazhab Syafi'i) untuk rujukan pendidikan di Malaysia. Pengiraan GPS hanya memberi anggaran jarak garis lurus antara pusat zon asal dan lokasi semasa — bukan penentuan hukum automatik. Sila rujuk ustaz bertauliah atau Pejabat Mufti bagi kes kompleks.",
 } as const
 
 export const JAMAK_QASAR_GUIDE: readonly JamakQasarGuideSection[] = [
@@ -161,7 +221,7 @@ export const JAMAK_QASAR_GUIDE: readonly JamakQasarGuideSection[] = [
     titleMs: 'Syarat Sah Musafir',
     badgeMs: '>= 81 km',
     pointsMs: [
-      'Jarak perjalanan sehala melebihi 2 marhalah (anggaran 81 km menurut Pejabat Mufti Wilayah Persekutuan & JAKIM).',
+      'Jarak perjalanan darat sehala melebihi 2 marhalah (anggaran 81 km menurut Pejabat Mufti Wilayah Persekutuan & JAKIM).',
       'Telah melepasi sempadan mukim atau kariah tempat bermastautin.',
       'Tujuan perjalanan adalah harus dan bukan untuk melakukan maksiat.',
       'Mengetahui destinasi yang dituju dan tidak berniat menetap 4 hari penuh atau lebih.',
@@ -211,7 +271,7 @@ export const JAMAK_QASAR_GUIDE: readonly JamakQasarGuideSection[] = [
     pointsMs: [
       'Rukhsah Jamak & Qasar dibenarkan jika tempoh tinggal tidak melebihi 3 hari penuh, tidak termasuk hari pergi (ketibaan) dan hari balik (bertolak).',
       'Jika sejak awal berniat menetap 4 hari penuh atau lebih di destinasi, status bertukar menjadi mukim sebaik tiba dan wajib solat tamam.',
-      'Jika musafir atas urusan yang tidak pasti tarikh selesai (hajat yang dijangka selesai bila-bila masa), boleh meneruskan qasar sehingga maksimum 18 hari menurut Mazhab Syafie.',
+      "Jika musafir atas urusan yang tidak pasti tarikh selesai (hajat yang dijangka selesai bila-bila masa), boleh meneruskan qasar sehingga maksimum 18 hari menurut Mazhab Al-Syafi'i.",
     ],
     referenceMs: 'Pejabat Mufti Wilayah Persekutuan — Al-Kafi li al-Fatawi (Tempoh Musafir)',
   },

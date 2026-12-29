@@ -79,7 +79,7 @@ Sebarang kegagalan pada mana-mana kriteria di bawah menyekat rilis:
    - Tiada ralat *React hydration mismatch*, ralat `TypeError`/`ReferenceError`, atau aset statik hilang.
 4. **0 HTTP 4xx / 5xx Tak Dijangka**
    - Pantau setiap respons rangkaian melalui `page.on('response', ...)`.
-   - Sebarang status `>= 400` dianggap kegagalan **kecuali** laluan degradasi jujur yang sengaja diuji dalam mod tanpa kunci env (seperti `503` pada `/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*` semasa ujian luar talian, atau `404` pada `/api/openclaw/*` di produksi tanpa `OPENCLAW_GATEWAY_URL`) — dan mesti dilabel secara eksplisit dalam laporan QA.
+   - Sebarang status `>= 400` dianggap kegagalan **kecuali** laluan degradasi jujur yang sengaja diuji dalam mod tanpa kunci env (seperti `503` pada `/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*` semasa ujian luar talian) — dan mesti dilabel secara eksplisit dalam laporan QA.
 5. **Pengesahan Kanvas PNG 1080p & Watermark Rasmi QuranPulse**
    - Buka modul **Verse Poster** (daripada ayat Al-Quran atau Doa Arwah/Tahlil).
    - Uji penukaran ketiga-tiga nisbah aspek dan sahkan dimensi natif elemen `<canvas>`:

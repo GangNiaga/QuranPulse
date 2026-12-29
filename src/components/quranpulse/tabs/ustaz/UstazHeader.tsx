@@ -3,31 +3,26 @@
 import { motion } from 'framer-motion'
 import {
   Bot, Trash2, ChevronDown, ChevronUp,
-  MessageSquare, Cpu,
 } from 'lucide-react'
-import { PERSONAS, type ChatMode } from './types'
+import { PERSONAS } from './types'
 
 interface UstazHeaderProps {
   activePersona: string
-  chatMode: ChatMode
   isOnline: boolean
   toolsPanelOpen: boolean
   hasMessages: boolean
   onClearChat: () => void
   onToggleToolsPanel: () => void
-  onSetChatMode: (mode: ChatMode) => void
   onSetPersona: (id: string) => void
 }
 
 export function UstazHeader({
   activePersona,
-  chatMode,
   isOnline,
   toolsPanelOpen,
   hasMessages,
   onClearChat,
   onToggleToolsPanel,
-  onSetChatMode,
   onSetPersona,
 }: UstazHeaderProps) {
   const activePersonaData = PERSONAS.find(p => p.id === activePersona) || PERSONAS[0]
@@ -58,7 +53,7 @@ export function UstazHeader({
               <h3 className="text-sm font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>
                 Ustaz AI
               </h3>
-              {/* OpenClaw Status Indicator */}
+              {/* Status Indicator */}
               <div className="flex items-center gap-1">
                 <motion.div
                   className="h-2 w-2 rounded-full"
@@ -105,33 +100,7 @@ export function UstazHeader({
         </div>
       </div>
 
-      {/* ─── Mode Toggle ──────────────────────────────────────────────────── */}
-      <div className="flex mt-2.5 rounded-lg overflow-hidden" style={{ background: 'rgba(26,26,74,0.6)', border: '1px solid rgba(74,74,166,0.1)' }}>
-        <button
-          className="flex-1 py-1.5 text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5"
-          style={{
-            background: chatMode === 'classic' ? 'rgba(74,74,166,0.25)' : 'transparent',
-            color: chatMode === 'classic' ? '#4a4aa6' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
-            borderBottom: chatMode === 'classic' ? '2px solid #4a4aa6' : '2px solid transparent',
-          }}
-          onClick={() => onSetChatMode('classic')}
-        >
-          <MessageSquare className="h-3 w-3" />
-          Classic Chat
-        </button>
-        <button
-          className="flex-1 py-1.5 text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5"
-          style={{
-            background: chatMode === 'openclaw' ? 'rgba(212,175,55,0.15)' : 'transparent',
-            color: chatMode === 'openclaw' ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
-            borderBottom: chatMode === 'openclaw' ? '2px solid #d4af37' : '2px solid transparent',
-          }}
-          onClick={() => onSetChatMode('openclaw')}
-        >
-          <Cpu className="h-3 w-3" />
-          OpenClaw Agent
-        </button>
-      </div>
+      {/* ─── Header Content ────────────────────────────────────────────────── */}
 
       {/* ─── Persona Selector (Avatar Cards) ──────────────────────────────── */}
       <div className="flex gap-2 mt-2.5">

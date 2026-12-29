@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Share2, Bookmark, Headphones, ArrowRight } from 'lucide-react'
+import { Share2, Bookmark, Headphones, ArrowRight, Sparkles } from 'lucide-react'
 
 export function TazkirahTab() {
   return (
@@ -27,7 +27,7 @@ export function TazkirahTab() {
             className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-b from-amber-400 to-amber-700 p-[2px] shadow-lg shadow-amber-500/20"
           >
             <div className="w-full h-full bg-zinc-950 rounded-full flex items-center justify-center overflow-hidden">
-              <img src="/icons/icon_tazkirah_3d_1785022929328.jpg" className="w-full h-full object-cover opacity-80 mix-blend-screen" alt="Tazkirah" />
+              <Sparkles className="h-10 w-10 text-amber-400" />
             </div>
           </motion.div>
           <h2 className="text-3xl font-black tracking-tight text-white mb-1">Abu Bakar</h2>

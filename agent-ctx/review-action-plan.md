@@ -33,7 +33,6 @@ Codebase ~162 fail TS/TSX QuranPulseBeta7 membawa **24 known TypeScript errors**
 | Q13 | `getJuzProgress` multi-juz inflation | LOW-MED | S | Tidak |
 | Q20 | Mushaf mode empty UI | LOW | M | Tidak |
 | N1 | Module-level cache leak serverless | MED | M | Tidak |
-| N8 | OpenClaw route exposes raw error msg | MED | XS | Tidak |
 
 Effort key: XS = ≤5 LOC, S = 5-30 LOC, M = 30-100 LOC, L = >100 LOC.
 
@@ -166,7 +165,6 @@ grep -rn 'catch {' src/ | grep -v logger | grep -v '// '   # expect 0 (after STR
 | N5 | `quran-data.ts:309-311` `getSurahById` return `Surah` (different type from `SurahInfo`) | LOW |
 | N6 | `next.config.ts:33-36` `allowedDevOrigins` hardcoded — should be `.env`-based | LOW |
 | N7 | `UstazAIChat.tsx:312` `navigator.clipboard.writeText(text).catch(() => {})` — bare swallow | LOW |
-| N8 | `app/api/openclaw/chat/route.ts:29` — raw error message exposed to client | MED |
 
 ---
 

@@ -1,25 +1,91 @@
 import { logger } from '@/lib/logger'
 // ─── QuranPulse JAKIM Malaysia Data Service ──────────────
-// Prayer times, halal status, khutbah, Islamic calendar
-// Uses waktusolat.app v2 API with honest fallback flags (`isFallback`, `source`)
+// Prayer times (incl. Dhuha), dynamic remote zones (2027-ready),
+// halal status, khutbah, Islamic calendar & Malay Hijri formatting.
+// Uses Asia/Kuala_Lumpur (UTC+8) deterministically and honest failure states.
 
 // ═══════════════════════════════════════════════════════════
-// Core Data Types
+// Constants & Core Data Types
 // ═══════════════════════════════════════════════════════════
+
+export const MALAYSIA_TIMEZONE = 'Asia/Kuala_Lumpur'
+export const ZONES_CACHE_KEY = 'quranpulse_jakim_zones_v1'
+export const ZONES_CACHE_TTL_MS = 24 * 60 * 60 * 1000 // 24 hours
+export const ZONE_SPLIT_2027_CONFIRMED_KEY = 'quranpulse_zone_split_2027_confirmed_v1'
+export const PRAYER_TIMES_ERROR_MESSAGE_MS =
+  'Gagal memuat waktu solat rasmi — sila semak sambungan'
+export const PRAYER_TIMES_STALE_CACHE_MESSAGE_MS =
+  'Jadual waktu solat luar talian sudah luput — sambung internet untuk kemas kini'
+export const OFFICIAL_HALAL_PORTAL_URL = 'https://www.islam.gov.my/ms/semakan-status-halal'
+export const ZONE_SPLIT_2027_BANNER_MESSAGE_MS =
+  'Zon JAKIM 2027 telah dikemas kini — sila sahkan daerah anda'
 
 export interface PrayerTimes {
   zone: string
-  date: string
-  hijriDate: string
-  fajr: string       // Subuh
-  syuruk: string     // Syuruk
-  dhuhr: string      // Zohor
-  asr: string        // Asar
-  maghrib: string    // Maghrib
-  isha: string       // Isyak
+  date: string            // YYYY-MM-DD (Asia/Kuala_Lumpur)
+  hijriDate: string       // Malay formatted, e.g. "19 Rejab 1448H"
+  hijriDateRaw?: string   // Raw upstream Hijri date if returned (e.g. "1448-07-19")
+  imsak?: string          // Imsak (HH:mm)
+  fajr: string            // Subuh (HH:mm)
+  syuruk: string          // Syuruk (HH:mm)
+  dhuha: string           // Dhuha (HH:mm — official JAKIM or syuruk + 28 min estimate)
+  dhuhaIsEstimate: boolean
+  dhuhr: string           // Zohor (HH:mm)
+  asr: string             // Asar (HH:mm)
+  maghrib: string         // Maghrib (HH:mm)
+  isha: string            // Isyak (HH:mm)
   source: string
   isFallback: boolean
 }
+
+export type JakimPrayerErrorCode =
+  | 'UPSTREAM_UNAVAILABLE'
+  | 'INVALID_RESPONSE'
+  | 'INVALID_ZONE'
+
+export class JakimPrayerTimesError extends Error {
+  readonly code: JakimPrayerErrorCode
+  readonly zone: string
+  readonly date: string
+  readonly userMessageMs: string
+
+  constructor(
+    message: string,
+    opts: {
+      code: JakimPrayerErrorCode
+      zone: string
+      date: string
+      userMessageMs?: string
+    }
+  ) {
+    super(message)
+    this.name = 'JakimPrayerTimesError'
+    this.code = opts.code
+    this.zone = opts.zone
+    this.date = opts.date
+    this.userMessageMs = opts.userMessageMs ?? PRAYER_TIMES_ERROR_MESSAGE_MS
+  }
+}
+
+export type PrayerTimesResult =
+  | {
+      ok: true
+      status: 'ok'
+      data: PrayerTimes
+      source: string
+      unavailable: false
+    }
+  | {
+      ok: false
+      status: 'unavailable'
+      data: null
+      error: string
+      errorCode: JakimPrayerErrorCode
+      zone: string
+      date: string
+      source: 'jakim-unavailable'
+      unavailable: true
+    }
 
 export interface JakimZone {
   code: string
@@ -29,12 +95,20 @@ export interface JakimZone {
   stateMs: string
 }
 
+export interface JakimZonesResult {
+  zones: JakimZone[]
+  source: 'waktusolat.app' | 'local-cache' | 'static-fallback'
+  isStaticFallback: boolean
+  updatedAt: number
+}
+
 export interface HalalStatus {
   code: string
   name: string
   status: 'halal' | 'not-halal' | 'pending' | 'unknown'
   certExpiry: string
   source: string
+  portalUrl?: string
   isFallback: boolean
 }
 
@@ -69,90 +143,252 @@ export interface HijriDate {
 }
 
 // ═══════════════════════════════════════════════════════════
-// JAKIM Zones - Complete Malaysia Prayer Time Zones
+// Official Malaysia JAKIM Prayer Time Zones (Static Fallback)
+// Synced with official JAKIM e-Solat / waktusolat.app codes:
+// - Negeri Sembilan: NGS01–NGS03
+// - Pahang: PHG01–PHG07
+// - Full 9-district Selangor 2027 schema supported via SELANGOR_2027_ZONES
 // ═══════════════════════════════════════════════════════════
 
-const JAKIM_ZONES: JakimZone[] = [
+export const OFFICIAL_STATIC_ZONES: JakimZone[] = [
   // Wilayah Persekutuan
-  { code: 'WPKL01', name: 'Kuala Lumpur', nameMs: 'Kuala Lumpur', state: 'Wilayah Persekutuan', stateMs: 'Wilayah Persekutuan' },
-  { code: 'WPS01', name: 'Putrajaya', nameMs: 'Putrajaya', state: 'Wilayah Persekutuan', stateMs: 'Wilayah Persekutuan' },
-  { code: 'WPL01', name: 'Labuan', nameMs: 'Labuan', state: 'Wilayah Persekutuan', stateMs: 'Wilayah Persekutuan' },
+  { code: 'WLY01', name: 'Kuala Lumpur, Putrajaya', nameMs: 'Kuala Lumpur, Putrajaya', state: 'Wilayah Persekutuan', stateMs: 'Wilayah Persekutuan' },
+  { code: 'WLY02', name: 'Labuan', nameMs: 'Labuan', state: 'Wilayah Persekutuan', stateMs: 'Wilayah Persekutuan' },
 
   // Johor
-  { code: 'JHR01', name: 'Johor Bahru', nameMs: 'Johor Bahru', state: 'Johor', stateMs: 'Johor' },
-  { code: 'JHR02', name: 'Kluang', nameMs: 'Kluang', state: 'Johor', stateMs: 'Johor' },
-  { code: 'JHR03', name: 'Batu Pahat', nameMs: 'Batu Pahat', state: 'Johor', stateMs: 'Johor' },
-  { code: 'JHR04', name: 'Mersing', nameMs: 'Mersing', state: 'Johor', stateMs: 'Johor' },
+  { code: 'JHR01', name: 'Pulau Aur dan Pulau Pemanggil', nameMs: 'Pulau Aur dan Pulau Pemanggil', state: 'Johor', stateMs: 'Johor' },
+  { code: 'JHR02', name: 'Johor Bahru, Kota Tinggi, Mersing, Kulai', nameMs: 'Johor Bahru, Kota Tinggi, Mersing, Kulai', state: 'Johor', stateMs: 'Johor' },
+  { code: 'JHR03', name: 'Kluang, Pontian', nameMs: 'Kluang, Pontian', state: 'Johor', stateMs: 'Johor' },
+  { code: 'JHR04', name: 'Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak', nameMs: 'Batu Pahat, Muar, Segamat, Gemas Johor, Tangkak', state: 'Johor', stateMs: 'Johor' },
 
   // Kedah
-  { code: 'KDH01', name: 'Kota Setar', nameMs: 'Kota Setar', state: 'Kedah', stateMs: 'Kedah' },
-  { code: 'KDH02', name: 'Kuala Muda', nameMs: 'Kuala Muda', state: 'Kedah', stateMs: 'Kedah' },
-  { code: 'KDH03', name: 'Padang Terap', nameMs: 'Padang Terap', state: 'Kedah', stateMs: 'Kedah' },
+  { code: 'KDH01', name: 'Kota Setar, Kubang Pasu, Pokok Sena (Daerah Kecil)', nameMs: 'Kota Setar, Kubang Pasu, Pokok Sena (Daerah Kecil)', state: 'Kedah', stateMs: 'Kedah' },
+  { code: 'KDH02', name: 'Kuala Muda, Yan, Pendang', nameMs: 'Kuala Muda, Yan, Pendang', state: 'Kedah', stateMs: 'Kedah' },
+  { code: 'KDH03', name: 'Padang Terap, Sik', nameMs: 'Padang Terap, Sik', state: 'Kedah', stateMs: 'Kedah' },
   { code: 'KDH04', name: 'Baling', nameMs: 'Baling', state: 'Kedah', stateMs: 'Kedah' },
-  { code: 'KDH05', name: 'Kubang Pasu', nameMs: 'Kubang Pasu', state: 'Kedah', stateMs: 'Kedah' },
-  { code: 'KDH06', name: 'Pendang', nameMs: 'Pendang', state: 'Kedah', stateMs: 'Kedah' },
-  { code: 'KDH07', name: 'Sik', nameMs: 'Sik', state: 'Kedah', stateMs: 'Kedah' },
+  { code: 'KDH05', name: 'Bandar Baharu, Kulim', nameMs: 'Bandar Baharu, Kulim', state: 'Kedah', stateMs: 'Kedah' },
+  { code: 'KDH06', name: 'Langkawi', nameMs: 'Langkawi', state: 'Kedah', stateMs: 'Kedah' },
+  { code: 'KDH07', name: 'Puncak Gunung Jerai', nameMs: 'Puncak Gunung Jerai', state: 'Kedah', stateMs: 'Kedah' },
 
   // Kelantan
-  { code: 'KTN01', name: 'Kota Bharu', nameMs: 'Kota Bharu', state: 'Kelantan', stateMs: 'Kelantan' },
-  { code: 'KTN02', name: 'Machang', nameMs: 'Machang', state: 'Kelantan', stateMs: 'Kelantan' },
+  { code: 'KTN01', name: 'Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Mukim Chiku', nameMs: 'Bachok, Kota Bharu, Machang, Pasir Mas, Pasir Puteh, Tanah Merah, Tumpat, Kuala Krai, Mukim Chiku', state: 'Kelantan', stateMs: 'Kelantan' },
+  { code: 'KTN02', name: 'Gua Musang (Daerah Galas Dan Bertam), Jeli, Jajahan Kecil Lojing', nameMs: 'Gua Musang (Daerah Galas Dan Bertam), Jeli, Jajahan Kecil Lojing', state: 'Kelantan', stateMs: 'Kelantan' },
 
   // Melaka
-  { code: 'MLK01', name: 'Melaka', nameMs: 'Melaka', state: 'Melaka', stateMs: 'Melaka' },
+  { code: 'MLK01', name: 'Seluruh Negeri Melaka', nameMs: 'Seluruh Negeri Melaka', state: 'Melaka', stateMs: 'Melaka' },
 
-  // Negeri Sembilan
-  { code: 'NSN01', name: 'Seremban', nameMs: 'Seremban', state: 'Negeri Sembilan', stateMs: 'Negeri Sembilan' },
-  { code: 'NSN02', name: 'Jempol', nameMs: 'Jempol', state: 'Negeri Sembilan', stateMs: 'Negeri Sembilan' },
+  // Negeri Sembilan (Official NGS01–NGS03)
+  { code: 'NGS01', name: 'Tampin, Jempol', nameMs: 'Tampin, Jempol', state: 'Negeri Sembilan', stateMs: 'Negeri Sembilan' },
+  { code: 'NGS02', name: 'Jelebu, Kuala Pilah, Rembau', nameMs: 'Jelebu, Kuala Pilah, Rembau', state: 'Negeri Sembilan', stateMs: 'Negeri Sembilan' },
+  { code: 'NGS03', name: 'Port Dickson, Seremban', nameMs: 'Port Dickson, Seremban', state: 'Negeri Sembilan', stateMs: 'Negeri Sembilan' },
 
-  // Pahang
-  { code: 'PHS01', name: 'Kuantan', nameMs: 'Kuantan', state: 'Pahang', stateMs: 'Pahang' },
-  { code: 'PHS02', name: 'Jerantut', nameMs: 'Jerantut', state: 'Pahang', stateMs: 'Pahang' },
-
-  // Pulau Pinang
-  { code: 'PNG01', name: 'Pulau Pinang', nameMs: 'Pulau Pinang', state: 'Pulau Pinang', stateMs: 'Pulau Pinang' },
+  // Pahang (Official PHG01–PHG07)
+  { code: 'PHG01', name: 'Pulau Tioman', nameMs: 'Pulau Tioman', state: 'Pahang', stateMs: 'Pahang' },
+  { code: 'PHG02', name: 'Kuantan, Pekan, Muadzam Shah', nameMs: 'Kuantan, Pekan, Muadzam Shah', state: 'Pahang', stateMs: 'Pahang' },
+  { code: 'PHG03', name: 'Jerantut, Temerloh, Maran, Bera, Chenor, Jengka', nameMs: 'Jerantut, Temerloh, Maran, Bera, Chenor, Jengka', state: 'Pahang', stateMs: 'Pahang' },
+  { code: 'PHG04', name: 'Bentong, Lipis, Raub', nameMs: 'Bentong, Lipis, Raub', state: 'Pahang', stateMs: 'Pahang' },
+  { code: 'PHG05', name: 'Genting Sempah, Janda Baik, Bukit Tinggi', nameMs: 'Genting Sempah, Janda Baik, Bukit Tinggi', state: 'Pahang', stateMs: 'Pahang' },
+  { code: 'PHG06', name: 'Cameron Highlands, Genting Highlands, Bukit Fraser', nameMs: 'Cameron Highlands, Genting Highlands, Bukit Fraser', state: 'Pahang', stateMs: 'Pahang' },
+  { code: 'PHG07', name: 'Zon Khas Daerah Rompin (Mukim Rompin, Mukim Endau, Mukim Pontian)', nameMs: 'Zon Khas Daerah Rompin (Mukim Rompin, Mukim Endau, Mukim Pontian)', state: 'Pahang', stateMs: 'Pahang' },
 
   // Perak
-  { code: 'PRK01', name: 'Ipoh', nameMs: 'Ipoh', state: 'Perak', stateMs: 'Perak' },
-  { code: 'PRK02', name: 'Taiping', nameMs: 'Taiping', state: 'Perak', stateMs: 'Perak' },
-  { code: 'PRK03', name: 'Parit', nameMs: 'Parit', state: 'Perak', stateMs: 'Perak' },
-  { code: 'PRK04', name: 'Teluk Intan', nameMs: 'Teluk Intan', state: 'Perak', stateMs: 'Perak' },
-  { code: 'PRK05', name: 'Slim River', nameMs: 'Slim River', state: 'Perak', stateMs: 'Perak' },
-  { code: 'PRK06', name: 'Kuala Kangsar', nameMs: 'Kuala Kangsar', state: 'Perak', stateMs: 'Perak' },
-  { code: 'PRK07', name: 'Lumut', nameMs: 'Lumut', state: 'Perak', stateMs: 'Perak' },
-
-  // Sabah
-  { code: 'SBH01', name: 'Kota Kinabalu', nameMs: 'Kota Kinabalu', state: 'Sabah', stateMs: 'Sabah' },
-  { code: 'SBH02', name: 'Sandakan', nameMs: 'Sandakan', state: 'Sabah', stateMs: 'Sabah' },
-  { code: 'SBH03', name: 'Lahad Datu', nameMs: 'Lahad Datu', state: 'Sabah', stateMs: 'Sabah' },
-  { code: 'SBH04', name: 'Kudat', nameMs: 'Kudat', state: 'Sabah', stateMs: 'Sabah' },
-  { code: 'SBH05', name: 'Tawau', nameMs: 'Tawau', state: 'Sabah', stateMs: 'Sabah' },
-  { code: 'SBH06', name: 'Keningau', nameMs: 'Keningau', state: 'Sabah', stateMs: 'Sabah' },
-  { code: 'SBH07', name: 'Semporna', nameMs: 'Semporna', state: 'Sabah', stateMs: 'Sabah' },
-
-  // Sarawak
-  { code: 'SWK01', name: 'Kuching', nameMs: 'Kuching', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK02', name: 'Sri Aman', nameMs: 'Sri Aman', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK03', name: 'Sibu', nameMs: 'Sibu', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK04', name: 'Miri', nameMs: 'Miri', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK05', name: 'Bintulu', nameMs: 'Bintulu', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK06', name: 'Limbang', nameMs: 'Limbang', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK07', name: 'Kapit', nameMs: 'Kapit', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK08', name: 'Sarikei', nameMs: 'Sarikei', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK09', name: 'Betong', nameMs: 'Betong', state: 'Sarawak', stateMs: 'Sarawak' },
-
-  // Selangor
-  { code: 'SGR01', name: 'Gombak', nameMs: 'Gombak', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR02', name: 'Hulu Selangor', nameMs: 'Hulu Selangor', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR03', name: 'Petaling', nameMs: 'Petaling', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR04', name: 'Sepang', nameMs: 'Sepang', state: 'Selangor', stateMs: 'Selangor' },
-
-  // Terengganu
-  { code: 'TRG01', name: 'Kuala Terengganu', nameMs: 'Kuala Terengganu', state: 'Terengganu', stateMs: 'Terengganu' },
-  { code: 'TRG02', name: 'Kemaman', nameMs: 'Kemaman', state: 'Terengganu', stateMs: 'Terengganu' },
+  { code: 'PRK01', name: 'Tapah, Slim River, Tanjung Malim', nameMs: 'Tapah, Slim River, Tanjung Malim', state: 'Perak', stateMs: 'Perak' },
+  { code: 'PRK02', name: 'Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar', nameMs: 'Kuala Kangsar, Sg. Siput, Ipoh, Batu Gajah, Kampar', state: 'Perak', stateMs: 'Perak' },
+  { code: 'PRK03', name: 'Lenggong, Pengkalan Hulu, Grik', nameMs: 'Lenggong, Pengkalan Hulu, Grik', state: 'Perak', stateMs: 'Perak' },
+  { code: 'PRK04', name: 'Temengor, Belum', nameMs: 'Temengor, Belum', state: 'Perak', stateMs: 'Perak' },
+  { code: 'PRK05', name: 'Kg Gajah, Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor', nameMs: 'Kg Gajah, Teluk Intan, Bagan Datuk, Seri Iskandar, Beruas, Parit, Lumut, Sitiawan, Pulau Pangkor', state: 'Perak', stateMs: 'Perak' },
+  { code: 'PRK06', name: 'Selama, Taiping, Bagan Serai, Parit Buntar', nameMs: 'Selama, Taiping, Bagan Serai, Parit Buntar', state: 'Perak', stateMs: 'Perak' },
+  { code: 'PRK07', name: 'Bukit Larut', nameMs: 'Bukit Larut', state: 'Perak', stateMs: 'Perak' },
 
   // Perlis
-  { code: 'PLS01', name: 'Kangar', nameMs: 'Kangar', state: 'Perlis', stateMs: 'Perlis' },
+  { code: 'PLS01', name: 'Seluruh Negeri Perlis', nameMs: 'Seluruh Negeri Perlis', state: 'Perlis', stateMs: 'Perlis' },
+
+  // Pulau Pinang
+  { code: 'PNG01', name: 'Seluruh Negeri Pulau Pinang', nameMs: 'Seluruh Negeri Pulau Pinang', state: 'Pulau Pinang', stateMs: 'Pulau Pinang' },
+
+  // Sabah
+  { code: 'SBH01', name: 'Bahagian Sandakan (Timur), Bukit Garam, Semawang, Temanggong, Tambisan, Bandar Sandakan, Sukau', nameMs: 'Bahagian Sandakan (Timur), Bukit Garam, Semawang, Temanggong, Tambisan, Bandar Sandakan, Sukau', state: 'Sabah', stateMs: 'Sabah' },
+  { code: 'SBH02', name: 'Beluran, Telupid, Pinangah, Terusan, Kuamut, Bahagian Sandakan (Barat)', nameMs: 'Beluran, Telupid, Pinangah, Terusan, Kuamut, Bahagian Sandakan (Barat)', state: 'Sabah', stateMs: 'Sabah' },
+  { code: 'SBH03', name: 'Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku, Bahagian Tawau (Timur)', nameMs: 'Lahad Datu, Silabukan, Kunak, Sahabat, Semporna, Tungku, Bahagian Tawau (Timur)', state: 'Sabah', stateMs: 'Sabah' },
+  { code: 'SBH04', name: 'Bandar Tawau, Balong, Merotai, Kalabakan, Bahagian Tawau (Barat)', nameMs: 'Bandar Tawau, Balong, Merotai, Kalabakan, Bahagian Tawau (Barat)', state: 'Sabah', stateMs: 'Sabah' },
+  { code: 'SBH05', name: 'Kudat, Kota Marudu, Pitas, Pulau Banggi, Bahagian Kudat', nameMs: 'Kudat, Kota Marudu, Pitas, Pulau Banggi, Bahagian Kudat', state: 'Sabah', stateMs: 'Sabah' },
+  { code: 'SBH06', name: 'Gunung Kinabalu', nameMs: 'Gunung Kinabalu', state: 'Sabah', stateMs: 'Sabah' },
+  { code: 'SBH07', name: 'Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan, Bahagian Pantai Barat', nameMs: 'Kota Kinabalu, Ranau, Kota Belud, Tuaran, Penampang, Papar, Putatan, Bahagian Pantai Barat', state: 'Sabah', stateMs: 'Sabah' },
+  { code: 'SBH08', name: 'Pensiangan, Keningau, Tambunan, Nabawan, Bahagian Pendalaman (Atas)', nameMs: 'Pensiangan, Keningau, Tambunan, Nabawan, Bahagian Pendalaman (Atas)', state: 'Sabah', stateMs: 'Sabah' },
+  { code: 'SBH09', name: 'Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut, Weston, Bahagian Pendalaman (Bawah)', nameMs: 'Beaufort, Kuala Penyu, Sipitang, Tenom, Long Pasia, Membakut, Weston, Bahagian Pendalaman (Bawah)', state: 'Sabah', stateMs: 'Sabah' },
+
+  // Sarawak
+  { code: 'SWK01', name: 'Limbang, Lawas, Sundar, Trusan', nameMs: 'Limbang, Lawas, Sundar, Trusan', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK02', name: 'Miri, Niah, Bekenu, Sibuti, Marudi', nameMs: 'Miri, Niah, Bekenu, Sibuti, Marudi', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK03', name: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu', nameMs: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK04', name: 'Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit', nameMs: 'Sibu, Mukah, Dalat, Song, Igan, Oya, Balingian, Kanowit, Kapit', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK05', name: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai', nameMs: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK06', name: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok', nameMs: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK07', name: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam', nameMs: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK08', name: 'Kuching, Bau, Lundu, Sematan', nameMs: 'Kuching, Bau, Lundu, Sematan', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK09', name: 'Zon Khas (Kampung Patarikan)', nameMs: 'Zon Khas (Kampung Patarikan)', state: 'Sarawak', stateMs: 'Sarawak' },
+
+  // Selangor (pre-2027 3-zone schema; dynamic fetch supersedes automatically on 1 Jan 2027)
+  { code: 'SGR01', name: 'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam', nameMs: 'Gombak, Petaling, Sepang, Hulu Langat, Hulu Selangor, Shah Alam', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR02', name: 'Kuala Selangor, Sabak Bernam', nameMs: 'Kuala Selangor, Sabak Bernam', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR03', name: 'Klang, Kuala Langat', nameMs: 'Klang, Kuala Langat', state: 'Selangor', stateMs: 'Selangor' },
+
+  // Terengganu
+  { code: 'TRG01', name: 'Kuala Terengganu, Marang, Kuala Nerus', nameMs: 'Kuala Terengganu, Marang, Kuala Nerus', state: 'Terengganu', stateMs: 'Terengganu' },
+  { code: 'TRG02', name: 'Besut, Setiu', nameMs: 'Besut, Setiu', state: 'Terengganu', stateMs: 'Terengganu' },
+  { code: 'TRG03', name: 'Hulu Terengganu', nameMs: 'Hulu Terengganu', state: 'Terengganu', stateMs: 'Terengganu' },
+  { code: 'TRG04', name: 'Dungun, Kemaman', nameMs: 'Dungun, Kemaman', state: 'Terengganu', stateMs: 'Terengganu' },
 ]
+
+// Selangor 9-district split effective 1 January 2027 (SGR04–SGR12 fallback schema).
+// Dynamic fetch from https://api.waktusolat.app/zones always takes precedence so any
+// official e-Solat code assignment (SGR01–SGR09 or SGR04–SGR12) activates without APK update.
+export const SELANGOR_2027_ZONES: JakimZone[] = [
+  { code: 'SGR04', name: 'Gombak', nameMs: 'Gombak', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR05', name: 'Petaling', nameMs: 'Petaling', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR06', name: 'Sepang', nameMs: 'Sepang', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR07', name: 'Hulu Langat', nameMs: 'Hulu Langat', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR08', name: 'Hulu Selangor', nameMs: 'Hulu Selangor', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR09', name: 'Klang', nameMs: 'Klang', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR10', name: 'Kuala Langat', nameMs: 'Kuala Langat', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR11', name: 'Kuala Selangor', nameMs: 'Kuala Selangor', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR12', name: 'Sabak Bernam', nameMs: 'Sabak Bernam', state: 'Selangor', stateMs: 'Selangor' },
+]
+
+// Sarawak 12-zone schema effective 1 January 2027 (Majlis Islam Sarawak, 18 Dec 2026).
+// Dynamic fetch from https://api.waktusolat.app/zones always takes precedence once published.
+export const SARAWAK_2027_ZONES: JakimZone[] = [
+  { code: 'SWK01', name: 'Limbang, Lawas, Sundar, Trusan', nameMs: 'Limbang, Lawas, Sundar, Trusan', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK02', name: 'Miri, Niah, Bekenu, Sibuti, Marudi', nameMs: 'Miri, Niah, Bekenu, Sibuti, Marudi', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK03', name: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu', nameMs: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK04', name: 'Sibu, Kanowit, Selangau', nameMs: 'Sibu, Kanowit, Selangau', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK05', name: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai', nameMs: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK06', name: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok', nameMs: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK07', name: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam', nameMs: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK08', name: 'Kuching, Bau, Lundu, Sematan', nameMs: 'Kuching, Bau, Lundu, Sematan', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK09', name: 'Zon Khas (Kampung Patarikan)', nameMs: 'Zon Khas (Kampung Patarikan)', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK10', name: 'Mukah, Dalat, Igan, Oya, Balingian', nameMs: 'Mukah, Dalat, Igan, Oya, Balingian', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK11', name: 'Kapit, Song, Bukit Mabong', nameMs: 'Kapit, Song, Bukit Mabong', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK12', name: 'Belaga, Baram & Pedalaman Hulu Sarawak', nameMs: 'Belaga, Baram & Pedalaman Hulu Sarawak', state: 'Sarawak', stateMs: 'Sarawak' },
+]
+
+export const LEGACY_SELANGOR_SPLIT_CODES = ['SGR01', 'SGR02', 'SGR03'] as const
+export const LEGACY_SARAWAK_SPLIT_CODES = [
+  'SWK01',
+  'SWK02',
+  'SWK03',
+  'SWK04',
+  'SWK05',
+  'SWK06',
+  'SWK07',
+  'SWK08',
+  'SWK09',
+] as const
+
+export interface ZoneSplit2027Notice {
+  affected: boolean
+  state: 'Selangor' | 'Sarawak' | null
+  currentZone: string
+  messageMs: string
+  candidateZones: JakimZone[]
+}
+
+/**
+ * Checks whether a stored zone code belongs to legacy Selangor (SGR01–SGR03) or
+ * Sarawak (SWK01–SWK09) affected by the 1 Jan 2027 JAKIM/MIS district split.
+ */
+export function getZoneSplit2027Notice(
+  zoneCode: string,
+  confirmedCodes?: ReadonlySet<string> | string[]
+): ZoneSplit2027Notice {
+  const upper = zoneCode.trim().toUpperCase()
+  const confirmedSet = new Set(
+    Array.from(confirmedCodes ?? []).map((c) => c.trim().toUpperCase())
+  )
+
+  if (confirmedSet.has(upper)) {
+    return {
+      affected: false,
+      state: null,
+      currentZone: upper,
+      messageMs: ZONE_SPLIT_2027_BANNER_MESSAGE_MS,
+      candidateZones: [],
+    }
+  }
+
+  if ((LEGACY_SELANGOR_SPLIT_CODES as readonly string[]).includes(upper)) {
+    return {
+      affected: true,
+      state: 'Selangor',
+      currentZone: upper,
+      messageMs: ZONE_SPLIT_2027_BANNER_MESSAGE_MS,
+      candidateZones: [...SELANGOR_2027_ZONES],
+    }
+  }
+
+  if ((LEGACY_SARAWAK_SPLIT_CODES as readonly string[]).includes(upper)) {
+    return {
+      affected: true,
+      state: 'Sarawak',
+      currentZone: upper,
+      messageMs: ZONE_SPLIT_2027_BANNER_MESSAGE_MS,
+      candidateZones: [...SARAWAK_2027_ZONES],
+    }
+  }
+
+  return {
+    affected: false,
+    state: null,
+    currentZone: upper,
+    messageMs: ZONE_SPLIT_2027_BANNER_MESSAGE_MS,
+    candidateZones: [],
+  }
+}
+
+export function readConfirmedZoneSplit2027(): string[] {
+  try {
+    if (typeof localStorage === 'undefined') return []
+    const raw = localStorage.getItem(ZONE_SPLIT_2027_CONFIRMED_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed)
+      ? parsed.filter((v): v is string => typeof v === 'string').map((v) => v.trim().toUpperCase())
+      : []
+  } catch {
+    return []
+  }
+}
+
+export function markZoneSplit2027Confirmed(zoneCode: string): string[] {
+  const upper = zoneCode.trim().toUpperCase()
+  const current = new Set(readConfirmedZoneSplit2027())
+  if (upper) current.add(upper)
+  const list = Array.from(current)
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(ZONE_SPLIT_2027_CONFIRMED_KEY, JSON.stringify(list))
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
+  return list
+}
+
+export function getOfficialHalalPortalLink(query?: string): {
+  url: string
+  labelMs: string
+  noteMs: string
+} {
+  const trimmed = query?.trim()
+  return {
+    url: OFFICIAL_HALAL_PORTAL_URL,
+    labelMs: trimmed
+      ? `Semak "${trimmed}" di Portal Rasmi Semakan Halal JAKIM`
+      : 'Portal Rasmi Semakan Status Halal JAKIM',
+    noteMs:
+      'Semakan status halal dibuka terus di portal rasmi JAKIM (HTTPS) tanpa pengikisan automatik.',
+  }
+}
 
 // Official waktusolat.app / e-Solat alias mapping for Wilayah Persekutuan codes
 const WAKTUSOLAT_ZONE_ALIASES: Record<string, string> = {
@@ -164,10 +400,10 @@ const WAKTUSOLAT_ZONE_ALIASES: Record<string, string> = {
 }
 
 // ═══════════════════════════════════════════════════════════
-// Hijri Month Names
+// Hijri Month Names (Official Malaysian Spelling)
 // ═══════════════════════════════════════════════════════════
 
-const HIJRI_MONTHS = [
+export const HIJRI_MONTHS = [
   { name: 'Muharram', nameMs: 'Muharram' },
   { name: 'Safar', nameMs: 'Safar' },
   { name: 'Rabi al-Awwal', nameMs: 'Rabiulawal' },
@@ -175,42 +411,182 @@ const HIJRI_MONTHS = [
   { name: 'Jumada al-Ula', nameMs: 'Jumadilawal' },
   { name: 'Jumada al-Thani', nameMs: 'Jumadilakhir' },
   { name: 'Rajab', nameMs: 'Rejab' },
-  { name: "Shaban", nameMs: "Sya'ban" },
+  { name: 'Shaban', nameMs: "Sya'ban" },
   { name: 'Ramadan', nameMs: 'Ramadan' },
   { name: 'Shawwal', nameMs: 'Syawal' },
-  { name: "Dhu al-Qadah", nameMs: "Zulkaedah" },
-  { name: "Dhu al-Hijjah", nameMs: "Zulhijjah" },
-]
+  { name: 'Dhu al-Qadah', nameMs: 'Zulkaedah' },
+  { name: 'Dhu al-Hijjah', nameMs: 'Zulhijjah' },
+] as const
+
+// ═══════════════════════════════════════════════════════════
+// Timezone (Asia/Kuala_Lumpur) & Formatting Helpers
+// ═══════════════════════════════════════════════════════════
+
+/**
+ * Returns YYYY-MM-DD in Asia/Kuala_Lumpur (UTC+8) deterministically,
+ * preventing 00:00–08:00 MYT from rolling back to yesterday's UTC date.
+ */
+export function getMalaysiaDateString(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: MALAYSIA_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
+
+export function getMalaysiaDateParts(date: Date = new Date()): {
+  year: number
+  month: number
+  day: number
+  dateStr: string
+} {
+  const dateStr = getMalaysiaDateString(date)
+  const [year, month, day] = dateStr.split('-').map(Number)
+  return { year, month, day, dateStr }
+}
+
+/**
+ * Returns static fallback zones. On/after 2027-01-01 (MYT), switches Selangor
+ * fallback to the 9-district SELANGOR_2027_ZONES schema and Sarawak fallback
+ * to the 12-zone SARAWAK_2027_ZONES schema (69 total zones).
+ */
+export function getStaticFallbackZones(referenceDate: Date = new Date()): JakimZone[] {
+  const dateStr = getMalaysiaDateString(referenceDate)
+  if (dateStr >= '2027-01-01') {
+    const withoutLegacySplitStates = OFFICIAL_STATIC_ZONES.filter(
+      (z) => !z.code.startsWith('SGR') && !z.code.startsWith('SWK')
+    )
+    return [...withoutLegacySplitStates, ...SELANGOR_2027_ZONES, ...SARAWAK_2027_ZONES]
+  }
+  return [...OFFICIAL_STATIC_ZONES]
+}
 
 // Normalize HH:mm:ss or unix epoch seconds (MYT UTC+8) into HH:mm
-function formatTimeValue(val: unknown): string {
+export function formatTimeValue(val: unknown): string {
   if (typeof val === 'string') {
-    const match = val.match(/^(\d{1,2}:\d{2})/)
-    if (match) return match[1].padStart(5, '0')
-    return val
+    const trimmed = val.trim()
+    const match = trimmed.match(/^(\d{1,2}):(\d{2})/)
+    if (match) {
+      const hh = match[1].padStart(2, '0')
+      const mm = match[2]
+      return `${hh}:${mm}`
+    }
+    return ''
   }
   if (typeof val === 'number' && Number.isFinite(val)) {
     const d = new Date(val * 1000)
     const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Kuala_Lumpur',
+      timeZone: MALAYSIA_TIMEZONE,
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
     }).formatToParts(d)
     const hh = parts.find((p) => p.type === 'hour')?.value ?? '00'
     const mm = parts.find((p) => p.type === 'minute')?.value ?? '00'
-    return `${hh}:${mm}`
+    return `${hh === '24' ? '00' : hh}:${mm}`
   }
   return ''
 }
 
+export function addMinutesToTime(hhmm: string, minutesToAdd: number): string {
+  const match = hhmm.trim().match(/^(\d{1,2}):(\d{2})$/)
+  if (!match) return ''
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return ''
+  const total = ((hours * 60 + minutes + minutesToAdd) % 1440 + 1440) % 1440
+  const outH = Math.floor(total / 60)
+  const outM = total % 60
+  return `${String(outH).padStart(2, '0')}:${String(outM).padStart(2, '0')}`
+}
+
+export function computeDhuhaTime(
+  rawDhuha: unknown,
+  syuruk: string
+): { dhuha: string; dhuhaIsEstimate: boolean } {
+  const officialDhuha = formatTimeValue(rawDhuha)
+  if (officialDhuha) {
+    return { dhuha: officialDhuha, dhuhaIsEstimate: false }
+  }
+  if (syuruk) {
+    const estimated = addMinutesToTime(syuruk, 28)
+    if (estimated) {
+      return { dhuha: estimated, dhuhaIsEstimate: true }
+    }
+  }
+  return { dhuha: '', dhuhaIsEstimate: false }
+}
+
+/**
+ * Formats an official JAKIM Hijri string (e.g. "1448-07-19" or "19-07-1448")
+ * or HijriDate object into Malay format: "19 Rejab 1448H".
+ * Never returns raw ISO-like Hijri strings ("1448-07-18") or non-Malaysian Intl calendars.
+ */
+export function formatHijriDateMs(
+  rawHijri?: string | HijriDate | null,
+  fallbackDate?: Date
+): string {
+  if (rawHijri && typeof rawHijri === 'object') {
+    const monthInfo = HIJRI_MONTHS[rawHijri.month - 1]
+    const monthName = rawHijri.monthNameMs || monthInfo?.nameMs || ''
+    if (rawHijri.day && monthName && rawHijri.year) {
+      return `${rawHijri.day} ${monthName} ${rawHijri.year}H`
+    }
+  }
+
+  if (typeof rawHijri === 'string') {
+    const trimmed = rawHijri.trim()
+    // Format: YYYY-MM-DD (waktusolat.app v2 standard, e.g. "1448-07-19")
+    const ymd = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)
+    if (ymd) {
+      const year = Number(ymd[1])
+      const month = Number(ymd[2])
+      const day = Number(ymd[3])
+      const monthInfo = HIJRI_MONTHS[month - 1]
+      if (monthInfo && day >= 1 && day <= 30) {
+        return `${day} ${monthInfo.nameMs} ${year}H`
+      }
+    }
+
+    // Format: DD-MM-YYYY (legacy e-Solat / AlAdhan, e.g. "19-07-1448")
+    const dmy = trimmed.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/)
+    if (dmy) {
+      const day = Number(dmy[1])
+      const month = Number(dmy[2])
+      const year = Number(dmy[3])
+      const monthInfo = HIJRI_MONTHS[month - 1]
+      if (monthInfo && day >= 1 && day <= 30) {
+        return `${day} ${monthInfo.nameMs} ${year}H`
+      }
+    }
+
+    // Already formatted Malay Hijri string (e.g. "19 Rejab 1448H" or "19 Rejab 1448")
+    if (/^\d{1,2}\s+[A-Za-z'\-]+\s+\d{4}H?$/.test(trimmed)) {
+      return trimmed.endsWith('H') ? trimmed : `${trimmed}H`
+    }
+  }
+
+  if (fallbackDate) {
+    const approx = jakimService.gregorianToHijri(fallbackDate)
+    return `${approx.day} ${approx.monthNameMs} ${approx.year}H`
+  }
+
+  return ''
+}
+
 // ═══════════════════════════════════════════════════════════
-// In-Memory Cache
+// In-Memory & LocalStorage Cache Helpers
 // ═══════════════════════════════════════════════════════════
 
 interface CacheEntry<T> {
   data: T
   expiry: number
+}
+
+interface StoredZonesPayload {
+  zones: JakimZone[]
+  updatedAt: number
 }
 
 const cache = new Map<string, CacheEntry<unknown>>()
@@ -229,6 +605,55 @@ function setCache<T>(key: string, data: T, ttlMs: number): void {
   cache.set(key, { data, expiry: Date.now() + ttlMs })
 }
 
+function readLocalStorageZones(): StoredZonesPayload | null {
+  try {
+    if (typeof localStorage === 'undefined') return null
+    const raw = localStorage.getItem(ZONES_CACHE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<StoredZonesPayload>
+    if (
+      !Array.isArray(parsed?.zones) ||
+      parsed.zones.length === 0 ||
+      typeof parsed.updatedAt !== 'number'
+    ) {
+      return null
+    }
+    return { zones: parsed.zones, updatedAt: parsed.updatedAt }
+  } catch {
+    return null
+  }
+}
+
+function writeLocalStorageZones(payload: StoredZonesPayload): void {
+  try {
+    if (typeof localStorage === 'undefined') return
+    localStorage.setItem(ZONES_CACHE_KEY, JSON.stringify(payload))
+  } catch {
+    // Ignore storage quota / SSR errors cleanly
+  }
+}
+
+function parseRemoteZones(raw: unknown): JakimZone[] {
+  if (!Array.isArray(raw)) return []
+  const parsed: JakimZone[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const rec = item as Record<string, unknown>
+    const code = String(rec.jakimCode ?? rec.code ?? '').trim().toUpperCase()
+    const state = String(rec.negeri ?? rec.state ?? '').trim()
+    const district = String(rec.daerah ?? rec.name ?? rec.nameMs ?? '').trim()
+    if (!code || !state || !district) continue
+    parsed.push({
+      code,
+      name: district,
+      nameMs: district,
+      state,
+      stateMs: state,
+    })
+  }
+  return parsed
+}
+
 // ═══════════════════════════════════════════════════════════
 // JakimService Class
 // ═══════════════════════════════════════════════════════════
@@ -241,19 +666,50 @@ class JakimService {
     return fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
   }
 
-  // ─── Prayer times from e-solat.gov.my via waktusolat.app v2 ──
-  async getPrayerTimes(zone: string, date?: string): Promise<PrayerTimes> {
-    const d = date ? new Date(`${date}T00:00:00+08:00`) : new Date()
-    const year = d.getFullYear()
-    const month = d.getMonth() + 1
-    const day = d.getDate()
-    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+  /**
+   * Clears in-memory and localStorage caches (useful for testing or manual refresh).
+   */
+  clearCache(): void {
+    cache.clear()
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(ZONES_CACHE_KEY)
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
 
-    const cacheKey = `solat-${zone}-${dateStr}`
+  // ─── Prayer times from e-solat.gov.my via waktusolat.app v2 ──
+  // Throws JakimPrayerTimesError on failure — NEVER returns fabricated times.
+  async getPrayerTimes(zone: string, date?: string | Date): Promise<PrayerTimes> {
+    const normalizedZone = zone.trim().toUpperCase()
+
+    let year: number
+    let month: number
+    let day: number
+    let dateStr: string
+
+    if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
+      dateStr = date.trim()
+      const parts = dateStr.split('-').map(Number)
+      year = parts[0]
+      month = parts[1]
+      day = parts[2]
+    } else {
+      const refDate = date instanceof Date ? date : new Date()
+      const myt = getMalaysiaDateParts(refDate)
+      year = myt.year
+      month = myt.month
+      day = myt.day
+      dateStr = myt.dateStr
+    }
+
+    const cacheKey = `solat-${normalizedZone}-${dateStr}`
     const cached = getCached<PrayerTimes>(cacheKey)
     if (cached) return cached
 
-    const apiZone = WAKTUSOLAT_ZONE_ALIASES[zone] || zone
+    const apiZone = WAKTUSOLAT_ZONE_ALIASES[normalizedZone] || normalizedZone
 
     try {
       // waktusolat.app v2 returns monthly array for the requested zone/year/month
@@ -261,7 +717,17 @@ class JakimService {
         `${this.API_BASE}/v2/solat/${encodeURIComponent(apiZone)}?year=${year}&month=${month}`
       )
 
-      if (!response.ok) throw new Error(`Prayer time API error: ${response.status}`)
+      if (!response.ok) {
+        throw new JakimPrayerTimesError(
+          `Prayer time API error: HTTP ${response.status}`,
+          {
+            code: 'UPSTREAM_UNAVAILABLE',
+            zone: normalizedZone,
+            date: dateStr,
+          }
+        )
+      }
+
       const data = await response.json()
 
       const prayerList: Array<Record<string, unknown>> | null = Array.isArray(data?.prayerTime)
@@ -280,116 +746,285 @@ class JakimService {
               return dayNum === day
             }
             return false
-          }) || prayerList[day - 1] || null
+          }) ||
+          prayerList[day - 1] ||
+          null
       } else if (data && (data.data || data.fajr || data.subuh)) {
         dayEntry = (data.data || data) as Record<string, unknown>
       }
 
-      if (dayEntry) {
-        const fajr = formatTimeValue(dayEntry.fajr ?? dayEntry.subuh ?? dayEntry.Fajr)
-        const syuruk = formatTimeValue(dayEntry.syuruk ?? dayEntry.Syuruk ?? dayEntry.sunrise)
-        const dhuhr = formatTimeValue(dayEntry.dhuhr ?? dayEntry.zohor ?? dayEntry.Dhuhr)
-        const asr = formatTimeValue(dayEntry.asr ?? dayEntry.Asr)
-        const maghrib = formatTimeValue(dayEntry.maghrib ?? dayEntry.Maghrib)
-        const isha = formatTimeValue(dayEntry.isha ?? dayEntry.isyak ?? dayEntry.Isha)
-
-        if (fajr && dhuhr && asr && maghrib && isha) {
-          const result: PrayerTimes = {
-            zone,
+      if (!dayEntry) {
+        throw new JakimPrayerTimesError(
+          `No prayer time entry found for ${normalizedZone} on ${dateStr}`,
+          {
+            code: 'INVALID_RESPONSE',
+            zone: normalizedZone,
             date: dateStr,
-            hijriDate: String(dayEntry.hijri ?? dayEntry.hijriDate ?? ''),
-            fajr,
-            syuruk: syuruk || '',
-            dhuhr,
-            asr,
-            maghrib,
-            isha,
-            source: 'waktusolat.app (JAKIM e-Solat)',
-            isFallback: false,
           }
-          setCache(cacheKey, result, this.CACHE_TTL)
-          return result
+        )
+      }
+
+      const imsak = formatTimeValue(dayEntry.imsak ?? dayEntry.Imsak)
+      const fajr = formatTimeValue(dayEntry.fajr ?? dayEntry.subuh ?? dayEntry.Fajr)
+      const syuruk = formatTimeValue(dayEntry.syuruk ?? dayEntry.Syuruk ?? dayEntry.sunrise)
+      const { dhuha, dhuhaIsEstimate } = computeDhuhaTime(
+        dayEntry.dhuha ?? dayEntry.Dhuha,
+        syuruk
+      )
+      const dhuhr = formatTimeValue(dayEntry.dhuhr ?? dayEntry.zohor ?? dayEntry.Dhuhr)
+      const asr = formatTimeValue(dayEntry.asr ?? dayEntry.Asr)
+      const maghrib = formatTimeValue(dayEntry.maghrib ?? dayEntry.Maghrib)
+      const isha = formatTimeValue(dayEntry.isha ?? dayEntry.isyak ?? dayEntry.Isha)
+
+      if (!fajr || !dhuhr || !asr || !maghrib || !isha) {
+        throw new JakimPrayerTimesError(
+          `Incomplete prayer time payload for ${normalizedZone} on ${dateStr}`,
+          {
+            code: 'INVALID_RESPONSE',
+            zone: normalizedZone,
+            date: dateStr,
+          }
+        )
+      }
+
+      const rawHijriValue = dayEntry.hijri ?? dayEntry.hijriDate
+      const hijriDateRaw =
+        typeof rawHijriValue === 'string' && rawHijriValue.trim()
+          ? rawHijriValue.trim()
+          : undefined
+      const fallbackGregorian = new Date(`${dateStr}T12:00:00+08:00`)
+      const hijriDate = formatHijriDateMs(hijriDateRaw, fallbackGregorian)
+
+      const result: PrayerTimes = {
+        zone: normalizedZone,
+        date: dateStr,
+        hijriDate,
+        ...(hijriDateRaw ? { hijriDateRaw } : {}),
+        ...(imsak ? { imsak } : {}),
+        fajr,
+        syuruk: syuruk || '',
+        dhuha,
+        dhuhaIsEstimate,
+        dhuhr,
+        asr,
+        maghrib,
+        isha,
+        source: 'waktusolat.app (JAKIM e-Solat)',
+        isFallback: false,
+      }
+      setCache(cacheKey, result, this.CACHE_TTL)
+      return result
+    } catch (error) {
+      if (error instanceof JakimPrayerTimesError) {
+        logger.error(error.message)
+        throw error
+      }
+      const message = error instanceof Error ? error.message : String(error)
+      logger.error(message)
+      throw new JakimPrayerTimesError(
+        `Failed to fetch official prayer times: ${message}`,
+        {
+          code: 'UPSTREAM_UNAVAILABLE',
+          zone: normalizedZone,
+          date: dateStr,
+        }
+      )
+    }
+  }
+
+  /**
+   * Non-throwing wrapper around getPrayerTimes() returning an explicit discriminated union
+   * so API routes and UI hooks can display the honest error state cleanly.
+   */
+  async getPrayerTimesResult(
+    zone: string,
+    date?: string | Date
+  ): Promise<PrayerTimesResult> {
+    const normalizedZone = zone.trim().toUpperCase()
+    const dateStr =
+      typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date.trim())
+        ? date.trim()
+        : getMalaysiaDateString(date instanceof Date ? date : new Date())
+
+    try {
+      const data = await this.getPrayerTimes(normalizedZone, date)
+      return {
+        ok: true,
+        status: 'ok',
+        data,
+        source: data.source,
+        unavailable: false,
+      }
+    } catch (error) {
+      if (error instanceof JakimPrayerTimesError) {
+        return {
+          ok: false,
+          status: 'unavailable',
+          data: null,
+          error: error.userMessageMs,
+          errorCode: error.code,
+          zone: error.zone,
+          date: error.date,
+          source: 'jakim-unavailable',
+          unavailable: true,
+        }
+      }
+      return {
+        ok: false,
+        status: 'unavailable',
+        data: null,
+        error: PRAYER_TIMES_ERROR_MESSAGE_MS,
+        errorCode: 'UPSTREAM_UNAVAILABLE',
+        zone: normalizedZone,
+        date: dateStr,
+        source: 'jakim-unavailable',
+        unavailable: true,
+      }
+    }
+  }
+
+  // ─── Dynamic + Cached Malaysia JAKIM Zones ────────────
+  /**
+   * Synchronous accessor: returns cached dynamic zones (memory / localStorage within 24h TTL)
+   * if available, otherwise the corrected official static fallback.
+   */
+  getZones(): JakimZone[] {
+    const memCached = getCached<StoredZonesPayload>('jakim-zones-dynamic')
+    if (memCached && memCached.zones.length > 0) {
+      return memCached.zones
+    }
+
+    const stored = readLocalStorageZones()
+    if (stored && Date.now() - stored.updatedAt < ZONES_CACHE_TTL_MS) {
+      setCache('jakim-zones-dynamic', stored, ZONES_CACHE_TTL_MS)
+      return stored.zones
+    }
+
+    return getStaticFallbackZones()
+  }
+
+  /**
+   * Fetches official JAKIM zones dynamically from https://api.waktusolat.app/zones
+   * with 24h TTL caching in memory & localStorage so future zone splits
+   * (e.g. Selangor 9 zones on 1 Jan 2027) take effect without APK updates.
+   */
+  async fetchZonesWithMeta(options?: {
+    forceRefresh?: boolean
+  }): Promise<JakimZonesResult> {
+    const forceRefresh = Boolean(options?.forceRefresh)
+
+    if (!forceRefresh) {
+      const memCached = getCached<StoredZonesPayload>('jakim-zones-dynamic')
+      if (memCached && memCached.zones.length > 0) {
+        return {
+          zones: memCached.zones,
+          source: 'local-cache',
+          isStaticFallback: false,
+          updatedAt: memCached.updatedAt,
+        }
+      }
+
+      const stored = readLocalStorageZones()
+      if (stored && Date.now() - stored.updatedAt < ZONES_CACHE_TTL_MS) {
+        setCache('jakim-zones-dynamic', stored, ZONES_CACHE_TTL_MS)
+        return {
+          zones: stored.zones,
+          source: 'local-cache',
+          isStaticFallback: false,
+          updatedAt: stored.updatedAt,
+        }
+      }
+    }
+
+    try {
+      const response = await this.fetchWithTimeout(`${this.API_BASE}/zones`, 8000)
+      if (!response.ok) {
+        throw new Error(`Zones API error: HTTP ${response.status}`)
+      }
+      const raw = await response.json()
+      const parsed = parseRemoteZones(raw)
+      if (parsed.length > 0) {
+        const payload: StoredZonesPayload = {
+          zones: parsed,
+          updatedAt: Date.now(),
+        }
+        setCache('jakim-zones-dynamic', payload, ZONES_CACHE_TTL_MS)
+        writeLocalStorageZones(payload)
+        return {
+          zones: parsed,
+          source: 'waktusolat.app',
+          isStaticFallback: false,
+          updatedAt: payload.updatedAt,
         }
       }
     } catch (error) {
       logger.error(error instanceof Error ? error.message : String(error))
     }
 
-    // Explicit fallback: Default KL approximate times — marked `isFallback: true` so UI warns user
-    const result: PrayerTimes = {
-      zone,
-      date: dateStr,
-      hijriDate: '',
-      fajr: '05:45',
-      syuruk: '07:05',
-      dhuhr: '13:15',
-      asr: '16:30',
-      maghrib: '19:20',
-      isha: '20:30',
-      source: 'fallback-kl-default',
-      isFallback: true,
+    // Prefer stale localStorage cache over static fallback if available
+    const stale = readLocalStorageZones()
+    if (stale && stale.zones.length > 0) {
+      return {
+        zones: stale.zones,
+        source: 'local-cache',
+        isStaticFallback: false,
+        updatedAt: stale.updatedAt,
+      }
     }
-    setCache(cacheKey, result, 120_000) // Cache fallback briefly (2 min)
-    return result
+
+    return {
+      zones: getStaticFallbackZones(),
+      source: 'static-fallback',
+      isStaticFallback: true,
+      updatedAt: Date.now(),
+    }
   }
 
-  // ─── Get all Malaysia zones (JAKIM zones) ─────────────
-  getZones(): JakimZone[] {
-    return JAKIM_ZONES
+  async fetchZones(options?: { forceRefresh?: boolean }): Promise<JakimZone[]> {
+    const res = await this.fetchZonesWithMeta(options)
+    return res.zones
   }
 
   // Accept official e-Solat zone aliases such as WLY01 (KL/Putrajaya) and WLY02 (Labuan)
   isAcceptedZoneAlias(code: string): boolean {
-    const upper = code.toUpperCase()
+    const upper = code.trim().toUpperCase()
     return Object.prototype.hasOwnProperty.call(WAKTUSOLAT_ZONE_ALIASES, upper)
   }
 
-  // ─── Check JAKIM halal status ─────────────────────────
+  /**
+   * Validates a zone code against dynamic/cached zones, official static zones,
+   * Selangor 2027 9-district schema (SGR04–SGR12), Sarawak 2027 12-zone schema
+   * (SWK01–SWK12), and WP aliases.
+   */
+  isValidZoneCode(code: string, dynamicZones?: JakimZone[]): boolean {
+    const upper = code.trim().toUpperCase()
+    if (!upper) return false
+    const activeZones = dynamicZones ?? this.getZones()
+    if (activeZones.some((z) => z.code === upper)) return true
+    if (OFFICIAL_STATIC_ZONES.some((z) => z.code === upper)) return true
+    if (SELANGOR_2027_ZONES.some((z) => z.code === upper)) return true
+    if (SARAWAK_2027_ZONES.some((z) => z.code === upper)) return true
+    if (this.isAcceptedZoneAlias(upper)) return true
+    return false
+  }
+
+  // ─── Official JAKIM Halal Portal Deep-Link (No Dead API / No Scraping) ──
   async checkHalal(code: string): Promise<HalalStatus> {
-    const cacheKey = `halal-${code}`
-    const cached = getCached<HalalStatus>(cacheKey)
-    if (cached) return cached
-
-    try {
-      const response = await this.fetchWithTimeout(
-        `https://halal.gov.my/v2/api/v1/products/${encodeURIComponent(code)}`,
-        8000
-      )
-
-      if (response.ok) {
-        const data = await response.json()
-        if (data) {
-          const result: HalalStatus = {
-            code,
-            name: data.productName || data.name || '',
-            status: data.status === 'Halal' ? 'halal' : data.status === 'Not Halal' ? 'not-halal' : 'pending',
-            certExpiry: data.expiryDate || data.certExpiry || '',
-            source: 'JAKIM Halal Portal',
-            isFallback: false,
-          }
-          setCache(cacheKey, result, this.CACHE_TTL)
-          return result
-        }
-      }
-    } catch (error) {
-      logger.error(error instanceof Error ? error.message : String(error))
-    }
-
-    const result: HalalStatus = {
-      code,
+    const portal = getOfficialHalalPortalLink(code)
+    return {
+      code: code.trim(),
       name: '',
       status: 'unknown',
       certExpiry: '',
-      source: 'offline-unreachable',
+      source: portal.labelMs,
+      portalUrl: portal.url,
       isFallback: true,
     }
-    setCache(cacheKey, result, 120_000)
-    return result
   }
 
   // ─── Get Khutbah from JAKIM ──────────────────────────
   async getKhutbah(date?: string): Promise<{ entries: KhutbahEntry[]; source: string; isFallback: boolean }> {
-    const d = date || new Date().toISOString().split('T')[0]
+    const d = date || getMalaysiaDateString()
     const cacheKey = `khutbah-${d}`
     const cached = getCached<{ entries: KhutbahEntry[]; source: string; isFallback: boolean }>(cacheKey)
     if (cached) return cached
@@ -409,7 +1044,7 @@ class JakimService {
             titleMs: k.tajuk || k.title || '',
             date: k.date || d,
             type: (k.type === 'eid' ? 'eid' : k.type === 'ramadan' ? 'ramadan' : 'friday') as KhutbahEntry['type'],
-            contentUrl: k.url || '',
+            contentUrl: k.url || 'https://www.islam.gov.my/ms/e-khutbah',
             source: 'JAKIM e-Khutbah',
             isFallback: false,
           }))
@@ -430,7 +1065,7 @@ class JakimService {
         titleMs: 'Keistimewaan Bulan Ramadan',
         date: d,
         type: 'friday',
-        contentUrl: 'https://www.islam.gov.my/khutbah',
+        contentUrl: 'https://www.islam.gov.my/ms/e-khutbah',
         source: 'sample-offline',
         isFallback: true,
       },
@@ -532,11 +1167,13 @@ class JakimService {
     return days[month] || []
   }
 
-  // ─── Hijri date converter (approximate) ───────────────
+  // ─── Hijri date converter (Malaysia-aligned epoch 622-07-19, MYT calendar date) ──
+  // Uses Malaysia-aligned linear epoch instead of non-Malaysian Intl Islamic calendars.
   gregorianToHijri(date: Date): HijriDate {
-    const gd = date.getTime()
-    const epochMs = new Date(622, 6, 16).getTime()
-    const diffDays = Math.floor((gd - epochMs) / (1000 * 60 * 60 * 24))
+    const { year, month: gMonth, day: gDay } = getMalaysiaDateParts(date)
+    const targetMs = new Date(year, gMonth - 1, gDay).getTime()
+    const epochMs = new Date(622, 6, 19).getTime()
+    const diffDays = Math.round((targetMs - epochMs) / (1000 * 60 * 60 * 24))
 
     const hijriYearApprox = Math.floor(diffDays / 354.36667) + 1
     const remainingDays = diffDays - Math.floor((hijriYearApprox - 1) * 354.36667)
@@ -555,10 +1192,11 @@ class JakimService {
     }
   }
 
-  // ─── Hijri to Gregorian (approximate) ─────────────────
+  // ─── Hijri to Gregorian (Malaysia-aligned epoch 622-07-19) ────
   hijriToGregorian(hijri: HijriDate): Date {
-    const epochMs = new Date(622, 6, 16).getTime()
-    const totalDays = Math.floor((hijri.year - 1) * 354.36667) +
+    const epochMs = new Date(622, 6, 19).getTime()
+    const totalDays =
+      Math.floor((hijri.year - 1) * 354.36667) +
       Math.floor((hijri.month - 1) * 29.53056) +
       (hijri.day - 1)
 

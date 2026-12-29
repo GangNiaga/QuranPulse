@@ -1,10 +1,7 @@
-import {
-  Globe, Image as ImageIcon, Palette, Volume2, Clock, BookOpen, Search,
-} from 'lucide-react'
-
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export type ChatDepth = 'ringkas' | 'konteks' | 'mendalam'
+export type ChatMode = 'classic'
 
 export interface FatwaCitation {
   id: string
@@ -13,6 +10,7 @@ export interface FatwaCitation {
   year: number
   citation_badge: string
   status: string
+  sourceUrl?: string
 }
 
 export interface ChatMessage {
@@ -32,8 +30,6 @@ export interface ChatMessage {
   isError?: boolean
   isLocalFallback?: boolean
 }
-
-export type ChatMode = 'classic' | 'openclaw'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -77,18 +73,6 @@ export const SUGGESTION_CHIPS = [
   { text: 'Apakah rukun iman?', icon: '⭐' },
   { text: 'Hukum puasa Ramadhan', icon: '🌙' },
   { text: 'Cara mendidik anak dalam Islam', icon: '👨‍👩‍👧' },
-]
-
-export const OPENCLAW_TOOLS = [
-  { id: 'web-search', name: 'Web Search', icon: Globe, desc: 'Search the web for Islamic knowledge', ocTool: 'web_search' },
-  { id: 'image-gen', name: 'Islamic Art', icon: ImageIcon, desc: 'Generate Islamic calligraphy & art', ocTool: 'image_generate' },
-  { id: 'video-gen', name: 'Video Gen', icon: Palette, desc: 'Generate Islamic video content', ocTool: 'video_generate' },
-  { id: 'music-gen', name: 'Nasheed Gen', icon: Volume2, desc: 'Generate nasheed/vocal music', ocTool: 'music_generate' },
-  { id: 'cron', name: 'Prayer Reminders', icon: Clock, desc: 'Scheduled prayer notifications', ocTool: 'cron' },
-  { id: 'quran-search', name: 'Quran Search', icon: BookOpen, desc: 'Search Quranic verses', ocTool: 'web_fetch' },
-  { id: 'pdf-tool', name: 'PDF Tool', icon: Search, desc: 'Read & analyze PDF documents', ocTool: 'pdf' },
-  { id: 'browser', name: 'Web Browser', icon: Globe, desc: 'Browse websites for research', ocTool: 'browser' },
-  { id: 'tts', name: 'Voice Output', icon: Volume2, desc: 'Text-to-speech for responses', ocTool: 'tts' },
 ]
 
 export const REACTION_EMOJIS = ['👍', '❤️', '🤲', '✨', '🕌']

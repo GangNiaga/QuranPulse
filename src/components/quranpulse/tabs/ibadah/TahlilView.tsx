@@ -14,10 +14,15 @@ import {
   ExternalLink,
   Users,
   Sparkles,
+  Calendar,
+  Bell,
+  MessageCircle,
+  Image as ImageIcon,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
+import { SokongBeradab } from './SokongBeradab'
 import {
   ARWAH_PRONOUN_OPTIONS,
   getTahlilStepsForMode,
@@ -26,6 +31,12 @@ import {
   buildDoaArwahRumi,
   buildDoaArwahTranslation,
   buildArwahPosterPayload,
+  buildAlFatihahPosterPayload,
+  buildWhatsAppDoaArwahMessage,
+  buildWhatsAppDoaArwahUrl,
+  computeArwahMilestones,
+  formatMalaysiaDisplayDate,
+  formatMilestoneCountdownMs,
   type TahlilMode,
   type ArwahPronoun,
   type ArwahEntry,
@@ -57,15 +68,19 @@ export function TahlilView() {
   const [arwahList, setArwahList] = useState<ArwahEntry[]>([])
   const [hydrated, setHydrated] = useState(false)
   const [newName, setNewName] = useState('')
+  const [newRelation, setNewRelation] = useState('')
+  const [newPassedAwayDate, setNewPassedAwayDate] = useState('')
   const [showRumi, setShowRumi] = useState(false)
   const [showTranslation, setShowTranslation] = useState(true)
   const [arabicSize, setArabicSize] = useState<'sm' | 'md' | 'lg'>('md')
   const [stepCounts, setStepCounts] = useState<Record<string, number>>({})
   const [showPosterModal, setShowPosterModal] = useState(false)
+  const [posterKind, setPosterKind] = useState<'doa' | 'fatihah'>('doa')
 
   useEffect(() => {
     const storedNames = loadArwahList()
-    const storedPronoun = typeof window !== 'undefined' ? window.localStorage.getItem(PRONOUN_STORAGE_KEY) : null
+    const storedPronoun =
+      typeof window !== 'undefined' ? window.localStorage.getItem(PRONOUN_STORAGE_KEY) : null
     const t = window.setTimeout(() => {
       if (storedNames.length > 0) setArwahList(storedNames)
       if (storedPronoun === 'male' || storedPronoun === 'female' || storedPronoun === 'plural') {
@@ -94,16 +109,52 @@ export function TahlilView() {
 
   const progressPct = steps.length > 0 ? Math.round((completedStepsCount / steps.length) * 100) : 0
 
+  const arwahWithMilestones = useMemo(() => {
+    const now = new Date()
+    return arwahList.map((entry) => ({
+      entry,
+      summary: computeArwahMilestones(entry.passedAwayDate, now),
+    }))
+  }, [arwahList])
+
+  const activeReminders = useMemo(() => {
+    return arwahWithMilestones
+      .filter(({ summary }) => summary?.nextUpcoming && summary.nextUpcoming.daysDelta <= 7)
+      .map(({ entry, summary }) => ({
+        entry,
+        milestone: summary!.nextUpcoming!,
+      }))
+      .sort((a, b) => a.milestone.daysDelta - b.milestone.daysDelta)
+  }, [arwahWithMilestones])
+
   const handleAddArwah = (e: React.FormEvent) => {
     e.preventDefault()
     const trimmed = newName.trim()
     if (!trimmed) return
-    const nextList: ArwahEntry[] = [...arwahList, { id: `${Date.now()}`, name: trimmed }]
+    const nextEntry: ArwahEntry = {
+      id: `${Date.now()}`,
+      name: trimmed,
+      ...(newRelation.trim() ? { relation: newRelation.trim() } : {}),
+      ...(newPassedAwayDate.trim() ? { passedAwayDate: newPassedAwayDate.trim() } : {}),
+    }
+    const nextList: ArwahEntry[] = [...arwahList, nextEntry]
     setArwahList(nextList)
     setNewName('')
+    setNewRelation('')
+    setNewPassedAwayDate('')
     if (nextList.length > 1 && pronoun !== 'plural') {
       setPronoun('plural')
     }
+  }
+
+  const handleUpdateArwahDate = (id: string, dateVal: string) => {
+    setArwahList((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, passedAwayDate: dateVal.trim() || undefined }
+          : item
+      )
+    )
   }
 
   const handleRemoveArwah = (id: string) => {
@@ -133,9 +184,35 @@ export function TahlilView() {
     setActiveTab('quran')
   }
 
+  const handleOpenPoster = (kind: 'doa' | 'fatihah') => {
+    setPosterKind(kind)
+    setShowPosterModal(true)
+  }
+
+  const handleShareWhatsApp = async () => {
+    const message = buildWhatsAppDoaArwahMessage(arwahList, pronoun)
+    const waUrl = buildWhatsAppDoaArwahUrl(arwahList, pronoun)
+    if (typeof window !== 'undefined') {
+      const opened = window.open(waUrl, '_blank', 'noopener,noreferrer')
+      if (!opened && typeof navigator !== 'undefined' && navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Doa Arwah & Al-Fatihah · QuranPulse',
+            text: message,
+          })
+        } catch {
+          // User cancelled share sheet
+        }
+      }
+    }
+  }
+
   const posterPayload = useMemo(
-    () => buildArwahPosterPayload(arwahList, pronoun),
-    [arwahList, pronoun]
+    () =>
+      posterKind === 'fatihah'
+        ? buildAlFatihahPosterPayload(arwahList)
+        : buildArwahPosterPayload(arwahList, pronoun),
+    [arwahList, pronoun, posterKind]
   )
 
   const arabicSizeClass =
@@ -147,7 +224,7 @@ export function TahlilView() {
 
   return (
     <motion.div
-      className="qp-scroll flex-1 overflow-y-auto px-4 pb-8 space-y-4"
+      className="qp-scroll flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 space-y-4 w-full max-w-full"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
@@ -157,18 +234,18 @@ export function TahlilView() {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/35 bg-[#d4af37]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#d4af37]">
-              <Sparkles className="h-3 w-3" /> Susunan Tahlil Malaysia
+              <Sparkles className="h-3 w-3" /> Rumah Arwah Keluarga · ASWJ Malaysia
             </div>
-            <h3 className="mt-1.5 text-base font-bold text-white">Tahlil &amp; Doa Arwah</h3>
+            <h3 className="mt-1.5 text-base font-bold text-white">Tahlil 13 Langkah &amp; Rumah Arwah</h3>
             <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-400">
-              Panduan bacaan tahlil ringkas &amp; lengkap berserta senarai nama arwah peribadi dan kongsi poster doa berwatermark QuranPulse.
+              Susunan Tahlil ringkas &amp; lengkap, peringatan tempatan Hari ke-7, ke-40, ke-100 &amp; Haul, serta kongsi Doa Arwah atau Poster Al-Fatihah 1080p ke WhatsApp keluarga.
             </p>
           </div>
           {wakeLockSupported && (
             <button
               type="button"
               onClick={() => setKeepAwake((v) => !v)}
-              className={`shrink-0 flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[10px] font-medium transition-colors cursor-pointer ${
+              className={`min-h-[44px] shrink-0 flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[10px] font-medium transition-colors cursor-pointer ${
                 keepAwake || wakeLockActive
                   ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
                   : 'border-white/10 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
@@ -186,7 +263,7 @@ export function TahlilView() {
           <button
             type="button"
             onClick={() => setMode('ringkas')}
-            className={`rounded-lg py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-all cursor-pointer ${
               mode === 'ringkas' ? 'bg-[#d4af37] text-black' : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -195,7 +272,7 @@ export function TahlilView() {
           <button
             type="button"
             onClick={() => setMode('lengkap')}
-            className={`rounded-lg py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-all cursor-pointer ${
               mode === 'lengkap' ? 'bg-[#d4af37] text-black' : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -203,21 +280,39 @@ export function TahlilView() {
           </button>
         </div>
 
-        {/* Quick Actions: Surah Yasin + Share Poster Doa Arwah */}
+        {/* 1-Click Actions: WhatsApp Doa Arwah, Poster Al-Fatihah, Poster Doa Arwah, Yasin */}
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={handleOpenYasin}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+            onClick={handleShareWhatsApp}
+            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#d4af37]" /> Baca Surah Yasin
+            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">WhatsApp Doa</span>
           </button>
           <button
             type="button"
-            onClick={() => setShowPosterModal(true)}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 py-2 text-[11px] font-semibold text-[#d4af37] hover:bg-[#d4af37]/25 cursor-pointer"
+            onClick={() => handleOpenPoster('fatihah')}
+            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 py-2 text-[11px] font-semibold text-[#d4af37] hover:bg-[#d4af37]/25 cursor-pointer"
           >
-            <Share2 className="h-3.5 w-3.5" /> Poster Doa Arwah
+            <ImageIcon className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Poster Al-Fatihah</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOpenPoster('doa')}
+            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+          >
+            <Share2 className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
+            <span className="truncate">Poster Doa Arwah</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenYasin}
+            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+          >
+            <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
+            <span className="truncate">Baca Surah Yasin</span>
           </button>
         </div>
 
@@ -249,51 +344,176 @@ export function TahlilView() {
         </div>
       </div>
 
-      {/* Personalized Arwah Names Card */}
+      {/* Upcoming / Today Local Milestone Reminder Alert */}
+      {activeReminders.length > 0 && (
+        <div className="rounded-2xl border border-amber-500/35 bg-amber-950/20 p-3.5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
+            <Bell className="h-4 w-4 shrink-0" />
+            <span>Peringatan Rumah Arwah (7 Hari Terdekat · Waktu Malaysia)</span>
+          </div>
+          <div className="space-y-1.5">
+            {activeReminders.map(({ entry, milestone }) => (
+              <div
+                key={`${entry.id}-${milestone.kind}`}
+                className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/20 bg-black/40 px-3 py-2 text-[11px]"
+              >
+                <div className="min-w-0">
+                  <div className="font-semibold text-zinc-100 truncate">{entry.name}</div>
+                  <div className="text-zinc-400">
+                    {milestone.labelMs} · {formatMalaysiaDisplayDate(milestone.dateStr)}
+                  </div>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    milestone.status === 'today'
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                  }`}
+                >
+                  {formatMilestoneCountdownMs(milestone)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Rumah Arwah Keluarga Card (Local Storage Only) */}
       <div className="rounded-2xl border border-white/10 bg-[#0a0a0c] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#d4af37]" />
-            <h4 className="text-xs font-bold text-white">Senarai Nama Arwah (Simpan Lokal)</h4>
+          <div className="flex items-center gap-2 min-w-0">
+            <Users className="h-4 w-4 text-[#d4af37] shrink-0" />
+            <h4 className="text-xs font-bold text-white truncate">
+              Rumah Arwah Keluarga (Simpanan Peranti Sahaja)
+            </h4>
           </div>
-          <span className="text-[10px] text-zinc-500">{arwahList.length} nama</span>
+          <span className="shrink-0 text-[10px] text-zinc-500">{arwahList.length} rekod</span>
         </div>
 
-        <form onSubmit={handleAddArwah} className="flex gap-1.5">
-          <input
-            type="text"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Cth: Allahyarham Ab Shukor bin Nawi"
-            maxLength={80}
-            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
-          />
-          <button
-            type="submit"
-            disabled={!newName.trim()}
-            className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#d4af37] px-3 py-2 text-xs font-bold text-black disabled:opacity-40 cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" /> Tambah
-          </button>
+        <form onSubmit={handleAddArwah} className="space-y-2">
+          <div className="flex gap-1.5">
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Cth: Allahyarham Ahmad bin Abdullah"
+              maxLength={80}
+              className="min-w-0 flex-1 min-h-[44px] rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+            />
+            <button
+              type="submit"
+              disabled={!newName.trim()}
+              className="min-h-[44px] inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#d4af37] px-3.5 py-2 text-xs font-bold text-black disabled:opacity-40 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" /> Tambah
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input
+              type="text"
+              value={newRelation}
+              onChange={(e) => setNewRelation(e.target.value)}
+              placeholder="Hubungan (opsyenal: Bapa / Ibu / Datuk)"
+              maxLength={40}
+              className="w-full min-h-[44px] rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+            />
+            <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-950 px-3 min-h-[44px]">
+              <Calendar className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+              <span className="text-[10px] text-zinc-400 shrink-0">Pemergian:</span>
+              <input
+                type="date"
+                aria-label="Tarikh Pemergian (Opsyenal)"
+                value={newPassedAwayDate}
+                onChange={(e) => setNewPassedAwayDate(e.target.value)}
+                className="min-w-0 flex-1 bg-transparent text-xs text-zinc-100 outline-none [color-scheme:dark]"
+              />
+            </label>
+          </div>
+          <p className="text-[10px] text-zinc-500">
+            Tarikh pemergian (opsyenal) disimpan lokal di peranti untuk mengira peringatan Hari ke-7, ke-40, ke-100 dan Haul tahunan.
+          </p>
         </form>
 
-        {arwahList.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {arwahList.map((entry) => (
-              <span
+        {/* Saved Arwah Records with Automatic Day-7 / Day-40 / Day-100 / Haul Milestones */}
+        {arwahWithMilestones.length > 0 && (
+          <div className="space-y-2">
+            {arwahWithMilestones.map(({ entry, summary }) => (
+              <div
                 key={entry.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 py-1 text-[11px] text-[#f3e5ab]"
+                className="rounded-xl border border-[#d4af37]/25 bg-zinc-950/90 p-3 space-y-2"
               >
-                <span>{entry.name}</span>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveArwah(entry.id)}
-                  className="text-zinc-400 hover:text-rose-400 cursor-pointer"
-                  aria-label={`Padam ${entry.name}`}
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              </span>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-semibold text-[#f3e5ab] break-words">
+                        {entry.name}
+                      </span>
+                      {entry.relation && (
+                        <span className="rounded-full border border-white/10 bg-zinc-900 px-2 py-0.5 text-[10px] text-zinc-400">
+                          {entry.relation}
+                        </span>
+                      )}
+                    </div>
+                    {summary ? (
+                      <div className="mt-0.5 text-[10px] text-zinc-400">
+                        Kembali ke rahmatullah: {formatMalaysiaDisplayDate(summary.passedAwayDate)}
+                        {summary.daysSincePassing >= 0
+                          ? ` (${summary.daysSincePassing} hari lalu)`
+                          : ''}
+                      </div>
+                    ) : (
+                      <label className="mt-1 inline-flex items-center gap-1.5 text-[10px] text-zinc-500">
+                        <Calendar className="h-3 w-3" />
+                        <span>Tambah tarikh pemergian:</span>
+                        <input
+                          type="date"
+                          aria-label={`Tarikh pemergian ${entry.name}`}
+                          value={entry.passedAwayDate || ''}
+                          onChange={(e) => handleUpdateArwahDate(entry.id, e.target.value)}
+                          className="rounded border border-white/10 bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-200 [color-scheme:dark]"
+                        />
+                      </label>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveArwah(entry.id)}
+                    className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-white/10 bg-zinc-900 text-zinc-400 hover:border-rose-500/40 hover:text-rose-400 cursor-pointer shrink-0"
+                    aria-label={`Padam ${entry.name}`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {summary && (
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {summary.milestones.map((m) => (
+                      <div
+                        key={m.kind}
+                        className={`rounded-lg border px-2 py-1.5 text-[10px] ${
+                          m.status === 'today'
+                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
+                            : m.status === 'upcoming'
+                              ? 'border-[#d4af37]/30 bg-[#d4af37]/10 text-amber-100'
+                              : 'border-white/5 bg-zinc-900/70 text-zinc-400'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1 font-semibold">
+                          <span className="truncate">{m.labelMs}</span>
+                          <span className="shrink-0 font-mono text-[9px]">
+                            {formatMilestoneCountdownMs(m)}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[9px] opacity-80">
+                          {formatMalaysiaDisplayDate(m.dateStr)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         )}
@@ -309,7 +529,7 @@ export function TahlilView() {
                 key={opt.id}
                 type="button"
                 onClick={() => setPronoun(opt.id)}
-                className={`rounded-xl border px-2 py-1.5 text-center transition-all cursor-pointer ${
+                className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-center transition-all cursor-pointer ${
                   pronoun === opt.id
                     ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
                     : 'border-white/10 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
@@ -333,7 +553,7 @@ export function TahlilView() {
           <button
             type="button"
             onClick={() => setShowRumi((v) => !v)}
-            className={`rounded-lg border px-2.5 py-1 text-[10px] font-medium cursor-pointer ${
+            className={`min-h-[36px] rounded-lg border px-2.5 py-1 text-[10px] font-medium cursor-pointer ${
               showRumi
                 ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
                 : 'border-white/10 bg-zinc-900 text-zinc-400'
@@ -345,7 +565,7 @@ export function TahlilView() {
           <button
             type="button"
             onClick={() => setShowTranslation((v) => !v)}
-            className={`rounded-lg border px-2.5 py-1 text-[10px] font-medium cursor-pointer ${
+            className={`min-h-[36px] rounded-lg border px-2.5 py-1 text-[10px] font-medium cursor-pointer ${
               showTranslation
                 ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
                 : 'border-white/10 bg-zinc-900 text-zinc-400'
@@ -362,7 +582,7 @@ export function TahlilView() {
               key={s}
               type="button"
               onClick={() => setArabicSize(s)}
-              className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase cursor-pointer ${
+              className={`min-h-[32px] min-w-[32px] rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase cursor-pointer ${
                 arabicSize === s ? 'bg-[#d4af37] text-black' : 'bg-zinc-900 text-zinc-400'
               }`}
             >
@@ -381,7 +601,9 @@ export function TahlilView() {
           const names = arwahList.map((a) => a.name)
           const arabicText = step.isDoaArwah ? buildDoaArwahArabic(pronoun) : step.arabic
           const rumiText = step.isDoaArwah ? buildDoaArwahRumi(pronoun) : step.rumi
-          const translationText = step.isDoaArwah ? buildDoaArwahTranslation(pronoun, names) : step.translationMs
+          const translationText = step.isDoaArwah
+            ? buildDoaArwahTranslation(pronoun, names)
+            : step.translationMs
 
           return (
             <div
@@ -441,7 +663,7 @@ export function TahlilView() {
               )}
 
               {/* Interactive Repeat / Complete Counter */}
-              <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
                 <span className="font-mono text-[11px] text-zinc-400">
                   Bacaan: <strong className={isDone ? 'text-emerald-400' : 'text-white'}>{count}</strong> / {target}
                 </span>
@@ -450,17 +672,27 @@ export function TahlilView() {
                   {step.isDoaArwah && (
                     <button
                       type="button"
-                      onClick={() => setShowPosterModal(true)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-2.5 py-1.5 text-[11px] font-medium text-[#d4af37] hover:bg-[#d4af37]/20 cursor-pointer"
+                      onClick={handleShareWhatsApp}
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
                     >
-                      <Share2 className="h-3.5 w-3.5" /> Kongsi Doa
+                      <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                    </button>
+                  )}
+
+                  {step.isDoaArwah && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPoster('doa')}
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-2.5 py-1.5 text-[11px] font-medium text-[#d4af37] hover:bg-[#d4af37]/20 cursor-pointer"
+                    >
+                      <Share2 className="h-3.5 w-3.5" /> Poster
                     </button>
                   )}
 
                   <button
                     type="button"
                     onClick={() => handleIncrementStep(step.id, target)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                       isDone
                         ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
                         : 'bg-[#d4af37] text-black hover:bg-[#e5c454]'
@@ -476,6 +708,15 @@ export function TahlilView() {
         })}
       </div>
 
+      {/* Momen Sokongan Beradab: Selepas Selesai Tahlil (non-intrusive, appears upon completion) */}
+      {steps.length > 0 && completedStepsCount >= steps.length && (
+        <SokongBeradab
+          moment="tahlil"
+          compact
+          onOpenFullSupport={() => useQuranPulseStore.getState().setIbadahTargetView('wakaf')}
+        />
+      )}
+
       {/* Reference Note (Pejabat Mufti WP) */}
       <div className="rounded-2xl border border-white/10 bg-[#0a0a0c] p-4 space-y-1.5">
         <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
@@ -483,7 +724,7 @@ export function TahlilView() {
           Panduan &amp; Rujukan Amalan Tahlil di Malaysia
         </div>
         <p className="text-[11px] leading-relaxed text-zinc-400">
-          Menurut panduan Pejabat Mufti Wilayah Persekutuan, amalan membaca Al-Quran, tahlil, dan mendoakan arwah merupakan amalan khilafiah yang harus sebagai sedekah pahala dan doa buat si mati selagi dijaga adab serta bebas daripada unsur yang menyalahi syarak.
+          Menurut panduan Pejabat Mufti Wilayah Persekutuan (ASWJ Mazhab Al-Syafi&apos;i), amalan membaca Al-Quran, tahlil, dan mendoakan arwah merupakan amalan yang harus sebagai sedekah pahala dan doa buat si mati selagi dijaga adab serta bebas daripada unsur yang menyalahi syarak.
         </p>
         <a
           href="https://muftiwp.gov.my"
@@ -495,7 +736,7 @@ export function TahlilView() {
         </a>
       </div>
 
-      {/* Share Poster Modal (Doa Arwah with official QURANPULSE Watermark) */}
+      {/* Share Poster Modal (Doa Arwah / Al-Fatihah 1080p with official QURAN PULSE Watermark) */}
       <VersePosterModal
         isOpen={showPosterModal}
         onClose={() => setShowPosterModal(false)}

@@ -32,7 +32,7 @@ Format fail ini mematuhi [Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - Penyelarasan tipografi `Outfit` + `Reem Kufi` + `Geist` + `Amiri` serta skrin pembuka **Calm OLED SplashScreen**.
 - **Naik Taraf Teras 2027 Suite, Wakaf Laluan A & Kesiapan Deploy** (`2aa57fe`, 2026-12-27):
   - Piagam ketelusan `WAQF.md` dan komponen `WakafView.tsx` yang memisahkan *Wakaf Manfaat Digital* (teras 100% percuma tanpa iklan) daripada *Infaq Operasi Laluan A* serta pautan rasmi MAIDAM & Yayasan Waqaf Malaysia (GoWakaf).
-  - Penambahbaikan konfigurasi `next.config.ts`, `prisma/schema.prisma`, `android/app/src/main/AndroidManifest.xml`, `capacitor.config.json`, dan gerbang OpenClaw untuk kesiapan deployment Vercel serta iOS/Android.
+  - Penambahbaikan konfigurasi `next.config.ts`, `prisma/schema.prisma`, `android/app/src/main/AndroidManifest.xml`, `capacitor.config.json` untuk kesiapan deployment Vercel serta iOS/Android.
   - Pembersihan himpunan fail binaan legasi (`public/assets/*`) yang tidak lagi digunakan.
 - **Pustaka Ikon & Media Bento PWA** (`07cc514` bersama siri bahagian 1–6 `deb795c`..`6d8e850`, 2026-12-25):
   - Penambahan lengkap set ikon awam dan aset media visual Bento untuk paparan PWA serta skrin utama.
@@ -44,7 +44,6 @@ Format fail ini mematuhi [Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 - **Pematuhan Mobile-First Zero-Overlap & Kestabilan Runtime** (`1ae3499`, 2026-12-28):
   - Penstrukturan semula `AppShell.tsx`, `IqraHeader.tsx`, `IqraTab.tsx`, `AzanNotifier.tsx`, `PwaInstallBanner.tsx`, dan `ThemeSwitcherModal.tsx` bagi menghapuskan pertindihan elemen (*zero-overlap*) pada skrin mudah alih kecil.
   - Pembaikan pemuatan fon untuk keserasian Turbopack (`src/app/layout.tsx`, `src/app/globals.css`, `src/app/page.tsx`).
-  - Penukaran `src/hooks/useOpenClaw.ts` kepada *lazy hook* supaya tidak menyekat atau mencetuskan ralat tidak perlu semasa muatan awal apabila gerbang OpenClaw tidak berjalan.
   - Pengemasan pengendalian zon JAKIM dan servis Al-Quran (`src/app/api/jakim/zones/route.ts`, `src/lib/jakim-service.ts`, `src/lib/quran-service.ts`, `usePrayerTimes.ts`) serta komponen paparan (`HadithView.tsx`, `PrayerTimesView.tsx`, `SrsReviewPanel.tsx`, `UstazAIChat.tsx`, `HafazanAnalytics.tsx`, `IqraLatihanView.tsx`, `toast.tsx`).
 
 ---
@@ -54,7 +53,7 @@ Format fail ini mematuhi [Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 | Hash | Tarikh | Ringkasan Commit |
 |---|---|---|
 | `e083dfe` | 2026-12-28 | `feat(quranpulse): add Verse Poster Studio with official QURANPULSE watermark & Tahlil Doa Arwah module` |
-| `1ae3499` | 2026-12-28 | `fix(mobile-first): zero-overlap shell, Turbopack font fix, OpenClaw lazy hook & Modern Web Guidance` |
+| `1ae3499` | 2026-12-28 | `fix(mobile-first): zero-overlap shell, Turbopack font fix & Modern Web Guidance` |
 | `523d70b` | 2026-12-27 | `feat(brand): implement Brand Guidelines v2.0 (Nadi 60 SVG/ICO/OG, Outfit+Reem Kufi, Calm OLED SplashScreen)` |
 | `2aa57fe` | 2026-12-27 | `feat: upgrade QuranPulseBeta7 (2027 suite, Wakaf Laluan A, Vercel & iOS/Android readiness)` |
 | `07cc514` | 2026-12-25 | `feat(assets): add public icons and bento media (part 7)` |

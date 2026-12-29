@@ -1,9 +1,19 @@
 import { logger } from '@/lib/logger'
 // ─── QuranPulse Quran Data Service ───────────────────────
-// Comprehensive Quran data service with API fetching and local fallback
-// Uses alquran.cloud API with in-memory caching and honest degradation (never caches empty failures)
+// Offline-first 114-surah Rasm Uthmani + Malay translation service:
+// Checks bundled local corpus & IndexedDB FIRST (100% offline from first launch),
+// then falls back to api.alquran.cloud when requesting alternate editions or online tafsir.
+// Zero Rumi transliteration (KDN Akta 326 & Muzakarah MKI).
 
 import { SURAH_LIST } from './quran/data'
+import {
+  getOfflineSurah,
+  getOfflineAyahByNumber,
+  getOfflineJuz,
+  getOfflinePage,
+  getOfflinePageList,
+  searchOfflineQuran,
+} from './quran/offline-store'
 
 export interface Surah {
   number: number
@@ -324,6 +334,10 @@ class QuranService {
   private readonly API_BASE = 'https://api.alquran.cloud/v1'
   private readonly CACHE_TTL = 3600000 // 1 hour
 
+  clearCache(): void {
+    cache.clear()
+  }
+
   private async fetchWithTimeout(url: string, timeoutMs = 10000): Promise<Response> {
     return fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
   }
@@ -383,40 +397,14 @@ class QuranService {
   }
 
   async getSurahList(): Promise<Surah[]> {
-    const cacheKey = 'surah-list'
-    const cached = getCached<Surah[]>(cacheKey)
-    if (cached) return cached
-
-    try {
-      const response = await this.fetchWithTimeout(`${this.API_BASE}/surah`)
-      if (!response.ok) throw new Error(`API error: ${response.status}`)
-      const data = await response.json()
-
-      if (data.code === 200 && data.data) {
-        const surahs: Surah[] = data.data.map((s: { number: number; name: string; englishName: string; numberOfAyahs: number; revelationType: string }) => {
-          const localSurah = SURAH_DATA.find((ls) => ls.number === s.number)
-          return {
-            number: s.number,
-            name: s.name,
-            englishName: s.englishName,
-            malayName: localSurah?.malayName || s.englishName,
-            numberOfAyahs: s.numberOfAyahs,
-            revelationType: s.revelationType === 'Meccan' ? 'Meccan' : 'Medinan',
-            juz: localSurah?.juz || [],
-          }
-        })
-        setCache(cacheKey, surahs, this.CACHE_TTL)
-        return surahs
-      }
-    } catch (error) {
-      logger.error(error instanceof Error ? error.message : String(error))
-    }
-
-    // Complete local 114-surah metadata is accurate offline
+    // Complete local 114-surah metadata is 100% accurate offline from first launch
     return SURAH_DATA
   }
 
-  async getSurah(surahNumber: number, edition?: string): Promise<{ surah: Surah; ayahs: Ayah[]; isFallback: boolean }> {
+  async getSurah(
+    surahNumber: number,
+    edition?: string
+  ): Promise<{ surah: Surah; ayahs: Ayah[]; isFallback: boolean }> {
     if (surahNumber < 1 || surahNumber > 114) {
       throw new Error('Surah number must be between 1 and 114')
     }
@@ -426,11 +414,30 @@ class QuranService {
     const cached = getCached<{ surah: Surah; ayahs: Ayah[]; isFallback: boolean }>(cacheKey)
     if (cached) return cached
 
+    // Offline-first: read bundled 114-surah Rasm Uthmani + Malay corpus & IndexedDB BEFORE network
+    if (ed === 'quran-uthmani') {
+      const offline = await getOfflineSurah(surahNumber)
+      if (offline && offline.ayahs.length > 0) {
+        const ayahs: Ayah[] = offline.ayahs.map((a) => ({
+          number: a.number,
+          numberInSurah: a.numberInSurah,
+          text: a.text,
+          translationMs: a.translationMs,
+          translationEn: a.translationEn,
+          audioUrl: a.audioUrl,
+          sajda: a.sajda,
+        }))
+        const result = { surah: offline.surah, ayahs, isFallback: false }
+        setCache(cacheKey, result, this.CACHE_TTL)
+        return result
+      }
+    }
+
     const localSurah = SURAH_DATA.find((s) => s.number === surahNumber)
     if (!localSurah) throw new Error(`Surah ${surahNumber} not found`)
 
     try {
-      // Parallel fetches for Arabic + Malay + English
+      // Parallel fetches for Arabic + Malay + English (only when offline corpus unavailable or custom edition requested)
       const [arRes, msRes, enRes] = await Promise.allSettled([
         this.fetchWithTimeout(`${this.API_BASE}/surah/${surahNumber}/${ed}`),
         this.fetchWithTimeout(`${this.API_BASE}/surah/${surahNumber}/ms.basmeih`),
@@ -507,6 +514,22 @@ class QuranService {
     const cached = getCached<Ayah>(cacheKey)
     if (cached) return cached
 
+    // Offline-first: check bundled Rasm Uthmani + Malay corpus first
+    const offline = await getOfflineAyahByNumber(number)
+    if (offline) {
+      const ayah: Ayah = {
+        number: offline.number,
+        numberInSurah: offline.numberInSurah,
+        text: offline.text,
+        translationMs: offline.translationMs,
+        translationEn: offline.translationEn,
+        audioUrl: offline.audioUrl,
+        sajda: offline.sajda,
+      }
+      setCache(cacheKey, ayah, this.CACHE_TTL)
+      return ayah
+    }
+
     const [arResponse, msResponse, enResponse] = await Promise.allSettled([
       this.fetchWithTimeout(`${this.API_BASE}/ayah/${number}/quran-uthmani`),
       this.fetchWithTimeout(`${this.API_BASE}/ayah/${number}/ms.basmeih`),
@@ -554,7 +577,6 @@ class QuranService {
       sajda,
     }
 
-    // Only cache when Arabic text was successfully retrieved
     if (arabicText) {
       setCache(cacheKey, ayah, this.CACHE_TTL)
     }
@@ -567,6 +589,24 @@ class QuranService {
     const cacheKey = `search-${language}-${query}`
     const cached = getCached<Ayah[]>(cacheKey)
     if (cached) return cached
+
+    // Offline-first search for Arabic & Malay across all 6,236 bundled ayahs
+    if (language === 'ar' || language === 'ms') {
+      const offlineMatches = await searchOfflineQuran(query, language, 50)
+      if (offlineMatches.length > 0) {
+        const mapped: Ayah[] = offlineMatches.map((m) => ({
+          number: m.number,
+          numberInSurah: m.numberInSurah,
+          text: m.text,
+          translationMs: m.translationMs,
+          translationEn: m.translationEn,
+          audioUrl: m.audioUrl,
+          sajda: m.sajda,
+        }))
+        setCache(cacheKey, mapped, this.CACHE_TTL / 2)
+        return mapped
+      }
+    }
 
     const editionMap: Record<string, string> = {
       ar: 'quran-uthmani',
@@ -620,6 +660,26 @@ class QuranService {
 
     const juzInfo = JUZ_DATA.find((j) => j.number === juzNumber)!
 
+    // Offline-first: read Juz directly from bundled 114-surah Rasm Uthmani + Malay corpus
+    const offlineJuz = await getOfflineJuz(juzNumber, juzInfo)
+    if (offlineJuz && offlineJuz.ayahs.length > 0) {
+      const result = {
+        surahs: offlineJuz.surahs,
+        ayahs: offlineJuz.ayahs.map((a) => ({
+          number: a.number,
+          numberInSurah: a.numberInSurah,
+          text: a.text,
+          translationMs: a.translationMs,
+          translationEn: a.translationEn,
+          audioUrl: a.audioUrl,
+          sajda: a.sajda,
+        })),
+        isFallback: false,
+      }
+      setCache(cacheKey, result, this.CACHE_TTL)
+      return result
+    }
+
     try {
       const response = await this.fetchWithTimeout(
         `${this.API_BASE}/juz/${juzNumber}/quran-uthmani`,
@@ -659,12 +719,9 @@ class QuranService {
       if (surah) surahsInRange.push(surah)
     }
 
-    // Never cache empty failure responses
     return { surahs: surahsInRange, ayahs: [], isFallback: true }
   }
 
-  // Exact 60 Hizb derived from api.alquran.cloud/v1/meta (240 quarters -> step 4).
-  // Returns [] if offline rather than emitting incorrect hardcoded rub' offsets.
   async getHizbList(): Promise<HizbInfo[]> {
     const meta = await this.fetchMeta()
     return meta?.hizbs || []
@@ -674,9 +731,9 @@ class QuranService {
     return MANZIL_DATA
   }
 
-  // Exact 604 pages derived from api.alquran.cloud/v1/meta.
-  // Returns [] if offline rather than fabricating approximate page starts.
   async getPageList(): Promise<PageInfo[]> {
+    const offlinePages = await getOfflinePageList()
+    if (offlinePages.length === 604) return offlinePages
     const meta = await this.fetchMeta()
     return meta?.pages || []
   }
@@ -689,6 +746,25 @@ class QuranService {
     const cacheKey = `page-${pageNumber}`
     const cached = getCached<{ ayahs: Ayah[]; isFallback: boolean }>(cacheKey)
     if (cached) return cached
+
+    // Offline-first Mushaf page from bundled corpus
+    const offlineAyahs = await getOfflinePage(pageNumber)
+    if (offlineAyahs && offlineAyahs.length > 0) {
+      const result = {
+        ayahs: offlineAyahs.map((a) => ({
+          number: a.number,
+          numberInSurah: a.numberInSurah,
+          text: a.text,
+          translationMs: a.translationMs,
+          translationEn: a.translationEn,
+          audioUrl: a.audioUrl,
+          sajda: a.sajda,
+        })),
+        isFallback: false,
+      }
+      setCache(cacheKey, result, this.CACHE_TTL)
+      return result
+    }
 
     try {
       const response = await this.fetchWithTimeout(
@@ -772,7 +848,6 @@ class QuranService {
     }
 
     const surah = SURAH_DATA.find((s) => s.number === surahNumber)
-    // Never cache offline fallback for 1 hour
     return {
       surah: surahNumber,
       ayah: ayahNumber,

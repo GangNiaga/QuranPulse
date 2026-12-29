@@ -753,13 +753,18 @@ export function HadithView() {
 
                       <p className="text-xs leading-relaxed text-zinc-100">{issue.summaryMs}</p>
 
-                      <div className="rounded-xl border border-white/10 bg-black p-3 space-y-1">
+                      <div className="rounded-xl border border-white/10 bg-black p-3 space-y-1.5">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
                           Penjelasan Ulama &amp; Rujukan
                         </div>
                         <p className="text-[11px] leading-relaxed text-zinc-300">
                           {issue.ulamaNote}
                         </p>
+                        <div className="pt-1.5 border-t border-white/10 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-zinc-400">
+                          <span>Autoriti: <strong className="text-zinc-200">{issue.authority}</strong></span>
+                          <span>Kod: <strong className="text-zinc-200">{issue.referenceId}</strong></span>
+                          <span>Semakan: <strong className="text-zinc-200">{issue.lastReviewed}</strong></span>
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -774,7 +779,7 @@ export function HadithView() {
                           ))}
                         </div>
                         <a
-                          href={issue.officialRefUrl}
+                          href={issue.sourceUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#d4af37] hover:underline"
@@ -790,11 +795,31 @@ export function HadithView() {
                 <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
-                    <span>Belum Tersedia Dalam Himpunan Isu Viral Tempatan</span>
+                    <span>{tabayyunResult.statusLabelMs}</span>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-zinc-200">
-                    Mesej yang ditampal belum mempunyai padanan terus dalam pangkalan Tabayyun offline QuranPulse. Jangan sebarkan dahulu — semak terus di portal rasmi JAKIM atau Pejabat Mufti Wilayah Persekutuan.
+                  <p className="text-xs leading-relaxed text-zinc-200">
+                    Mesej ini tidak ditemui dalam himpunan rekod kurasi tempatan dan <strong>tidak dilabel sebagai palsu secara automatik</strong>. Sila lakukan semakan terus melalui portal rasmi MyHadith JAKIM, Pejabat Mufti Wilayah Persekutuan, atau e-SMAF sebelum berkongsi.
                   </p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <a
+                      href={tabayyunResult.officialLinks.myhadith}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 py-2 text-xs font-semibold text-[#d4af37]"
+                    >
+                      <span>Semak di MyHadith JAKIM</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    </a>
+                    <a
+                      href={tabayyunResult.officialLinks.muftiWp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/15 bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-200"
+                    >
+                      <span>Semak di Mufti WP</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    </a>
+                  </div>
                 </div>
               )}
             </div>

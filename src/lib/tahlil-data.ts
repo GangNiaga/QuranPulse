@@ -1,3 +1,10 @@
+import { getMalaysiaDateString } from './jakim-service'
+import {
+  DEFAULT_WATERMARK_DOMAIN,
+  OFFICIAL_WATERMARK_BRAND,
+  buildWhatsAppShareUrl,
+} from './verse-poster-canvas'
+
 export type TahlilMode = 'ringkas' | 'lengkap'
 export type ArwahPronoun = 'male' | 'female' | 'plural'
 
@@ -5,6 +12,27 @@ export interface ArwahEntry {
   id: string
   name: string
   relation?: string
+  /** Tarikh pemergian (opsyenal, format YYYY-MM-DD, kalendar Asia/Kuala_Lumpur) */
+  passedAwayDate?: string
+}
+
+export type ArwahMilestoneKind = 'day-7' | 'day-40' | 'day-100' | 'haul'
+export type ArwahMilestoneStatus = 'today' | 'upcoming' | 'passed'
+
+export interface ArwahMilestone {
+  kind: ArwahMilestoneKind
+  labelMs: string
+  dateStr: string // YYYY-MM-DD (MYT)
+  daysDelta: number // 0 = today, >0 = in N days, <0 = N days ago
+  status: ArwahMilestoneStatus
+  haulYear?: number
+}
+
+export interface ArwahReminderSummary {
+  passedAwayDate: string
+  daysSincePassing: number
+  milestones: ArwahMilestone[]
+  nextUpcoming: ArwahMilestone | null
 }
 
 export interface TahlilStep {
@@ -65,6 +93,149 @@ export function buildDoaArwahTranslation(pronoun: ArwahPronoun, names: string[])
           : 'kedua-dua ibu bapa, keluarga serta seluruh muslimin dan muslimat'
 
   return `Ya Allah, ampunilah ${targetLabel}, rahmatilah, sejahterakanlah serta maafkanlah kesalahan mereka. Muliakanlah tempat persinggahan mereka, luaskanlah kubur mereka, dan jadikanlah ia sebahagian daripada taman-taman syurga.`
+}
+
+// ─── Rumah Arwah Keluarga: MYT Milestone Helpers (Hari ke-7, 40, 100 & Haul) ──
+
+function parseCalendarDate(dateStr: string): { year: number; month: number; day: number } | null {
+  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!match) return null
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null
+  const check = new Date(Date.UTC(year, month - 1, day))
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() + 1 !== month ||
+    check.getUTCDate() !== day
+  ) {
+    return null
+  }
+  return { year, month, day }
+}
+
+function formatCalendarDateUTC(utcMs: number): string {
+  const d = new Date(utcMs)
+  const y = d.getUTCFullYear()
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0')
+  const day = String(d.getUTCDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+function toUtcDayMs(parts: { year: number; month: number; day: number }): number {
+  return Date.UTC(parts.year, parts.month - 1, parts.day)
+}
+
+function addCalendarDays(
+  parts: { year: number; month: number; day: number },
+  days: number
+): { dateStr: string; utcMs: number } {
+  const utcMs = toUtcDayMs(parts) + days * 86_400_000
+  return { dateStr: formatCalendarDateUTC(utcMs), utcMs }
+}
+
+function getDaysInMonthUTC(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate()
+}
+
+function resolveMilestoneStatus(daysDelta: number): ArwahMilestoneStatus {
+  if (daysDelta === 0) return 'today'
+  return daysDelta > 0 ? 'upcoming' : 'passed'
+}
+
+/**
+ * Computes local Rumah Arwah Keluarga milestone reminders (Hari ke-7, Hari ke-40,
+ * Hari ke-100, and yearly Haul) using Asia/Kuala_Lumpur (UTC+8) calendar date.
+ */
+export function computeArwahMilestones(
+  passedAwayDate?: string,
+  referenceDate: Date = new Date()
+): ArwahReminderSummary | null {
+  if (!passedAwayDate) return null
+  const passParts = parseCalendarDate(passedAwayDate)
+  if (!passParts) return null
+
+  const todayStr = getMalaysiaDateString(referenceDate)
+  const todayParts = parseCalendarDate(todayStr)
+  if (!todayParts) return null
+
+  const passMs = toUtcDayMs(passParts)
+  const todayMs = toUtcDayMs(todayParts)
+  const daysSincePassing = Math.round((todayMs - passMs) / 86_400_000)
+
+  const fixedMilestones: Array<{ kind: 'day-7' | 'day-40' | 'day-100'; labelMs: string; offsetDays: number }> = [
+    { kind: 'day-7', labelMs: 'Hari ke-7', offsetDays: 7 },
+    { kind: 'day-40', labelMs: 'Hari ke-40', offsetDays: 40 },
+    { kind: 'day-100', labelMs: 'Hari ke-100', offsetDays: 100 },
+  ]
+
+  const milestones: ArwahMilestone[] = fixedMilestones.map(({ kind, labelMs, offsetDays }) => {
+    const target = addCalendarDays(passParts, offsetDays)
+    const daysDelta = Math.round((target.utcMs - todayMs) / 86_400_000)
+    return {
+      kind,
+      labelMs,
+      dateStr: target.dateStr,
+      daysDelta,
+      status: resolveMilestoneStatus(daysDelta),
+    }
+  })
+
+  // Compute current/next yearly Haul (Ulang Tahun Pemergian)
+  let haulYear = Math.max(1, todayParts.year - passParts.year)
+  const buildHaulMs = (yearNum: number) => {
+    const targetYear = passParts.year + yearNum
+    const clampedDay = Math.min(passParts.day, getDaysInMonthUTC(targetYear, passParts.month))
+    const utcMs = Date.UTC(targetYear, passParts.month - 1, clampedDay)
+    return { utcMs, dateStr: formatCalendarDateUTC(utcMs) }
+  }
+
+  let haulTarget = buildHaulMs(haulYear)
+  if (haulTarget.utcMs < todayMs) {
+    haulYear += 1
+    haulTarget = buildHaulMs(haulYear)
+  }
+
+  const haulDelta = Math.round((haulTarget.utcMs - todayMs) / 86_400_000)
+  milestones.push({
+    kind: 'haul',
+    labelMs: `Haul (Tahun ke-${haulYear})`,
+    dateStr: haulTarget.dateStr,
+    daysDelta: haulDelta,
+    status: resolveMilestoneStatus(haulDelta),
+    haulYear,
+  })
+
+  const upcomingSorted = milestones
+    .filter((m) => m.status === 'today' || m.status === 'upcoming')
+    .sort((a, b) => a.daysDelta - b.daysDelta)
+
+  return {
+    passedAwayDate: formatCalendarDateUTC(passMs),
+    daysSincePassing,
+    milestones,
+    nextUpcoming: upcomingSorted[0] ?? null,
+  }
+}
+
+export function formatMalaysiaDisplayDate(dateStr: string): string {
+  const parts = parseCalendarDate(dateStr)
+  if (!parts) return dateStr
+  const monthsMs = [
+    'Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun',
+    'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis',
+  ]
+  return `${parts.day} ${monthsMs[parts.month - 1]} ${parts.year}`
+}
+
+export function formatMilestoneCountdownMs(milestone: ArwahMilestone): string {
+  if (milestone.status === 'today') return 'Hari Ini'
+  if (milestone.status === 'upcoming') {
+    return milestone.daysDelta === 1 ? 'Esok' : `${milestone.daysDelta} hari lagi`
+  }
+  const ago = Math.abs(milestone.daysDelta)
+  return `${ago} hari lalu`
 }
 
 export const TAHLIL_STEPS: TahlilStep[] = [
@@ -280,5 +451,74 @@ export function buildArwahPosterPayload(arwahList: ArwahEntry[], pronoun: ArwahP
     translationMs: buildDoaArwahTranslation(pronoun, names),
     reference: 'Doa Arwah · Tahlil Malaysia',
     dedication,
+    watermarkBrand: OFFICIAL_WATERMARK_BRAND,
   }
+}
+
+export function buildAlFatihahPosterPayload(arwahList: ArwahEntry[]) {
+  const names = arwahList.map((a) => a.name.trim()).filter(Boolean)
+  const dedication =
+    names.length > 0
+      ? `Hadiah Al-Fatihah buat ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` & ${names.length - 3} lagi` : ''}`
+      : 'Hadiah Al-Fatihah buat ibu bapa, keluarga & seluruh muslimin'
+
+  return {
+    eyebrow: 'AL-FATIHAH · RUMAH ARWAH',
+    arabic:
+      'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ۝ ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ ۝ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ ۝ مَـٰلِكِ يَوْمِ ٱلدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ ۝ صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
+    translationMs:
+      'Dengan nama Allah Yang Maha Pemurah lagi Maha Mengasihani. Segala puji bagi Allah Tuhan sekalian alam. Semoga pahala bacaan Al-Fatihah ini dihadiahkan kepada arwah yang dikasihi.',
+    reference: 'Surah Al-Fatihah (1:1–7)',
+    dedication,
+    watermarkBrand: OFFICIAL_WATERMARK_BRAND,
+  }
+}
+
+export function buildWhatsAppDoaArwahMessage(
+  arwahList: ArwahEntry[],
+  pronoun: ArwahPronoun,
+  referenceDate: Date = new Date()
+): string {
+  const names = arwahList.map((a) => a.name.trim()).filter(Boolean)
+  const targetLine =
+    names.length > 0
+      ? `Marilah kita bersama-sama menghadiahkan Al-Fatihah dan Doa Arwah buat ${names.join(', ')}.`
+      : 'Marilah kita bersama-sama menghadiahkan Al-Fatihah dan Doa Arwah buat ibu bapa, keluarga serta seluruh muslimin dan muslimat yang telah kembali ke rahmatullah.'
+
+  const milestoneLines: string[] = []
+  for (const entry of arwahList) {
+    if (!entry.passedAwayDate) continue
+    const summary = computeArwahMilestones(entry.passedAwayDate, referenceDate)
+    if (!summary?.nextUpcoming) continue
+    const next = summary.nextUpcoming
+    if (next.status === 'today' || next.daysDelta <= 7) {
+      milestoneLines.push(
+        `• ${entry.name}: ${next.labelMs} (${formatMalaysiaDisplayDate(next.dateStr)} — ${formatMilestoneCountdownMs(next)})`
+      )
+    }
+  }
+
+  const lines = [
+    'Assalamualaikum warahmatullahi wabarakatuh.',
+    '',
+    targetLine,
+    ...(milestoneLines.length > 0 ? ['', 'Peringatan Rumah Arwah:', ...milestoneLines] : []),
+    '',
+    buildDoaArwahArabic(pronoun),
+    '',
+    `"${buildDoaArwahTranslation(pronoun, names)}"`,
+    '',
+    'Al-Fatihah.',
+    `— ${OFFICIAL_WATERMARK_BRAND} (${DEFAULT_WATERMARK_DOMAIN})`,
+  ]
+
+  return lines.join('\n')
+}
+
+export function buildWhatsAppDoaArwahUrl(
+  arwahList: ArwahEntry[],
+  pronoun: ArwahPronoun,
+  referenceDate: Date = new Date()
+): string {
+  return buildWhatsAppShareUrl(buildWhatsAppDoaArwahMessage(arwahList, pronoun, referenceDate))
 }

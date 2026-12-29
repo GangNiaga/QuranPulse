@@ -178,8 +178,7 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 Z_AI_API_KEY=
-OPENCLAW_PORT=18789
-OPENCLAW_GATEWAY_URL=http://localhost:3030
+TTS_API_URL=
 ENVEOF
     warn ".env created with placeholders — PLEASE review and set real values!"
   fi
@@ -297,7 +296,7 @@ sudo tee "$CADDYFILE_PATH" > /dev/null << CADDYEOF
         header_up X-Forwarded-Proto {scheme}
         header_up X-Real-IP {remote_host}
 
-        # WebSocket support for OpenClaw gateway
+        # WebSocket support
         header_up Connection {>Connection}
         header_up Upgrade {>Upgrade}
 
@@ -438,8 +437,6 @@ check_var "SUPABASE_SERVICE_ROLE_KEY" "required"
 
 info "Checking optional environment variables..."
 check_var "DATABASE_URL" "optional"
-check_var "OPENCLAW_PORT" "optional"
-check_var "OPENCLAW_GATEWAY_URL" "optional"
 check_var "TTS_API_URL" "optional"
 
 if [ ${#MISSING_VARS[@]} -gt 0 ]; then

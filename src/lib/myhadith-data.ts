@@ -11,7 +11,21 @@ export type HadithCollectionId =
   | 'nawawi-40'
   | 'sunnah-jumaat'
 
-export interface MyHadithEntry {
+export type GovernanceVerificationStatus =
+  | 'disahkan-rujukan-rasmi'
+  | 'perlu-semakan-mufti'
+  | 'tiada-dalam-rekod-lokal'
+
+export interface GovernanceMetadata {
+  sourceUrl: string
+  authority: string
+  referenceId: string
+  jurisdiction: string
+  verificationStatus: GovernanceVerificationStatus
+  lastReviewed: string
+}
+
+export interface MyHadithEntry extends GovernanceMetadata {
   id: string
   title: string
   arabic: string
@@ -26,7 +40,7 @@ export interface MyHadithEntry {
   myhadithRefUrl: string
 }
 
-export interface ViralTabayyunIssue {
+export interface ViralTabayyunIssue extends GovernanceMetadata {
   id: string
   title: string
   viralClaimKeywords: string[]
@@ -65,16 +79,25 @@ export interface TabayyunMatch {
 export interface TabayyunCheckResult {
   query: string
   hasInput: boolean
+  status: 'matched' | 'unverified-not-in-local-records' | 'empty'
+  statusLabelMs: string
   matchedIssues: TabayyunMatch[]
   disclaimerMs: string
   officialLinks: {
     myhadith: string
     muftiWp: string
+    esmaf: string
   }
 }
 
 export const MYHADITH_OFFICIAL_URL = 'https://myhadith.islam.gov.my/'
 export const MUFTIWP_OFFICIAL_URL = 'https://muftiwp.gov.my/'
+export const ESMAF_OFFICIAL_URL = 'https://e-smaf.islam.gov.my/'
+
+export const TABAYYUN_NOT_FOUND_STATUS_MS =
+  'Tiada dalam rekod kurasi tempatan — sila semak di MyHadith JAKIM / Mufti WP' as const
+
+const GOVERNANCE_LAST_REVIEWED = '2026-12-29' as const
 
 export const HADITH_COLLECTIONS: { id: HadithCollectionId; label: string }[] = [
   { id: 'all', label: 'Semua Koleksi' },
@@ -148,7 +171,9 @@ export function getHadithStatusMeta(status: HadithStatus | TabayyunVerdict): Had
   return STATUS_META_MAP[status] ?? STATUS_META_MAP['perlu-semakan']
 }
 
-export const MYHADITH_COLLECTION: MyHadithEntry[] = [
+type RawMyHadithEntry = Omit<MyHadithEntry, keyof GovernanceMetadata>
+
+const RAW_MYHADITH_COLLECTION: RawMyHadithEntry[] = [
   {
     id: 'hadis-niat',
     title: 'Setiap Amalan Bergantung Kepada Niat',
@@ -620,7 +645,9 @@ export const MYHADITH_COLLECTION: MyHadithEntry[] = [
   },
 ]
 
-export const VIRAL_TABAYYUN_ISSUES: ViralTabayyunIssue[] = [
+type RawViralTabayyunIssue = Omit<ViralTabayyunIssue, keyof GovernanceMetadata>
+
+const RAW_VIRAL_TABAYYUN_ISSUES: RawViralTabayyunIssue[] = [
   {
     id: 'viral-puasa-rejab',
     title: 'Kelebihan Khusus Puasa Bulan Rejab (Pahala Melampau)',
@@ -791,6 +818,38 @@ export const VIRAL_TABAYYUN_ISSUES: ViralTabayyunIssue[] = [
   },
 ]
 
+export const MYHADITH_COLLECTION: MyHadithEntry[] = RAW_MYHADITH_COLLECTION.map((entry, idx) => ({
+  ...entry,
+  sourceUrl: entry.myhadithRefUrl,
+  authority: 'JAKIM (Portal MyHadith)',
+  referenceId: `QP-MYH-${String(idx + 1).padStart(3, '0')}`,
+  jurisdiction: 'Malaysia (ASWJ — Mazhab Al-Syafi\'i)',
+  verificationStatus: 'disahkan-rujukan-rasmi',
+  lastReviewed: GOVERNANCE_LAST_REVIEWED,
+}))
+
+export const VIRAL_TABAYYUN_ISSUES: ViralTabayyunIssue[] = RAW_VIRAL_TABAYYUN_ISSUES.map(
+  (issue, idx) => {
+    const isMuftiWp = issue.officialRefUrl.includes('muftiwp.gov.my')
+    return {
+      ...issue,
+      sourceUrl: issue.officialRefUrl,
+      authority: isMuftiWp
+        ? 'Pejabat Mufti Wilayah Persekutuan'
+        : 'JAKIM (Portal MyHadith)',
+      referenceId: `QP-TBY-${String(idx + 1).padStart(3, '0')}`,
+      jurisdiction: isMuftiWp
+        ? 'Wilayah Persekutuan / Malaysia (ASWJ — Mazhab Al-Syafi\'i)'
+        : 'Malaysia (ASWJ — Mazhab Al-Syafi\'i)',
+      verificationStatus:
+        issue.verdict === 'perlu-semakan'
+          ? 'perlu-semakan-mufti'
+          : 'disahkan-rujukan-rasmi',
+      lastReviewed: GOVERNANCE_LAST_REVIEWED,
+    }
+  }
+)
+
 export const HADITH_TYPES_GLOSSARY: HadithTypeGlossaryEntry[] = [
   {
     id: 'sahih',
@@ -920,11 +979,14 @@ export function checkViralTabayyun(pastedText: string): TabayyunCheckResult {
     return {
       query: '',
       hasInput: false,
+      status: 'empty',
+      statusLabelMs: '',
       matchedIssues: [],
       disclaimerMs: TABAYYUN_DISCLAIMER_MS,
       officialLinks: {
         myhadith: MYHADITH_OFFICIAL_URL,
         muftiWp: MUFTIWP_OFFICIAL_URL,
+        esmaf: ESMAF_OFFICIAL_URL,
       },
     }
   }
@@ -968,14 +1030,21 @@ export function checkViralTabayyun(pastedText: string): TabayyunCheckResult {
 
   matches.sort((a, b) => b.score - a.score)
 
+  const hasMatch = matches.length > 0
+
   return {
     query: cleaned,
     hasInput: true,
+    status: hasMatch ? 'matched' : 'unverified-not-in-local-records',
+    statusLabelMs: hasMatch
+      ? `Ditemui ${matches.length} padanan dalam rekod kurasi tempatan`
+      : TABAYYUN_NOT_FOUND_STATUS_MS,
     matchedIssues: matches,
     disclaimerMs: TABAYYUN_DISCLAIMER_MS,
     officialLinks: {
       myhadith: MYHADITH_OFFICIAL_URL,
       muftiWp: MUFTIWP_OFFICIAL_URL,
+      esmaf: ESMAF_OFFICIAL_URL,
     },
   }
 }

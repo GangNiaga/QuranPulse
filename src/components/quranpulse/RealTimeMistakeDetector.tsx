@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Mic, MicOff, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
 import { SURAH_LIST, getSurahVerses } from '@/lib/quran-data'
+import { apiUrl } from '@/lib/api-client'
 import {
   compareArabicRecitation,
   appendReciteHistory,
@@ -84,7 +85,7 @@ export default function RealTimeMistakeDetector({
     if (propTargetText || localAyahs.length > 0 || fetchedAyahsBySurah[selectedSurahId]?.length) return
     const controller = new AbortController()
     const targetId = selectedSurahId
-    fetch(`/api/quran/surah?number=${targetId}`, { signal: controller.signal })
+    fetch(apiUrl(`/api/quran/surah?number=${targetId}`), { signal: controller.signal })
       .then(res => res.json())
       .then(json => {
         if (json.success && Array.isArray(json.data?.ayahs) && json.data.ayahs.length > 0) {
@@ -222,10 +223,10 @@ export default function RealTimeMistakeDetector({
         <div>
           <h2 className="text-base font-bold text-white flex items-center gap-2">
             <Mic className="w-4 h-4 text-amber-400" />
-            Pengesan Ralat Bacaan Langsung
+            Semakan Padanan Teks Bacaan
           </h2>
-          <p className="text-[10px] text-zinc-500 mt-0.5 font-mono">
-            Web Speech API (ar-SA) · Padanan Dinormalkan
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik) · Web Speech API (ar-SA)
           </p>
         </div>
         <button
@@ -248,6 +249,11 @@ export default function RealTimeMistakeDetector({
             </>
           )}
         </button>
+      </div>
+
+      {/* Honest ASR / Talaqqi Guidance Banner */}
+      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200 leading-relaxed">
+        <strong className="text-amber-300">Nota Ketelusan:</strong> Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik) ini hanya membandingkan teks transkripsi perkataan. Untuk pengesahan makhraj, sifat huruf, mad, dan hukum tajwid yang tepat, sila bertalaqqi bersama guru bertauliah.
       </div>
 
       {/* Surah/Ayah Selector (when no propTargetText passed) */}

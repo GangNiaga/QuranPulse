@@ -6,7 +6,8 @@ import {
   Mic, MicOff, RefreshCw, CheckCircle2, AlertTriangle,
   XCircle, Info, Sparkles, Award,
 } from 'lucide-react'
-import type { WordEvaluation } from '@/app/api/asr/route'
+import type { WordEvaluation } from '@/lib/asr-types'
+import { apiUrl } from '@/lib/api-client'
 import {
   getSupportedAudioMimeType,
   createSafeAudioBlob,
@@ -25,8 +26,8 @@ export interface VoiceTajweedEvaluatorProps {
 
 export function VoiceTajweedEvaluator({
   expectedText = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
-  title = 'Penilai Tajwid Kata-demi-Kata (ASR)',
-  subtitle = 'Sebut ayat di bawah dan dapatkan maklum balas makhraj & tajwid melalui enjin ASR.',
+  title = 'Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik)',
+  subtitle = 'Bantuan semakan padanan teks daripada transkripsi suara (ASR). Sila bertalaqqi bersama guru bertauliah untuk pengesahan tajwid dan makhraj.',
   onEvaluationComplete,
   onAddXp,
 }: VoiceTajweedEvaluatorProps) {
@@ -67,7 +68,7 @@ export function VoiceTajweedEvaluator({
       formData.append('file', audioBlob, `rec.${extension}`)
       formData.append('expectedText', expectedText)
 
-      const res = await fetch('/api/asr', {
+      const res = await fetch(apiUrl('/api/asr'), {
         method: 'POST',
         body: formData,
       })
@@ -87,7 +88,7 @@ export function VoiceTajweedEvaluator({
       if (res.status === 503) {
         setErrorMessage(
           data.error ||
-          'Enjin ASR belum dikonfigurasi pada pelayan (GROQ_API_KEY tiada). Penilaian automatik tidak tersedia buat masa ini.'
+          'Perkhidmatan transkripsi suara buat sementara waktu tidak tersedia. Sila semak bacaan secara bertalaqqi bersama guru bertauliah.'
         )
         return
       }
@@ -213,16 +214,25 @@ export function VoiceTajweedEvaluator({
         </div>
 
         {/* Color Legend */}
-        <div className="flex items-center gap-2 text-[11px] font-medium bg-zinc-900/80 p-2 rounded-xl border border-white/10 self-start sm:self-auto">
+        <div className="flex items-center gap-2 text-xs font-medium bg-zinc-900/80 p-2 rounded-xl border border-white/10 self-start sm:self-auto">
           <div className="flex items-center gap-1 text-emerald-400">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Tepat (≥85%)
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Padan (≥85%)
           </div>
           <div className="flex items-center gap-1 text-amber-400">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Kurang (60-84%)
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Hampir (60-84%)
           </div>
           <div className="flex items-center gap-1 text-rose-400">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Perlu Baiki (&lt;60%)
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Semak (&lt;60%)
           </div>
+        </div>
+      </div>
+
+      {/* Honest Disclaimer: Text Matching Only — Not Certified Acoustic Tajwid */}
+      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 flex items-start gap-2.5 leading-relaxed">
+        <Info className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+        <div>
+          <strong className="text-amber-300">Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik):</strong>{' '}
+          Skor dan sorotan warna adalah anggaran padanan teks normalisasi daripada transkripsi suara semata-mata — bukan penggredan tajwid akustik bertauliah. Sentiasa bertalaqqi dan semak bacaan bersama <strong>guru bertauliah</strong>.
         </div>
       </div>
 
@@ -248,7 +258,7 @@ export function VoiceTajweedEvaluator({
                 >
                   <span>{item.word}</span>
                   <span
-                    className={`block mt-1 text-[10px] font-sans font-bold px-1.5 py-0.5 rounded-md text-center ${
+                    className={`block mt-1 text-xs font-sans font-bold px-1.5 py-0.5 rounded-md text-center ${
                       item.status === 'green'
                         ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                         : item.status === 'yellow'
@@ -343,10 +353,10 @@ export function VoiceTajweedEvaluator({
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="p-4 rounded-xl bg-zinc-900 border border-[#d4af37]/30 flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-semibold text-zinc-400">Skor ASR</p>
+                <p className="text-xs font-semibold text-zinc-400">Padanan Teks</p>
                 <p className="text-2xl font-black text-[#d4af37]">{overallScore}%</p>
-                <span className="text-[10px] text-emerald-400 font-medium">
-                  {overallScore >= 85 ? 'Mumtaz' : overallScore >= 60 ? 'Jayyid' : 'Perlu Latihan'}
+                <span className="text-xs text-emerald-400 font-medium">
+                  {overallScore >= 85 ? 'Padanan Tinggi' : overallScore >= 60 ? 'Sederhana' : 'Perlu Semakan Guru'}
                 </span>
               </div>
               <div className="p-3 rounded-xl bg-[#d4af37]/15 text-[#d4af37]">
@@ -356,27 +366,27 @@ export function VoiceTajweedEvaluator({
 
             <div className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-semibold text-emerald-400">Tepat</p>
+                <p className="text-xs font-semibold text-emerald-400">Tepat</p>
                 <p className="text-xl font-bold text-emerald-300">{greenCount} Perkataan</p>
-                <span className="text-[10px] text-emerald-500 font-medium">≥85%</span>
+                <span className="text-xs text-emerald-500 font-medium">≥85%</span>
               </div>
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
             </div>
 
             <div className="p-4 rounded-xl bg-amber-950/30 border border-amber-500/30 flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-semibold text-amber-400">Kurang Tepat</p>
+                <p className="text-xs font-semibold text-amber-400">Kurang Tepat</p>
                 <p className="text-xl font-bold text-amber-300">{yellowCount} Perkataan</p>
-                <span className="text-[10px] text-amber-500 font-medium">60-84%</span>
+                <span className="text-xs text-amber-500 font-medium">60-84%</span>
               </div>
               <AlertTriangle className="w-5 h-5 text-amber-400" />
             </div>
 
             <div className="p-4 rounded-xl bg-rose-950/30 border border-rose-500/30 flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-semibold text-rose-400">Perlu Diperbaiki</p>
+                <p className="text-xs font-semibold text-rose-400">Perlu Diperbaiki</p>
                 <p className="text-xl font-bold text-rose-300">{redCount} Perkataan</p>
-                <span className="text-[10px] text-rose-500 font-medium">&lt;60%</span>
+                <span className="text-xs text-rose-500 font-medium">&lt;60%</span>
               </div>
               <XCircle className="w-5 h-5 text-rose-400" />
             </div>

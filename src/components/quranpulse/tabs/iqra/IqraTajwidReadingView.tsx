@@ -32,12 +32,12 @@ const RULE_LABELS: Record<string, string> = {
 
 // === Color legend items ===
 const LEGEND_ITEMS = [
-  { key: 'dengung', emoji: '🟢', color: TAJWID_COLORS.dengung.color, label: 'Dengung (Ghunnah)', desc: 'Idgham, Ikhfa\', Iqlab' },
-  { key: 'qalqalah', emoji: '🔴', color: TAJWID_COLORS.qalqalah.color, label: 'Qalqalah', desc: 'Pantulan' },
-  { key: 'mad', emoji: '🔵', color: TAJWID_COLORS.mad.color, label: 'Mad (Elongasi)', desc: 'Panjang bacaan' },
-  { key: 'tasydid', emoji: '🟡', color: TAJWID_COLORS.tasydid.color, label: 'Tasydid (Gandaan)', desc: 'Shaddah' },
-  { key: 'lamJalalah', emoji: '🟣', color: TAJWID_COLORS.lamJalalah.color, label: 'Lam Jalalah', desc: 'اللّٰه' },
-  { key: 'izhar', emoji: '⚪', color: TAJWID_COLORS.izhar.color, label: 'Izhar (Jelas)', desc: 'Sebutan jelas' },
+  { key: 'dengung', emoji: '', color: TAJWID_COLORS.dengung.color, label: 'Dengung (Ghunnah)', desc: 'Idgham, Ikhfa\', Iqlab' },
+  { key: 'qalqalah', emoji: '', color: TAJWID_COLORS.qalqalah.color, label: 'Qalqalah', desc: 'Pantulan' },
+  { key: 'mad', emoji: '', color: TAJWID_COLORS.mad.color, label: 'Mad (Elongasi)', desc: 'Panjang bacaan' },
+  { key: 'tasydid', emoji: '', color: TAJWID_COLORS.tasydid.color, label: 'Tasydid (Gandaan)', desc: 'Shaddah' },
+  { key: 'lamJalalah', emoji: '', color: TAJWID_COLORS.lamJalalah.color, label: 'Lam Jalalah', desc: 'اللّٰه' },
+  { key: 'izhar', emoji: '', color: TAJWID_COLORS.izhar.color, label: 'Izhar (Jelas)', desc: 'Sebutan jelas' },
 ] as const
 
 // === Render colored verse with individual character coloring ===
@@ -110,11 +110,11 @@ export function IqraTajwidReadingView({
           </div>
           <div>
             <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>Bacaan Tajwid Berwarna</div>
-            <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{bookInfo?.title} — {bookInfo?.desc}</div>
+            <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{bookInfo?.title} — {bookInfo?.desc}</div>
           </div>
         </div>
         <button
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-medium transition-all"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all"
           style={{
             background: showLegend ? 'rgba(212,175,55,0.12)' : 'rgba(42,42,106,0.4)',
             border: `1px solid ${showLegend ? 'rgba(212,175,55,0.2)' : 'rgba(74,74,166,0.08)'}`,
@@ -156,20 +156,20 @@ export function IqraTajwidReadingView({
             <div className="rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
               <div className="flex items-center gap-1.5 mb-2">
                 <Palette className="h-3.5 w-3.5" style={{ color: '#d4af37' }} />
-                <span className="text-[10px] font-semibold" style={{ color: '#d4af37' }}>Panduan Warna Tajwid</span>
+                <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>Panduan Warna Tajwid</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {LEGEND_ITEMS.map(item => (
                   <div key={item.key} className="flex items-center gap-2 px-2 py-1.5 rounded-lg" style={{ background: `${item.color}10`, border: `1px solid ${item.color}20` }}>
                     <div className="h-3 w-3 rounded-full shrink-0" style={{ background: item.color }} />
                     <div className="min-w-0">
-                      <div className="text-[10px] font-semibold truncate" style={{ color: item.color }}>{item.emoji} {item.label}</div>
-                      <div className="text-[8px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{item.desc}</div>
+                      <div className="text-xs font-semibold truncate" style={{ color: item.color }}>{item.emoji} {item.label}</div>
+                      <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{item.desc}</div>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-2 text-[9px] text-center" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+              <div className="mt-2 text-xs text-center" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
                 Ketik huruf berwarna untuk lihat hukum tajwid
               </div>
             </div>
@@ -177,12 +177,16 @@ export function IqraTajwidReadingView({
         )}
       </AnimatePresence>
 
-      {/* Voice Tajweed Evaluator Section */}
+      {/* Voice Text Matching Helper Section */}
       <div className="my-2">
         <VoiceTajweedEvaluator
           expectedText={evaluatorVerse?.text || verses[0]?.verse || 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'}
-          title={evaluatorVerse ? `Penilai Tajwid ASR — ${evaluatorVerse.surah}` : 'Penilai Tajwid Suara Kata-demi-Kata'}
-          subtitle="Rakam sebutan ayat ini untuk dapatkan maklum balas warna (Hijau/Kuning/Merah)."
+          title={
+            evaluatorVerse
+              ? `Semakan Padanan Teks Bacaan — ${evaluatorVerse.surah}`
+              : 'Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik)'
+          }
+          subtitle="Bantuan semakan padanan teks suara (ASR) — bukan penilaian tajwid akustik. Sila bertalaqqi bersama guru bertauliah."
           onAddXp={addXp}
         />
       </div>
@@ -210,18 +214,18 @@ export function IqraTajwidReadingView({
               {/* Verse number & Surah ref */}
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-1.5">
-                  <div className="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold" style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6' }}>
+                  <div className="h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: 'rgba(74,74,166,0.15)', color: '#4a4aa6' }}>
                     {idx + 1}
                   </div>
                   <div className="flex items-center gap-1">
                     <BookOpen className="h-3 w-3" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }} />
-                    <span className="text-[9px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{v.surah}</span>
+                    <span className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{v.surah}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {/* Uji ASR button */}
                   <button
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] font-medium transition-all"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-all"
                     style={{
                       background: isEvaluated ? 'rgba(168,85,247,0.2)' : 'rgba(168,85,247,0.1)',
                       border: '1px solid rgba(168,85,247,0.3)',
@@ -237,7 +241,7 @@ export function IqraTajwidReadingView({
                   </button>
                   {/* Practiced button */}
                   <button
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-[9px] transition-all"
+                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs transition-all"
                     style={{
                       background: isPracticed ? 'rgba(34,197,94,0.12)' : 'rgba(42,42,106,0.4)',
                       border: `1px solid ${isPracticed ? 'rgba(34,197,94,0.2)' : 'rgba(74,74,166,0.08)'}`,
@@ -250,7 +254,7 @@ export function IqraTajwidReadingView({
                   </button>
                   {/* Listen button */}
                   <button
-                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-[9px] transition-all"
+                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs transition-all"
                     style={{
                       background: isPlaying ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.4)',
                       border: `1px solid ${isPlaying ? 'rgba(212,175,55,0.25)' : 'rgba(74,74,166,0.08)'}`,
@@ -276,7 +280,7 @@ export function IqraTajwidReadingView({
 
               {/* Translation */}
               <div className="px-1">
-                <p className="text-[11px] leading-relaxed" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.7))' }}>
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.7))' }}>
                   {v.translation}
                 </p>
               </div>
@@ -284,13 +288,13 @@ export function IqraTajwidReadingView({
               {/* Tajwid rules found in this verse */}
               {v.tajwidHighlight && v.tajwidHighlight.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-2.5 pt-2.5" style={{ borderTop: '1px solid rgba(74,74,166,0.08)' }}>
-                  <span className="text-[8px] uppercase tracking-wide mr-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>Hukum:</span>
+                  <span className="text-xs uppercase tracking-wide mr-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>Hukum:</span>
                   {[...new Set(v.tajwidHighlight.map(h => h.rule))].map((rule, rIdx) => {
                     const ruleColor = v.tajwidHighlight?.find(h => h.rule === rule)?.color || '#4a4aa6'
                     return (
                       <span
                         key={rIdx}
-                        className="px-2 py-0.5 rounded-full text-[8px] font-medium"
+                        className="px-2 py-0.5 rounded-full text-xs font-medium"
                         style={{ background: `${ruleColor}15`, border: `1px solid ${ruleColor}25`, color: ruleColor }}
                       >
                         {RULE_LABELS[rule] || rule}
@@ -308,7 +312,7 @@ export function IqraTajwidReadingView({
                   className="flex items-center gap-1 mt-2"
                 >
                   <Zap className="h-3 w-3" style={{ color: '#d4af37' }} />
-                  <span className="text-[9px] font-medium" style={{ color: '#d4af37' }}>+10 XP</span>
+                  <span className="text-xs font-medium" style={{ color: '#d4af37' }}>+10 XP</span>
                 </motion.div>
               )}
             </motion.div>

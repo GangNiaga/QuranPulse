@@ -8,7 +8,7 @@
 **Active Repository:** [GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`, latest commit `e083dfe`)  
 **Live Production:** [https://quranpulse.gangniaga.my](https://quranpulse.gangniaga.my) (Vercel `sin1`, auto-deploy)
 
-**Status Terkini:** Aplikasi beroperasi pada **Next.js 16.2.11** (App Router + Turbopack + `src/proxy.ts`), **React 19**, **TypeScript strict**, **Tailwind CSS v4**, **Zustand 5**, **Framer Motion 12**, **Capacitor 6** (Android/iOS), dan **Bun test** (`48 pass` across `9` test files). Dilengkapi tema lalai **Calm OLED (`#000000` + `#D4AF37`)**, cangkerang mudah alih *Zero-Overlap*, **Studio Poster Ayat & Doa Arwah** 100% *client-side* berwatermark rasmi `QURAN PULSE`, modul **Tahlil & Doa Arwah**, serta **Ustaz AI** (Classic / Fatwa-RAG + *lazy* OpenClaw).
+**Status Terkini:** Aplikasi beroperasi pada **Next.js 16.2.11** (App Router + Turbopack + `src/proxy.ts`), **React 19**, **TypeScript strict**, **Tailwind CSS v4**, **Zustand 5**, **Framer Motion 12**, **Capacitor 6** (Android/iOS), dan **Bun test** (`48 pass` across `9` test files). Dilengkapi tema lalai **Calm OLED (`#000000` + `#D4AF37`)**, cangkerang mudah alih *Zero-Overlap*, **Studio Poster Ayat & Doa Arwah** 100% *client-side* berwatermark rasmi `QURAN PULSE`, modul **Tahlil & Doa Arwah**, serta **Ustaz AI** (Classic / Fatwa-RAG).
 
 ---
 
@@ -41,20 +41,20 @@
          ┌────────────────────┼────────────────────┐
          │                    │                     │
     ┌────▼─────┐      ┌──────▼──────┐      ┌──────▼──────┐
-    │ Next.js   │      │ OpenClaw    │      │  External   │
-    │ API       │      │ Gateway     │      │  APIs       │
-    │ (Port     │      │ (Port 3030) │      │             │
+    │ Next.js   │      │ External    │      │  External   │
+    │ API       │      │ APIs        │      │  APIs       │
+    │ (Port     │      │             │      │             │
     │  3000)    │      │             │      │  • alquran  │
-    │           │      │ Routes to   │      │  • waktusolat│
-    │ /api/*    │      │ OpenClaw    │      │  • aladhan  │
-    │           │      │ (Port 18789)│      │  • halal    │
+    │           │      │             │      │  • waktusolat│
+    │ /api/*    │      │             │      │  • aladhan  │
+    │           │      │             │      │  • halal    │
     └────┬──────┘      └──────┬──────┘      └─────────────┘
          │                    │
-    ┌────▼──────┐      ┌──────▼──────┐
-    │ Supabase  │      │ OpenClaw    │
-    │ (Cloud    │      │ Agents &    │
-    │  PG+RLS)  │      │ Skills      │
-    └───────────┘      └─────────────┘
+    ┌────▼──────┐
+    │ Supabase  │
+    │ (Cloud    │
+    │  PG+RLS)  │
+    └───────────┘
 ```
 
 ---
@@ -67,7 +67,7 @@ QuranPulse uses a **single-page, mobile-first tab architecture** powered by **Ne
 
 ```
 src/
-├── proxy.ts            → Next.js 16 request proxy (production guard for /api/openclaw/* + Supabase session refresh)
+├── proxy.ts            → Next.js 16 request proxy (production guard for Supabase session refresh)
 └── app/
     ├── layout.tsx      → Root layout (5 next/font/google fonts, metadataBase, OG, PWA ServiceWorkerRegister, Toaster)
     ├── page.tsx        → Entry point (SplashScreen → AppShell)
@@ -97,7 +97,7 @@ RootLayout (layout.tsx — Geist, Geist Mono, Amiri, Outfit, Reem Kufi)
           │       └── [ActiveTab Component]
           │           ├── HomeTab (dashboard, streak/XP, countdown, daily verse, quick actions)
           │           ├── QuranTab (6 modes: Surah, Mushaf, Juz, Tanda, Hafazan, Baca + VersePosterModal)
-          │           ├── UstazAITab → UstazAIChat (Classic/Fatwa-RAG + lazy OpenClaw)
+          │           ├── UstazAITab → UstazAIChat (Classic/Fatwa-RAG)
           │           ├── IbadahTab (9 subtabs: Solat, Tahlil, Kiblat, Jejak, Tasbih, Kalendar, Hadis, Khutbah, Wakaf)
           │           └── IqraTab (Belajar, Latihan, Tajwid, Hafazan, Huruf Bersambung, Animasi Strok, Makhraj, Tutor AI)
           └── Single Bottom Navigation (fixed, safe-area-inset-bottom, hidden in Focus Mode)
@@ -222,17 +222,6 @@ src/app/api/
 │   ├── tasbih/route.ts      GET/POST — Tasbih sessions sync
 │   ├── iqra/route.ts        GET/POST — Iqra progress sync
 │   └── chat/route.ts        GET/POST — Chat messages sync
-└── openclaw/
-    ├── status/route.ts      GET  — Gateway health check
-    ├── chat/route.ts        POST — OpenAI-compatible chat
-    ├── message/route.ts     POST — Send message to agent
-    ├── skills/route.ts      GET  — List available skills
-    ├── sessions/route.ts    GET  — List active sessions
-    ├── cron/route.ts        GET  — List scheduled jobs
-    ├── models/route.ts      GET  — List available AI models
-    ├── generate/route.ts    POST — Generate media (image/video/music)
-    ├── web-search/route.ts  POST — Web search via OpenClaw
-    └── schedule-prayer/route.ts POST — Schedule prayer reminders
 ```
 
 ### 3.2 External API Integrations
@@ -287,58 +276,6 @@ Primary production AI capabilities run server-side in Route Handlers with rate l
 | **Ustaz AI (Classic + Fatwa-RAG)** | `/api/ustaz-ai` | Local e-Fatwa search (`src/lib/fatwa-db.json`, 12 entries) + OpenAI-compatible (`OPENAI_API_KEY`) / Groq (`GROQ_API_KEY`) LLM; depth tiers `ringkas`/`konteks`/`mendalam` | Primary Malaysian Islamic Q&A with structured citation badges & mandatory JAKIM disclaimer |
 | **TTS** | `/api/tts` | Server-side text-to-speech synthesis | Iqra audio, Ustaz AI voice playback |
 | **ASR** | `/api/asr` | Multipart audio transcription (Groq Whisper / compatible) | Recitation check (`QuranTab`), voice input (`UstazAITab`) |
-| **OpenClaw (Optional / Lazy)** | `/api/openclaw/*` | Activated **only** when user switches to OpenClaw mode (`useOpenClaw(chatMode === 'openclaw')`); gated with HTTP `404` in production by `src/proxy.ts` when `OPENCLAW_GATEWAY_URL` is unset | Multi-agent workflows, web search, & media generation in self-hosted gateway environments |
-
-### 3.4 OpenClaw Agent Framework
-
-The OpenClaw integration runs as a separate mini-service:
-
-```
-mini-services/openclaw-gateway/     (Port 3030)
-  └── index.ts                      HTTP proxy to OpenClaw Gateway
-
-openclaw-workspace/
-  ├── openclaw.json                 5 agents, multi-channel, model config
-  ├── AGENTS.md                     Agent directory & specializations
-  ├── MEMORY.md                     User preferences (BM, KL timezone)
-  ├── SOUL.md                       Behavioral guidelines (Bismillah, JAKIM)
-  ├── HEARTBEAT.md                  Prayer reminder checklist
-  └── skills/
-      ├── quranpulse-ustaz-ai.md    Main Islamic knowledge assistant
-      ├── quranpulse-quran-search.md Quran verse search + tafsir
-      ├── quranpulse-prayer-ibadah.md Prayer times & ibadah guidance
-      ├── quranpulse-islamic-art.md  Islamic art generation
-      └── quranpulse-iqra-hafazan.md Iqra learning & hafazan method
-```
-
-**5 Specialized Agents:**
-
-| Agent ID | Persona | Specialization |
-|----------|---------|---------------|
-| `ustaz-azhar` | Ustaz Azhar | Fiqh & Hukum |
-| `ustazah-aishah` | Ustazah Aishah | Akidah & Akhlak |
-| `ustaz-zak` | Ustaz Zak | Sirah & Sejarah |
-| `iqra-teacher` | Cikgu Iqra | Iqra & Hafazan |
-| `islamic-artist` | Seniman Islam | Khat & Islamic Art |
-
-**Communication flow:**
-```
-Frontend (UstazAITab)
-  → /api/openclaw/chat (POST, OpenAI-compatible)
-  → OpenClaw Gateway (Port 3030)
-  → OpenClaw Core (Port 18789)
-  → Agent (persona-specific)
-  → Skills + Tools (web search, media gen)
-  → Response → Frontend
-```
-
-**Fallback when Gateway offline:**
-```
-Frontend (UstazAITab)
-  → /api/ustaz-ai (POST)
-  → z-ai-web-dev-sdk LLM
-  → Response → Frontend
-```
 
 ---
 
@@ -448,11 +385,10 @@ All Supabase tables enforce RLS policies:
 ### 5.2 Request Proxy, HTTP Security Headers & API Protection
 
 - **Next.js 16 `src/proxy.ts`:**
-  - Blocks all `/api/openclaw/*` requests with HTTP `404` in production (`NODE_ENV === 'production'`) unless `OPENCLAW_GATEWAY_URL` is explicitly configured.
   - Refreshes Supabase auth sessions via `updateSession(request)` while excluding static assets (`_next/static`, `_next/image`, images).
 - **Security & Cache Headers (`next.config.ts`):**
   - Global headers: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-XSS-Protection: 1; mode=block`, `Permissions-Policy: camera=(), microphone=(self), geolocation=(self)`.
-  - Sensitive/dynamic APIs (`/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*`, `/api/openclaw/*`): `Cache-Control: no-store`.
+  - Sensitive/dynamic APIs (`/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*`): `Cache-Control: no-store`.
   - Public read-only reference APIs (`/api/jakim/*`, `/api/quran/*`): Edge CDN `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`.
 - **Rate Limiting:** In-memory sliding window rate limits (`src/lib/rate-limit.ts`, `src/lib/api-auth.ts`) protect `/api/ustaz-ai` (e.g., 15 req/min) and voice routes.
 - **Server-Only Secrets:** LLM and Supabase service keys (`OPENAI_API_KEY`, `GROQ_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are read strictly in server Route Handlers — never exposed to client bundles.
@@ -492,8 +428,6 @@ All AI-generated religious content includes a mandatory disclaimer:
 │ Khutbah          │ 24 hours │ Sample entries   │
 │ Calendar         │ 30 days  │ Local generation │
 │ Halal status     │ 1 hour   │ Unknown status   │
-│ OpenClaw skills  │ No cache │ Empty array      │
-│ OpenClaw status  │ 30s poll │ Offline state    │
 └──────────────────┴──────────┴──────────────────┘
 ```
 
@@ -560,15 +494,13 @@ NEXT_PUBLIC_SUPABASE_URL=        # Supabase project URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY=   # Supabase anonymous key
 SUPABASE_SERVICE_ROLE_KEY=       # Supabase service role key (server-only)
 
-# Optional for OpenClaw integration (disabled with HTTP 404 in prod when unset)
-OPENCLAW_GATEWAY_URL=            # OpenClaw Gateway URL (e.g., http://localhost:18789)
 ```
 
 ### 7.4 Mini Services
 
 | Service | Port | Description |
 |---------|------|-------------|
-| `openclaw-gateway` | 3030 | HTTP proxy to OpenClaw Gateway (18789) |
+
 | `quranpulse` | — | Additional QuranPulse service |
 
 Mini services are independent Bun projects with `bun --hot` for auto-restart.
@@ -636,23 +568,18 @@ User opens IbadahTab / HomeTab
               └── Zone selector dropdown
 ```
 
-### 8.3 AI Chat Flow (Classic / Fatwa-RAG Default + Lazy OpenClaw)
+### 8.3 AI Chat Flow (Classic / Fatwa-RAG)
 
 ```
 User sends message in UstazAITab (UstazAIChat.tsx)
   │
-  ├── Mode = 'classic' (DEFAULT — zero OpenClaw network polling)
-  │     │
-  │     └── POST /api/ustaz-ai
-  │           ├── Rate limit check (15 req/min)
-  │           ├── Local Fatwa-RAG lookup (src/lib/fatwa-db.json, 12 entries)
-  │           ├── LLM completion (OPENAI_API_KEY or GROQ_API_KEY)
-  │           └── Response with structured citation badges + mandatory JAKIM disclaimer
-  │
-  └── Mode = 'openclaw' (Opt-in — activates useOpenClaw(true))
+  └── Mode = 'classic' (local Fatwa-RAG, no agent network polling)
         │
-        ├── Production without OPENCLAW_GATEWAY_URL → src/proxy.ts returns 404 (graceful fallback)
-        └── Gateway ONLINE → POST /api/openclaw/chat → OpenClaw Gateway (3030 → 18789)
+        └── POST /api/ustaz-ai
+              ├── Rate limit check (15 req/min)
+              ├── Local Fatwa-RAG lookup (src/lib/fatwa-db.json, 12 entries)
+              ├── LLM completion (OPENAI_API_KEY or GROQ_API_KEY)
+              └── Response with structured citation badges + mandatory JAKIM disclaimer
 ```
 
 ### 8.4 Iqra Learning Flow
@@ -900,106 +827,6 @@ Text-to-speech synthesis.
 ```
 
 **Response:** Audio stream (MP3)
-
----
-
-### 9.5 OpenClaw API Routes
-
-#### `GET /api/openclaw/status`
-Gateway health check.
-
-**Response:**
-```json
-{
-  "success": true,
-  "online": true,
-  "gateway": "http://localhost:18789",
-  "uptime": 3600
-}
-```
-
-#### `POST /api/openclaw/chat`
-OpenAI-compatible chat completions through OpenClaw Gateway.
-
-**Request:**
-```json
-{
-  "messages": [
-    { "role": "system", "content": "You are Ustaz Azhar..." },
-    { "role": "user", "content": "Apakah hukum zakat?" }
-  ],
-  "agentId": "ustaz-azhar",
-  "model": "default"
-}
-```
-
-#### `POST /api/openclaw/message`
-Send a message directly to an OpenClaw agent.
-
-**Request:**
-```json
-{
-  "message": "Generate Islamic geometric art",
-  "agentId": "islamic-artist"
-}
-```
-
-#### `GET /api/openclaw/skills`
-List all available OpenClaw skills.
-
-**Response:**
-```json
-{
-  "success": true,
-  "skills": [
-    { "name": "quranpulse-ustaz-ai", "version": "1.0.0", "description": "..." },
-    { "name": "quranpulse-quran-search", "version": "1.0.0", "description": "..." }
-  ]
-}
-```
-
-#### `GET /api/openclaw/sessions`
-List active agent sessions.
-
-#### `GET /api/openclaw/cron`
-List scheduled cron jobs (prayer reminders).
-
-#### `GET /api/openclaw/models`
-List available AI models.
-
-#### `POST /api/openclaw/generate`
-Generate media content (image/video/music).
-
-**Request:**
-```json
-{
-  "type": "image",
-  "prompt": "Islamic geometric pattern with blue and gold",
-  "agentId": "islamic-artist"
-}
-```
-
-#### `POST /api/openclaw/web-search`
-Web search via OpenClaw.
-
-**Request:**
-```json
-{
-  "query": "JAKIM halal certification latest update"
-}
-```
-
-#### `POST /api/openclaw/schedule-prayer`
-Schedule a prayer reminder.
-
-**Request:**
-```json
-{
-  "prayer": "maghrib",
-  "zone": "WPKL01",
-  "reminderMinutes": 15
-}
-```
 
 ---
 

@@ -23,6 +23,7 @@ import {
   createSafeAudioBlob,
   isMediaRecorderSupported,
 } from '@/lib/media-recorder-utils'
+import { apiUrl } from '@/lib/api-client'
 
 const MAX_AUDIO_BYTES = 3.5 * 1024 * 1024
 
@@ -174,7 +175,7 @@ function SebutView({
         try {
           const formData = new FormData()
           formData.append('file', blob, `rec.${extension}`)
-          const res = await fetch('/api/asr', {
+          const res = await fetch(apiUrl('/api/asr'), {
             method: 'POST',
             body: formData,
           })
@@ -261,13 +262,13 @@ function SebutView({
             <div className="text-xs font-semibold" style={{ color: currentBook.color }}>
               {currentBook.title}
             </div>
-            <div className="text-[9px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+            <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
               Sebutan — {currentBook.focus}
             </div>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+          <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
             {asrCurrentIdx + 1}/{practiceItems.length}
           </span>
           <div className="h-1.5 w-16 rounded-full overflow-hidden" style={{ background: 'rgba(74,74,166,0.15)' }}>
@@ -288,7 +289,7 @@ function SebutView({
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.2 }}
       >
-        <div className="text-[10px] mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+        <div className="text-xs mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
           Baca dengan kuat:
         </div>
         <div
@@ -298,7 +299,7 @@ function SebutView({
           {currentItem?.arabic}
         </div>
         {currentItem?.transliteration && (
-          <div className="text-[11px] mt-2" style={{ color: currentBook.color }}>
+          <div className="text-xs mt-2" style={{ color: currentBook.color }}>
             {currentItem.transliteration}
           </div>
         )}
@@ -312,8 +313,8 @@ function SebutView({
           title="Dengar sebutan yang betul"
         >
           {playingAudio === `sebut-${asrCurrentIdx}`
-            ? <Pause className="h-4 w-4" style={{ color: '#4a4aa6' }} />
-            : <Volume2 className="h-4 w-4" style={{ color: '#4a4aa6' }} />
+            ? <Pause className="h-4 w-4" style={{ color: '#d4af37' }} />
+            : <Volume2 className="h-4 w-4" style={{ color: '#d4af37' }} />
           }
         </button>
 
@@ -324,7 +325,7 @@ function SebutView({
               ? 'linear-gradient(135deg, #ef4444, #dc2626)'
               : asrProcessing
                 ? 'linear-gradient(135deg, #d4af37, #b8941f)'
-                : 'linear-gradient(135deg, #4a4aa6, #6a6ab6)',
+                : 'linear-gradient(135deg, #d4af37, #6a6ab6)',
             boxShadow: asrRecording
               ? '0 0 20px rgba(239,68,68,0.4)'
               : asrProcessing
@@ -391,7 +392,7 @@ function SebutView({
           <motion.div className="text-center" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}>
               <motion.div className="h-2 w-2 rounded-full" style={{ background: '#ef4444' }} animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 0.8, repeat: Infinity }} />
-              <span className="text-[11px]" style={{ color: '#ef4444' }}>Merakam... Sila baca dengan kuat</span>
+              <span className="text-xs" style={{ color: '#ef4444' }}>Merakam... Sila baca dengan kuat</span>
             </div>
           </motion.div>
         )}
@@ -402,7 +403,7 @@ function SebutView({
           <motion.div className="text-center" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: 'rgba(212,175,55,0.1)', border: '1px solid rgba(212,175,55,0.2)' }}>
               <motion.div className="h-2 w-2 rounded-full" style={{ background: '#d4af37' }} animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 0.6, repeat: Infinity }} />
-              <span className="text-[11px]" style={{ color: '#d4af37' }}>Menganalisis sebutan...</span>
+              <span className="text-xs" style={{ color: '#d4af37' }}>Menganalisis sebutan...</span>
             </div>
           </motion.div>
         )}
@@ -414,8 +415,8 @@ function SebutView({
             <MicOff className="h-4 w-4" style={{ color: '#ef4444' }} />
           </div>
           <div>
-            <div className="text-[11px] font-semibold" style={{ color: '#ef4444' }}>Mikrofon ditolak</div>
-            <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Sila benarkan akses mikrofon dalam tetapan penyemak imbas untuk menggunakan ciri sebutan.</div>
+            <div className="text-xs font-semibold" style={{ color: '#ef4444' }}>Mikrofon ditolak</div>
+            <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Sila benarkan akses mikrofon dalam tetapan penyemak imbas untuk menggunakan ciri sebutan.</div>
           </div>
         </div>
       )}
@@ -426,8 +427,8 @@ function SebutView({
             <AlertCircle className="h-4 w-4" style={{ color: '#ef4444' }} />
           </div>
           <div>
-            <div className="text-[11px] font-semibold" style={{ color: '#ef4444' }}>Ralat</div>
-            <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{asrError}</div>
+            <div className="text-xs font-semibold" style={{ color: '#ef4444' }}>Ralat</div>
+            <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{asrError}</div>
           </div>
         </motion.div>
       )}
@@ -444,21 +445,21 @@ function SebutView({
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span className="text-xl font-bold" style={{ color: scoreColor }}>{asrScore.correct}/{asrScore.total}</span>
-                    <span className="text-[8px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>huruf betul</span>
+                    <span className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>huruf betul</span>
                   </div>
                 </div>
 
                 <div className="text-left">
                   <motion.div className="text-lg font-bold mb-1" style={{ color: scoreColor }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.3 }}>
-                    {scorePct >= 80 ? 'Bagus! 🌟' : scorePct >= 50 ? 'Hampir! ✨' : 'Cuba Lagi! 💪'}
+                    {scorePct >= 80 ? 'Bagus! ' : scorePct >= 50 ? 'Hampir! ' : 'Cuba Lagi! '}
                   </motion.div>
-                  <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+                  <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
                     {scorePct >= 80 ? 'Sebutan anda sangat baik!' : scorePct >= 50 ? 'Teruskan berlatih untuk lebih baik.' : 'Dengar sebutan yang betul dan cuba lagi.'}
                   </div>
                   {scorePct >= 50 && (
                     <motion.div className="flex items-center gap-1 mt-1.5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
                       <Star className="h-3 w-3" style={{ color: '#d4af37' }} />
-                      <span className="text-[10px] font-medium" style={{ color: '#d4af37' }}>+{scorePct >= 80 ? '15' : '5'} XP</span>
+                      <span className="text-xs font-medium" style={{ color: '#d4af37' }}>+{scorePct >= 80 ? '15' : '5'} XP</span>
                     </motion.div>
                   )}
                 </div>
@@ -466,19 +467,19 @@ function SebutView({
 
               {asrResult && (
                 <div className="mt-3 pt-3" style={{ borderTop: '1px solid rgba(74,74,166,0.1)' }}>
-                  <div className="text-[9px] mb-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Anda sebut:</div>
+                  <div className="text-xs mb-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Anda sebut:</div>
                   <div className="text-lg font-arabic" style={{ color: 'rgba(255,255,255,0.7)', direction: 'rtl' }}>{asrResult}</div>
                 </div>
               )}
 
               {asrScore.details.length > 0 && asrScore.details.length <= 12 && (
                 <div className="mt-3 pt-3" style={{ borderTop: '1px solid rgba(74,74,166,0.1)' }}>
-                  <div className="text-[10px] mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Kecermasan per-huruf:</div>
+                  <div className="text-xs mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Kecermasan per-huruf:</div>
                   <div className="flex flex-wrap gap-1.5 justify-center" style={{ direction: 'rtl' }}>
                     {asrScore.details.map((d, i) => (
                       <motion.div key={`detail-${i}`} className="flex flex-col items-center gap-0.5 px-1.5 py-1 rounded-lg" style={{ background: d.match ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', border: `1px solid ${d.match ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)'}` }} initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.06 }}>
                         <span className="text-lg font-arabic" style={{ color: d.match ? '#22c55e' : '#ef4444' }}>{d.expected || d.char}</span>
-                        <span className="text-[10px]">{d.match ? '✅' : '❌'}</span>
+                        <span className="text-xs">{d.match ? '' : ''}</span>
                       </motion.div>
                     ))}
                   </div>
@@ -491,35 +492,35 @@ function SebutView({
                 <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.2)' }}>
                   <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(34,197,94,0.15)' }}><Check className="h-5 w-5" style={{ color: '#22c55e' }} /></div>
                   <div>
-                    <div className="text-[11px] font-semibold" style={{ color: '#22c55e' }}>Sebutan Tepat! 🎉</div>
-                    <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Anda membaca dengan baik. Teruskan!</div>
+                    <div className="text-xs font-semibold" style={{ color: '#22c55e' }}>Sebutan Tepat! </div>
+                    <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Anda membaca dengan baik. Teruskan!</div>
                   </div>
                 </div>
               ) : scorePct < 50 ? (
                 <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
                   <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(239,68,68,0.15)' }}><AlertCircle className="h-5 w-5" style={{ color: '#ef4444' }} /></div>
                   <div>
-                    <div className="text-[11px] font-semibold" style={{ color: '#ef4444' }}>Jangan berputus asa! 🤲</div>
-                    <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Dengar sebutan yang betul dan cuba sekali lagi.</div>
+                    <div className="text-xs font-semibold" style={{ color: '#ef4444' }}>Jangan berputus asa! </div>
+                    <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Dengar sebutan yang betul dan cuba sekali lagi.</div>
                   </div>
                 </div>
               ) : (
                 <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.2)' }}>
                   <div className="h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(212,175,55,0.15)' }}><Star className="h-5 w-5" style={{ color: '#d4af37' }} /></div>
                   <div>
-                    <div className="text-[11px] font-semibold" style={{ color: '#d4af37' }}>Hampir! ✨</div>
-                    <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Sedikit lagi untuk mencapai tahap yang baik.</div>
+                    <div className="text-xs font-semibold" style={{ color: '#d4af37' }}>Hampir! </div>
+                    <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Sedikit lagi untuk mencapai tahap yang baik.</div>
                   </div>
                 </div>
               )}
 
               {asrScore.details.some(d => !d.match && d.expected) && (
                 <div className="mt-2 rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
-                  <div className="text-[10px] font-semibold mb-1.5" style={{ color: '#d4af37' }}>💡 Petunjuk Makhraj:</div>
+                  <div className="text-xs font-semibold mb-1.5" style={{ color: '#d4af37' }}> Petunjuk Makhraj:</div>
                   {asrScore.details.filter(d => !d.match && d.expected).slice(0, 4).map((d, i) => {
                     const makhraj = MAKHRAJ_DATA.find(m => m.letter === d.expected)
                     return makhraj ? (
-                      <div key={`tip-${i}`} className="text-[10px] mb-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+                      <div key={`tip-${i}`} className="text-xs mb-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
                         <span className="font-arabic text-sm" style={{ color: 'var(--qp-text, #ffffff)' }}>{d.expected}</span> — {makhraj.name}: {makhraj.makhraj} ({makhraj.group})
                       </div>
                     ) : null
@@ -532,7 +533,7 @@ function SebutView({
       </AnimatePresence>
 
       <div className="flex items-center justify-between mt-2">
-        <button className="flex items-center gap-1 px-3 py-2 rounded-xl text-[11px]" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.12)', color: '#4a4aa6' }} onClick={goPrev}>
+        <button className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.12)', color: '#d4af37' }} onClick={goPrev}>
           <ChevronLeft className="h-3.5 w-3.5" /> Sebelum
         </button>
         <div className="flex items-center gap-1">
@@ -541,11 +542,11 @@ function SebutView({
           ) : (
             <Mic className="h-3 w-3" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }} />
           )}
-          <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+          <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
             {asrRecording ? 'Merakam...' : asrProcessing ? 'Memproses...' : 'Tekan mikrofon untuk mula'}
           </span>
         </div>
-        <button className="flex items-center gap-1 px-3 py-2 rounded-xl text-[11px]" style={{ background: `${currentBook.color}15`, border: `1px solid ${currentBook.color}25`, color: currentBook.color }} onClick={goNext}>
+        <button className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs" style={{ background: `${currentBook.color}15`, border: `1px solid ${currentBook.color}25`, color: currentBook.color }} onClick={goNext}>
           Seterusnya <ChevronRight className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -607,7 +608,7 @@ export function IqraLatihanView({
         {(['flashcard', 'quiz', 'matching', 'tulis', 'sebut', 'qalqalah', 'speed', 'ikhfa-iqlab', 'lam-jalalah'] as const).map(mode => (
           <button
             key={mode}
-            className="px-3 py-1.5 rounded-full text-[10px] capitalize whitespace-nowrap"
+            className="px-3 py-1.5 rounded-full text-xs capitalize whitespace-nowrap"
             style={{
               background: practiceMode === mode ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.4)',
               color: practiceMode === mode ? 'var(--qp-text, #ffffff)' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
@@ -615,7 +616,7 @@ export function IqraLatihanView({
             }}
             onClick={() => setPracticeMode(mode)}
           >
-            {mode === 'tulis' ? '✏️ Tulis' : mode === 'sebut' ? '🎤 Sebut' : mode === 'flashcard' ? '🃏 Kad' : mode === 'quiz' ? '❓ Kuiz' : mode === 'matching' ? '🔗 Padan' : mode === 'qalqalah' ? '💥 Qalqalah' : mode === 'speed' ? '⚡ Pantas' : mode === 'ikhfa-iqlab' ? '🫧 Ikhfa/Iqlab' : '🕌 Lam Jalalah'}
+            {mode === 'tulis' ? ' Tulis' : mode === 'sebut' ? ' Sebut' : mode === 'flashcard' ? '🃏 Kad' : mode === 'quiz' ? ' Kuiz' : mode === 'matching' ? ' Padan' : mode === 'qalqalah' ? ' Qalqalah' : mode === 'speed' ? ' Pantas' : mode === 'ikhfa-iqlab' ? ' Ikhfa/Iqlab' : ' Lam Jalalah'}
           </button>
         ))}
       </div>
@@ -646,7 +647,7 @@ export function IqraLatihanView({
 
       {practiceMode === 'flashcard' && activeLetters.length > 0 && (
         <div className="flex flex-col items-center">
-          <div className="text-[10px] mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{flashcardIdx + 1} / {activeLetters.length}</div>
+          <div className="text-xs mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{flashcardIdx + 1} / {activeLetters.length}</div>
           <motion.div className="w-full max-w-[280px] aspect-[3/2] rounded-2xl flex flex-col items-center justify-center cursor-pointer" style={{ background: 'rgba(42,42,106,0.4)', border: '1px solid rgba(74,74,166,0.15)' }} onClick={() => setFlashcardFlipped(!flashcardFlipped)} layout>
             <AnimatePresence mode="wait">
               {!flashcardFlipped ? (
@@ -656,15 +657,15 @@ export function IqraLatihanView({
               ) : (
                 <motion.div key="back" className="flex flex-col items-center gap-2" initial={{ rotateY: -90 }} animate={{ rotateY: 0 }} transition={{ duration: 0.15 }}>
                   <span className="text-2xl font-semibold" style={{ color: '#d4af37' }}>{activeLetters[flashcardIdx]?.name}</span>
-                  <span className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{activeLetters[flashcardIdx]?.nameMs}</span>
-                  <button className="mt-2 p-2 rounded-full" style={{ background: 'rgba(74,74,166,0.15)' }} onClick={(e) => { e.stopPropagation(); playAudio(activeLetters[flashcardIdx]?.name || '', `fc-${flashcardIdx}`) }}><Volume2 className="h-4 w-4" style={{ color: '#4a4aa6' }} /></button>
+                  <span className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{activeLetters[flashcardIdx]?.nameMs}</span>
+                  <button className="mt-2 p-2 rounded-full" style={{ background: 'rgba(74,74,166,0.15)' }} onClick={(e) => { e.stopPropagation(); playAudio(activeLetters[flashcardIdx]?.name || '', `fc-${flashcardIdx}`) }}><Volume2 className="h-4 w-4" style={{ color: '#d4af37' }} /></button>
                 </motion.div>
               )}
             </AnimatePresence>
           </motion.div>
           <div className="flex gap-3 mt-3">
-            <button className="px-4 py-2 rounded-xl text-[11px]" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.12)', color: '#4a4aa6' }} onClick={() => { setFlashcardIdx(prev => (prev - 1 + activeLetters.length) % activeLetters.length); setFlashcardFlipped(false) }}>← Sebelum</button>
-            <button className="px-4 py-2 rounded-xl text-[11px]" style={{ background: 'rgba(74,74,166,0.15)', border: '1px solid rgba(74,74,166,0.25)', color: '#4a4aa6' }} onClick={() => { setFlashcardIdx(prev => (prev + 1) % activeLetters.length); setFlashcardFlipped(false) }}>Seterusnya →</button>
+            <button className="px-4 py-2 rounded-xl text-xs" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.12)', color: '#d4af37' }} onClick={() => { setFlashcardIdx(prev => (prev - 1 + activeLetters.length) % activeLetters.length); setFlashcardFlipped(false) }}>← Sebelum</button>
+            <button className="px-4 py-2 rounded-xl text-xs" style={{ background: 'rgba(74,74,166,0.15)', border: '1px solid rgba(74,74,166,0.25)', color: '#d4af37' }} onClick={() => { setFlashcardIdx(prev => (prev + 1) % activeLetters.length); setFlashcardFlipped(false) }}>Seterusnya →</button>
           </div>
         </div>
       )}
@@ -672,19 +673,19 @@ export function IqraLatihanView({
       {practiceMode === 'quiz' && quizQuestion && (
         <div className="flex flex-col items-center">
           <div className="text-5xl mb-4" style={{ color: 'var(--qp-text, #ffffff)' }}>{quizQuestion.letter}</div>
-          <div className="text-[10px] mb-3" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Apakah nama huruf ini?</div>
+          <div className="text-xs mb-3" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Apakah nama huruf ini?</div>
           <div className="grid grid-cols-2 gap-2.5 w-full max-w-[320px]">
             {quizQuestion.options.map((opt, i) => (
-              <motion.button key={i} className="py-3 rounded-xl text-[11px] font-medium" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.15)', color: 'var(--qp-text, #ffffff)' }} whileTap={{ scale: 0.95 }} onClick={() => { if (opt === quizQuestion.answer) { setQuizScore(prev => prev + 1); addXp(10) } generateQuiz() }}>{opt}</motion.button>
+              <motion.button key={i} className="py-3 rounded-xl text-xs font-medium" style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.15)', color: 'var(--qp-text, #ffffff)' }} whileTap={{ scale: 0.95 }} onClick={() => { if (opt === quizQuestion.answer) { setQuizScore(prev => prev + 1); addXp(10) } generateQuiz() }}>{opt}</motion.button>
             ))}
           </div>
-          <div className="mt-3 text-[10px]" style={{ color: '#d4af37' }}>Skor: {quizScore}</div>
+          <div className="mt-3 text-xs" style={{ color: '#d4af37' }}>Skor: {quizScore}</div>
         </div>
       )}
 
       {practiceMode === 'matching' && matchingPairs.length > 0 && (
         <div>
-          <div className="text-center mb-3"><span className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Padankan huruf dengan nama — Skor: {matchScore}</span></div>
+          <div className="text-center mb-3"><span className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Padankan huruf dengan nama — Skor: {matchScore}</span></div>
           <div className="grid grid-cols-3 gap-2">
             {matchingPairs.map(pair => (
               <motion.button key={pair.id} className="py-3 rounded-xl text-center" style={{ background: pair.matched ? 'rgba(34,197,94,0.1)' : selectedMatch === pair.id ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.5)', border: `1px solid ${pair.matched ? 'rgba(34,197,94,0.2)' : selectedMatch === pair.id ? 'rgba(212,175,55,0.3)' : 'rgba(74,74,166,0.1)'}`, opacity: pair.matched ? 0.5 : 1 }} disabled={pair.matched} onClick={() => {
@@ -701,7 +702,7 @@ export function IqraLatihanView({
                 }
               }}>
                 <span className="text-xl" style={{ color: 'var(--qp-text, #ffffff)', direction: 'rtl' }}>{pair.arabic}</span>
-                <span className="text-[9px] block mt-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{pair.name}</span>
+                <span className="text-xs block mt-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{pair.name}</span>
               </motion.button>
             ))}
           </div>

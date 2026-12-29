@@ -1,13 +1,24 @@
-/* QuranPulse PWA Service Worker - Offline-First Engine */
+/* QuranPulse PWA Service Worker - Offline-First Engine (114-Surah Corpus & Audio Ready) */
 
-const CACHE_VERSION = 'v1.2.0';
+const CACHE_VERSION = 'v1.3.0';
 const AUDIO_CACHE = `quran-audio-${CACHE_VERSION}`;
+// Persistent user-downloaded audio cache managed by audio-download-manager.ts (never auto-purged on SW update)
+const USER_OFFLINE_AUDIO_CACHE = 'quran-audio-offline-v1';
+const QURAN_CORPUS_CACHE = `quran-corpus-${CACHE_VERSION}`;
 const STATIC_CACHE = `quran-static-${CACHE_VERSION}`;
 const API_CACHE = `quran-api-${CACHE_VERSION}`;
 const IMAGE_CACHE = `quran-images-${CACHE_VERSION}`;
 const PAGES_CACHE = `quran-pages-${CACHE_VERSION}`;
 
-const ACTIVE_CACHES = [AUDIO_CACHE, STATIC_CACHE, API_CACHE, IMAGE_CACHE, PAGES_CACHE];
+const ACTIVE_CACHES = [
+  AUDIO_CACHE,
+  USER_OFFLINE_AUDIO_CACHE,
+  QURAN_CORPUS_CACHE,
+  STATIC_CACHE,
+  API_CACHE,
+  IMAGE_CACHE,
+  PAGES_CACHE
+];
 
 const PRECACHE_ASSETS = [
   '/',
@@ -20,6 +31,16 @@ const PRECACHE_ASSETS = [
   '/icons/icon-maskable-512x512.png',
   '/logo-full.png'
 ];
+
+const PRECACHE_QURAN_CORPUS = [
+  '/quran/index.json',
+  '/quran/quran-uthmani-ms.json'
+];
+
+// Helper: Determine if request is bundled offline Quran corpus
+function isQuranCorpusRequest(url) {
+  return url.pathname.startsWith('/quran/') && url.pathname.endsWith('.json');
+}
 
 // Helper: Determine if request is Quran audio
 function isAudioRequest(request, url) {
@@ -49,7 +70,6 @@ function isNonCacheableApi(url) {
   if (p === '/api' || p === '/api/') return true;
   return (
     p.startsWith('/api/supabase/') ||
-    p.startsWith('/api/openclaw/') ||
     p.startsWith('/api/ustaz-ai') ||
     p.startsWith('/api/asr') ||
     p.startsWith('/api/tts')
@@ -91,17 +111,30 @@ async function shouldCacheApiResponse(response) {
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(STATIC_CACHE).then(async (cache) => {
-      console.log(`[QuranPulse SW ${CACHE_VERSION}] Pre-caching core app shell & assets`);
-      const results = await Promise.allSettled(
-        PRECACHE_ASSETS.map((asset) => cache.add(asset))
-      );
-      results.forEach((res, idx) => {
-        if (res.status === 'rejected') {
-          console.warn('[QuranPulse SW] Precache skipped:', PRECACHE_ASSETS[idx], res.reason);
-        }
-      });
-    })
+    Promise.all([
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        console.log(`[QuranPulse SW ${CACHE_VERSION}] Pre-caching core app shell & assets`);
+        const results = await Promise.allSettled(
+          PRECACHE_ASSETS.map((asset) => cache.add(asset))
+        );
+        results.forEach((res, idx) => {
+          if (res.status === 'rejected') {
+            console.warn('[QuranPulse SW] Precache skipped:', PRECACHE_ASSETS[idx], res.reason);
+          }
+        });
+      }),
+      caches.open(QURAN_CORPUS_CACHE).then(async (cache) => {
+        console.log(`[QuranPulse SW ${CACHE_VERSION}] Pre-caching 114-surah offline Quran corpus`);
+        const results = await Promise.allSettled(
+          PRECACHE_QURAN_CORPUS.map((asset) => cache.add(asset))
+        );
+        results.forEach((res, idx) => {
+          if (res.status === 'rejected') {
+            console.warn('[QuranPulse SW] Quran corpus precache skipped:', PRECACHE_QURAN_CORPUS[idx], res.reason);
+          }
+        });
+      })
+    ])
   );
 });
 
@@ -146,14 +179,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Audio Cache-First Strategy (only cache full HTTP 200; Cache API rejects 206)
-  if (isAudioRequest(request, url)) {
+  // 0B. Offline 114-Surah Quran Corpus (Cache-First for instant offline reading from first launch)
+  if (isQuranCorpusRequest(url)) {
     event.respondWith(
-      caches.open(AUDIO_CACHE).then(async (cache) => {
-        const cachedResponse = await cache.match(request);
-        if (cachedResponse) {
-          return cachedResponse;
-        }
+      caches.open(QURAN_CORPUS_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
         try {
           const networkResponse = await fetch(request);
           if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
@@ -161,10 +192,43 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         } catch {
+          return new Response(
+            JSON.stringify({ error: 'Korpus Al-Quran luar talian belum dicache.' }),
+            {
+              status: 503,
+              statusText: 'Service Unavailable',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' }
+            }
+          );
+        }
+      })
+    );
+    return;
+  }
+
+  // 1. Audio Cache-First Strategy (checks persistent user-downloaded cache FIRST, then runtime audio cache)
+  if (isAudioRequest(request, url)) {
+    event.respondWith(
+      (async () => {
+        const userCache = await caches.open(USER_OFFLINE_AUDIO_CACHE);
+        const userHit = await userCache.match(request);
+        if (userHit) return userHit;
+
+        const runtimeCache = await caches.open(AUDIO_CACHE);
+        const runtimeHit = await runtimeCache.match(request);
+        if (runtimeHit) return runtimeHit;
+
+        try {
+          const networkResponse = await fetch(request);
+          if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
+            runtimeCache.put(request, networkResponse.clone());
+          }
+          return networkResponse;
+        } catch {
           console.warn('[QuranPulse SW] Audio fetch failed & not cached:', url.pathname);
           return new Response('Audio unavailable offline', { status: 503, statusText: 'Service Unavailable' });
         }
-      })
+      })()
     );
     return;
   }

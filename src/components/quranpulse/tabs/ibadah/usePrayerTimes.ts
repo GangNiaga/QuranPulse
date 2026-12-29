@@ -1,94 +1,114 @@
 'use client'
 
-import { logger } from '@/lib/logger'
 import { useState, useEffect, useMemo } from 'react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
-import { PRAYER_TIMES_KL, getCurrentPrayerIndex } from '@/lib/quran-data'
-import type { PrayerTimes, JakimZone } from './types'
+import { useSharedPrayerTimes } from '@/lib/prayer-times-client'
+import type { JakimZone } from './types'
 import { jakimService } from '@/lib/jakim-service'
+import {
+  getMalaysiaDateParts,
+  parseTimeToMinutes,
+  resolveDhuhaTime,
+} from '@/components/quranpulse/malaysia-time'
 
-type ExtendedPrayerTimes = Omit<PrayerTimes, 'isFallback' | 'source'> & {
-  isFallback?: boolean
-  source?: string
+export interface PrayerRowItem {
+  key: 'subuh' | 'syuruk' | 'dhuha' | 'zohor' | 'asar' | 'maghrib' | 'isyak'
+  label: string
+  time: string
+  isEstimate?: boolean
+  isCountdownTarget: boolean
 }
 
 export function usePrayerTimes() {
   const { selectedZone: prayerZone, setSelectedZone: setPrayerZone } = useQuranPulseStore()
-  const [livePrayers, setLivePrayers] = useState<ExtendedPrayerTimes | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [isFallback, setIsFallback] = useState(false)
-  const [source, setSource] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const shared = useSharedPrayerTimes(prayerZone)
+  const livePrayers = shared.data
+  const loading = shared.loading
+  const isFallback = false
+  const source = shared.source
+  const error = shared.error
+  const retryFetch = shared.retry
   const [showZonePicker, setShowZonePicker] = useState(false)
-  const [currentPrayerIdx, setCurrentPrayerIdx] = useState(0)
+  const [zones, setZones] = useState<JakimZone[]>(() => jakimService.getZones())
+  const [nowMinutesMyt, setNowMinutesMyt] = useState(() => {
+    const p = getMalaysiaDateParts()
+    return p.hours * 60 + p.minutes
+  })
 
-  const zones = useMemo<JakimZone[]>(() => jakimService.getZones(), [])
-
+  // Load dynamic remote zones (with 24h localStorage cache via jakimService)
   useEffect(() => {
-    const updateIdx = () => setCurrentPrayerIdx(getCurrentPrayerIndex())
-    const initTimer = setTimeout(updateIdx, 0)
-    const interval = setInterval(updateIdx, 60000)
+    let cancelled = false
+    jakimService
+      .fetchZones()
+      .then((list) => {
+        if (!cancelled && Array.isArray(list) && list.length > 0) {
+          setZones(list)
+        }
+      })
+      .catch(() => {
+        // Keep static official fallback
+      })
     return () => {
-      clearTimeout(initTimer)
-      clearInterval(interval)
+      cancelled = true
     }
   }, [])
 
   useEffect(() => {
-    let cancelled = false
-
-    async function fetchPrayers() {
-      setLoading(true)
-      setError(null)
-      try {
-        const res = await fetch(`/api/jakim/solat?zone=${encodeURIComponent(prayerZone)}`)
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`)
-        }
-        const json = await res.json()
-        if (cancelled) return
-        if (json.success && json.data) {
-          const d = json.data as ExtendedPrayerTimes
-          const fallbackFlag = Boolean(json.isFallback || d.isFallback || (d.source && /fallback|offline|sample/i.test(d.source)))
-          setLivePrayers(d)
-          setIsFallback(fallbackFlag)
-          setSource(d.source || json.source || (fallbackFlag ? 'Anggaran Offline (KL)' : 'JAKIM e-Solat'))
-        } else {
-          throw new Error(json.error || 'Respons waktu solat tidak sah')
-        }
-      } catch (err) {
-        if (cancelled) return
-        logger.error(err instanceof Error ? err.message : String(err))
-        setLivePrayers(null)
-        setIsFallback(true)
-        setSource('Anggaran Offline (KL)')
-        setError('Tidak dapat mencapai API waktu solat. Memaparkan rujukan offline KL.')
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
+    const updateClock = () => {
+      const p = getMalaysiaDateParts()
+      setNowMinutesMyt(p.hours * 60 + p.minutes)
     }
+    const interval = setInterval(updateClock, 60000)
+    return () => clearInterval(interval)
+  }, [])
 
-    fetchPrayers()
-    return () => { cancelled = true }
-  }, [prayerZone])
-
-  const prayerList = useMemo(() => {
-    if (livePrayers) {
-      return [
-        { name: 'Subuh', nameMs: 'Subuh', time: livePrayers.fajr, icon: '🌅' },
-        { name: 'Syuruk', nameMs: 'Syuruk', time: livePrayers.syuruk, icon: '☀️' },
-        { name: 'Zohor', nameMs: 'Zohor', time: livePrayers.dhuhr, icon: '🌞' },
-        { name: 'Asar', nameMs: 'Asar', time: livePrayers.asr, icon: '🌤️' },
-        { name: 'Maghrib', nameMs: 'Maghrib', time: livePrayers.maghrib, icon: '🌇' },
-        { name: 'Isyak', nameMs: 'Isyak', time: livePrayers.isha, icon: '🌙' },
-      ]
-    }
-    return PRAYER_TIMES_KL.map(p => ({ name: p.name, nameMs: p.nameMs, time: p.time, icon: p.icon }))
+  // Strictly build prayer rows ONLY when official livePrayers exist (never show fake fallback times)
+  const prayerList = useMemo<PrayerRowItem[]>(() => {
+    if (!livePrayers) return []
+    const dhuhaResolved = resolveDhuhaTime(livePrayers)
+    return [
+      { key: 'subuh', label: 'Subuh', time: livePrayers.fajr, isCountdownTarget: true },
+      { key: 'syuruk', label: 'Syuruk', time: livePrayers.syuruk, isCountdownTarget: true },
+      {
+        key: 'dhuha',
+        label: 'Waktu Dhuha',
+        time: dhuhaResolved.time || '--:--',
+        isEstimate: dhuhaResolved.isEstimate,
+        isCountdownTarget: false,
+      },
+      { key: 'zohor', label: 'Zohor', time: livePrayers.dhuhr, isCountdownTarget: true },
+      { key: 'asar', label: 'Asar', time: livePrayers.asr, isCountdownTarget: true },
+      { key: 'maghrib', label: 'Maghrib', time: livePrayers.maghrib, isCountdownTarget: true },
+      { key: 'isyak', label: 'Isyak', time: livePrayers.isha, isCountdownTarget: true },
+    ]
   }, [livePrayers])
 
-  const currentZone = zones.find(z => z.code === prayerZone)
+  const currentPrayerIdx = useMemo(() => {
+    if (prayerList.length === 0) return -1
+    for (let i = 0; i < prayerList.length; i++) {
+      const slot = prayerList[i]
+      if (!slot.isCountdownTarget) continue
+      const mins = parseTimeToMinutes(slot.time)
+      if (mins !== null && nowMinutesMyt < mins) {
+        return i
+      }
+    }
+    return 0
+  }, [prayerList, nowMinutesMyt])
+
+  const currentZone = useMemo(
+    () => zones.find((z) => z.code.toUpperCase() === prayerZone.toUpperCase()),
+    [zones, prayerZone]
+  )
+
   const zonesByState = useMemo(() => {
-    return Object.groupBy(zones, (z) => z.stateMs)
+    const grouped: Record<string, JakimZone[]> = {}
+    for (const z of zones) {
+      const state = z.stateMs || z.state || 'Malaysia'
+      if (!grouped[state]) grouped[state] = []
+      grouped[state].push(z)
+    }
+    return grouped
   }, [zones])
 
   return {
@@ -99,6 +119,7 @@ export function usePrayerTimes() {
     isFallback,
     source,
     error,
+    retryFetch,
     zones,
     showZonePicker,
     setShowZonePicker,

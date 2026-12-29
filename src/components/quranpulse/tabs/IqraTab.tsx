@@ -1,9 +1,11 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
+import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MessageCircle, Link2, PenTool, Volume2, AlertTriangle } from 'lucide-react'
+import { MessageCircle, Link2, PenTool, Volume2, AlertTriangle, Loader2, Users } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
+import { apiUrl } from '@/lib/api-client'
 import {
   type IqraSubTab,
   type PracticeMode,
@@ -17,21 +19,61 @@ import {
   MAKHRAJ_DATA,
 } from './iqra/types'
 import { IqraHeader } from './iqra/IqraHeader'
-import { LetterDetailModal } from './iqra/modals/LetterDetailModal'
-import { IqraAITutorModal } from './iqra/modals/IqraAITutorModal'
 import { IqraBelajarView } from './iqra/views/IqraBelajarView'
-import { IqraLatihanView } from './iqra/views/IqraLatihanView'
-import { IqraTajwidView } from './iqra/views/IqraTajwidView'
-import { IqraHafazanView } from './iqra/views/IqraHafazanView'
-import { IqraConnectedForms } from './iqra/IqraConnectedForms'
-import { IqraStrokeAnimation } from './iqra/IqraStrokeAnimation'
-import IqraMakhrajDiagram from './iqra/IqraMakhrajDiagram'
+
+function IqraSubLoader() {
+  return (
+    <div className="flex items-center justify-center py-10 text-xs text-zinc-400">
+      <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#d4af37]" />
+      Memuatkan latihan...
+    </div>
+  )
+}
+
+const LetterDetailModal = dynamic(
+  () => import('./iqra/modals/LetterDetailModal').then((m) => m.LetterDetailModal),
+  { ssr: false }
+)
+const IqraAITutorModal = dynamic(
+  () => import('./iqra/modals/IqraAITutorModal').then((m) => m.IqraAITutorModal),
+  { ssr: false }
+)
+const IqraLatihanView = dynamic(
+  () => import('./iqra/views/IqraLatihanView').then((m) => m.IqraLatihanView),
+  { ssr: false, loading: () => <IqraSubLoader /> }
+)
+const IqraTajwidView = dynamic(
+  () => import('./iqra/views/IqraTajwidView').then((m) => m.IqraTajwidView),
+  { ssr: false, loading: () => <IqraSubLoader /> }
+)
+const IqraHafazanView = dynamic(
+  () => import('./iqra/views/IqraHafazanView').then((m) => m.IqraHafazanView),
+  { ssr: false, loading: () => <IqraSubLoader /> }
+)
+const IqraKelasMengajiView = dynamic(
+  () => import('./iqra/views/IqraKelasMengajiView').then((m) => m.IqraKelasMengajiView),
+  { ssr: false, loading: () => <IqraSubLoader /> }
+)
+const IqraConnectedForms = dynamic(
+  () => import('./iqra/IqraConnectedForms').then((m) => m.IqraConnectedForms),
+  { ssr: false, loading: () => <IqraSubLoader /> }
+)
+const IqraStrokeAnimation = dynamic(
+  () => import('./iqra/IqraStrokeAnimation').then((m) => m.IqraStrokeAnimation),
+  { ssr: false, loading: () => <IqraSubLoader /> }
+)
+const IqraMakhrajDiagram = dynamic(() => import('./iqra/IqraMakhrajDiagram'), { ssr: false })
+const KuizMiniSurah = dynamic(
+  () => import('./quran/KuizMiniSurah').then((m) => m.KuizMiniSurah),
+  { ssr: false }
+)
 
 export function IqraTab() {
   const {
     iqraBook, iqraPage, setIqraBook, setIqraPage, xp, streak, addXp,
     iqraCompletedPages, markIqraPageComplete, iqraTajwidMastered,
     toggleTajwidRuleMastered, iqraHafazanProgress, updateIqraHafazanProgress,
+    setLastRead, setActiveTab,
   } = useQuranPulseStore()
 
   const [subTab, setSubTab] = useState<IqraSubTab>('belajar')
@@ -95,7 +137,7 @@ export function IqraTab() {
     setPlayingAudio(id)
     setAudioError(null)
     try {
-      const res = await fetch('/api/tts', {
+      const res = await fetch(apiUrl('/api/tts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, speed: speed || audioSpeed }),
@@ -139,10 +181,23 @@ export function IqraTab() {
         setAudioSpeed={setAudioSpeed}
       />
 
-      {/* Quick Tools Bar integrating Makhraj, Connected Forms, and Stroke Animation */}
+      {/* Quick Tools Bar integrating Kelas Mengaji, Makhraj, Connected Forms, and Stroke Animation (>= 44px touch targets) */}
       <div className="px-4 pb-2 flex items-center gap-1.5 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
         <button
-          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium border transition-colors"
+          type="button"
+          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
+          style={{
+            background: subTab === 'kelas' ? 'rgba(212,175,55,0.2)' : 'rgba(24,24,27,0.85)',
+            borderColor: subTab === 'kelas' ? 'rgba(212,175,55,0.5)' : 'rgba(255,255,255,0.1)',
+            color: subTab === 'kelas' ? '#d4af37' : '#e4e4e7',
+          }}
+          onClick={() => setSubTab(subTab === 'kelas' ? 'belajar' : 'kelas')}
+        >
+          <Users className="h-3.5 w-3.5" /> Kelas Mengaji
+        </button>
+        <button
+          type="button"
+          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
           style={{
             background: makhrajLetter ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
             borderColor: makhrajLetter ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.08)',
@@ -150,10 +205,11 @@ export function IqraTab() {
           }}
           onClick={() => setMakhrajLetter(MAKHRAJ_DATA[1]?.letter || 'ب')}
         >
-          <Volume2 className="h-3 w-3" /> Diagram Makhraj
+          <Volume2 className="h-3.5 w-3.5" /> Makhraj
         </button>
         <button
-          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium border transition-colors"
+          type="button"
+          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
           style={{
             background: subTab === 'connected' ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
             borderColor: subTab === 'connected' ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.08)',
@@ -161,11 +217,11 @@ export function IqraTab() {
           }}
           onClick={() => setSubTab(subTab === 'connected' ? 'belajar' : 'connected')}
         >
-          <Link2 className="h-3 w-3" /> Huruf Bersambung
+          <Link2 className="h-3.5 w-3.5" /> Bersambung
         </button>
         <button
           type="button"
-          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium border transition-colors"
+          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer"
           style={{
             background: subTab === 'stroke' ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
             borderColor: subTab === 'stroke' ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.08)',
@@ -173,11 +229,11 @@ export function IqraTab() {
           }}
           onClick={() => setSubTab(subTab === 'stroke' ? 'belajar' : 'stroke')}
         >
-          <PenTool className="h-3 w-3" /> Animasi Strok
+          <PenTool className="h-3.5 w-3.5" /> Strok
         </button>
         <button
           type="button"
-          className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer"
+          className="shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold border transition-colors cursor-pointer"
           style={{
             background: 'rgba(212,175,55,0.16)',
             borderColor: 'rgba(212,175,55,0.45)',
@@ -186,12 +242,12 @@ export function IqraTab() {
           onClick={() => setShowAITutor(true)}
           aria-label="Tanya Cikgu Iqra AI"
         >
-          <MessageCircle className="h-3 w-3" /> Tutor AI
+          <MessageCircle className="h-3.5 w-3.5" /> Tutor AI
         </button>
       </div>
 
       {audioError && (
-        <div className="mx-4 mb-2 rounded-xl px-3 py-2 bg-amber-950/40 border border-amber-500/30 flex items-center justify-between gap-2 text-[10px] text-amber-200">
+        <div className="mx-4 mb-2 rounded-xl px-3 py-2 bg-amber-950/40 border border-amber-500/30 flex items-center justify-between gap-2 text-xs text-amber-200">
           <span className="flex items-center gap-1.5">
             <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
             {audioError}
@@ -203,12 +259,27 @@ export function IqraTab() {
       <AnimatePresence mode="wait">
         <motion.div key={subTab} className="qp-scroll flex-1 overflow-y-auto px-4 pb-6" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }}>
           {subTab === 'belajar' && (
-            <IqraBelajarView
-              iqraBook={iqraBook} iqraPage={iqraPage} setIqraBook={setIqraBook} setIqraPage={setIqraPage} xp={xp} streak={streak} addXp={addXp} completedPages={completedPages} markIqraPageComplete={markIqraPageComplete}
-              bookProgress={bookProgress} overallProgress={overallProgress} totalPagesCompleted={completedPages.size} tajwidMasteredSize={tajwidMastered.size} totalTajwidRules={totalTajwidRules} hafazanVersesDone={hafazanVersesDone}
-              totalHafazanVerses={totalHafazanVerses} earnedBadges={earnedBadges} learningMode={learningMode} geniusMode={false} letterFilter={letterFilter} setLetterFilter={setLetterFilter} filteredLetters={filteredLetters}
-              playingAudio={playingAudio} playAudio={playAudio} isAutoPlaying={isAutoPlaying} startAutoPlay={() => setIsAutoPlaying(p => !p)} setShowLetterDetail={setShowLetterDetail} setSubTab={setSubTab} setShowAITutor={setShowAITutor}
-            />
+            <div className="space-y-4">
+              <IqraBelajarView
+                iqraBook={iqraBook} iqraPage={iqraPage} setIqraBook={setIqraBook} setIqraPage={setIqraPage} xp={xp} streak={streak} addXp={addXp} completedPages={completedPages} markIqraPageComplete={markIqraPageComplete}
+                bookProgress={bookProgress} overallProgress={overallProgress} totalPagesCompleted={completedPages.size} tajwidMasteredSize={tajwidMastered.size} totalTajwidRules={totalTajwidRules} hafazanVersesDone={hafazanVersesDone}
+                totalHafazanVerses={totalHafazanVerses} earnedBadges={earnedBadges} learningMode={learningMode} geniusMode={false} letterFilter={letterFilter} setLetterFilter={setLetterFilter} filteredLetters={filteredLetters}
+                playingAudio={playingAudio} playAudio={playAudio} isAutoPlaying={isAutoPlaying} startAutoPlay={() => setIsAutoPlaying(p => !p)} setShowLetterDetail={setShowLetterDetail} setSubTab={setSubTab} setShowAITutor={setShowAITutor}
+              />
+
+              {/* Blok Ulangan Harian: Kuiz Mini Surah */}
+              <KuizMiniSurah
+                mode="daily-revision"
+                compact
+                onComplete={({ score }) => {
+                  if (score > 0) addXp(score * 5)
+                }}
+                onOpenSurah={(surahId) => {
+                  setLastRead(surahId, 1)
+                  setActiveTab('quran')
+                }}
+              />
+            </div>
           )}
           {subTab === 'latihan' && (
             <IqraLatihanView iqraBook={iqraBook} addXp={addXp} learningMode={learningMode} filteredLetters={filteredLetters} playingAudio={playingAudio} playAudio={playAudio} practiceMode={practiceMode} setPracticeMode={setPracticeMode} />
@@ -218,6 +289,17 @@ export function IqraTab() {
           )}
           {subTab === 'hafazan' && (
             <IqraHafazanView hafazanProgress={iqraHafazanProgress} updateIqraHafazanProgress={updateIqraHafazanProgress} hafazanVersesDone={hafazanVersesDone} totalHafazanVerses={totalHafazanVerses} playAudio={playAudio} addXp={addXp} />
+          )}
+          {subTab === 'kelas' && (
+            <IqraKelasMengajiView
+              learningMode={learningMode}
+              setLearningMode={setLearningMode}
+              onOpenIqraBook={(book, page) => {
+                setIqraBook(book)
+                setIqraPage(page)
+                setSubTab('belajar')
+              }}
+            />
           )}
           {subTab === 'connected' && (
             <IqraConnectedForms playingAudio={playingAudio} playAudio={playAudio} />

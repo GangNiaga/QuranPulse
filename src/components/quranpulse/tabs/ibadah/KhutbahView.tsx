@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { motion } from 'framer-motion'
 import { BookOpen, Calendar, ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react'
 import type { KhutbahEntry } from './types'
+import { apiUrl } from '@/lib/api-client'
 
 type ExtendedKhutbahEntry = Omit<KhutbahEntry, 'isFallback'> & {
   isFallback?: boolean
@@ -28,7 +29,7 @@ export function KhutbahView() {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/jakim/khutbah')
+      const res = await fetch(apiUrl('/api/jakim/khutbah'))
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}: Gagal memuat khutbah`)
       }
@@ -67,23 +68,36 @@ export function KhutbahView() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-[#d4af37]" />
-            Khutbah Jumaat &amp; Hikmah
+            <BookOpen className="h-4 w-4 text-[#d4af37] shrink-0" />
+            <span className="truncate">Khutbah Jumaat &amp; Hikmah</span>
           </h3>
           <p className="text-[10px] text-zinc-400">Sumber: {sourceLabel}</p>
         </div>
         <button
-          className="p-2 rounded-lg bg-zinc-900 border border-white/10 text-zinc-300 hover:text-white transition-colors"
+          type="button"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
           onClick={fetchKhutbah}
           disabled={loading}
           title="Muat semula"
+          aria-label="Muat semula khutbah"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
       </div>
+
+      {/* Direct Official HTTPS Portal Link to JAKIM e-Khutbah */}
+      <a
+        href="https://www.islam.gov.my/ms/e-khutbah"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-3.5 py-2.5 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/20"
+      >
+        <span className="truncate">Portal Rasmi e-Khutbah JAKIM (HTTPS)</span>
+        <ExternalLink className="h-4 w-4 shrink-0" />
+      </a>
 
       {/* Honest fallback banner */}
       {isFallback && !loading && (

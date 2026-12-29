@@ -1,13 +1,50 @@
 'use client'
 
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Check, RotateCcw, Volume2, VolumeX, Vibrate, VibrateOff, History, Minus, Bell, BellOff } from 'lucide-react'
+import { Check, RotateCcw, Volume2, VolumeX, Vibrate, VibrateOff, History, Minus, Bell, BellOff, BookOpen, ChevronDown, Sparkles } from 'lucide-react'
 import { DHIKR_CATEGORIES } from './types'
 import { useTasbih } from './useTasbih'
 import { useWakeLock } from '@/hooks/useWakeLock'
+import { DoaPlaylist } from './DoaPlaylist'
+
+const WIRID_RASMI_2026: Array<{ title: string; count: string; arabic: string; meaning: string; isQuran?: boolean }> = [
+  {
+    title: 'Istighfar',
+    count: '3x',
+    arabic: 'أَسْتَغْفِرُ اللهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ',
+    meaning: 'Aku memohon ampun kepada Allah Yang Maha Agung, tiada Tuhan melainkan Dia Yang Maha Hidup lagi Maha Berdiri Sendiri, dan aku bertaubat kepada-Nya.',
+  },
+  {
+    title: 'Doa Kesejahteraan',
+    count: '1x',
+    arabic: 'اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ وَإِلَيْكَ يَعُودُ السَّلَامُ، فَحَيِّنَا رَبَّنَا بِالسَّلَامِ وَأَدْخِلْنَا الْجَنَّةَ دَارَ السَّلَامِ تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+    meaning: 'Ya Allah, Engkaulah Yang Maha Sejahtera, daripada-Mu datang kesejahteraan dan kepada-Mu kembali kesejahteraan. Hidupkanlah kami dalam kesejahteraan dan masukkanlah kami ke syurga Darussalam.',
+  },
+  {
+    title: 'Ayat Al-Kursi (Al-Baqarah 2:255)',
+    count: '1x',
+    arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+    meaning: 'Allah, tiada Tuhan melainkan Dia, Yang Tetap Hidup, Yang Kekal selama-lamanya mentadbir sekalian makhluk-Nya...',
+    isQuran: true,
+  },
+  {
+    title: 'Tasbih, Tahmid & Takbir',
+    count: '33x setiap satu',
+    arabic: 'سُبْحَانَ اللهِ (٣٣×) · الْحَمْدُ لِلَّهِ (٣٣×) · اللهُ أَكْبَرُ (٣٣×)',
+    meaning: 'Maha Suci Allah · Segala puji bagi Allah · Allah Maha Besar (diakhiri tahlil penggenap 100).',
+  },
+  {
+    title: 'Doa Selepas Solat Fardu (Ringkas Syafi\'i)',
+    count: '1x',
+    arabic: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ. رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ. وَصَلَّى اللَّهُ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمَ. وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ.',
+    meaning: 'Ya Allah, bantulah aku untuk mengingati-Mu, bersyukur kepada-Mu dan memperelokkan ibadah kepada-Mu. Wahai Tuhan kami, kurniakanlah kebaikan di dunia dan akhirat serta peliharalah kami daripada azab neraka.',
+  },
+]
 
 export function TasbihView() {
   useWakeLock(true)
+  const [showWirid, setShowWirid] = useState(false)
   const {
     tasbihCount, tasbihTarget, tasbihTotal,
     resetTasbih, setTasbihTarget,
@@ -17,7 +54,7 @@ export function TasbihView() {
     selectedDhikr, activeCategory,
     showSettings, setShowSettings,
     showHistory, setShowHistory,
-    showCelebration, setShowCelebration,
+    showCelebration,
     adhanEnabled, setAdhanEnabled,
     progress, isComplete,
     dhikrList,
@@ -310,8 +347,64 @@ export function TasbihView() {
         </AnimatePresence>
       </motion.div>
 
+      {/* Mod Main Berterusan (Audio Playlist Zikir Pagi/Petang & Doa Harian) */}
+      <div className="w-full mt-4">
+        <DoaPlaylist />
+      </div>
+
+      {/* Wirid & Doa Rasmi 2026 (Selepas Solat Fardu — Mazhab Al-Syafi'i) */}
+      <div className="w-full mt-4 rounded-2xl border border-[#d4af37]/25 bg-[#0a0a0a] overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowWirid((v) => !v)}
+          aria-expanded={showWirid}
+          className="flex min-h-[48px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left cursor-pointer"
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            <BookOpen className="h-4 w-4 shrink-0 text-[#d4af37]" />
+            <span className="truncate text-xs font-semibold text-zinc-100">
+              Wirid &amp; Doa Rasmi 2026 (Selepas Solat)
+            </span>
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${showWirid ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        <AnimatePresence initial={false}>
+          {showWirid && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden border-t border-white/10"
+            >
+              <div className="space-y-3 p-3.5">
+                {WIRID_RASMI_2026.map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-xl border border-white/8 bg-zinc-950 p-3 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#d4af37]">{item.title}</span>
+                      <span className="rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2 py-0.5 text-[10px] font-medium text-[#d4af37]">
+                        {item.count}
+                      </span>
+                    </div>
+                    <p className="font-arabic text-right text-xl leading-[2.25] text-zinc-100" dir="rtl">
+                      {item.arabic}
+                    </p>
+                    <p className="text-[11px] leading-relaxed text-zinc-400">{item.meaning}</p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
       {/* Adhan Toggle */}
-      <div className="flex gap-2 mt-2 justify-center">
+      <div className="flex gap-2 mt-3 justify-center">
         <button
           className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs"
           style={{
@@ -342,11 +435,11 @@ export function TasbihView() {
               transition={{ type: 'tween', duration: 0.5 }}
             >
               <motion.div
-                className="text-5xl mb-2"
-                animate={{ rotate: [0, 15, -15, 0], scale: [1, 1.2, 1] }}
+                className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/20 text-[#d4af37]"
+                animate={{ rotate: [0, 12, -12, 0], scale: [1, 1.15, 1] }}
                 transition={{ type: 'tween', duration: 0.6, repeat: 2 }}
               >
-                🎉
+                <Sparkles className="h-7 w-7" />
               </motion.div>
               <div className="text-lg font-bold" style={{ color: '#d4af37' }}>Mabruk!</div>
               <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.7))' }}>Tasbih selesai +25 XP</div>

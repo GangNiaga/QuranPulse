@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Palette, Check, Sparkles, X } from 'lucide-react'
 
-export type AppThemeId = 'navy' | 'raudhah' | 'oled' | 'parchment' | 'sapphire'
+export type AppThemeId = 'auto-solat' | 'navy' | 'raudhah' | 'oled' | 'parchment' | 'sapphire'
 
 export interface ThemeOption {
   id: AppThemeId
@@ -27,6 +27,16 @@ export const THEMES: ThemeOption[] = [
     accent: '#d4af37',
     gold: '#d4af37',
     badge: 'Default'
+  },
+  {
+    id: 'auto-solat',
+    name: 'Auto (Ikut Waktu Solat)',
+    desc: 'Siang (Subuh/Syuruk–Maghrib) guna Parchment; Malam (Maghrib–Subuh) guna OLED',
+    bgDeep: '#0d0d10',
+    bgMedium: '#18181b',
+    accent: '#d4af37',
+    gold: '#d4af37',
+    badge: 'Auto MYT'
   },
   {
     id: 'navy',
@@ -70,16 +80,58 @@ export const THEMES: ThemeOption[] = [
   }
 ]
 
-export function applyTheme(themeId: AppThemeId) {
+function parseClockToMinutes(hhmm?: string | null): number | null {
+  if (!hhmm) return null
+  const [hStr, mStr] = hhmm.trim().split(':')
+  const h = Number(hStr)
+  const m = Number(mStr)
+  if (!Number.isFinite(h) || !Number.isFinite(m) || h < 0 || h > 23 || m < 0 || m > 59) return null
+  return h * 60 + m
+}
+
+export function resolveEffectiveTheme(
+  themeId: AppThemeId,
+  prayerWindow?: { subuh?: string; syuruk?: string; maghrib?: string },
+  now: Date = new Date()
+): Exclude<AppThemeId, 'auto-solat'> {
+  if (themeId !== 'auto-solat') return themeId
+
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(now)
+  const rawH = Number(parts.find((p) => p.type === 'hour')?.value ?? '0')
+  const h = rawH === 24 ? 0 : rawH
+  const m = Number(parts.find((p) => p.type === 'minute')?.value ?? '0')
+  const nowMinutes = h * 60 + m
+
+  // Daytime window: Subuh/Syuruk -> Maghrib (fallback 06:00 - 19:15 MYT)
+  const dayStart =
+    parseClockToMinutes(prayerWindow?.syuruk) ??
+    parseClockToMinutes(prayerWindow?.subuh) ??
+    6 * 60
+  const dayEnd = parseClockToMinutes(prayerWindow?.maghrib) ?? 19 * 60 + 15
+
+  const isDaytime = nowMinutes >= dayStart && nowMinutes < dayEnd
+  return isDaytime ? 'parchment' : 'oled'
+}
+
+export function applyTheme(
+  themeId: AppThemeId,
+  prayerWindow?: { subuh?: string; syuruk?: string; maghrib?: string }
+) {
   if (typeof document === 'undefined') return
-  const scheme = themeId === 'parchment' ? 'light' : 'dark'
+  const effectiveTheme = resolveEffectiveTheme(themeId, prayerWindow)
+  const scheme = effectiveTheme === 'parchment' ? 'light' : 'dark'
   document.documentElement.style.colorScheme = scheme
   document.documentElement.classList.toggle('dark', scheme === 'dark')
-  document.documentElement.setAttribute('data-theme', themeId)
-  document.body.setAttribute('data-theme', themeId)
-  document.body.className = document.body.className
-    .replace(/theme-\w+/g, '')
-    .trim() + ` theme-${themeId}`
+  document.documentElement.setAttribute('data-theme', effectiveTheme)
+  document.documentElement.setAttribute('data-theme-pref', themeId)
+  document.body.setAttribute('data-theme', effectiveTheme)
+  document.body.className =
+    document.body.className.replace(/theme-[\w-]+/g, '').trim() + ` theme-${effectiveTheme}`
 
   let colorSchemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
   if (!colorSchemeMeta) {
@@ -89,7 +141,11 @@ export function applyTheme(themeId: AppThemeId) {
   }
   colorSchemeMeta.content = scheme
 
-  localStorage.setItem('quranpulse_theme', themeId)
+  try {
+    localStorage.setItem('quranpulse_theme', themeId)
+  } catch {
+    // Ignore private-mode storage errors
+  }
 }
 
 interface ThemeSwitcherModalProps {

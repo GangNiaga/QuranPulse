@@ -49,7 +49,7 @@ Semua laluan (`/(.*)`) menghantar header pengerasan pelayar berikut:
 | `Permissions-Policy` | `camera=(), microphone=(self), geolocation=(self)` | Menyekat kamera sepenuhnya; mengehadkan mikrofon dan geolokasi kepada origin aplikasi sendiri sahaja |
 
 **Dasar Cache API (`next.config.ts`):**
-- **Laluan Sensitif / Dinamik (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`):** `/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/(.*)`, dan `/api/openclaw/(.*)` tidak pernah disimpan pada Edge CDN.
+- **Laluan Sensitif / Dinamik (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`):** `/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/(.*)` tidak pernah disimpan pada Edge CDN.
 - **Laluan Rujukan Awam Baca-Sahaja (`Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`):** `/api/jakim/(.*)` dan `/api/quran/(.*)`.
 
 ### B. Sliding-Window Rate Limiter (`src/lib/api-auth.ts` & `src/lib/rate-limit.ts`)
@@ -61,18 +61,15 @@ Semua endpoint API utama dilindungi oleh pengehad kadar tetingkap gelongsor sebe
 
 | Kumpulan Endpoint | Had Kadar (Setiap 60 Saat / IP) |
 |---|---|
-| `/api/openclaw/schedule-prayer` | 5 permintaan |
-| `/api/openclaw/generate` | 10 permintaan |
-| `/api/asr`, `/api/ustaz-ai`, `/api/openclaw/web-search` | 15 permintaan |
-| `/api/tts`, `/api/openclaw/chat`, `/api/openclaw/message` | 20 permintaan |
-| `/api/jakim/halal`, `/api/jakim/khutbah`, `/api/supabase/*`, `/api/openclaw/{cron,models,sessions,skills}` | 30 permintaan |
+| `/api/asr`, `/api/ustaz-ai` | 15 permintaan |
+| `/api/tts` | 20 permintaan |
+| `/api/jakim/halal`, `/api/jakim/khutbah`, `/api/supabase/*` | 30 permintaan |
 | `/api/quran/search`, `/api/quran/tafsir` | 40 permintaan |
-| `/api/jakim/solat`, `/api/jakim/zones`, `/api/quran/surah`, `/api/quran/juz`, `/api/openclaw/status` | 60 permintaan |
+| `/api/jakim/solat`, `/api/jakim/zones`, `/api/quran/surah`, `/api/quran/juz` | 60 permintaan |
 
 > **Had Seni Bina Yang Telus:** Pelaksanaan `src/lib/rate-limit.ts` menyimpan rekod dalam memori proses (`Map<string, number[]>`). Dalam persekitaran berbilang nod tanpa pelayan (*multi-instance serverless*), had kadar adalah per-instans; pengendali skala besar disarankan menambah had kadar teragih (seperti WAF Cloudflare atau Redis/Upstash) di lapisan pinggir.
 
-### C. Sekatan Produksi OpenClaw & Pengurusan Sesi (`src/proxy.ts` & `src/lib/supabase/middleware.ts`)
-- **Sekatan Automatik OpenClaw Dalam Produksi:** Dalam `src/proxy.ts`, sebarang permintaan ke `/api/openclaw/*` apabila `NODE_ENV === 'production'` dan `OPENCLAW_GATEWAY_URL` tidak ditetapkan akan terus ditolak dengan HTTP **`404`** (`OpenClaw gateway is disabled in production`). Ini mencegah pendedahan tidak sengaja jambatan ejen tempatan (`localhost:3030`) dalam produksi.
+### C. Pengurusan Sesi (`src/proxy.ts` & `src/lib/supabase/middleware.ts`)
 - **Sesi Supabase Selamat:** `updateSession()` di `src/lib/supabase/middleware.ts` menyegarkan sesi hanya apabila `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` dikonfigurasi dengan sah, dan melangkau secara selamat jika tidak digunakan.
 
 ### D. Had Saiz Payload & Pengesahan Input API
@@ -98,5 +95,5 @@ Semua endpoint API utama dilindungi oleh pengehad kadar tetingkap gelongsor sebe
 
 Sekiranya anda menghoskan sendiri QuranPulse (Docker, Bun standalone, atau VPS):
 - Sentiasa gunakan **HTTPS (TLS 1.2/1.3)** melalui proksi terbalik (seperti Caddy atau Nginx) dan pastikan header `X-Forwarded-For` hanya dipercayai daripada proksi anda.
-- Jangan dedahkan port perkhidmatan dalaman (cth. OpenClaw Gateway) secara terus ke internet awam.
+- Jangan dedahkan port perkhidmatan dalaman (cth. pangkalan data atau Redis) secara terus ke internet awam.
 - Lakukan putaran (*rotation*) kunci API secara berkala dan aktifkan had perbelanjaan (*spending caps*) pada papan pemuka pembekal AI (Groq/OpenAI) anda.

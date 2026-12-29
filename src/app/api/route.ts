@@ -14,7 +14,6 @@ export async function GET() {
   const ttsConfigured = !!(process.env.TTS_API_KEY || process.env.OPENAI_API_KEY)
   const llmConfigured = openaiConfigured || groqConfigured
   const supabaseConfigured = isRealSupabaseConfig()
-  const openclawGatewayUrlSet = !!process.env.OPENCLAW_GATEWAY_URL
 
   return NextResponse.json({
     status: 'ok',
@@ -25,7 +24,6 @@ export async function GET() {
       llmConfigured,
       ttsConfigured,
       supabaseConfigured,
-      openclawGatewayUrlSet,
     },
   })
 }

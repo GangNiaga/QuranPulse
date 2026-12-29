@@ -9,6 +9,7 @@ import {
   createSafeAudioBlob,
   isMediaRecorderSupported,
 } from '@/lib/media-recorder-utils'
+import { apiUrl } from '@/lib/api-client'
 
 const MAX_AUDIO_BYTES = 3.5 * 1024 * 1024
 
@@ -159,7 +160,7 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
           const formData = new FormData()
           formData.append('file', blob, `rec.${extension}`)
 
-          const res = await fetch('/api/asr', {
+          const res = await fetch(apiUrl('/api/asr'), {
             method: 'POST',
             body: formData,
           })
@@ -200,7 +201,7 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
     setAiMessages(prev => [...prev, { role: 'user', text: msg }])
     setAiLoading(true)
     try {
-      const res = await fetch('/api/ustaz-ai', {
+      const res = await fetch(apiUrl('/api/ustaz-ai'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -263,7 +264,7 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-white">Tanya Cikgu</div>
-                  <div className="text-[10px] text-zinc-400">Guru Iqra AI</div>
+                  <div className="text-xs text-zinc-400">Guru Iqra AI</div>
                 </div>
               </div>
               <button onClick={onClose} aria-label="Tutup modal">
@@ -279,7 +280,7 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
                     {['Apa itu Idgham?', 'Bila guna Mad Wajib?', 'Cara baca Tanwin', 'Apa itu Qalqalah?'].map(q => (
                       <button
                         key={q}
-                        className="px-2.5 py-1 rounded-full text-[10px] bg-zinc-900 text-[#d4af37] border border-[#d4af37]/25"
+                        className="px-2.5 py-1 rounded-full text-xs bg-zinc-900 text-[#d4af37] border border-[#d4af37]/25"
                         onClick={() => setAiInput(q)}
                       >
                         {q}
@@ -326,10 +327,10 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
             {(voiceStatus || voiceError) && (
               <div className="px-3 pb-1 space-y-1">
                 {voiceStatus && (
-                  <p className="text-[10px] text-[#d4af37] px-2">{voiceStatus}</p>
+                  <p className="text-xs text-[#d4af37] px-2">{voiceStatus}</p>
                 )}
                 {voiceError && (
-                  <div className="flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-950/50 border border-amber-500/30 text-[10px] text-amber-200">
+                  <div className="flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-950/50 border border-amber-500/30 text-xs text-amber-200">
                     <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <span>{voiceError}</span>

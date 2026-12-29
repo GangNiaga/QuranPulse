@@ -1,6 +1,6 @@
 'use client'
 
-import { SUB_TABS, type IbadahView } from './types'
+import { IBADAH_GROUPS, SUB_TABS, getGroupForView, type IbadahView } from './types'
 
 interface IbadahHeaderProps {
   activeView: IbadahView
@@ -8,39 +8,71 @@ interface IbadahHeaderProps {
 }
 
 export function IbadahHeader({ activeView, onViewChange }: IbadahHeaderProps) {
+  const activeGroup = getGroupForView(activeView)
+  const groupItems = SUB_TABS.filter((t) => t.group === activeGroup)
+
   return (
-    <>
-      {/* Header */}
-      <div className="px-4 pt-2 pb-2">
-        <h2 className="text-lg font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>Ibadah</h2>
-        <p className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
-          Solat, Tahlil, Kiblat, Tasbih, Khutbah &amp; Wakaf
+    <div className="px-4 pt-2.5 pb-3 space-y-2.5">
+      <div>
+        <h2 className="text-lg font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>
+          Ibadah
+        </h2>
+        <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+          Solat, Zikir &amp; Doa, serta Rujukan Ilmu ASWJ Malaysia
         </p>
       </div>
 
-      {/* Sub-tab navigation - scrollable */}
-      <div className="px-4 mb-3">
-        <div className="flex gap-1.5 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
-          {SUB_TABS.map(tab => {
-            const active = activeView === tab.key
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                className="flex-shrink-0 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium transition-all"
-                style={{
-                  background: active ? 'rgba(212,175,55,0.16)' : 'rgba(17,17,20,0.85)',
-                  color: active ? '#d4af37' : 'rgba(212,212,216,0.7)',
-                  border: `1px solid ${active ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.08)'}`,
-                }}
-                onClick={() => onViewChange(tab.key)}
-              >
-                {tab.icon} {tab.label}
-              </button>
-            )
-          })}
-        </div>
+      {/* 3 Consolidated Groups: Solat · Zikir & Doa · Ilmu */}
+      <div
+        role="tablist"
+        aria-label="Kumpulan Ibadah"
+        className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-[#0a0a0a] p-1"
+      >
+        {IBADAH_GROUPS.map((group) => {
+          const isActive = activeGroup === group.id
+          return (
+            <button
+              key={group.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => {
+                if (!isActive) onViewChange(group.defaultView)
+              }}
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-semibold transition-all cursor-pointer ${
+                isActive
+                  ? 'border border-[#d4af37]/50 bg-[#d4af37]/15 text-[#d4af37]'
+                  : 'border border-transparent text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              {group.icon}
+              <span className="truncate">{group.label}</span>
+            </button>
+          )
+        })}
       </div>
-    </>
+
+      {/* Sub-views within the selected group (clean, zero clutter) */}
+      <div className="flex flex-wrap gap-1.5">
+        {groupItems.map((tab) => {
+          const active = activeView === tab.key
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => onViewChange(tab.key)}
+              className={`flex min-h-[40px] flex-1 min-w-[96px] items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                active
+                  ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
+                  : 'border-white/10 bg-[#0a0a0a] text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              {tab.icon}
+              <span className="truncate">{tab.label}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }

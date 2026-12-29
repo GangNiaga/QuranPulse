@@ -26,6 +26,8 @@ import {
   Building2,
 } from 'lucide-react'
 
+import { SokongBeradab } from './SokongBeradab'
+
 type RecipientType = 'self' | 'father' | 'mother' | 'family'
 
 interface SavedIntention {
@@ -373,7 +375,7 @@ export function WakafView() {
         </div>
       </section>
 
-      {/* 2. QR TNG Sumbangan Operasi & Upah Kejuruteraan Halal */}
+      {/* 2. QR TNG & DuitNow — Sokong Pembangun (Upah Kejuruteraan Halal & Kos Pelayan — Bukan Wakaf Tunai) */}
       <section className="rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0c] p-4 space-y-4">
         <div className="flex items-start gap-2.5">
           <div className="rounded-lg border border-[#d4af37]/30 bg-[#d4af37]/10 p-2 text-[#d4af37] shrink-0">
@@ -381,10 +383,10 @@ export function WakafView() {
           </div>
           <div className="min-w-0 space-y-1">
             <h4 className="text-xs font-bold text-white">
-              QR TNG eWallet · Sumbangan Operasi &amp; Upah Kejuruteraan Halal
+              Sokong Pembangun (Upah Kejuruteraan Halal &amp; Kos Pelayan — Bukan Wakaf Tunai)
             </h4>
-            <p className="text-[11px] text-zinc-300 leading-relaxed">
-              Teras QuranPulse kekal <strong className="text-[#d4af37]">percuma tanpa iklan</strong> sebagai wakaf manfaat digital. Sumbangan ikhlas sekali bayar di bawah ini ialah <strong className="text-white">infaq operasi &amp; upah kejuruteraan halal</strong> bagi kos pelayan, API, dan penyelenggaraan — <strong className="text-zinc-200">bukan</strong> kutipan wakaf tunai berdaftar di bawah Majlis Agama Islam Negeri.
+            <p className="text-xs text-zinc-300 leading-relaxed">
+              Teras QuranPulse (Al-Quran, Azan, Solat &amp; Tahlil) kekal <strong className="text-[#d4af37]">100% percuma tanpa iklan</strong> sebagai wakaf manfaat digital. Sumbangan ikhlas sekali bayar di bawah ini ialah <strong className="text-white">upah kejuruteraan halal &amp; kos pelayan</strong> — <strong className="text-zinc-200">bukan</strong> kutipan wakaf tunai rasmi di bawah Majlis Agama Islam Negeri (JAWHAR 2026).
             </p>
           </div>
         </div>
@@ -394,7 +396,6 @@ export function WakafView() {
           {SUPPORT_QR_PATH && !qrUnavailable ? (
             <>
               <div className="w-full max-w-[260px] overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={SUPPORT_QR_PATH}
                   alt="Kod QR Touch 'n Go eWallet / Malaysia National QR — MEGAT SHAZREE ZAINAL BIN SHUKOR"
@@ -568,6 +569,9 @@ export function WakafView() {
           </span>
         </p>
       </section>
+
+      {/* 2B. Sokongan Beradab (Amaun Pantas RM5/RM10/RM30/RM50/Bebas, Penyokong Pro & Affiliate Halal) */}
+      <SokongBeradab moment="wakaf" />
 
       {/* 3. Aliran Niat & Rekod Doa Peribadi (3 Langkah, Lokal) */}
       <section className="rounded-2xl border border-white/10 bg-[#0a0a0c] p-4 space-y-4">

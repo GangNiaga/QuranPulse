@@ -4,7 +4,44 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { SURAH_LIST } from '@/lib/quran-data'
 
-export type TabId = 'home' | 'quran' | 'ustaz-ai' | 'ibadah' | 'iqra' | 'more'
+export type TabId = 'home' | 'quran' | 'ibadah' | 'iqra' | 'tetapan' | 'ustaz-ai' | 'more'
+
+export type IbadahTargetView =
+  | 'prayer'
+  | 'qibla'
+  | 'tracker'
+  | 'qadha'
+  | 'tasbih'
+  | 'tahlil'
+  | 'hadith'
+  | 'khutbah'
+  | 'kalendar'
+  | 'wakaf'
+
+export interface QadhaPuasaEntry {
+  id: string
+  days: number
+  /** 'owed' increases balance, 'completed' reduces balance */
+  type: 'owed' | 'completed'
+  reason?: string
+  /** YYYY-MM-DD in Asia/Kuala_Lumpur (MYT) */
+  date: string
+  createdAt: number
+}
+
+export interface UzurModeState {
+  active: boolean
+  startedDate: string | null
+  pausedStreakValue: number | null
+  historyDates: string[]
+}
+
+export interface PenyokongProState {
+  dailyAiQuotaLimit: number
+  dailyAiUsedCount: number
+  dailyAiUsageDate: string
+  tier: 'percuma' | 'penyokong-pro'
+}
 
 // Alias for compatibility
 export type ActiveTab = TabId
@@ -63,6 +100,25 @@ interface QuranPulseState {
   // Navigation
   activeTab: TabId
   setActiveTab: (tab: TabId) => void
+  ibadahTargetView: IbadahTargetView
+  setIbadahTargetView: (view: IbadahTargetView) => void
+  navigateToIbadah: (view: IbadahTargetView) => void
+
+  // Contextual Ustaz AI Sheet (opened from Quran verse "Tanya tentang ayat ini")
+  ustazModalOpen: boolean
+  ustazContextPrompt: string | null
+  openUstazWithPrompt: (prompt?: string | null) => void
+  closeUstazModal: () => void
+
+  // Accessibility, Language & First-Time Onboarding
+  elderlyMode: boolean
+  setElderlyMode: (v: boolean) => void
+  toggleElderlyMode: () => void
+  language: 'ms' | 'en'
+  setLanguage: (lang: 'ms' | 'en') => void
+  onboardingCompleted: boolean
+  setOnboardingCompleted: (v: boolean) => void
+  importBackupState: (payload: Partial<QuranPulseState>) => void
 
   // User profile
   userName: string
@@ -165,6 +221,22 @@ interface QuranPulseState {
   updateIbadahPuasa: (date: string, type: IbadahRecord['puasa']) => void
   getIbadahRecord: (date: string) => IbadahRecord
 
+  // Mod Uzur / Haid (Pause Prayer Streak — 100% local)
+  uzurMode: UzurModeState
+  toggleUzurMode: (todayDate?: string) => void
+  setUzurModeActive: (active: boolean, todayDate?: string) => void
+
+  // Penjejak Qadha Puasa (100% local)
+  qadhaPuasaEntries: QadhaPuasaEntry[]
+  addQadhaPuasaEntry: (entry: { days: number; type: 'owed' | 'completed'; reason?: string; date?: string }) => void
+  deleteQadhaPuasaEntry: (id: string) => void
+  getQadhaPuasaBalance: () => { totalOwed: number; totalCompleted: number; remaining: number }
+
+  // Penyokong Pro Framework (daily free AI/ASR quota + opt-in cloud/heavy features)
+  penyokongPro: PenyokongProState
+  recordDailyAiUsage: () => { allowed: boolean; remaining: number; limit: number }
+  setPenyokongTier: (tier: 'percuma' | 'penyokong-pro') => void
+
   // 2027 Calm OLED & Real Progress State
   focusMode: boolean
   toggleFocusMode: () => void
@@ -209,7 +281,83 @@ export const useQuranPulseStore = create<QuranPulseState>()(
     (set, get) => ({
       // Navigation
       activeTab: 'home',
-      setActiveTab: (tab) => set({ activeTab: tab }),
+      setActiveTab: (tab) => set({ activeTab: tab === 'more' ? 'tetapan' : tab }),
+      ibadahTargetView: 'prayer' as IbadahTargetView,
+      setIbadahTargetView: (view) => set({ ibadahTargetView: view }),
+      navigateToIbadah: (view) => set({ ibadahTargetView: view, activeTab: 'ibadah' }),
+
+      // Contextual Ustaz AI Sheet
+      ustazModalOpen: false,
+      ustazContextPrompt: null,
+      openUstazWithPrompt: (prompt = null) =>
+        set({ ustazModalOpen: true, ustazContextPrompt: prompt ?? null }),
+      closeUstazModal: () => set({ ustazModalOpen: false, ustazContextPrompt: null }),
+
+      // Accessibility, Language & Onboarding
+      elderlyMode: false,
+      setElderlyMode: (v) => set({ elderlyMode: v }),
+      toggleElderlyMode: () => set((state) => ({ elderlyMode: !state.elderlyMode })),
+      language: 'ms' as 'ms' | 'en',
+      setLanguage: (lang) => set({ language: lang }),
+      onboardingCompleted: false,
+      setOnboardingCompleted: (v) => set({ onboardingCompleted: v }),
+      importBackupState: (payload) =>
+        set((state) => ({
+          ...state,
+          userName: typeof payload.userName === 'string' ? payload.userName : state.userName,
+          selectedZone: typeof payload.selectedZone === 'string' ? payload.selectedZone : state.selectedZone,
+          arabicFontSize:
+            payload.arabicFontSize && ['small', 'medium', 'large', 'x-large'].includes(payload.arabicFontSize)
+              ? payload.arabicFontSize
+              : state.arabicFontSize,
+          elderlyMode: typeof payload.elderlyMode === 'boolean' ? payload.elderlyMode : state.elderlyMode,
+          language: payload.language === 'en' || payload.language === 'ms' ? payload.language : state.language,
+          lastReadSurah:
+            typeof payload.lastReadSurah === 'number' || payload.lastReadSurah === null
+              ? payload.lastReadSurah
+              : state.lastReadSurah,
+          lastReadAyah: typeof payload.lastReadAyah === 'number' ? payload.lastReadAyah : state.lastReadAyah,
+          lastReadSurahName:
+            typeof payload.lastReadSurahName === 'string' ? payload.lastReadSurahName : state.lastReadSurahName,
+          bookmarkedVerses: Array.isArray(payload.bookmarkedVerses)
+            ? payload.bookmarkedVerses
+            : state.bookmarkedVerses,
+          bookmarkedSurahs: Array.isArray(payload.bookmarkedSurahs)
+            ? payload.bookmarkedSurahs
+            : state.bookmarkedSurahs,
+          khatamPages: Array.isArray(payload.khatamPages) ? payload.khatamPages : state.khatamPages,
+          khatamMarkedVerses: Array.isArray(payload.khatamMarkedVerses)
+            ? payload.khatamMarkedVerses
+            : state.khatamMarkedVerses,
+          iqraBook: typeof payload.iqraBook === 'number' ? payload.iqraBook : state.iqraBook,
+          iqraPage: typeof payload.iqraPage === 'number' ? payload.iqraPage : state.iqraPage,
+          iqraCompletedPages: Array.isArray(payload.iqraCompletedPages)
+            ? payload.iqraCompletedPages
+            : state.iqraCompletedPages,
+          ibadahRecords:
+            payload.ibadahRecords && typeof payload.ibadahRecords === 'object'
+              ? payload.ibadahRecords
+              : state.ibadahRecords,
+          prayerLogs:
+            payload.prayerLogs && typeof payload.prayerLogs === 'object'
+              ? payload.prayerLogs
+              : state.prayerLogs,
+          azanSettings:
+            payload.azanSettings && typeof payload.azanSettings === 'object'
+              ? { ...state.azanSettings, ...payload.azanSettings }
+              : state.azanSettings,
+          uzurMode:
+            payload.uzurMode && typeof payload.uzurMode === 'object'
+              ? { ...state.uzurMode, ...payload.uzurMode }
+              : state.uzurMode,
+          qadhaPuasaEntries: Array.isArray(payload.qadhaPuasaEntries)
+            ? payload.qadhaPuasaEntries
+            : state.qadhaPuasaEntries,
+          penyokongPro:
+            payload.penyokongPro && typeof payload.penyokongPro === 'object'
+              ? { ...state.penyokongPro, ...payload.penyokongPro }
+              : state.penyokongPro,
+        })),
 
       // User profile (clean zeroed defaults for new users — no fake demo progress)
       userName: 'Pengguna',
@@ -501,6 +649,141 @@ export const useQuranPulseStore = create<QuranPulseState>()(
         }
       },
 
+      // Mod Uzur / Haid (Pause Prayer Streak — 100% local)
+      uzurMode: {
+        active: false,
+        startedDate: null,
+        pausedStreakValue: null,
+        historyDates: [],
+      },
+      setUzurModeActive: (active, todayDate) =>
+        set((state) => {
+          const dateKey =
+            todayDate ||
+            new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date())
+          if (active) {
+            const history = state.uzurMode.historyDates.includes(dateKey)
+              ? state.uzurMode.historyDates
+              : [dateKey, ...state.uzurMode.historyDates].slice(0, 120)
+            return {
+              uzurMode: {
+                active: true,
+                startedDate: state.uzurMode.startedDate || dateKey,
+                pausedStreakValue:
+                  state.uzurMode.pausedStreakValue !== null
+                    ? state.uzurMode.pausedStreakValue
+                    : state.streak,
+                historyDates: history,
+              },
+            }
+          }
+          // Resuming from Mod Uzur restores streak intact (never drops streak)
+          const restoredStreak =
+            state.uzurMode.pausedStreakValue !== null
+              ? Math.max(state.streak, state.uzurMode.pausedStreakValue)
+              : state.streak
+          return {
+            streak: restoredStreak,
+            uzurMode: {
+              ...state.uzurMode,
+              active: false,
+              startedDate: null,
+              pausedStreakValue: null,
+            },
+          }
+        }),
+      toggleUzurMode: (todayDate) => {
+        const current = get().uzurMode.active
+        get().setUzurModeActive(!current, todayDate)
+      },
+
+      // Penjejak Qadha Puasa (100% local)
+      qadhaPuasaEntries: [],
+      addQadhaPuasaEntry: (entry) =>
+        set((state) => {
+          const days = Math.max(1, Math.min(365, Math.round(Number(entry.days) || 1)))
+          const dateKey =
+            entry.date?.trim() ||
+            new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date())
+          const nextItem: QadhaPuasaEntry = {
+            id: `qadha-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            days,
+            type: entry.type === 'completed' ? 'completed' : 'owed',
+            reason: entry.reason?.trim() || undefined,
+            date: dateKey,
+            createdAt: Date.now(),
+          }
+          return {
+            qadhaPuasaEntries: [nextItem, ...state.qadhaPuasaEntries].slice(0, 200),
+          }
+        }),
+      deleteQadhaPuasaEntry: (id) =>
+        set((state) => ({
+          qadhaPuasaEntries: state.qadhaPuasaEntries.filter((item) => item.id !== id),
+        })),
+      getQadhaPuasaBalance: () => {
+        const entries = get().qadhaPuasaEntries
+        let totalOwed = 0
+        let totalCompleted = 0
+        for (const e of entries) {
+          if (e.type === 'owed') totalOwed += e.days
+          else totalCompleted += e.days
+        }
+        return {
+          totalOwed,
+          totalCompleted,
+          remaining: Math.max(0, totalOwed - totalCompleted),
+        }
+      },
+
+      // Penyokong Pro Framework (daily free AI/ASR quota + opt-in heavy/cloud features)
+      penyokongPro: {
+        dailyAiQuotaLimit: 10,
+        dailyAiUsedCount: 0,
+        dailyAiUsageDate: '',
+        tier: 'percuma',
+      },
+      recordDailyAiUsage: () => {
+        const today = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kuala_Lumpur',
+        }).format(new Date())
+        const current = get().penyokongPro
+        const usedToday = current.dailyAiUsageDate === today ? current.dailyAiUsedCount : 0
+        if (current.tier === 'penyokong-pro') {
+          set({
+            penyokongPro: {
+              ...current,
+              dailyAiUsedCount: usedToday + 1,
+              dailyAiUsageDate: today,
+            },
+          })
+          return { allowed: true, remaining: 999, limit: 999 }
+        }
+        if (usedToday >= current.dailyAiQuotaLimit) {
+          return { allowed: false, remaining: 0, limit: current.dailyAiQuotaLimit }
+        }
+        const nextUsed = usedToday + 1
+        set({
+          penyokongPro: {
+            ...current,
+            dailyAiUsedCount: nextUsed,
+            dailyAiUsageDate: today,
+          },
+        })
+        return {
+          allowed: true,
+          remaining: Math.max(0, current.dailyAiQuotaLimit - nextUsed),
+          limit: current.dailyAiQuotaLimit,
+        }
+      },
+      setPenyokongTier: (tier) =>
+        set((state) => ({
+          penyokongPro: {
+            ...state.penyokongPro,
+            tier,
+          },
+        })),
+
       // 2027 Calm OLED & Real Progress State
       focusMode: false,
       toggleFocusMode: () => set((state) => ({ focusMode: !state.focusMode })),
@@ -526,7 +809,9 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       pagesReadDate: '',
       incrementPagesRead: (n = 1) =>
         set((state) => {
-          const today = new Date().toISOString().slice(0, 10)
+          const today = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Kuala_Lumpur',
+          }).format(new Date())
           const current = state.pagesReadDate === today ? state.pagesReadToday : 0
           return {
             pagesReadToday: current + Math.max(0, n),
@@ -596,7 +881,7 @@ export const useQuranPulseStore = create<QuranPulseState>()(
     }),
     {
       name: 'quranpulse-storage',
-      version: 2,
+      version: 4,
       migrate: (persistedState: unknown, version: number) => {
         const state = (persistedState && typeof persistedState === 'object' ? { ...persistedState } : {}) as Record<string, unknown>
         if (version === 0 || !version) {
@@ -616,12 +901,31 @@ export const useQuranPulseStore = create<QuranPulseState>()(
           if (!Array.isArray(state.khatamMarkedVerses)) state.khatamMarkedVerses = []
           if (!Array.isArray(state.dailyClaimedIds)) state.dailyClaimedIds = []
           if (!state.prayerLogs || typeof state.prayerLogs !== 'object') state.prayerLogs = {}
-          if (!state.azanSettings || typeof state.azanSettings !== 'object') {
+          if (!state.azanSettings || typeof state.azanSettings === 'object' === false) {
             state.azanSettings = { enabled: true, soundEnabled: true, berbukaAlert: true }
           }
           if (typeof state.focusMode !== 'boolean') state.focusMode = false
           if (typeof state.pagesReadToday !== 'number') state.pagesReadToday = 0
           if (typeof state.pagesReadDate !== 'string') state.pagesReadDate = ''
+        }
+        if (version < 3) {
+          if (typeof state.elderlyMode !== 'boolean') state.elderlyMode = false
+          if (state.language !== 'ms' && state.language !== 'en') state.language = 'ms'
+          if (typeof state.onboardingCompleted !== 'boolean') state.onboardingCompleted = false
+        }
+        if (version < 4) {
+          if (!state.uzurMode || typeof state.uzurMode !== 'object') {
+            state.uzurMode = { active: false, startedDate: null, pausedStreakValue: null, historyDates: [] }
+          }
+          if (!Array.isArray(state.qadhaPuasaEntries)) state.qadhaPuasaEntries = []
+          if (!state.penyokongPro || typeof state.penyokongPro !== 'object') {
+            state.penyokongPro = {
+              dailyAiQuotaLimit: 10,
+              dailyAiUsedCount: 0,
+              dailyAiUsageDate: '',
+              tier: 'percuma',
+            }
+          }
         }
         return state
       },
@@ -673,6 +977,12 @@ export const useQuranPulseStore = create<QuranPulseState>()(
         dailyClaimedIds: state.dailyClaimedIds,
         prayerLogs: state.prayerLogs,
         azanSettings: state.azanSettings,
+        elderlyMode: state.elderlyMode,
+        language: state.language,
+        onboardingCompleted: state.onboardingCompleted,
+        uzurMode: state.uzurMode,
+        qadhaPuasaEntries: state.qadhaPuasaEntries,
+        penyokongPro: state.penyokongPro,
       }),
     }
   )

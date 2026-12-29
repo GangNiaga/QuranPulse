@@ -5,7 +5,7 @@
 
 ## Summary
 
-Added in-memory rate limiting to all OpenClaw and Supabase API routes, plus security headers in next.config.ts.
+Added in-memory rate limiting to Supabase API routes, plus security headers in next.config.ts.
 
 ## Files Created
 
@@ -19,21 +19,6 @@ Added in-memory rate limiting to all OpenClaw and Supabase API routes, plus secu
 - Extracts client IP from `x-forwarded-for` / `x-real-ip` headers (behind Caddy proxy), falls back to `'unknown'`
 - Returns `NextResponse` with status 429 and proper headers (`Retry-After`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`) if rate limited
 - Returns `null` if the request is allowed to proceed
-
-## Files Modified — OpenClaw Routes (10 routes)
-
-| Route | Limit | Notes |
-|---|---|---|
-| `openclaw/message/route.ts` | 20/min | POST |
-| `openclaw/chat/route.ts` | 20/min | POST |
-| `openclaw/generate/route.ts` | 10/min | POST (expensive) |
-| `openclaw/schedule-prayer/route.ts` | 5/min | POST |
-| `openclaw/web-search/route.ts` | 15/min | POST |
-| `openclaw/models/route.ts` | 30/min | GET |
-| `openclaw/sessions/route.ts` | 30/min | GET |
-| `openclaw/skills/route.ts` | 30/min | GET |
-| `openclaw/cron/route.ts` | 30/min | GET |
-| `openclaw/status/route.ts` | 60/min | GET (health check) |
 
 ## Files Modified — Supabase Routes (7 routes)
 

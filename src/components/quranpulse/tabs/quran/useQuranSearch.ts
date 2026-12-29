@@ -2,6 +2,11 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { SURAH_LIST } from '@/lib/quran-data'
+import { apiUrl } from '@/lib/api-client'
+import {
+  matchSurahsTolerant,
+  searchQuranSideBySide,
+} from '@/lib/quran/quran-search'
 import {
   containsArabic,
   getSurahFromAbsoluteAyah,
@@ -25,15 +30,25 @@ export function useQuranSearch() {
   const [searchError, setSearchError] = useState<string | null>(null)
   const [filter, setFilter] = useState<FilterType>('all')
 
-  // Search handler with API shape compatibility (data.data vs legacy data.results)
+  // Offline-first side-by-side Arabic + BM search with Latin-tolerant surah matching
   const handleSearch = useCallback(async (query: string) => {
     const trimmed = query.trim()
     if (trimmed.length < 2) return
     setIsSearching(true)
     setSearchError(null)
+
     try {
+      const localMatches = await searchQuranSideBySide(trimmed, 40)
+      if (localMatches.length > 0) {
+        setSearchResults(localMatches)
+        return
+      }
+
+      // Network fallback only when offline corpus yields no hits
       const language = containsArabic(trimmed) ? 'ar' : 'ms'
-      const res = await fetch(`/api/quran/search?q=${encodeURIComponent(trimmed)}&language=${language}`)
+      const res = await fetch(
+        apiUrl(`/api/quran/search?q=${encodeURIComponent(trimmed)}&language=${language}`)
+      )
       const json = await res.json()
       if (!res.ok || !json.success) {
         setSearchResults([])
@@ -41,74 +56,71 @@ export function useQuranSearch() {
         return
       }
 
-      // First match local surah names so users can always find a surah directly
-      const qLower = trimmed.toLowerCase()
-      const surahMatches: SearchResult[] = SURAH_LIST.filter(s =>
-        s.name.includes(trimmed) ||
-        s.nameEn.toLowerCase().includes(qLower) ||
-        s.nameMs.toLowerCase().includes(qLower) ||
-        String(s.id) === trimmed
-      ).map(s => ({
-        type: 'surah' as const,
+      const surahMatches: SearchResult[] = matchSurahsTolerant(trimmed).map((s) => ({
+        type: 'surah',
         surahId: s.id,
         surahName: s.name,
         surahNameMs: s.nameMs,
         text: `${s.nameEn} · ${s.versesCount} ayat`,
+        matchedIn: 'surah',
       }))
 
-      // Map API ayah matches (new contract: json.data)
       let verseMatches: SearchResult[] = []
       if (Array.isArray(json.data)) {
-        verseMatches = (json.data as ApiAyahMatch[]).map(m => {
+        verseMatches = (json.data as ApiAyahMatch[]).map((m) => {
           const absNum = typeof m.number === 'number' ? m.number : 1
           const loc = getSurahFromAbsoluteAyah(absNum)
-          const surah = SURAH_LIST.find(s => s.id === loc.surahId)
+          const surah = SURAH_LIST.find((s) => s.id === loc.surahId)
           return {
-            type: 'verse' as const,
+            type: 'verse',
             surahId: loc.surahId,
             surahName: surah?.name || '',
             surahNameMs: surah?.nameMs || `Surah ${loc.surahId}`,
             verseNumber: typeof m.numberInSurah === 'number' ? m.numberInSurah : loc.verseNumber,
-            text: m.text || m.translationMs || m.translationEn || '',
+            arabic: m.text || '',
+            translationMs: m.translationMs || m.translationEn || '',
+            text: m.translationMs || m.text || m.translationEn || '',
+            matchedIn: containsArabic(trimmed) ? 'arabic' : 'translation',
           }
         })
-      } else if (Array.isArray(json.results)) {
-        verseMatches = json.results as SearchResult[]
       }
 
       setSearchResults([...surahMatches, ...verseMatches])
     } catch {
-      setSearchResults([])
-      setSearchError('Gagal menyambung ke perkhidmatan carian.')
+      const fallbackSurahs: SearchResult[] = matchSurahsTolerant(trimmed).map((s) => ({
+        type: 'surah',
+        surahId: s.id,
+        surahName: s.name,
+        surahNameMs: s.nameMs,
+        text: `${s.nameEn} · ${s.versesCount} ayat`,
+        matchedIn: 'surah',
+      }))
+      setSearchResults(fallbackSurahs)
+      if (fallbackSurahs.length === 0) {
+        setSearchError('Tiada padanan luar talian ditemui dan sambungan carian gagal.')
+      }
     } finally {
       setIsSearching(false)
     }
   }, [])
 
-  // Debounced search effect
   useEffect(() => {
     if (showSearch && searchQuery.trim().length >= 2) {
       const timer = setTimeout(() => {
         void handleSearch(searchQuery)
-      }, 450)
+      }, 320)
       return () => clearTimeout(timer)
     }
     return undefined
   }, [showSearch, searchQuery, handleSearch])
 
-  // Filtered surahs for list view
   const filteredSurahs = useMemo(() => {
     let list = SURAH_LIST
-    if (filter === 'meccan') list = list.filter(s => s.revelationType === 'Meccan')
-    if (filter === 'medinan') list = list.filter(s => s.revelationType === 'Medinan')
-    if (searchQuery && !showSearch) {
-      const q = searchQuery.toLowerCase()
-      list = list.filter(s =>
-        s.name.includes(searchQuery) ||
-        s.nameEn.toLowerCase().includes(q) ||
-        s.nameMs.toLowerCase().includes(q) ||
-        s.id.toString() === q
-      )
+    if (filter === 'meccan') list = list.filter((s) => s.revelationType === 'Meccan')
+    if (filter === 'medinan') list = list.filter((s) => s.revelationType === 'Medinan')
+    if (searchQuery.trim() && !showSearch) {
+      const matchedIds = new Set(matchSurahsTolerant(searchQuery).map((s) => s.id))
+      list = list.filter((s) => matchedIds.has(s.id))
     }
     return list
   }, [filter, searchQuery, showSearch])

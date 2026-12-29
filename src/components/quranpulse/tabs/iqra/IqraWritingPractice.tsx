@@ -242,7 +242,7 @@ export function IqraWritingPractice({
             {currentLetter.letter}
           </motion.div>
           <div className="text-sm font-medium text-white">{currentLetter.name}</div>
-          <div className="text-[10px] text-zinc-400">{currentLetter.nameEn}</div>
+          <div className="text-xs text-zinc-400">{currentLetter.nameEn}</div>
         </div>
       </div>
 
@@ -280,7 +280,7 @@ export function IqraWritingPractice({
       {/* Controls Row */}
       <div className="flex items-center justify-between gap-2">
         <button
-          className="flex items-center gap-1 px-3 py-2 rounded-xl text-[10px] font-medium bg-zinc-900 border border-white/10 text-white disabled:opacity-40"
+          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-zinc-900 border border-white/10 text-white disabled:opacity-40"
           onClick={goPrev}
           disabled={writingLetter <= 0}
         >
@@ -290,7 +290,7 @@ export function IqraWritingPractice({
 
         <div className="flex items-center gap-1.5">
           <button
-            className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-[9px]"
+            className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs"
             style={{
               background: showGuide ? 'rgba(212,175,55,0.15)' : 'rgba(24,24,27,0.8)',
               border: `1px solid ${showGuide ? 'rgba(212,175,55,0.35)' : 'rgba(255,255,255,0.1)'}`,
@@ -303,7 +303,7 @@ export function IqraWritingPractice({
           </button>
 
           <button
-            className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-[9px] bg-rose-500/10 border border-rose-500/25 text-rose-400"
+            className="flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs bg-rose-500/10 border border-rose-500/25 text-rose-400"
             onClick={clearCanvas}
           >
             <Eraser className="h-3 w-3" />
@@ -311,7 +311,7 @@ export function IqraWritingPractice({
           </button>
 
           <button
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-[9px] font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400"
+            className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400"
             onClick={checkWriting}
           >
             <Check className="h-3 w-3" />
@@ -320,7 +320,7 @@ export function IqraWritingPractice({
         </div>
 
         <button
-          className="flex items-center gap-1 px-3 py-2 rounded-xl text-[10px] font-medium bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37] disabled:opacity-40"
+          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37] disabled:opacity-40"
           onClick={goNext}
           disabled={writingLetter >= lettersToShow.length - 1}
         >
@@ -333,23 +333,23 @@ export function IqraWritingPractice({
       {metrics && (
         <div className="rounded-xl p-3 bg-zinc-900/80 border border-white/10 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-semibold text-[#d4af37] flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-[#d4af37] flex items-center gap-1.5">
               <BarChart2 className="h-3.5 w-3.5" /> Metrik Strok Kanvas (Geometri Tempatan)
             </span>
-            <span className="text-[9px] text-zinc-400">Bukan penilaian AI kaligrafi</span>
+            <span className="text-xs text-zinc-400">Bukan penilaian AI kaligrafi</span>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-lg p-2 bg-zinc-950 border border-white/5">
               <div className="text-sm font-bold text-white tabular-nums">{metrics.strokeCount}</div>
-              <div className="text-[9px] text-zinc-400">Bil. Strok</div>
+              <div className="text-xs text-zinc-400">Bil. Strok</div>
             </div>
             <div className="rounded-lg p-2 bg-zinc-950 border border-white/5">
               <div className="text-sm font-bold text-[#d4af37] tabular-nums">{metrics.inkCoveragePct}%</div>
-              <div className="text-[9px] text-zinc-400">Liputan Dakwat</div>
+              <div className="text-xs text-zinc-400">Liputan Dakwat</div>
             </div>
             <div className="rounded-lg p-2 bg-zinc-950 border border-white/5">
               <div className="text-sm font-bold text-emerald-400 tabular-nums">{metrics.overlapPct}%</div>
-              <div className="text-[9px] text-zinc-400">Dalam Panduan</div>
+              <div className="text-xs text-zinc-400">Dalam Panduan</div>
             </div>
           </div>
         </div>
@@ -357,20 +357,20 @@ export function IqraWritingPractice({
 
       {/* Writing Tip */}
       <div className="rounded-xl p-3 bg-[#d4af37]/5 border border-[#d4af37]/15">
-        <div className="text-[10px] font-semibold text-[#d4af37] mb-1">Petua Menulis</div>
-        <p className="text-[10px] leading-relaxed text-zinc-300">
+        <div className="text-xs font-semibold text-[#d4af37] mb-1">Petua Menulis</div>
+        <p className="text-xs leading-relaxed text-zinc-300">
           {currentLetter.writingTip}
         </p>
       </div>
 
       {/* Harakat Forms */}
       <div className="rounded-xl p-3 bg-zinc-900/60 border border-white/10">
-        <div className="text-[10px] font-semibold text-white mb-2">Bentuk Harakat</div>
+        <div className="text-xs font-semibold text-white mb-2">Bentuk Harakat</div>
         <div className="grid grid-cols-5 gap-1.5">
           {Object.entries(currentLetter.harakat).map(([key, val]) => (
             <div key={key} className="rounded-lg p-2 text-center bg-zinc-950 border border-white/5">
               <div className="text-lg font-arabic text-[#d4af37]" style={{ direction: 'rtl' }}>{val}</div>
-              <div className="text-[8px] capitalize mt-0.5 text-zinc-400">{key}</div>
+              <div className="text-xs capitalize mt-0.5 text-zinc-400">{key}</div>
             </div>
           ))}
         </div>
@@ -383,12 +383,12 @@ export function IqraWritingPractice({
           animate={{ opacity: 1, y: 0 }}
           className="rounded-xl p-3 bg-zinc-900 border border-[#d4af37]/25"
         >
-          <div className="text-[10px] font-semibold text-[#d4af37] mb-1">Maklum Balas Latihan</div>
-          <p className="text-[10px] leading-relaxed text-zinc-200">{writingFeedback}</p>
+          <div className="text-xs font-semibold text-[#d4af37] mb-1">Maklum Balas Latihan</div>
+          <p className="text-xs leading-relaxed text-zinc-200">{writingFeedback}</p>
         </motion.div>
       )}
 
-      <div className="flex items-center justify-center gap-2 text-[9px] text-zinc-400">
+      <div className="flex items-center justify-center gap-2 text-xs text-zinc-400">
         <span>Strok: {strokeCount}</span>
         <span>|</span>
         <span>Huruf {writingLetter + 1}/{lettersToShow.length}</span>
@@ -396,7 +396,7 @@ export function IqraWritingPractice({
 
       {/* Letter Selector */}
       <div className="rounded-xl p-2 bg-zinc-900/60 border border-white/10">
-        <div className="text-[9px] font-semibold mb-1.5 text-center text-zinc-400">Pilih Huruf</div>
+        <div className="text-xs font-semibold mb-1.5 text-center text-zinc-400">Pilih Huruf</div>
         <div className="flex gap-1 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
           {lettersToShow.map((letter, idx) => (
             <button
@@ -410,7 +410,7 @@ export function IqraWritingPractice({
               onClick={() => { setWritingLetter(idx); resetSession() }}
             >
               <span className="text-base font-arabic" style={{ direction: 'rtl' }}>{letter.letter}</span>
-              <div className="text-[7px] mt-0.5 text-zinc-400">{letter.name}</div>
+              <div className="text-xs mt-0.5 text-zinc-400">{letter.name}</div>
             </button>
           ))}
         </div>

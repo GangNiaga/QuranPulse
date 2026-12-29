@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client'
+import { apiUrl } from '@/lib/api-client'
 
 /**
  * Clean async helpers for syncing individual domains to `/api/supabase/*`.
@@ -17,7 +18,7 @@ async function postJson<T = unknown>(
     return { ok: false, status: 503, error: 'Supabase not configured' }
   }
   try {
-    const res = await fetch(url, {
+    const res = await fetch(apiUrl(url), {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -112,7 +113,7 @@ export function useSupabaseSync() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
 
-      const res = await fetch('/api/supabase/profile', {
+      const res = await fetch(apiUrl('/api/supabase/profile'), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -145,7 +146,7 @@ export function useSupabaseSync() {
           return
         }
 
-        const res = await fetch('/api/supabase/profile')
+        const res = await fetch(apiUrl('/api/supabase/profile'))
         if (res.ok && !cancelled) {
           const { profile } = await res.json()
           if (profile) {

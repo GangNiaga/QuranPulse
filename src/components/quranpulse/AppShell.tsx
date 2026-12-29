@@ -1,19 +1,57 @@
 'use client'
 
 import { useState, useEffect, useSyncExternalStore } from 'react'
+import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Palette, Maximize2, Minimize2 } from 'lucide-react'
-import { useQuranPulseStore, type ActiveTab } from '@/stores/quranpulse-store'
+import {
+  Home, BookOpen, Compass, GraduationCap, Settings,
+  Palette, Maximize2, Minimize2, X, Sparkles, Loader2,
+} from 'lucide-react'
+import {
+  useQuranPulseStore,
+  type ActiveTab,
+  type IbadahTargetView,
+} from '@/stores/quranpulse-store'
 import { HomeTab } from '@/components/quranpulse/tabs/HomeTab'
-import { QuranTab } from '@/components/quranpulse/tabs/QuranTab'
-import { UstazAITab } from '@/components/quranpulse/tabs/UstazAITab'
-import { IbadahTab } from '@/components/quranpulse/tabs/IbadahTab'
-import { IqraTab } from '@/components/quranpulse/tabs/IqraTab'
 import { useSupabaseSync } from '@/lib/supabase/useSupabaseSync'
-import { ThemeSwitcherModal, applyTheme, AppThemeId } from '@/components/quranpulse/ThemeSwitcherModal'
+import { ThemeSwitcherModal, applyTheme, type AppThemeId } from '@/components/quranpulse/ThemeSwitcherModal'
 import { AzanNotifier } from '@/components/quranpulse/AzanNotifier'
 import { PwaInstallBanner } from '@/components/quranpulse/PwaInstallBanner'
 import { BrandMark } from '@/components/quranpulse/BrandMark'
+import { OnboardingFlow } from '@/components/quranpulse/OnboardingFlow'
+import { parseStudyLinkSearch } from '@/lib/quran/study-link'
+import { inspectOfflineSolatCache } from '@/lib/prayer-times-client'
+
+function TabLoadingFallback() {
+  return (
+    <div className="flex flex-1 items-center justify-center py-16 text-xs text-zinc-400">
+      <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#d4af37]" />
+      Memuatkan paparan...
+    </div>
+  )
+}
+
+// Dynamic client-only imports for non-home tabs to slash initial JS bundle chunk
+const QuranTab = dynamic(
+  () => import('@/components/quranpulse/tabs/QuranTab').then((m) => m.QuranTab),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+)
+const IbadahTab = dynamic(
+  () => import('@/components/quranpulse/tabs/IbadahTab').then((m) => m.IbadahTab),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+)
+const IqraTab = dynamic(
+  () => import('@/components/quranpulse/tabs/IqraTab').then((m) => m.IqraTab),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+)
+const TetapanTab = dynamic(
+  () => import('@/components/quranpulse/tabs/TetapanTab').then((m) => m.TetapanTab),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+)
+const UstazAIChat = dynamic(
+  () => import('@/components/quranpulse/tabs/ustaz/UstazAIChat').then((m) => m.UstazAIChat),
+  { ssr: false, loading: () => <TabLoadingFallback /> }
+)
 
 const emptySubscribe = () => () => {}
 function useIsClient(): boolean {
@@ -24,164 +62,213 @@ interface TabConfig {
   key: ActiveTab
   label: string
   icon: React.ReactNode
-  isCenter?: boolean
 }
 
 const TABS: TabConfig[] = [
-  { key: 'home', label: 'Home', icon: <img src="/icons/icon_home_3d_1785022975281.jpg" alt="Home" className="h-6 w-6 rounded-lg object-cover" /> },
-  { key: 'quran', label: 'Quran', icon: <img src="/icons/icon_quran_3d_1785022904144.jpg" alt="Quran" className="h-6 w-6 rounded-lg object-cover" /> },
-  { key: 'ustaz-ai', label: 'Ustaz AI', icon: <img src="/icons/icon_tazkirah_3d_1785022929328.jpg" alt="Ustaz AI" className="h-8 w-8 rounded-xl object-cover shadow-lg" />, isCenter: true },
-  { key: 'ibadah', label: 'Ibadah', icon: <img src="/icons/icon_ibadah_3d_1785022912558.jpg" alt="Ibadah" className="h-6 w-6 rounded-lg object-cover" /> },
-  { key: 'iqra', label: 'Iqra', icon: <img src="/icons/icon_iqra_3d_1785022983510.jpg" alt="Iqra" className="h-6 w-6 rounded-lg object-cover" /> },
+  { key: 'home', label: 'Utama', icon: <Home className="h-5 w-5" /> },
+  { key: 'quran', label: 'Quran', icon: <BookOpen className="h-5 w-5" /> },
+  { key: 'ibadah', label: 'Ibadah', icon: <Compass className="h-5 w-5" /> },
+  { key: 'iqra', label: 'Belajar', icon: <GraduationCap className="h-5 w-5" /> },
+  { key: 'tetapan', label: 'Tetapan', icon: <Settings className="h-5 w-5" /> },
 ]
 
-function parseDeepLinkTab(raw: string | null): ActiveTab | null {
+const VALID_IBADAH_VIEWS: ReadonlySet<string> = new Set<IbadahTargetView>([
+  'prayer', 'qibla', 'tracker', 'qadha', 'tasbih', 'tahlil', 'hadith', 'khutbah', 'kalendar', 'wakaf',
+])
+
+function parseDeepLinkTab(raw: string | null): ActiveTab | 'ustaz-modal' | null {
   if (!raw) return null
   const val = raw.toLowerCase().trim()
-  if (val === 'home') return 'home'
+  if (val === 'home' || val === 'utama') return 'home'
   if (val === 'quran') return 'quran'
-  if (val === 'iqra') return 'iqra'
-  if (val === 'ibadah' || val === 'solat') return 'ibadah'
-  if (val === 'ustaz' || val === 'ustaz-ai' || val === 'smart-deen') return 'ustaz-ai'
+  if (val === 'iqra' || val === 'belajar') return 'iqra'
+  if (val === 'ibadah' || val === 'solat' || val === 'tasbih' || val === 'kiblat') return 'ibadah'
+  if (val === 'tetapan' || val === 'settings' || val === 'more') return 'tetapan'
+  if (val === 'ustaz' || val === 'ustaz-ai' || val === 'smart-deen') return 'ustaz-modal'
   return null
 }
 
-function seededRandom(seed: number): number {
-  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453
-  return x - Math.floor(x)
-}
-
-function FloatingParticles() {
-  const isClient = useIsClient()
-  const [particles] = useState(() =>
-    Array.from({ length: 10 }).map((_, i) => ({
-      id: i,
-      x: seededRandom(i * 7 + 1) * 100,
-      y: seededRandom(i * 7 + 2) * 100,
-      size: 2 + seededRandom(i * 7 + 3) * 2.5,
-      duration: 16 + seededRandom(i * 7 + 4) * 20,
-      delay: seededRandom(i * 7 + 5) * 10,
-    }))
-  )
-
-  if (!isClient) return <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 0 }} />
-
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 0 }}>
-      {particles.map((p) => (
-        <motion.div
-          key={p.id}
-          className="absolute rounded-full"
-          style={{
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            background: 'rgba(212,175,55,0.12)',
-          }}
-          animate={{ y: [0, -24, 0], opacity: [0.08, 0.22, 0.08] }}
-          transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, type: 'tween', ease: 'easeInOut' }}
-        />
-      ))}
-    </div>
-  )
-}
-
 export function AppShell() {
+  const isClient = useIsClient()
   const activeTab = useQuranPulseStore((s) => s.activeTab)
   const setActiveTab = useQuranPulseStore((s) => s.setActiveTab)
   const focusMode = useQuranPulseStore((s) => s.focusMode)
   const toggleFocusMode = useQuranPulseStore((s) => s.toggleFocusMode)
+  const elderlyMode = useQuranPulseStore((s) => s.elderlyMode)
+  const ustazModalOpen = useQuranPulseStore((s) => s.ustazModalOpen)
+  const ustazContextPrompt = useQuranPulseStore((s) => s.ustazContextPrompt)
+  const closeUstazModal = useQuranPulseStore((s) => s.closeUstazModal)
 
+  const [mounted, setMounted] = useState(false)
   const [showThemeModal, setShowThemeModal] = useState(false)
+  const [showOnboarding, setShowOnboarding] = useState(false)
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setMounted(true), 0)
+    return () => window.clearTimeout(t)
+  }, [])
+
+  // SSR-safe values: keep initial client render identical to server HTML (prevents React error #418 on persisted Zustand reload)
+  const effectiveActiveTab: ActiveTab = mounted ? activeTab : 'home'
+  const effectiveFocusMode = mounted ? focusMode : false
+  const effectiveElderlyMode = mounted ? elderlyMode : false
 
   // Background Supabase sync (no-op when unconfigured)
   useSupabaseSync()
 
-  // Apply saved theme & handle PWA manifest shortcut deep-link (?tab=...)
+  // Apply saved theme (incl. 'auto-solat' MYT prayer-window theme), persist language & handle deep-links (?tab=quran&surah=X&ayah=Y&study=1)
   useEffect(() => {
-    const saved = localStorage.getItem('quranpulse_theme') as AppThemeId | null
-    applyTheme(saved || 'oled')
+    const storeState = useQuranPulseStore.getState()
 
-    const params = new URLSearchParams(window.location.search)
-    const linkedTab = parseDeepLinkTab(params.get('tab'))
-    if (linkedTab) {
-      useQuranPulseStore.getState().setActiveTab(linkedTab)
+    // Ensure Bahasa Melayu / selected language stays synchronized across reloads
+    try {
+      const savedLang = localStorage.getItem('quranpulse_language')
+      if (savedLang === 'ms' || savedLang === 'en') {
+        if (storeState.language !== savedLang) {
+          storeState.setLanguage(savedLang)
+        }
+        document.documentElement.lang = savedLang
+      } else {
+        localStorage.setItem('quranpulse_language', storeState.language || 'ms')
+        document.documentElement.lang = storeState.language || 'ms'
+      }
+    } catch {
+      // Ignore storage errors
     }
+
+    const applySavedThemeNow = () => {
+      const saved = (localStorage.getItem('quranpulse_theme') as AppThemeId | null) || 'oled'
+      const cachedSolat = inspectOfflineSolatCache(useQuranPulseStore.getState().selectedZone)
+      const prayerWindow = cachedSolat.kind === 'fresh'
+        ? {
+            subuh: cachedSolat.data.fajr,
+            syuruk: cachedSolat.data.syuruk,
+            maghrib: cachedSolat.data.maghrib,
+          }
+        : undefined
+      applyTheme(saved, prayerWindow)
+    }
+
+    applySavedThemeNow()
+    const themeTimer = window.setInterval(applySavedThemeNow, 5 * 60 * 1000)
+
+    // 1. Check Study Mode deep-link first (?tab=quran&surah=X&ayah=Y&study=1 or ?surah=X&ayah=Y)
+    const studyLink = parseStudyLinkSearch(window.location.search)
+    if (studyLink) {
+      storeState.setLastRead(studyLink.surah, studyLink.ayah)
+      storeState.setActiveTab('quran')
+      return () => window.clearInterval(themeTimer)
+    }
+
+    // 2. Fallback to standard ?tab=...&view=... shortcut deep-link
+    const params = new URLSearchParams(window.location.search)
+    const rawTab = params.get('tab')
+    const rawView = params.get('view')
+    const linkedTab = parseDeepLinkTab(rawTab)
+
+    if (linkedTab === 'ustaz-modal') {
+      storeState.openUstazWithPrompt(null)
+    } else if (linkedTab) {
+      if (linkedTab === 'ibadah') {
+        if (rawView && VALID_IBADAH_VIEWS.has(rawView)) {
+          storeState.setIbadahTargetView(rawView as IbadahTargetView)
+        } else if (rawTab?.toLowerCase() === 'tasbih') {
+          storeState.setIbadahTargetView('tasbih')
+        } else if (rawTab?.toLowerCase() === 'kiblat') {
+          storeState.setIbadahTargetView('qibla')
+        }
+      }
+      storeState.setActiveTab(linkedTab)
+    }
+
+    return () => window.clearInterval(themeTimer)
   }, [])
 
-  const isViewportLockedTab = activeTab === 'ustaz-ai'
-
   const renderTab = () => {
-    switch (activeTab) {
-      case 'home': return <HomeTab />
-      case 'quran': return <QuranTab />
-      case 'ustaz-ai': return <UstazAITab />
-      case 'ibadah': return <IbadahTab />
-      case 'iqra': return <IqraTab />
-      default: return <HomeTab />
+    switch (effectiveActiveTab) {
+      case 'home':
+        return <HomeTab onOpenOnboarding={() => setShowOnboarding(true)} />
+      case 'quran':
+        return <QuranTab />
+      case 'ibadah':
+        return <IbadahTab />
+      case 'iqra':
+        return <IqraTab />
+      case 'tetapan':
+      case 'more':
+        return <TetapanTab />
+      case 'ustaz-ai':
+        return <HomeTab onOpenOnboarding={() => setShowOnboarding(true)} />
+      default:
+        return <HomeTab onOpenOnboarding={() => setShowOnboarding(true)} />
     }
   }
 
   return (
     <div
-      className={`relative mx-auto flex w-full max-w-lg flex-col transition-colors duration-300 sm:max-w-xl md:max-w-2xl ${
-        isViewportLockedTab ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'
+      className={`relative mx-auto flex min-h-[100dvh] w-full max-w-lg flex-col overflow-x-hidden transition-colors duration-300 sm:max-w-xl md:max-w-2xl ${
+        effectiveElderlyMode ? 'text-[17px]' : ''
       }`}
       style={{ background: 'var(--qp-bg-deep, #000000)' }}
     >
-      {!focusMode && <FloatingParticles />}
-
-      {/* ═══ Sticky Mobile-First Top Bar (Zero Overlap with Tab Headers) ═══ */}
+      {/* ═══ Sticky Mobile-First Top Bar ═══ */}
       <header
         className="sticky top-0 z-40 flex items-center justify-between gap-2 px-4 pb-2 backdrop-blur-xl"
         style={{
           paddingTop: 'max(8px, env(safe-area-inset-top, 0px))',
-          background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.9))',
+          background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.92))',
           borderBottom: '1px solid var(--qp-border, rgba(255, 255, 255, 0.08))',
         }}
       >
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="flex items-center gap-2 min-w-0 cursor-pointer"
+          className="flex min-h-[44px] min-w-0 items-center gap-2 cursor-pointer"
           aria-label="Ke laman utama QuranPulse"
         >
           <BrandMark size={24} className="shrink-0" />
-          <span className="font-logo text-xs font-bold tracking-tight truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+          <span
+            className="font-logo truncate text-xs font-bold tracking-tight"
+            style={{ color: 'var(--qp-text, #f4f4f5)' }}
+          >
             QURAN <span style={{ color: 'var(--qp-gold, #d4af37)' }}>PULSE</span>
           </span>
-          {focusMode && (
+          {effectiveFocusMode && (
             <span className="rounded-full border border-[#d4af37]/35 bg-[#d4af37]/10 px-2 py-0.5 text-[10px] font-medium text-[#d4af37]">
               Fokus
             </span>
           )}
+          {effectiveElderlyMode && !effectiveFocusMode && (
+            <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+              Warga Emas
+            </span>
+          )}
         </button>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
           <AzanNotifier inlineTrigger />
 
           <motion.button
             type="button"
             whileTap={{ scale: 0.92 }}
             onClick={toggleFocusMode}
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-all cursor-pointer ${
-              focusMode
+            className={`flex h-11 w-11 items-center justify-center rounded-xl border transition-all cursor-pointer ${
+              effectiveFocusMode
                 ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
                 : 'border-white/10 bg-[#0a0a0a]/90 text-zinc-300 hover:border-[#d4af37]/40 hover:text-[#d4af37]'
             }`}
-            title={focusMode ? 'Keluar Mod Fokus' : 'Mod Fokus (Bacaan Tenang)'}
-            aria-label={focusMode ? 'Keluar Mod Fokus' : 'Mod Fokus'}
+            title={effectiveFocusMode ? 'Keluar Mod Fokus' : 'Mod Fokus (Bacaan Tenang)'}
+            aria-label={effectiveFocusMode ? 'Keluar Mod Fokus' : 'Mod Fokus'}
           >
-            {focusMode ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            {effectiveFocusMode ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </motion.button>
 
-          {!focusMode && (
+          {!effectiveFocusMode && (
             <motion.button
               type="button"
               whileTap={{ scale: 0.92 }}
               onClick={() => setShowThemeModal(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-[#d4af37] transition-all hover:border-[#d4af37]/50 cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-[#d4af37] transition-all hover:border-[#d4af37]/50 cursor-pointer"
               title="Tukar Tema QuranPulse (5 Pilihan)"
               aria-label="Tukar Tema"
             >
@@ -192,117 +279,122 @@ export function AppShell() {
       </header>
 
       <ThemeSwitcherModal isOpen={showThemeModal} onClose={() => setShowThemeModal(false)} />
+      <OnboardingFlow isOpen={showOnboarding} onClose={() => setShowOnboarding(false)} />
       <PwaInstallBanner />
 
       {/* Main Content */}
       <main
-        className={`relative z-[1] flex flex-1 flex-col min-h-0 ${
-          isViewportLockedTab ? 'overflow-hidden' : ''
-        }`}
+        className="relative z-[1] flex min-h-0 flex-1 flex-col"
         style={{
-          paddingBottom: focusMode
+          paddingBottom: effectiveFocusMode
             ? 'max(1.25rem, env(safe-area-inset-bottom, 0px))'
-            : isViewportLockedTab
-              ? 'calc(4.6rem + env(safe-area-inset-bottom, 0px))'
-              : 'calc(5.75rem + env(safe-area-inset-bottom, 0px))',
+            : 'calc(5.25rem + env(safe-area-inset-bottom, 0px))',
         }}
       >
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeTab}
-            className={`flex flex-1 flex-col min-h-0 ${isViewportLockedTab ? 'overflow-hidden' : ''}`}
-            initial={{ opacity: 0, x: 8 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -8 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 32, mass: 0.7 }}
+            key={effectiveActiveTab}
+            className="flex min-h-0 flex-1 flex-col"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
           >
             {renderTab()}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {/* ═══ Bottom Navigation (Calm OLED, Single Safe-Area Padding) ═══ */}
-      {!focusMode && (
+      {/* ═══ Contextual Ustaz AI Sheet (Triggered from Quran "Tanya tentang ayat ini") ═══ */}
+      <AnimatePresence>
+        {isClient && ustazModalOpen && (
+          <motion.div
+            className="fixed inset-0 z-[90] flex flex-col bg-black/95 backdrop-blur-md"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pembantu Rujukan Ustaz AI"
+          >
+            <div className="mx-auto flex h-full w-full max-w-lg flex-col sm:max-w-xl md:max-w-2xl">
+              <div className="flex items-center justify-between border-b border-white/10 bg-[#0a0a0a] px-4 py-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/10 text-[#d4af37]">
+                    <Sparkles className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-bold text-zinc-100">Ustaz AI · Bantuan Ayat &amp; Fiqh</div>
+                    <div className="truncate text-[10px] text-zinc-400">Rujukan ASWJ Malaysia &amp; Mazhab Al-Syafi&apos;i</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeUstazModal}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 hover:border-[#d4af37]/40 hover:text-white cursor-pointer"
+                  aria-label="Tutup Ustaz AI"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <UstazAIChat key={ustazContextPrompt ?? 'default'} initialPrompt={ustazContextPrompt} />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ═══ 5-Tab Bahasa Melayu Bottom Navigation (Lightweight SVG Icons, >= 44px Touch Targets) ═══ */}
+      {!effectiveFocusMode && (
         <nav
+          aria-label="Navigasi Utama"
           className="fixed bottom-0 left-0 right-0 z-40"
           style={{
-            background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.94))',
-            backdropFilter: 'blur(24px) saturate(1.4)',
-            WebkitBackdropFilter: 'blur(24px) saturate(1.4)',
+            background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.96))',
+            backdropFilter: 'blur(20px) saturate(1.3)',
+            WebkitBackdropFilter: 'blur(20px) saturate(1.3)',
             borderTop: '1px solid var(--qp-border, rgba(255, 255, 255, 0.08))',
             paddingBottom: 'max(6px, env(safe-area-inset-bottom, 0px))',
           }}
         >
-          <div className="mx-auto flex max-w-lg items-end justify-around px-2 pt-1 sm:max-w-xl md:max-w-2xl">
+          <div className="mx-auto grid max-w-lg grid-cols-5 items-center px-1 pt-1 sm:max-w-xl md:max-w-2xl">
             {TABS.map((tab) => {
-              const isActive = activeTab === tab.key
-
-              if (tab.isCenter) {
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(tab.key)
-                      if (navigator.vibrate) navigator.vibrate(3)
-                    }}
-                    className="relative -mt-3.5 flex flex-col items-center pb-0.5 cursor-pointer"
-                    aria-label={tab.label}
-                  >
-                    <motion.div
-                      className="flex h-12 w-12 items-center justify-center rounded-2xl border"
-                      style={{
-                        background: isActive ? '#141417' : '#0a0a0a',
-                        borderColor: isActive ? 'rgba(212,175,55,0.65)' : 'rgba(255,255,255,0.12)',
-                        boxShadow: isActive ? '0 0 20px rgba(212,175,55,0.22)' : 'none',
-                      }}
-                      whileTap={{ scale: 0.92 }}
-                    >
-                      {tab.icon}
-                    </motion.div>
-                    <span
-                      className="mt-1 text-[10px] font-semibold"
-                      style={{ color: isActive ? '#d4af37' : 'var(--qp-text-muted, #71717a)' }}
-                    >
-                      {tab.label}
-                    </span>
-                  </button>
-                )
-              }
-
+              const isActive = effectiveActiveTab === tab.key || (tab.key === 'tetapan' && effectiveActiveTab === 'more')
               return (
                 <button
                   key={tab.key}
                   type="button"
                   onClick={() => {
                     setActiveTab(tab.key)
-                    if (navigator.vibrate) navigator.vibrate(3)
+                    if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(3)
                   }}
-                  className="relative flex flex-col items-center gap-0.5 py-1 transition-colors cursor-pointer"
+                  className="relative flex min-h-[52px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer"
                   aria-label={tab.label}
+                  aria-current={isActive ? 'page' : undefined}
                 >
-                  <motion.div
-                    className="relative flex h-9 w-9 items-center justify-center rounded-xl border"
+                  <span
+                    className="flex h-8 w-10 items-center justify-center rounded-xl border transition-colors"
                     style={{
-                      background: isActive ? 'rgba(212, 175, 55, 0.12)' : 'transparent',
-                      borderColor: isActive ? 'rgba(212, 175, 55, 0.35)' : 'transparent',
+                      background: isActive ? 'rgba(212, 175, 55, 0.14)' : 'transparent',
+                      borderColor: isActive ? 'rgba(212, 175, 55, 0.4)' : 'transparent',
+                      color: isActive ? '#d4af37' : 'var(--qp-text-muted, #a1a1aa)',
                     }}
-                    whileTap={{ scale: 0.92 }}
                   >
                     {tab.icon}
-                  </motion.div>
+                  </span>
                   <span
-                    className="text-[10px] font-medium"
-                    style={{ color: isActive ? '#d4af37' : 'var(--qp-text-muted, #71717a)' }}
+                    className="truncate text-[11px] font-medium leading-tight"
+                    style={{ color: isActive ? '#d4af37' : 'var(--qp-text-muted, #a1a1aa)' }}
                   >
                     {tab.label}
                   </span>
                   {isActive && (
                     <motion.div
-                      className="h-0.5 w-4 rounded-full"
+                      className="h-0.5 w-5 rounded-full"
                       style={{ background: '#d4af37' }}
                       layoutId="activeTabIndicator"
-                      transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 34 }}
                     />
                   )}
                 </button>

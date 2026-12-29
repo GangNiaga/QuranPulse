@@ -190,7 +190,7 @@ export function IqraWeakAreaDashboard({
         <p className="text-xs text-zinc-400 leading-relaxed max-w-sm mx-auto">
           Analisis ini dikira terus daripada rekod sebenar anda (halaman Iqra siap, hukum tajwid ditanda, dan hafazan yang direkod). Mulakan di tab <strong className="text-zinc-200">Belajar</strong> atau <strong className="text-zinc-200">Hukum</strong> untuk melihat statistik sebenar.
         </p>
-        <div className="flex items-center justify-center gap-4 pt-2 text-[10px] text-zinc-500">
+        <div className="flex items-center justify-center gap-4 pt-2 text-xs text-zinc-500">
           <span>XP: {xp}</span>
           <span>·</span>
           <span>Streak: {streak} hari</span>
@@ -212,15 +212,15 @@ export function IqraWeakAreaDashboard({
             <CircularProgress value={overallScore} size={100} strokeWidth={8} color={level.color} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-2xl font-bold text-white tabular-nums">{overallScore}%</span>
-              <span className="text-[9px]" style={{ color: level.color }}>{level.label}</span>
+              <span className="text-xs" style={{ color: level.color }}>{level.label}</span>
             </div>
           </div>
         </div>
         <div className="text-xs font-semibold text-white">Skor Keseluruhan (Data Sebenar)</div>
-        <div className="text-[10px] mt-1 text-zinc-400">
+        <div className="text-xs mt-1 text-zinc-400">
           {completedPages.size} halaman · {tajwidMastered.size}/{totalTajwidRules} tajwid · {hafazanVersesDone}/{totalHafazanVerses} ayat hafazan
         </div>
-        <div className="flex items-center justify-center gap-3 mt-3 text-[10px]">
+        <div className="flex items-center justify-center gap-3 mt-3 text-xs">
           <span className="font-bold text-[#d4af37] inline-flex items-center gap-1">
             <Zap className="h-3 w-3" /> {xp} XP
           </span>
@@ -239,10 +239,10 @@ export function IqraWeakAreaDashboard({
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-2">
                 {area.icon}
-                <span className="text-[11px] font-semibold text-white">{area.name}</span>
+                <span className="text-xs font-semibold text-white">{area.name}</span>
               </div>
               <div className="text-right">
-                <span className="text-[11px] font-bold tabular-nums" style={{ color: area.hasData ? area.color : '#71717a' }}>
+                <span className="text-xs font-bold tabular-nums" style={{ color: area.hasData ? area.color : '#71717a' }}>
                   {area.hasData ? `${area.score}%` : 'Belum mula'}
                 </span>
               </div>
@@ -256,7 +256,7 @@ export function IqraWeakAreaDashboard({
                 transition={{ duration: 0.6 }}
               />
             </div>
-            <div className="text-[9px] text-zinc-400 mt-1">{area.detail}</div>
+            <div className="text-xs text-zinc-400 mt-1">{area.detail}</div>
           </div>
         ))}
       </div>
@@ -271,10 +271,10 @@ export function IqraWeakAreaDashboard({
           {weakAreas.map(area => (
             <div key={area.id} className="rounded-xl p-3 bg-amber-500/5 border border-amber-500/20 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-semibold text-white">{area.name}</div>
-                <div className="text-[9px] text-zinc-400">{area.detail}</div>
+                <div className="text-xs font-semibold text-white">{area.name}</div>
+                <div className="text-xs text-zinc-400">{area.detail}</div>
               </div>
-              <span className="text-[10px] font-bold text-amber-400 tabular-nums">{60 - area.score}% ke tahap lancar</span>
+              <span className="text-xs font-bold text-amber-400 tabular-nums">{60 - area.score}% ke tahap lancar</span>
             </div>
           ))}
         </div>
@@ -291,10 +291,10 @@ export function IqraWeakAreaDashboard({
           return (
             <div key={book.id} className="rounded-xl p-3 bg-zinc-900/70 border border-white/10">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-semibold text-white">
+                <span className="text-xs font-semibold text-white">
                   {book.icon} {book.title}
                 </span>
-                <span className="text-[11px] font-bold tabular-nums" style={{ color: progress >= 100 ? '#22c55e' : '#d4af37' }}>
+                <span className="text-xs font-bold tabular-nums" style={{ color: progress >= 100 ? '#22c55e' : '#d4af37' }}>
                   {progress}%
                 </span>
               </div>
@@ -318,8 +318,8 @@ export function IqraWeakAreaDashboard({
           </div>
           {recommendations.map((rec, i) => (
             <div key={i} className="rounded-xl p-3 bg-emerald-500/5 border border-emerald-500/20 flex items-center justify-between gap-2">
-              <p className="text-[10px] text-zinc-200 leading-relaxed">{rec.text}</p>
-              <span className="shrink-0 text-[9px] font-medium text-[#d4af37]">{rec.xpLabel}</span>
+              <p className="text-xs text-zinc-200 leading-relaxed">{rec.text}</p>
+              <span className="shrink-0 text-xs font-medium text-[#d4af37]">{rec.xpLabel}</span>
             </div>
           ))}
         </div>

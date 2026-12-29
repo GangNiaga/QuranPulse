@@ -92,11 +92,11 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
       {/* Title */}
       <div className="flex items-center gap-2 mb-2">
         <div className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.15)' }}>
-          <span className="text-lg">💥</span>
+          <span className="text-lg"></span>
         </div>
         <div>
           <h3 className="text-sm font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>Qalqalah</h3>
-          <p className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+          <p className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
             {QALQALAH_DETAIL.nameAr} — {QALQALAH_DETAIL.desc}
           </p>
         </div>
@@ -104,9 +104,9 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
 
       {/* Mnemonic */}
       <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.2)' }}>
-        <div className="text-[9px] uppercase tracking-wide mb-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Hafalan</div>
+        <div className="text-xs uppercase tracking-wide mb-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Hafalan</div>
         <div className="text-xl font-arabic" style={{ color: '#d4af37' }}>قطب جد</div>
-        <div className="text-[10px] mt-0.5" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>{QALQALAH_DETAIL.mnemonic}</div>
+        <div className="text-xs mt-0.5" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>{QALQALAH_DETAIL.mnemonic}</div>
       </div>
 
       {/* 5 Qalqalah Letter Buttons */}
@@ -124,7 +124,7 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
             onClick={() => handleLetterTap(letter)}
           >
             <span className="text-2xl" style={{ color: 'var(--qp-text, #ffffff)' }}>{letter}</span>
-            <span className="text-[8px] mt-0.5" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{QALQALAH_NAMES[letter]}</span>
+            <span className="text-xs mt-0.5" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{QALQALAH_NAMES[letter]}</span>
             {playingAudio === `qalqalah-${letter}` && (
               <motion.div
                 className="absolute inset-0 rounded-xl"
@@ -148,7 +148,7 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
           <div className="flex items-center justify-between">
             <div>
               <span className="text-3xl font-arabic" style={{ color: '#d4af37' }}>{selectedLetter}\u0652</span>
-              <div className="text-[10px] mt-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+              <div className="text-xs mt-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
                 {QALQALAH_NAMES[selectedLetter]} dengan Sukun
               </div>
             </div>
@@ -176,9 +176,9 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
           >
             <div className="flex items-center gap-1.5 mb-1">
               <div className="h-2 w-2 rounded-full" style={{ background: type.color }} />
-              <div className="text-[10px] font-semibold" style={{ color: type.color }}>{type.name}</div>
+              <div className="text-xs font-semibold" style={{ color: type.color }}>{type.name}</div>
             </div>
-            <div className="text-[9px] mb-1.5" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{type.desc}</div>
+            <div className="text-xs mb-1.5" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{type.desc}</div>
             <div className="rounded-lg p-2 text-center" style={{ background: 'rgba(26,26,74,0.5)' }}>
               <div className="text-lg font-arabic" style={{ color: '#d4af37', direction: 'rtl' as const }}>{type.example}</div>
             </div>
@@ -205,7 +205,7 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
               <span className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>Kuiz Qalqalah</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'rgba(34,197,94,0.12)', color: '#22c55e' }}>
+              <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'rgba(34,197,94,0.12)', color: '#22c55e' }}>
                 {quizScore}/{quizTotal}
               </span>
               <button
@@ -227,14 +227,14 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
             >
-              <div className="text-[10px] mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+              <div className="text-xs mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
                 Dengar bunyi Qalqalah ini — huruf mana?
               </div>
               <div className="text-4xl font-arabic mb-3" style={{ color: '#d4af37' }}>
                 {quizQuestion.audio}
               </div>
               <button
-                className="px-4 py-2 rounded-lg text-[10px] flex items-center gap-1.5 mx-auto"
+                className="px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 mx-auto"
                 style={{ background: 'rgba(212,175,55,0.12)', border: '1px solid rgba(212,175,55,0.25)', color: '#d4af37' }}
                 onClick={() => playAudio(quizQuestion.audio, `qalqalah-quiz-play`)}
               >
@@ -275,7 +275,7 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
                   disabled={isSelected}
                 >
                   <span className="text-3xl font-arabic" style={{ color: textColor }}>{letter}</span>
-                  <span className="text-[9px] mt-0.5" style={{ color: textColor }}>{QALQALAH_NAMES[letter]}</span>
+                  <span className="text-xs mt-0.5" style={{ color: textColor }}>{QALQALAH_NAMES[letter]}</span>
                   {isSelected && isCorrect && quizAnswered === 'correct' && (
                     <CheckCircle className="h-4 w-4 mt-1" style={{ color: '#22c55e' }} />
                   )}
@@ -300,19 +300,19 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
                   {quizAnswered === 'correct' ? (
                     <>
                       <CheckCircle className="h-4 w-4" style={{ color: '#22c55e' }} />
-                      <span className="text-[11px] font-semibold" style={{ color: '#22c55e' }}>Betul! +10 XP</span>
+                      <span className="text-xs font-semibold" style={{ color: '#22c55e' }}>Betul! +10 XP</span>
                     </>
                   ) : (
                     <>
                       <XCircle className="h-4 w-4" style={{ color: '#ef4444' }} />
-                      <span className="text-[11px] font-semibold" style={{ color: '#ef4444' }}>
+                      <span className="text-xs font-semibold" style={{ color: '#ef4444' }}>
                         Salah — jawapan: {quizQuestion?.letter} ({quizQuestion?.name})
                       </span>
                     </>
                   )}
                 </div>
                 <button
-                  className="px-3 py-1.5 rounded-lg text-[10px] flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg text-xs flex items-center gap-1"
                   style={{ background: 'rgba(74,74,166,0.15)', border: '1px solid rgba(74,74,166,0.3)', color: '#4a4aa6' }}
                   onClick={nextQuizQuestion}
                 >

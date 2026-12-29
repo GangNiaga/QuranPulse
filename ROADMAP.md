@@ -24,7 +24,7 @@
 | **JAKIM e-Solat 52 Zon & Kiblat** | ✅ Selesai | 52 zon rasmi Malaysia (`jakim-service.ts`) dengan penanda jujur `isFallback`, kompas kiblat sfera (`tests/qibla.test.ts`), Tasbih, Hijriah, Hadis, e-Khutbah |
 | **Modul Tahlil & Doa Arwah** | ✅ Selesai | 13 langkah Tahlil Malaysia, mod Ringkas/Lengkap, senarai nama arwah lokal, ganti nama Arab dinamik (`لَهُ / لَهَا / لَهُمْ`), integrasi terus ke Studio Poster (`e083dfe`) |
 | **Studio Poster Ayat & Doa Arwah** | ✅ Selesai | Canvas PNG 1080p sisi klien (Story `9:16`, Feed `1:1`, Portrait `4:5`), 6 tema + foto latar tersuai + watermark rasmi **QURANPULSE** untuk WhatsApp/Sosial (`e083dfe`) |
-| **Ustaz AI Berpandukan e-Fatwa RAG** | ✅ Asas Siap | RAG lokal (`fatwa-db.json`, 12 entri), 3 tahap jawapan (`ringkas`/`konteks`/`mendalam`), sitasi berstruktur hanya bila sepadan, penafian JAKIM, OpenClaw lazy hook |
+| **Ustaz AI Berpandukan e-Fatwa RAG** | ✅ Asas Siap | RAG lokal (`fatwa-db.json`, 12 entri), 3 tahap jawapan (`ringkas`/`konteks`/`mendalam`), sitasi berstruktur hanya bila sepadan, penafian JAKIM |
 | **Wakaf & Dedikasi Telus** | ✅ Selesai | Piagam `WAQF.md` + `WakafView.tsx` (Wakaf Manfaat Digital vs Infaq Operasi Laluan A, pautan rasmi MAIDAM/YWM, rekod niat lokal) (`2aa57fe`) |
 
 ---

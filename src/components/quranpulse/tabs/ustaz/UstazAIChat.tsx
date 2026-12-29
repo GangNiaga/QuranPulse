@@ -4,11 +4,10 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Send, Bot, User, Trash2, Volume2, VolumeX, Mic, MicOff,
-  Sparkles, AlertCircle, Globe, ChevronDown, ChevronUp,
-  Copy, BookMarked, ShieldCheck, X, Cpu, Layers,
+  Sparkles, AlertCircle, ChevronDown, ChevronUp, Globe,
+  Copy, BookMarked, ShieldCheck, X, Layers,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
-import { useOpenClaw } from '@/hooks/useOpenClaw'
 import { useAudioElement } from '@/hooks/audio/useAudioElement'
 import { useMediaStreamGuard } from '@/hooks/audio/useMediaStreamGuard'
 import {
@@ -16,11 +15,11 @@ import {
   SUGGESTION_CHIPS,
   DEPTH_OPTIONS,
   type ChatMessage,
-  type ChatMode,
   type ChatDepth,
   type FatwaCitation,
 } from './types'
 import { getAllFatwas, type FatwaItem } from '@/lib/fatwa-db'
+import { apiUrl } from '@/lib/api-client'
 import {
   getSupportedAudioMimeType,
   createSafeAudioBlob,
@@ -33,7 +32,7 @@ const STORAGE_KEY = 'qp-ustaz-chat-history'
 
 interface UstazAIChatProps {
   initialPersona?: string
-  initialMode?: ChatMode
+  initialPrompt?: string | null
   onMessageSent?: (msg: string) => void
 }
 
@@ -57,31 +56,22 @@ function loadStoredHistory(): ChatMessage[] {
 
 export function UstazAIChat({
   initialPersona = 'ustaz',
-  initialMode = 'classic',
+  initialPrompt = null,
   onMessageSent,
 }: UstazAIChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [hydrated, setHydrated] = useState(false)
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState(initialPrompt || '')
   const [isLoading, setIsLoading] = useState(false)
   const [activePersona, setActivePersona] = useState(initialPersona)
-  const [chatMode, setChatMode] = useState<ChatMode>(initialMode)
   const [depth, setDepth] = useState<ChatDepth>('ringkas')
   const [error, setError] = useState<string | null>(null)
 
-  const [webSearchEnabled, setWebSearchEnabled] = useState(false)
   const [fatwaDbEnabled, setFatwaDbEnabled] = useState(true)
   const [toolsPanelOpen, setToolsPanelOpen] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null)
   const [selectedFatwaModal, setSelectedFatwaModal] = useState<FatwaItem | null>(null)
-
-  const {
-    isOnline,
-    sendMessage: ocSendMessage,
-    generateMedia,
-    webSearch,
-  } = useOpenClaw(chatMode === 'openclaw')
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -135,67 +125,8 @@ export function UstazAIChat({
     onMessageSent?.(userText)
 
     try {
-      // 1. OpenClaw mode when user explicitly chooses it and gateway is online
-      if (chatMode === 'openclaw') {
-        if (!isOnline) {
-          throw new Error('Mod OpenClaw tidak tersedia kerana gateway OpenClaw offline. Tukar ke mod Classic atau semak sambungan gateway.')
-        }
-
-        const agentMap: Record<string, string> = {
-          ustaz: 'ustaz-azhar',
-          ustazah: 'ustazah-aishah',
-          'ustaz-zak': 'ustaz-zak',
-        }
-        const agentId = agentMap[activePersona] || 'ustaz-azhar'
-
-        const isImageReq = userText.toLowerCase().includes('jana seni') || userText.toLowerCase().includes('khat islam')
-        const isVideoReq = userText.toLowerCase().includes('jana video')
-        const isMusicReq = userText.toLowerCase().includes('jana nasyid')
-
-        let ocResult: Record<string, unknown> | null = null
-        if (isImageReq) {
-          ocResult = (await generateMedia({ type: 'image', prompt: userText })) as Record<string, unknown> | null
-        } else if (isVideoReq) {
-          ocResult = (await generateMedia({ type: 'video', prompt: userText })) as Record<string, unknown> | null
-        } else if (isMusicReq) {
-          ocResult = (await generateMedia({ type: 'music', prompt: userText })) as Record<string, unknown> | null
-        } else if (webSearchEnabled) {
-          ocResult = (await webSearch(userText)) as Record<string, unknown> | null
-        } else {
-          ocResult = (await ocSendMessage(userText, { agentId })) as Record<string, unknown> | null
-        }
-
-        const choices = ocResult?.choices as Array<{ message?: { content?: string }; text?: string }> | undefined
-        const responseText =
-          (typeof ocResult?.response === 'string' && ocResult.response) ||
-          choices?.[0]?.message?.content ||
-          choices?.[0]?.text ||
-          ''
-
-        if (!responseText) {
-          throw new Error('Gateway OpenClaw tidak memulangkan jawapan.')
-        }
-
-        const ocData = ocResult?.data as { imageUrl?: string } | undefined
-        const assistantMessage: ChatMessage = {
-          id: `${Date.now()}-a`,
-          role: 'assistant',
-          content: responseText,
-          timestamp: new Date(),
-          persona: activePersona,
-          depth,
-          imageUrl: (typeof ocResult?.imageUrl === 'string' ? ocResult.imageUrl : undefined) || ocData?.imageUrl,
-          isSearching: webSearchEnabled,
-        }
-        setMessages(prev => [...prev, assistantMessage])
-        addXp(20)
-        return
-      }
-
-      // 2. Classic / Fatwa-RAG API Route
-      const isImageRequest = userText.toLowerCase().includes('jana seni') || userText.toLowerCase().includes('khat islam')
-
-      const response = await fetch('/api/ustaz-ai', {
+      // Fatwa-RAG API Route
+      const response = await fetch(apiUrl('/api/ustaz-ai'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -206,9 +137,7 @@ export function UstazAIChat({
             role: m.role,
             content: m.content,
           })),
-          enableWebSearch: webSearchEnabled,
           enableFatwaDB: fatwaDbEnabled,
-          enableImageGen: isImageRequest,
         }),
       })
 
@@ -276,7 +205,7 @@ export function UstazAIChat({
     } finally {
       setIsLoading(false)
     }
-  }, [input, isLoading, chatMode, isOnline, activePersona, depth, webSearchEnabled, fatwaDbEnabled, messages, ocSendMessage, generateMedia, webSearch, addXp, onMessageSent])
+  }, [input, isLoading, activePersona, depth, fatwaDbEnabled, messages, addXp, onMessageSent])
 
   const clearChat = () => {
     setMessages([])
@@ -329,7 +258,7 @@ export function UstazAIChat({
         try {
           const formData = new FormData()
           formData.append('file', audioBlob, `rec.${extension}`)
-          const res = await fetch('/api/asr', {
+          const res = await fetch(apiUrl('/api/asr'), {
             method: 'POST',
             body: formData,
           })
@@ -368,7 +297,7 @@ export function UstazAIChat({
     setError(null)
 
     try {
-      const res = await fetch('/api/tts', {
+      const res = await fetch(apiUrl('/api/tts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: text.substring(0, 1024) }),
@@ -407,8 +336,8 @@ export function UstazAIChat({
    * Render message content without regex lastIndex bugs (using split + non-global check).
    */
   const renderMessageContent = (msg: ChatMessage) => {
-    const splitPattern = /(\[(?:Fatwa|Keputusan Mufti|Muzakarah)[^\]]+\])/g
-    const matchPattern = /^\[(?:Fatwa|Keputusan Mufti|Muzakarah)[^\]]+\]$/
+    const splitPattern = /(\[(?:Irsyad|Bayan Linnas|Al-Kafi|Mufti|e-Musykil|Muzakarah|Fatwa|Keputusan Mufti)[^\]]+\])/g
+    const matchPattern = /^\[(?:Irsyad|Bayan Linnas|Al-Kafi|Mufti|e-Musykil|Muzakarah|Fatwa|Keputusan Mufti)[^\]]+\]$/
     const parts = msg.content.split(splitPattern)
 
     return parts.map((part, idx) => {
@@ -447,9 +376,9 @@ export function UstazAIChat({
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-bold text-white truncate">Ustaz AI</h3>
                 <div className="flex items-center gap-1">
-                  <div className="h-1.5 w-1.5 rounded-full" style={{ background: chatMode === 'openclaw' && isOnline ? '#22c55e' : '#d4af37' }} />
+                  <div className="h-1.5 w-1.5 rounded-full" style={{ background: '#d4af37' }} />
                   <span className="text-[9px] font-medium text-zinc-400">
-                    {chatMode === 'openclaw' ? (isOnline ? 'OPENCLAW' : 'OFFLINE') : 'CLASSIC'}
+                    RUJUKAN ASWJ
                   </span>
                 </div>
               </div>
@@ -529,38 +458,12 @@ export function UstazAIChat({
             className="overflow-hidden bg-zinc-950 border-b border-white/10"
           >
             <div className="px-4 py-3 space-y-3">
-              {/* Chat Mode Toggle */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Cpu className="h-4 w-4 text-[#d4af37]" />
-                  <div>
-                    <div className="text-[11px] font-medium text-white">Mod Enjin</div>
-                    <div className="text-[9px] text-zinc-400">
-                      OpenClaw {isOnline ? '(Dalam talian)' : '(Offline)'}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex gap-1 p-0.5 rounded-lg bg-zinc-900 border border-white/10">
-                  {(['classic', 'openclaw'] as const).map(m => (
-                    <button
-                      key={m}
-                      className={`px-2.5 py-1 rounded text-[10px] font-medium capitalize transition-colors ${
-                        chatMode === m ? 'bg-[#d4af37] text-black font-semibold' : 'text-zinc-400'
-                      }`}
-                      onClick={() => setChatMode(m)}
-                    >
-                      {m}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* e-Fatwa RAG Toggle */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <BookMarked className="h-4 w-4 text-amber-400" />
                   <span className="text-[11px] font-medium text-zinc-200">
-                    Sertakan Konteks Fatwa Tempatan (RAG)
+                    Sertakan Konteks Rujukan Rasmi Tempatan (RAG)
                   </span>
                 </div>
                 <button
@@ -572,27 +475,6 @@ export function UstazAIChat({
                     className="absolute top-0.5 h-4 w-4 rounded-full"
                     style={{ background: fatwaDbEnabled ? '#d4af37' : '#71717a' }}
                     animate={{ left: fatwaDbEnabled ? '18px' : '2px' }}
-                  />
-                </button>
-              </div>
-
-              {/* Web Search Toggle */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Globe className="h-4 w-4 text-emerald-400" />
-                  <span className="text-[11px] font-medium text-zinc-200">
-                    Carian Web (jika disokong gateway)
-                  </span>
-                </div>
-                <button
-                  className="relative h-5 w-9 rounded-full bg-zinc-800 border border-white/15"
-                  onClick={() => setWebSearchEnabled(!webSearchEnabled)}
-                  aria-label="Togol carian web"
-                >
-                  <motion.div
-                    className="absolute top-0.5 h-4 w-4 rounded-full"
-                    style={{ background: webSearchEnabled ? '#22c55e' : '#71717a' }}
-                    animate={{ left: webSearchEnabled ? '18px' : '2px' }}
                   />
                 </button>
               </div>
@@ -862,6 +744,17 @@ export function UstazAIChat({
                     {selectedFatwaModal.summary}
                   </p>
                 </div>
+
+                {selectedFatwaModal.sourceUrl && /^https:\/\//i.test(selectedFatwaModal.sourceUrl) && (
+                  <a
+                    href={selectedFatwaModal.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/20"
+                  >
+                    <Globe className="h-3.5 w-3.5" /> Buka Sumber Rasmi (.gov.my)
+                  </a>
+                )}
               </div>
 
               <div className="mt-4 flex justify-end">

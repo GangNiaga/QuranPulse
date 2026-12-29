@@ -1,8 +1,10 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { Bell, Volume2, VolumeX, X, Moon, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
+import { useSharedPrayerTimes } from '@/lib/prayer-times-client'
+import { PRAYER_TIMES_ERROR_MESSAGE_MS } from '@/lib/jakim-service'
 
 interface SolatTimesMap {
   subuh: string
@@ -21,11 +23,9 @@ const PRAYER_LABELS: Record<keyof SolatTimesMap, string> = {
 }
 
 function getTodayIsoDate(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kuala_Lumpur',
+  }).format(new Date())
 }
 
 function parseTimeToMinutes(hhmm: string): number | null {
@@ -74,10 +74,25 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
   const prayerLogs = useQuranPulseStore((s) => s.prayerLogs)
   const focusMode = useQuranPulseStore((s) => s.focusMode)
 
-  const [prayerTimes, setPrayerTimes] = useState<SolatTimesMap | null>(null)
-  const [sourceLabel, setSourceLabel] = useState<string>('Memuatkan...')
-  const [isFallback, setIsFallback] = useState<boolean>(false)
-  const [fetchError, setFetchError] = useState<boolean>(false)
+  const sharedPrayer = useSharedPrayerTimes(selectedZone)
+  const prayerTimes = useMemo<SolatTimesMap | null>(() => {
+    const d = sharedPrayer.data
+    if (!d) return null
+    return {
+      subuh: d.fajr || '',
+      zohor: d.dhuhr || '',
+      asar: d.asr || '',
+      maghrib: d.maghrib || '',
+      isyak: d.isha || '',
+    }
+  }, [sharedPrayer.data])
+  const sourceLabel = sharedPrayer.loading
+    ? 'Memuatkan...'
+    : sharedPrayer.data
+      ? sharedPrayer.source || `JAKIM e-Solat (${selectedZone})`
+      : sharedPrayer.error || PRAYER_TIMES_ERROR_MESSAGE_MS
+  const isFallback = false
+  const fetchError = !sharedPrayer.loading && (!sharedPrayer.data || Boolean(sharedPrayer.error))
   const [showSettings, setShowSettings] = useState(false)
   const [activeNotification, setActiveNotification] = useState<{
     type: 'azan' | 'fasting'
@@ -88,43 +103,6 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
   } | null>(null)
 
   const triggeredKeysRef = useRef<Set<string>>(new Set())
-
-  // Fetch live JAKIM prayer times for the user's selected zone
-  useEffect(() => {
-    let cancelled = false
-    const loadTimes = async () => {
-      try {
-        const res = await fetch(`/api/jakim/solat?zone=${encodeURIComponent(selectedZone)}`)
-        if (!res.ok) throw new Error('HTTP ' + res.status)
-        const json = await res.json()
-        const d = json?.data
-        if (!cancelled && json?.success && d) {
-          setPrayerTimes({
-            subuh: d.fajr || '',
-            zohor: d.dhuhr || '',
-            asar: d.asr || '',
-            maghrib: d.maghrib || '',
-            isyak: d.isha || '',
-          })
-          const fallbackFlag = Boolean(json.isFallback || d.isFallback)
-          setIsFallback(fallbackFlag)
-          setSourceLabel(fallbackFlag ? `Anggaran Offline (${selectedZone})` : (json.source || `JAKIM e-Solat (${selectedZone})`))
-          setFetchError(false)
-        }
-      } catch {
-        if (!cancelled) {
-          setPrayerTimes(null)
-          setIsFallback(true)
-          setFetchError(true)
-          setSourceLabel('Tidak dapat capai API JAKIM')
-        }
-      }
-    }
-    loadTimes()
-    return () => {
-      cancelled = true
-    }
-  }, [selectedZone])
 
   const triggerAzan = useCallback(
     (prayerKey: keyof SolatTimesMap) => {

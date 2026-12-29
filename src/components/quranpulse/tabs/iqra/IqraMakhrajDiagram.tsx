@@ -591,7 +591,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             >
               <div className="flex items-center gap-1.5 mb-1">
                 <MapPin className="w-3 h-3" style={{ color: groupColor }} />
-                <span className="text-[10px] uppercase tracking-wider" style={{ color: '#8a8ac6' }}>
+                <span className="text-xs uppercase tracking-wider" style={{ color: '#8a8ac6' }}>
                   Makhraj
                 </span>
               </div>
@@ -608,13 +608,13 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             >
               <div className="flex items-center gap-1.5 mb-1">
                 <Tag className="w-3 h-3" style={{ color: groupColor }} />
-                <span className="text-[10px] uppercase tracking-wider" style={{ color: '#8a8ac6' }}>
+                <span className="text-xs uppercase tracking-wider" style={{ color: '#8a8ac6' }}>
                   Kumpulan
                 </span>
               </div>
               <p className="text-sm text-[var(--qp-text,#ffffff)] font-medium">{makhrajEntry.group}</p>
               <span
-                className="text-[10px] px-1.5 py-0.5 rounded-full mt-0.5 inline-block"
+                className="text-xs px-1.5 py-0.5 rounded-full mt-0.5 inline-block"
                 style={{ background: `${groupColor}22`, color: groupColor }}
               >
                 {makhrajEntry.group === 'Halqi' ? '7 huruf' : makhrajEntry.group === 'Syafawi' ? '4 huruf' : '17 huruf'}
@@ -630,7 +630,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             className="p-3 rounded-xl"
             style={{ background: 'var(--qp-bg-medium, rgba(42,42,106,0.3))', border: '1px solid rgba(74,74,166,0.2)' }}
           >
-            <p className="text-[10px] uppercase tracking-wider mb-1" style={{ color: '#8a8ac6' }}>
+            <p className="text-xs uppercase tracking-wider mb-1" style={{ color: '#8a8ac6' }}>
               Titik Sebutan
             </p>
             <div className="flex items-center gap-2">
@@ -650,7 +650,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             className="p-3 rounded-xl"
             style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.2)' }}
           >
-            <p className="text-[10px] uppercase tracking-wider mb-2" style={{ color: '#8a8ac6' }}>
+            <p className="text-xs uppercase tracking-wider mb-2" style={{ color: '#8a8ac6' }}>
               Huruf {makhrajEntry.group} Lain
             </p>
             <div className="flex flex-wrap gap-1.5">

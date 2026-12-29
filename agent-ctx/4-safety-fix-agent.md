@@ -47,18 +47,10 @@ Kept at **off** (too noisy to fix immediately):
 - `chat/route.ts` (3 catch blocks)
 - `profile/route.ts` (3 catch blocks)
 
-**OpenClaw routes** (5 files, 5 catch blocks):
-- `models/route.ts`
-- `web-search/route.ts`
-- `chat/route.ts`
-- `schedule-prayer/route.ts`
-- `generate/route.ts`
-
 All catch blocks now use:
 ```ts
 catch (error: unknown) {
   const message = error instanceof Error ? error.message : 'An unexpected error occurred'
-  // or 'Unknown error' for openclaw routes
   return NextResponse.json({ error: message }, { status: 500 })
 }
 ```

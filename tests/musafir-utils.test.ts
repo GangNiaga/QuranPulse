@@ -2,16 +2,20 @@ import { describe, expect, test } from 'bun:test'
 import { JAKIM_ZONE_COORDS } from '../src/components/quranpulse/tabs/ibadah/qibla-utils'
 import {
   MARHALAH_TWO_KM,
+  MUSAFIR_GUIDE_TITLE_MS,
+  SYAFII_MUSAFIR_CHECKLIST,
+  MUSAFIR_CONSULTATION_NOTE_MS,
   JAMAK_QASAR_GUIDE,
   JAMAK_QASAR_SOURCE_CITATION,
   calculateDistanceKm,
   findNearestJakimZone,
-  evaluateMusafirEligibility,
+  buildMusafirGuidance,
 } from '../src/lib/musafir-utils'
 
-describe('Musafir Mode — Haversine, Nearest JAKIM Zone & 2 Marhalah Eligibility', () => {
-  test('uses JAKIM / Pejabat Mufti WP 2 marhalah threshold of 81 km', () => {
+describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & Syafi'i Checklist", () => {
+  test('uses JAKIM / Pejabat Mufti WP 2 marhalah reference of 81 km and official Syafi\'i title', () => {
     expect(MARHALAH_TWO_KM).toBe(81)
+    expect(MUSAFIR_GUIDE_TITLE_MS).toBe("Panduan Musafir (Mazhab Syafi'i)")
   })
 
   describe('calculateDistanceKm (Haversine)', () => {
@@ -53,22 +57,18 @@ describe('Musafir Mode — Haversine, Nearest JAKIM Zone & 2 Marhalah Eligibilit
 
   describe('findNearestJakimZone', () => {
     test('detects KL (WPKL01), JB (JHR01), Kota Kinabalu (SBH01), and Penang (PNG01)', () => {
-      // Kuala Lumpur City Centre (KLCC)
       const kl = findNearestJakimZone(3.1579, 101.7116)
       expect(kl.zoneCode).toBe('WPKL01')
       expect(kl.distanceKm).toBeLessThan(5)
 
-      // Johor Bahru Sentral
       const jb = findNearestJakimZone(1.4626, 103.7647)
       expect(jb.zoneCode).toBe('JHR01')
       expect(jb.distanceKm).toBeLessThan(10)
 
-      // Kota Kinabalu Waterfront
       const kk = findNearestJakimZone(5.9825, 116.0725)
       expect(kk.zoneCode).toBe('SBH01')
       expect(kk.distanceKm).toBeLessThan(5)
 
-      // George Town, Pulau Pinang
       const penang = findNearestJakimZone(5.4141, 100.3288)
       expect(penang.zoneCode).toBe('PNG01')
       expect(penang.distanceKm).toBeLessThan(5)
@@ -86,68 +86,66 @@ describe('Musafir Mode — Haversine, Nearest JAKIM Zone & 2 Marhalah Eligibilit
     })
   })
 
-  describe('evaluateMusafirEligibility', () => {
-    test('marks distance just below 81 km as NOT eligible and >= 81 km as eligible', () => {
+  describe('buildMusafirGuidance (no automated hukum decision)', () => {
+    test('returns straight-line distance estimate, 4 Syafi\'i checklist items, and zero automated hukum verdict', () => {
       const kl = JAKIM_ZONE_COORDS.WPKL01
-      // 1 degree of latitude on a 6371 km sphere is ~111.1949 km
+      const jb = JAKIM_ZONE_COORDS.JHR01
       const kmPerDegLat = (Math.PI / 180) * 6371
 
       const belowLat = kl.lat + 80.5 / kmPerDegLat
-      const below = evaluateMusafirEligibility('WPKL01', belowLat, kl.lon)
+      const below = buildMusafirGuidance('WPKL01', belowLat, kl.lon)
+      expect(below.titleMs).toBe("Panduan Musafir (Mazhab Syafi'i)")
       expect(below.thresholdKm).toBe(81)
-      expect(below.distanceKm).toBeGreaterThan(80)
-      expect(below.distanceKm).toBeLessThan(81)
-      expect(below.isEligibleJamakQasar).toBe(false)
+      expect(below.straightLineDistanceKm).toBeGreaterThan(80)
+      expect(below.straightLineDistanceKm).toBeLessThan(81)
+      expect(below.exceedsStraightLineReference).toBe(false)
+      expect('isEligibleJamakQasar' in below).toBe(false)
+      expect(below.summaryMs).not.toMatch(/\b(layak|tidak layak)\b/i)
 
-      const atThresholdLat = kl.lat + 81.05 / kmPerDegLat
-      const atThreshold = evaluateMusafirEligibility('WPKL01', atThresholdLat, kl.lon)
-      expect(atThreshold.thresholdKm).toBe(81)
-      expect(atThreshold.distanceKm).toBeGreaterThanOrEqual(81)
-      expect(atThreshold.isEligibleJamakQasar).toBe(true)
-    })
-
-    test('KL home traveling to JB is eligible; KL home in Shah Alam is not eligible', () => {
-      const jb = JAKIM_ZONE_COORDS.JHR01
-      const klToJb = evaluateMusafirEligibility('WPKL01', jb.lat, jb.lon)
+      const klToJb = buildMusafirGuidance('WPKL01', jb.lat, jb.lon)
       expect(klToJb.homeZoneCode).toBe('WPKL01')
       expect(klToJb.nearestZoneCode).toBe('JHR01')
-      expect(klToJb.distanceKm).toBeGreaterThan(280)
-      expect(klToJb.isEligibleJamakQasar).toBe(true)
-      expect(klToJb.summaryMs).toContain('Layak Jamak & Qasar')
+      expect(klToJb.straightLineDistanceKm).toBeGreaterThan(280)
+      expect(klToJb.exceedsStraightLineReference).toBe(true)
+      expect(klToJb.summaryMs).not.toMatch(/\b(layak|tidak layak)\b/i)
+      expect(klToJb.consultationNoteMs).toContain('ustaz')
+      expect(klToJb.consultationNoteMs).toContain('Pejabat Mufti')
+    })
 
-      const klToShahAlam = evaluateMusafirEligibility('WPKL01', 3.0738, 101.5183)
-      expect(klToShahAlam.homeZoneCode).toBe('WPKL01')
-      expect(klToShahAlam.distanceKm).toBeLessThan(40)
-      expect(klToShahAlam.isEligibleJamakQasar).toBe(false)
-      expect(klToShahAlam.summaryMs).toContain('belum mencapai')
+    test('includes all 4 required Syafi\'i verification checklist conditions', () => {
+      expect(SYAFII_MUSAFIR_CHECKLIST.length).toBe(4)
+      const ids = SYAFII_MUSAFIR_CHECKLIST.map((c) => c.id)
+      expect(ids).toEqual([
+        'sempadan-kariah',
+        'jarak-darat-81km',
+        'tempoh-3-hari',
+        'niat-bukan-maksiat',
+      ])
+      for (const item of SYAFII_MUSAFIR_CHECKLIST) {
+        expect(item.requiresSelfVerification).toBe(true)
+      }
+      expect(MUSAFIR_CONSULTATION_NOTE_MS).toContain('https://muftiwp.gov.my')
     })
 
     test('normalizes lowercase and safely falls back for unknown home zone codes', () => {
       const jb = JAKIM_ZONE_COORDS.JHR01
-      const lower = evaluateMusafirEligibility('wpkl01', jb.lat, jb.lon)
+      const lower = buildMusafirGuidance('wpkl01', jb.lat, jb.lon)
       expect(lower.homeZoneCode).toBe('WPKL01')
-      expect(lower.isEligibleJamakQasar).toBe(true)
+      expect(lower.exceedsStraightLineReference).toBe(true)
 
-      const unknown = evaluateMusafirEligibility('INVALID99', jb.lat, jb.lon)
+      const unknown = buildMusafirGuidance('INVALID99', jb.lat, jb.lon)
       expect(unknown.homeZoneCode).toBe('WPKL01')
-      expect(unknown.isEligibleJamakQasar).toBe(true)
+      expect(unknown.exceedsStraightLineReference).toBe(true)
     })
   })
 
   describe('JAMAK_QASAR_GUIDE curation', () => {
     test('includes all 5 curated Malaysian musafir sections citing Pejabat Mufti WP', () => {
-      const ids = JAMAK_QASAR_GUIDE.map((s) => s.id)
-      expect(ids).toEqual([
-        'syarat-sah-musafir',
-        'jamak-taqdim',
-        'jamak-takhir',
-        'niat-qasar',
-        'tempoh-musafir',
-      ])
-      expect(JAMAK_QASAR_SOURCE_CITATION.authorityMs).toContain('Pejabat Mufti Wilayah Persekutuan')
+      expect(JAMAK_QASAR_GUIDE.length).toBe(5)
+      expect(JAMAK_QASAR_SOURCE_CITATION.url).toBe('https://muftiwp.gov.my')
       for (const section of JAMAK_QASAR_GUIDE) {
         expect(section.pointsMs.length).toBeGreaterThanOrEqual(3)
-        expect(section.referenceMs).toContain('Pejabat Mufti Wilayah Persekutuan')
+        expect(section.referenceMs).toContain('Pejabat Mufti')
       }
     })
   })

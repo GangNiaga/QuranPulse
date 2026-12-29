@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getRateLimitResponse } from '@/lib/api-auth'
+import { getDistributedRateLimitResponse } from '@/lib/api-auth'
 import { logger } from '@/lib/logger'
 
 export const maxDuration = 30
 
 export async function POST(req: NextRequest) {
-  const rateLimitResponse = getRateLimitResponse(req, 20, 60000)
+  const rateLimitResponse = await getDistributedRateLimitResponse(req, 20, 60000)
   if (rateLimitResponse) return rateLimitResponse
 
   try {
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: 'TTS belum dikonfigurasi (TTS_API_KEY atau OPENAI_API_KEY tiada).',
+          error: 'Perkhidmatan audio suara buat sementara waktu tidak tersedia.',
         },
         { status: 503 }
       )

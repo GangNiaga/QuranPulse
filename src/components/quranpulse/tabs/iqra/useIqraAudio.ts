@@ -2,6 +2,7 @@
 import { useState, useCallback, useRef } from 'react'
 import type { LetterFilter } from './types'
 import { ENHANCED_LETTERS } from './types'
+import { apiUrl } from '@/lib/api-client'
 
 interface UseIqraAudioProps {
   letterFilter: LetterFilter
@@ -25,7 +26,7 @@ export function useIqraAudio({ letterFilter }: UseIqraAudioProps) {
     if (playingAudio === id) return
     setPlayingAudio(id)
     try {
-      const res = await fetch('/api/tts', {
+      const res = await fetch(apiUrl('/api/tts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, voice: 'tongtong', speed: speed || audioSpeed }),

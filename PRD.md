@@ -104,12 +104,12 @@
   - **6 tema visual berbilang estetika:** *Calm OLED*, *Raudhah*, *Kaabah Kiswah*, *Makkah Parchment*, *Fajr Horizon*, dan *Royal Sapphire*, selain sokongan muat naik gambar latar peribadi.
   - Pilihan paparan terjemahan BM/EN, skala fon (`sm`/`md`/`lg`), baris dedikasi peribadi, dan **watermark rasmi QURANPULSE** untuk konsistensi jenama serta perkongsian terus ke WhatsApp/Sosial (Web Share API + muat turun PNG).
 
-### 4.6 Ustaz AI Berpandukan e-Fatwa RAG (`src/app/api/ustaz-ai/route.ts`, `src/lib/fatwa-db.json`, `src/hooks/useOpenClaw.ts`)
+### 4.6 Ustaz AI Berpandukan e-Fatwa RAG (`src/app/api/ustaz-ai/route.ts`, `src/lib/fatwa-db.json`)
 - **Terlaksana (`OBSERVED`):**
   - RAG ringan terhadap pangkalan rujukan tempatan (`src/lib/fatwa-db.json`, 12 entri JAKIM/Pejabat Mufti/artikel ilmiah) yang hanya memulangkan sitasi apabila benar-benar sepadan dengan soalan pengguna.
   - **3 tahap kedalaman jawapan:** `ringkas`, `konteks`, dan `mendalam`.
   - Penafian wajib bahawa jawapan AI bukan fatwa rasmi JAKIM/Mufti, beserta lencana sitasi berstruktur.
-  - Sokongan OpenClaw *lazy hook* (`useOpenClaw.ts`, diperbaiki dalam `1ae3499`) agar tidak menjejaskan prestasi muatan awal jika gerbang ejen tidak aktif, serta kawalan *rate limiting* (`/api/ustaz-ai`, 15 permintaan/minit).
+  - Kawalan *rate limiting* (`/api/ustaz-ai`, 15 permintaan/minit).
   - Pengendalian jujur apabila kunci API pelayan (`OPENAI_API_KEY` / `GROQ_API_KEY`) belum dikonfigurasi — memulangkan rujukan tempatan sepadan tanpa rekaan jawapan palsu.
 - **Had Semasa:**
   - Korpus e-Fatwa tempatan masih bersaiz permulaan (12 entri); memerlukan peluasan terkurasi dan indeks semantik sebelum boleh meliputi ratusan isu fiqh harian.

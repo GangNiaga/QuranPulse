@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Mic, Square, Search, X, Loader2, AlertCircle, Send } from 'lucide-react'
 import { SURAH_LIST } from '@/lib/quran-data'
 import { containsArabic, getSurahFromAbsoluteAyah } from './tabs/quran/types'
+import { apiUrl } from '@/lib/api-client'
 
 interface VoiceSearchMatch {
   surahId: number
@@ -77,7 +78,7 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
     setHasSearched(true)
     try {
       const language = containsArabic(cleaned) ? 'ar' : 'ms'
-      const res = await fetch(`/api/quran/search?q=${encodeURIComponent(cleaned)}&language=${language}`)
+      const res = await fetch(apiUrl(`/api/quran/search?q=${encodeURIComponent(cleaned)}&language=${language}`))
       const json = await res.json()
       if (!res.ok || !json.success) {
         setResults([])
@@ -248,14 +249,14 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
           if (!base64) return
           setIsProcessing(true)
           try {
-            const res = await fetch('/api/asr', {
+            const res = await fetch(apiUrl('/api/asr'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ audioBase64: base64 }),
             })
             const json = await res.json().catch(() => ({}))
             if (res.status === 503) {
-              setError('Carian suara Groq ASR belum dikonfigurasi (GROQ_API_KEY tiada). Gunakan Web Speech API pelayar atau carian teks di bawah.')
+              setError('Carian suara ASR buat sementara waktu tidak tersedia. Gunakan Web Speech API pelayar atau carian teks di bawah.')
               setIsProcessing(false)
               return
             }

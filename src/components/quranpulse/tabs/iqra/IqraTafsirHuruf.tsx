@@ -35,12 +35,12 @@ function getCategoryStyle(cat: string) {
 // Get dot color for a tafsir property
 function getPropertyDotColor(th: TafsirHuruf): Array<{ color: string; emoji: string; label: string; active: boolean }> {
   return [
-    { color: '#ef4444', emoji: '🔴', label: 'Qalqalah', active: th.isQalqalah },
-    { color: '#3b82f6', emoji: '🔵', label: 'Madd', active: th.isMadd },
-    { color: '#d4af37', emoji: '🟡', label: 'Tebal', active: th.isThick },
-    { color: '#22c55e', emoji: '🟢', label: 'Syafawi', active: th.isSyafawi },
-    { color: '#8b5cf6', emoji: '🟣', label: 'Qamariyyah', active: th.isQamariyyah },
-    { color: '#f97316', emoji: '🟠', label: 'Syamsiyyah', active: th.isSyamsiyyah },
+    { color: '#ef4444', emoji: '', label: 'Qalqalah', active: th.isQalqalah },
+    { color: '#3b82f6', emoji: '', label: 'Madd', active: th.isMadd },
+    { color: '#d4af37', emoji: '', label: 'Tebal', active: th.isThick },
+    { color: '#22c55e', emoji: '', label: 'Syafawi', active: th.isSyafawi },
+    { color: '#8b5cf6', emoji: '', label: 'Qamariyyah', active: th.isQamariyyah },
+    { color: '#f97316', emoji: '', label: 'Syamsiyyah', active: th.isSyamsiyyah },
   ]
 }
 
@@ -66,7 +66,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
           </div>
           <div>
             <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>Tafsir Huruf Fungsi</div>
-            <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Analisis fungsi setiap huruf dalam tajwid</div>
+            <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Analisis fungsi setiap huruf dalam tajwid</div>
           </div>
         </div>
         {/* Legend */}
@@ -74,7 +74,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
           {getPropertyDotColor(TAFSIR_HURUF_FUNGSI[0]).map(dot => (
             <div key={dot.label} className="flex items-center gap-1 px-1.5 py-0.5 rounded-full" style={{ background: `${dot.color}10`, border: `1px solid ${dot.color}20` }}>
               <div className="h-1.5 w-1.5 rounded-full" style={{ background: dot.color }} />
-              <span className="text-[8px]" style={{ color: dot.color }}>{dot.label}</span>
+              <span className="text-xs" style={{ color: dot.color }}>{dot.label}</span>
             </div>
           ))}
         </div>
@@ -83,7 +83,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
       {/* Category Filter */}
       <div className="flex gap-1 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
         <button
-          className="shrink-0 px-2.5 py-1 rounded-full text-[9px] font-medium transition-all"
+          className="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium transition-all"
           style={{
             background: filterCategory === null ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.4)',
             border: `1px solid ${filterCategory === null ? 'rgba(212,175,55,0.25)' : 'transparent'}`,
@@ -99,7 +99,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
           return (
             <button
               key={cat}
-              className="shrink-0 px-2.5 py-1 rounded-full text-[9px] font-medium transition-all flex items-center gap-1"
+              className="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium transition-all flex items-center gap-1"
               style={{
                 background: filterCategory === cat ? style.bg : 'rgba(42,42,106,0.4)',
                 border: `1px solid ${filterCategory === cat ? style.border : 'transparent'}`,
@@ -144,7 +144,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
               >
                 {th.letter}
               </span>
-              <span className="text-[8px] font-medium" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+              <span className="text-xs font-medium" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
                 {th.name}
               </span>
               {/* Dots row */}
@@ -165,7 +165,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
                   return (
                     <span
                       key={i}
-                      className="text-[6px] px-1 py-0 rounded-full leading-tight"
+                      className="text-xs px-1 py-0 rounded-full leading-tight"
                       style={{ background: style.bg, color: style.text, border: `1px solid ${style.border}` }}
                     >
                       {cat}
@@ -173,7 +173,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
                   )
                 })}
                 {th.categories.length > 2 && (
-                  <span className="text-[6px] px-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+                  <span className="text-xs px-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
                     +{th.categories.length - 2}
                   </span>
                 )}
@@ -227,7 +227,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
                 <div>
                   <div className="text-sm font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>{th.name}</div>
                   {enhancedLetter && (
-                    <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{enhancedLetter.nameEn}</div>
+                    <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{enhancedLetter.nameEn}</div>
                   )}
                   {/* Active dots */}
                   <div className="flex gap-1 mt-1">
@@ -242,7 +242,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
                         }}
                       >
                         <div className="h-1.5 w-1.5 rounded-full" style={{ background: d.active ? d.color : 'var(--qp-text-muted, rgba(204,204,204,0.3))' }} />
-                        <span className="text-[7px]" style={{ color: d.active ? d.color : 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>{d.label}</span>
+                        <span className="text-xs" style={{ color: d.active ? d.color : 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>{d.label}</span>
                       </div>
                     ))}
                   </div>
@@ -253,7 +253,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
               <div className="mb-3">
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <Tag className="h-3 w-3" style={{ color: '#d4af37' }} />
-                  <span className="text-[10px] font-semibold" style={{ color: '#d4af37' }}>Kategori</span>
+                  <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>Kategori</span>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {th.categories.map((cat, i) => {
@@ -261,7 +261,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
                     return (
                       <span
                         key={i}
-                        className="px-2 py-1 rounded-lg text-[9px] font-medium"
+                        className="px-2 py-1 rounded-lg text-xs font-medium"
                         style={{ background: style.bg, color: style.text, border: `1px solid ${style.border}` }}
                       >
                         {cat}
@@ -288,9 +288,9 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
                 <div className="rounded-lg p-2.5 mb-2" style={{ background: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.12)' }}>
                   <div className="flex items-center gap-1 mb-1">
                     <BookOpen className="h-3 w-3" style={{ color: '#d4af37' }} />
-                    <span className="text-[9px] font-semibold" style={{ color: '#d4af37' }}>Sebutan Tebal (Tafkhim)</span>
+                    <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>Sebutan Tebal (Tafkhim)</span>
                   </div>
-                  <div className="text-[9px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+                  <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
                     Huruf {th.name} disebut dengan suara tebal dan padat. Mulut dibuka lebih luas dan suara dari dada.
                   </div>
                 </div>
@@ -299,9 +299,9 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
                 <div className="rounded-lg p-2.5 mb-2" style={{ background: 'rgba(106,106,182,0.06)', border: '1px solid rgba(106,106,182,0.12)' }}>
                   <div className="flex items-center gap-1 mb-1">
                     <BookOpen className="h-3 w-3" style={{ color: '#6a6ab6' }} />
-                    <span className="text-[9px] font-semibold" style={{ color: '#6a6ab6' }}>Sebutan Nipis (Tarqiq)</span>
+                    <span className="text-xs font-semibold" style={{ color: '#6a6ab6' }}>Sebutan Nipis (Tarqiq)</span>
                   </div>
-                  <div className="text-[9px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+                  <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
                     Huruf {th.name} disebut dengan suara nipis dan lembut.
                   </div>
                 </div>
@@ -309,7 +309,7 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
 
               {/* Dengar Button */}
               <button
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[11px] font-medium transition-all"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium transition-all"
                 style={{
                   background: playingAudio === `tafsir-${th.letter}`
                     ? 'rgba(212,175,55,0.15)'
@@ -331,35 +331,35 @@ export function IqraTafsirHuruf({ playingAudio, playAudio }: IqraTafsirHurufProp
       <div className="rounded-xl p-3 text-center" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
         <div className="flex items-center justify-center gap-1.5 mb-1">
           <Sparkles className="h-3 w-3" style={{ color: '#d4af37' }} />
-          <span className="text-[10px] font-semibold" style={{ color: '#d4af37' }}>IQRA Genius</span>
+          <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>IQRA Genius</span>
         </div>
-        <p className="text-[9px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+        <p className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
           Ketik mana-mana huruf untuk melihat analisis fungsi lengkap dalam tajwid.
           Setiap huruf mempunyai peranan unik dalam hukum tajwid Al-Quran.
         </p>
         <div className="flex items-center justify-center gap-3 mt-2">
           <div className="text-center">
             <div className="text-lg font-bold" style={{ color: '#d4af37' }}>{TAFSIR_HURUF_FUNGSI.length}</div>
-            <div className="text-[8px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Huruf</div>
+            <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Huruf</div>
           </div>
           <div className="h-6 w-px" style={{ background: 'rgba(74,74,166,0.2)' }} />
           <div className="text-center">
             <div className="text-lg font-bold" style={{ color: '#4a4aa6' }}>{allCategories.length}</div>
-            <div className="text-[8px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Kategori</div>
+            <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Kategori</div>
           </div>
           <div className="h-6 w-px" style={{ background: 'rgba(74,74,166,0.2)' }} />
           <div className="text-center">
             <div className="text-lg font-bold" style={{ color: '#22c55e' }}>
               {TAFSIR_HURUF_FUNGSI.filter(t => t.isQalqalah).length}
             </div>
-            <div className="text-[8px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Qalqalah</div>
+            <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Qalqalah</div>
           </div>
           <div className="h-6 w-px" style={{ background: 'rgba(74,74,166,0.2)' }} />
           <div className="text-center">
             <div className="text-lg font-bold" style={{ color: '#3b82f6' }}>
               {TAFSIR_HURUF_FUNGSI.filter(t => t.isMadd).length}
             </div>
-            <div className="text-[8px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Madd</div>
+            <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Madd</div>
           </div>
         </div>
       </div>
@@ -391,7 +391,7 @@ function PropertyRow({ label, value, color }: { label: string; value: boolean; c
         )}
       </div>
       <span
-        className="text-[9px] font-medium"
+        className="text-xs font-medium"
         style={{ color: value ? color : 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}
       >
         {label}

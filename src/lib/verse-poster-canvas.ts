@@ -178,6 +178,7 @@ export const POSTER_THEMES: PosterThemeConfig[] = [
   },
 ]
 
+export const OFFICIAL_WATERMARK_BRAND = 'QURAN PULSE'
 export const DEFAULT_WATERMARK_DOMAIN = 'quranpulse.gangniaga.my'
 
 export function getPosterTheme(themeId: PosterThemeId): PosterThemeConfig {

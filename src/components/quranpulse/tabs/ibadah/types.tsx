@@ -1,19 +1,47 @@
-import { Clock, Compass, CircleDot, Calendar, BookOpen, Moon, HeartHandshake, ScrollText, Sunrise, Sunset, MoonStar } from 'lucide-react'
+import { Clock, Compass, CircleDot, Calendar, BookOpen, Moon, HeartHandshake, ScrollText, Sunrise, Sunset, MoonStar, Sparkles, CalendarCheck } from 'lucide-react'
 import type { PrayerTimes, JakimZone, KhutbahEntry, IslamicCalendarEntry, HijriDate } from '@/lib/jakim-service'
 
-export type IbadahView = 'prayer' | 'tahlil' | 'qibla' | 'tracker' | 'tasbih' | 'kalendar' | 'hadith' | 'khutbah' | 'wakaf'
+export type IbadahView = 'prayer' | 'tahlil' | 'qibla' | 'tracker' | 'qadha' | 'tasbih' | 'kalendar' | 'hadith' | 'khutbah' | 'wakaf'
 
-export const SUB_TABS: { key: IbadahView; label: string; icon: React.ReactNode }[] = [
-  { key: 'prayer', label: 'Solat', icon: <Clock className="h-3.5 w-3.5" /> },
-  { key: 'tahlil', label: 'Tahlil', icon: <ScrollText className="h-3.5 w-3.5" /> },
-  { key: 'qibla', label: 'Kiblat', icon: <Compass className="h-3.5 w-3.5" /> },
-  { key: 'tracker', label: 'Jejak', icon: <CircleDot className="h-3.5 w-3.5" /> },
-  { key: 'tasbih', label: 'Tasbih', icon: <CircleDot className="h-3.5 w-3.5" /> },
-  { key: 'kalendar', label: 'Kalendar', icon: <Calendar className="h-3.5 w-3.5" /> },
-  { key: 'hadith', label: 'Hadis', icon: <BookOpen className="h-3.5 w-3.5" /> },
-  { key: 'khutbah', label: 'Khutbah', icon: <Moon className="h-3.5 w-3.5" /> },
-  { key: 'wakaf', label: 'Wakaf', icon: <HeartHandshake className="h-3.5 w-3.5" /> },
+export type IbadahGroupId = 'solat' | 'zikir' | 'ilmu'
+
+export interface IbadahSubTab {
+  key: IbadahView
+  label: string
+  group: IbadahGroupId
+  icon: React.ReactNode
+}
+
+export const IBADAH_GROUPS: Array<{
+  id: IbadahGroupId
+  label: string
+  defaultView: IbadahView
+  icon: React.ReactNode
+}> = [
+  { id: 'solat', label: 'Solat', defaultView: 'prayer', icon: <Clock className="h-4 w-4" /> },
+  { id: 'zikir', label: 'Zikir & Doa', defaultView: 'tasbih', icon: <Sparkles className="h-4 w-4" /> },
+  { id: 'ilmu', label: 'Ilmu', defaultView: 'hadith', icon: <BookOpen className="h-4 w-4" /> },
 ]
+
+export const SUB_TABS: IbadahSubTab[] = [
+  // Kumpulan Solat
+  { key: 'prayer', label: 'Waktu & Musafir', group: 'solat', icon: <Clock className="h-3.5 w-3.5" /> },
+  { key: 'qibla', label: 'Kiblat', group: 'solat', icon: <Compass className="h-3.5 w-3.5" /> },
+  { key: 'tracker', label: 'Jejak & Uzur', group: 'solat', icon: <CircleDot className="h-3.5 w-3.5" /> },
+  { key: 'qadha', label: 'Qadha Puasa', group: 'solat', icon: <CalendarCheck className="h-3.5 w-3.5" /> },
+  // Kumpulan Zikir & Doa
+  { key: 'tasbih', label: 'Tasbih & Wirid', group: 'zikir', icon: <CircleDot className="h-3.5 w-3.5" /> },
+  { key: 'tahlil', label: 'Tahlil & Arwah', group: 'zikir', icon: <ScrollText className="h-3.5 w-3.5" /> },
+  // Kumpulan Ilmu
+  { key: 'hadith', label: 'Hadis & Tabayyun', group: 'ilmu', icon: <BookOpen className="h-3.5 w-3.5" /> },
+  { key: 'khutbah', label: 'e-Khutbah', group: 'ilmu', icon: <Moon className="h-3.5 w-3.5" /> },
+  { key: 'kalendar', label: 'Kalendar Islam', group: 'ilmu', icon: <Calendar className="h-3.5 w-3.5" /> },
+  { key: 'wakaf', label: 'Sokong & Wakaf', group: 'ilmu', icon: <HeartHandshake className="h-3.5 w-3.5" /> },
+]
+
+export function getGroupForView(view: IbadahView): IbadahGroupId {
+  return SUB_TABS.find((t) => t.key === view)?.group ?? 'solat'
+}
 
 // Re-export types from jakim-service for convenience
 export type { PrayerTimes, JakimZone, KhutbahEntry, IslamicCalendarEntry, HijriDate }

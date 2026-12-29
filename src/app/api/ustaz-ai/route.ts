@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { searchFatwaDB, formatFatwaContext, type FatwaItem } from '@/lib/fatwa-db'
 import { logger } from '@/lib/logger'
-import { getRateLimitResponse } from '@/lib/api-auth'
+import { getDistributedRateLimitResponse } from '@/lib/api-auth'
 import { JAKIM_2024_SYSTEM_GUARDRAILS, checkIslamicMediaPolicy } from '@/lib/jakim-content-policy'
 
 export const maxDuration = 30
@@ -15,7 +15,14 @@ interface StructuredCitation {
   year: number
   citation_badge: string
   status: string
+  sourceUrl: string
 }
+
+const OFFICIAL_MALAYSIA_PORTALS = [
+  { label: 'e-SMAF JAKIM (Sistem Pengurusan Fatwa Malaysia)', url: 'https://e-smaf.islam.gov.my' },
+  { label: 'Pejabat Mufti Wilayah Persekutuan', url: 'https://muftiwp.gov.my' },
+  { label: 'MyHadith JAKIM (Semakan Hadis)', url: 'https://myhadith.islam.gov.my' },
+] as const
 
 function resolveLLMConfig(): { apiKey: string; baseUrl: string; model: string; provider: string } | null {
   if (process.env.OPENAI_API_KEY) {
@@ -45,11 +52,12 @@ function toStructuredCitations(fatwas: FatwaItem[]): StructuredCitation[] {
     year: f.year,
     citation_badge: f.citation_badge,
     status: f.status,
+    sourceUrl: f.sourceUrl,
   }))
 }
 
 export async function POST(req: NextRequest) {
-  const rateLimitResponse = getRateLimitResponse(req, 15, 60000)
+  const rateLimitResponse = await getDistributedRateLimitResponse(req, 15, 60000)
   if (rateLimitResponse) return rateLimitResponse
 
   try {
@@ -117,21 +125,23 @@ export async function POST(req: NextRequest) {
     const fatwaContext = matchedFatwas.length > 0 ? formatFatwaContext(matchedFatwas) : ''
     const structuredCitations = toStructuredCitations(matchedFatwas)
 
-    // 2. Check configured LLM provider honestly
+    // 2. Check configured LLM provider honestly (never leak server env variable names)
     const llmConfig = resolveLLMConfig()
     if (!llmConfig) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Perkhidmatan Ustaz AI belum dikonfigurasi (OPENAI_API_KEY atau GROQ_API_KEY tiada).',
+          error:
+            'Pembantu rujukan buat sementara waktu tidak tersedia. Sila semak pautan rasmi JAKIM atau Pejabat Mufti di bawah.',
           isFallback: true,
           depth: depthTier,
           citations: structuredCitations,
           fatwaReferences: matchedFatwas,
+          officialLinks: OFFICIAL_MALAYSIA_PORTALS,
           referenceNote:
             matchedFatwas.length > 0
-              ? 'Rujukan tempatan dari pangkalan data e-Fatwa sampel disertakan (belum dijana oleh LLM).'
-              : 'Tiada rujukan e-Fatwa tempatan yang sepadan dengan pertanyaan ini.',
+              ? 'Rujukan rasmi tempatan yang sepadan disertakan di bawah (belum dijana oleh pembantu AI).'
+              : 'Sila semak portal rasmi e-SMAF JAKIM, Pejabat Mufti Wilayah Persekutuan, atau MyHadith untuk rujukan sahih.',
         },
         { status: 503 }
       )
@@ -140,9 +150,9 @@ export async function POST(req: NextRequest) {
     // 3. Build proper system prompt (role: 'system')
     const personaKey = typeof persona === 'string' ? persona : 'ustaz'
     const personaPrompts: Record<string, string> = {
-      ustaz: `Kamu adalah Ustaz Azhar, seorang pembantu rujukan Islam Malaysia berasaskan fiqh mazhab Syafie. Jawab dalam Bahasa Melayu yang sopan, merujuk Al-Quran, Hadis, dan rujukan yang dibekalkan sahaja. Jangan mereka-reka nombor fatwa atau petikan rasmi yang tiada dalam konteks. Disclaimer wajib: "Jawapan AI adalah rujukan umum. Sila rujuk ulama atau JAKIM untuk pandangan sah."`,
-      ustazah: `Kamu adalah Ustazah Aishah, pendidik Islam Malaysia berfokus kepada akidah, akhlak, dan pendidikan Islam. Jawab dengan lembut dalam Bahasa Melayu. Jangan mereka-reka fatwa rasmi yang tiada dalam konteks. Disclaimer wajib: "Jawapan AI adalah rujukan umum. Sila rujuk ulama atau JAKIM untuk pandangan sah."`,
-      'ustaz-zak': `Kamu adalah Ustaz Zak, penyelidik sejarah Islam dan sirah Nabi Muhammad SAW. Jawab dalam Bahasa Melayu yang jelas dan tepat. Jangan mereka-reka sumber atau fatwa yang tiada dalam konteks. Disclaimer wajib: "Jawapan AI adalah rujukan umum. Sila rujuk ulama atau JAKIM untuk pandangan sah."`,
+      ustaz: `Kamu adalah Ustaz Azhar, pembantu rujukan Islam Malaysia berpandukan Ahli Sunnah Wal Jamaah (Al-Asya'irah & Al-Maturidiyah) serta Fiqh Mazhab Al-Syafi'i. Jawab dalam Bahasa Melayu yang sopan, merujuk Al-Quran, Hadis sahih, dan rujukan rasmi yang dibekalkan sahaja. Jangan mereka-reka nombor fatwa atau mengeluarkan fatwa baharu; bagi isu sensitif (talak, faraid, akidah) arahkan ke https://e-smaf.islam.gov.my, https://muftiwp.gov.my, atau https://myhadith.islam.gov.my. Penafian wajib: "Jawapan AI adalah rujukan umum dan bukan fatwa rasmi. QuranPulse ialah inisiatif bebas dan bukan aplikasi rasmi JAKIM."`,
+      ustazah: `Kamu adalah Ustazah Aishah, pendidik Islam Malaysia berpandukan Ahli Sunnah Wal Jamaah (Al-Asya'irah & Al-Maturidiyah) serta Fiqh Mazhab Al-Syafi'i berfokus kepada akidah, akhlak, dan pendidikan Islam. Jawab dengan lembut dalam Bahasa Melayu tanpa membid'ahkan amalan muktabar Malaysia. Jangan mengeluarkan fatwa baharu. Penafian wajib: "Jawapan AI adalah rujukan umum dan bukan fatwa rasmi. QuranPulse ialah inisiatif bebas dan bukan aplikasi rasmi JAKIM."`,
+      'ustaz-zak': `Kamu adalah Ustaz Zak, penyelidik sejarah Islam dan sirah Nabi Muhammad SAW berpandukan manhaj Ahli Sunnah Wal Jamaah Malaysia. Jawab dalam Bahasa Melayu yang jelas dan tepat tanpa mereka-reka sumber atau fatwa baharu. Penafian wajib: "Jawapan AI adalah rujukan umum dan bukan fatwa rasmi. QuranPulse ialah inisiatif bebas dan bukan aplikasi rasmi JAKIM."`,
     }
 
     const basePrompt = personaPrompts[personaKey] || personaPrompts.ustaz

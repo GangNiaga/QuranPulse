@@ -23,13 +23,15 @@ export interface SearchResult {
   surahName: string
   surahNameMs: string
   verseNumber?: number
+  arabic?: string
+  translationMs?: string
+  matchedIn?: 'surah' | 'arabic' | 'translation' | 'both'
   text?: string
   highlight?: string
 }
 
 export interface WordAnalysis {
   word: string
-  transliteration: string
   translation: string
   root?: string
   grammar?: string
@@ -105,19 +107,6 @@ export const HAFAZAN_LEVEL_MS: Record<HafazanLevel, string> = {
   learning: 'Belajar',
   review: 'Ulang',
   mastered: 'Kuasai',
-}
-
-export const TRANSLIT_MAP: Record<string, string> = {
-  'بِسْمِ': 'Bismi', 'ٱللَّهِ': 'Allahi', 'ٱلرَّحْمَـٰنِ': 'Ar-Rahmani', 'ٱلرَّحِيمِ': 'Ar-Rahimi',
-  'ٱلْحَمْدُ': 'Alhamdu', 'لِلَّهِ': 'Lillahi', 'رَبِّ': 'Rabbi', 'ٱلْعَـٰلَمِينَ': 'Al-\'Alamin',
-  'مَـٰلِكِ': 'Maliki', 'يَوْمِ': 'Yawmi', 'ٱلدِّينِ': 'Ad-Din',
-  'إِيَّاكَ': 'Iyyaka', 'نَعْبُدُ': 'Na\'budu', 'وَإِيَّاكَ': 'Wa Iyyaka', 'نَسْتَعِينُ': 'Nasta\'inu',
-  'ٱهْدِنَا': 'Ihdina', 'ٱلصِّرَٰطَ': 'As-Sirata', 'ٱلْمُسْتَقِيمَ': 'Al-Mustaqima',
-  'صِرَٰطَ': 'Sirata', 'ٱلَّذِينَ': 'Alladhina', 'أَنْعَمْتَ': 'An\'amta', 'عَلَيْهِمْ': 'Alayhim',
-  'غَيْرِ': 'Ghayri', 'ٱلْمَغْضُوبِ': 'Al-Maghdubi', 'وَلَا': 'Wa La', 'ٱلضَّآلِّينَ': 'Ad-Dallin',
-  'قُلْ': 'Qul', 'هُوَ': 'Huwa', 'أَحَدٌ': 'Ahad', 'ٱلصَّمَدُ': 'As-Samad',
-  'لَمْ': 'Lam', 'يَلِدْ': 'Yalid', 'وَلَمْ': 'Wa Lam', 'يُولَدْ': 'Yulad',
-  'يَكُن': 'Yakun', 'لَّهُۥ': 'Lahu', 'كُفُوًا': 'Kufuwan',
 }
 
 export const FONT_SIZE_MAP: Record<ArabicFontSize, string> = {

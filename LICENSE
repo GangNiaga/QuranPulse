@@ -1,0 +1,58 @@
+MIT License
+
+Copyright (c) 2026 QuranPulse Malaysia Contributors (GangNiaga)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+EXCLUSION NOTICE — QURANIC TEXT & THIRD-PARTY REFERENCES
+================================================================================
+
+The MIT License above applies ONLY to the original software source code written
+for QuranPulse. It explicitly EXCLUDES and does NOT grant any ownership,
+modification, or sublicensing rights over the following materials:
+
+1. Holy Quran Text, Translations, Tafsir & Recitation Audio:
+   - The Arabic text of the Holy Quran (Rasm Uthmani) is sacred scripture and
+     must NOT be altered, corrupted, or misrepresented. In Malaysia, printing,
+     publishing, and distribution of Quranic texts are subject to the Printing
+     of Qur'anic Text Act 1986 (Akta Pencetakan Teks Al-Qur'an 1986, Akta 326)
+     under the Ministry of Home Affairs (KDN / LPPPQ).
+   - Translations, tafsir texts, and qari audio recordings retrieved via
+     third-party providers (such as api.alquran.cloud and cdn.islamic.network)
+     remain subject to the copyrights, terms, and permissions of their
+     respective authors, publishers, and religious authorities (including JAKIM
+     where applicable).
+
+2. Official Malaysian Islamic Authority References & Data:
+   - Prayer time schedules, Hijri calendar data, khutbah references, hadith
+     verification portals, and fatwa/fiqh citations from Malaysian authorities
+     (JAKIM e-Solat, MyHadith, e-SMAF, Pejabat Mufti Wilayah Persekutuan, and
+     State Islamic Religious Authorities / MAIN) remain the intellectual
+     property and official authority of their respective institutions.
+   - QuranPulse is an independent initiative and is NOT an official application
+     of JAKIM, KDN, or any State Islamic Religious Council.
+
+3. Third-Party Libraries, Fonts, Media & Trademarks:
+   - Open-source dependencies (e.g., packages listed in package.json /
+     node_modules), fonts, icons, and external API services remain governed by
+     their own respective licenses and terms of service.
+   - Any copyrighted educational books or third-party PDFs (such as commercial
+     Iqra publications) are NOT included under this license and require direct
+     written permission from their respective copyright holders.
