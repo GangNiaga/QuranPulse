@@ -45,10 +45,10 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://quranpulse.gangniaga.my"),
-  title: "QuranPulse - App Mengaji & Al-Quran AI Pertama Malaysia",
-  description: "Belajar baca Al-Quran & Iqra 1-6 dengan AI Ustaz. Offline-first PWA, waktu solat JAKIM, dan 15+ tool ibadah.",
+  title: "QuranPulse Malaysia — Al-Quran, Waktu Solat JAKIM & Ibadah Harian",
+  description: "Al-Quran 114 surah luar talian, Iqra 1-6, waktu solat e-Solat JAKIM, dan panduan ibadah harian mengikut ASWJ Malaysia & Mazhab Al-Syafi'i.",
   keywords: ["app mengaji", "belajar quran", "iqra online", "waktu solat JAKIM", "AI ustaz", "quran malaysia", "quran pulse", "pwa quran"],
-  authors: [{ name: "QuranPulse" }],
+  authors: [{ name: "QuranPulse Malaysia" }],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -63,16 +63,16 @@ export const metadata: Metadata = {
     apple: "/icons/apple-touch-icon.png",
   },
   openGraph: {
-    title: "QuranPulse - App Mengaji & Al-Quran AI Pertama Malaysia",
-    description: "Belajar baca Al-Quran & Iqra 1-6 dengan AI Ustaz. Offline-first PWA, waktu solat JAKIM.",
-    siteName: "QuranPulse",
+    title: "QuranPulse Malaysia — Al-Quran, Waktu Solat JAKIM & Ibadah Harian",
+    description: "Al-Quran 114 surah luar talian, Iqra 1-6, waktu solat e-Solat JAKIM, dan panduan ibadah harian Malaysia.",
+    siteName: "QuranPulse Malaysia",
     type: "website",
     images: ["/og-image.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "QuranPulse - App Mengaji & Al-Quran AI Pertama Malaysia",
-    description: "Belajar baca Al-Quran & Iqra 1-6 dengan AI Ustaz. Offline-first PWA.",
+    title: "QuranPulse Malaysia — Al-Quran, Waktu Solat JAKIM & Ibadah Harian",
+    description: "Al-Quran 114 surah luar talian, Iqra 1-6, dan waktu solat e-Solat JAKIM.",
     images: ["/og-image.png"],
   },
 };

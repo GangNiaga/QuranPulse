@@ -1,6 +1,6 @@
 /* QuranPulse PWA Service Worker - Offline-First Engine (114-Surah Corpus & Audio Ready) */
 
-const CACHE_VERSION = 'v1.3.0';
+const CACHE_VERSION = 'v1.3.1';
 const AUDIO_CACHE = `quran-audio-${CACHE_VERSION}`;
 // Persistent user-downloaded audio cache managed by audio-download-manager.ts (never auto-purged on SW update)
 const USER_OFFLINE_AUDIO_CACHE = 'quran-audio-offline-v1';
@@ -29,6 +29,12 @@ const PRECACHE_ASSETS = [
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   '/icons/icon-maskable-512x512.png',
+  '/icons/nav-utama.webp',
+  '/icons/nav-quran.webp',
+  '/icons/nav-ibadah.webp',
+  '/icons/nav-belajar.webp',
+  '/icons/nav-tetapan.webp',
+  '/icons/nav-ustaz.webp',
   '/logo-full.png'
 ];
 

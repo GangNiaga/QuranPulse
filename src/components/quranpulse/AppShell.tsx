@@ -4,8 +4,7 @@ import { useState, useEffect, useSyncExternalStore } from 'react'
 import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Home, BookOpen, Compass, GraduationCap, Settings,
-  Palette, Maximize2, Minimize2, X, Sparkles, Loader2,
+  Palette, Maximize2, Minimize2, X, Loader2,
 } from 'lucide-react'
 import {
   useQuranPulseStore,
@@ -61,15 +60,15 @@ function useIsClient(): boolean {
 interface TabConfig {
   key: ActiveTab
   label: string
-  icon: React.ReactNode
+  iconSrc: string
 }
 
 const TABS: TabConfig[] = [
-  { key: 'home', label: 'Utama', icon: <Home className="h-5 w-5" /> },
-  { key: 'quran', label: 'Quran', icon: <BookOpen className="h-5 w-5" /> },
-  { key: 'ibadah', label: 'Ibadah', icon: <Compass className="h-5 w-5" /> },
-  { key: 'iqra', label: 'Belajar', icon: <GraduationCap className="h-5 w-5" /> },
-  { key: 'tetapan', label: 'Tetapan', icon: <Settings className="h-5 w-5" /> },
+  { key: 'home', label: 'Utama', iconSrc: '/icons/nav-utama.webp' },
+  { key: 'quran', label: 'Quran', iconSrc: '/icons/nav-quran.webp' },
+  { key: 'ibadah', label: 'Ibadah', iconSrc: '/icons/nav-ibadah.webp' },
+  { key: 'iqra', label: 'Belajar', iconSrc: '/icons/nav-belajar.webp' },
+  { key: 'tetapan', label: 'Tetapan', iconSrc: '/icons/nav-tetapan.webp' },
 ]
 
 const VALID_IBADAH_VIEWS: ReadonlySet<string> = new Set<IbadahTargetView>([
@@ -320,8 +319,15 @@ export function AppShell() {
             <div className="mx-auto flex h-full w-full max-w-lg flex-col sm:max-w-xl md:max-w-2xl">
               <div className="flex items-center justify-between border-b border-white/10 bg-[#0a0a0a] px-4 py-2.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/10 text-[#d4af37]">
-                    <Sparkles className="h-4 w-4" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10">
+                    <img
+                      src="/icons/nav-ustaz.webp"
+                      alt=""
+                      width={28}
+                      height={28}
+                      decoding="async"
+                      className="h-7 w-7 rounded-lg object-cover"
+                    />
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-xs font-bold text-zinc-100">Ustaz AI · Bantuan Ayat &amp; Fiqh</div>
@@ -345,7 +351,7 @@ export function AppShell() {
         )}
       </AnimatePresence>
 
-      {/* ═══ 5-Tab Bahasa Melayu Bottom Navigation (Lightweight SVG Icons, >= 44px Touch Targets) ═══ */}
+      {/* ═══ 5-Tab Bahasa Melayu Bottom Navigation (Lightweight 128x128 3D WebP Icons, >= 44px Touch Targets) ═══ */}
       {!effectiveFocusMode && (
         <nav
           aria-label="Navigasi Utama"
@@ -369,19 +375,29 @@ export function AppShell() {
                     setActiveTab(tab.key)
                     if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(3)
                   }}
-                  className="relative flex min-h-[52px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer"
+                  className="relative flex min-h-[54px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer"
                   aria-label={tab.label}
                   aria-current={isActive ? 'page' : undefined}
                 >
                   <span
-                    className="flex h-8 w-10 items-center justify-center rounded-xl border transition-colors"
+                    className={`flex h-8 w-10 items-center justify-center rounded-xl border transition-all ${
+                      isActive ? 'ring-1 ring-[#d4af37]/60 shadow-[0_0_12px_rgba(212,175,55,0.22)]' : ''
+                    }`}
                     style={{
-                      background: isActive ? 'rgba(212, 175, 55, 0.14)' : 'transparent',
-                      borderColor: isActive ? 'rgba(212, 175, 55, 0.4)' : 'transparent',
-                      color: isActive ? '#d4af37' : 'var(--qp-text-muted, #a1a1aa)',
+                      background: isActive ? 'rgba(212, 175, 55, 0.16)' : 'rgba(255, 255, 255, 0.03)',
+                      borderColor: isActive ? 'rgba(212, 175, 55, 0.55)' : 'rgba(255, 255, 255, 0.06)',
                     }}
                   >
-                    {tab.icon}
+                    <img
+                      src={tab.iconSrc}
+                      alt=""
+                      width={26}
+                      height={26}
+                      decoding="async"
+                      className={`h-[26px] w-[26px] rounded-lg object-cover transition-all ${
+                        isActive ? 'opacity-100 scale-105' : 'opacity-75 grayscale-[15%]'
+                      }`}
+                    />
                   </span>
                   <span
                     className="truncate text-[11px] font-medium leading-tight"
