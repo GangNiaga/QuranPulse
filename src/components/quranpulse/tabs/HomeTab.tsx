@@ -3,10 +3,10 @@
 import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import {
-  BookOpen, Compass, Clock, CircleDot, ScrollText,
+  BookOpen, Compass, CircleDot,
   Share2, Bookmark, ChevronRight, Volume2, Pause,
-  Calendar, CalendarCheck, Sparkles, AlertTriangle, RefreshCw, MapPin,
-  MessageCircleQuestion, ShieldCheck, ExternalLink, Settings, X, CheckCircle2,
+  Sparkles, AlertTriangle, RefreshCw, MapPin,
+  MessageCircleQuestion, Settings, X, CheckCircle2,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useQuranReaderStore } from '@/stores/quran-reader-store'
@@ -325,15 +325,15 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
 
   const isDailyBookmarked = dailyVerse ? isVerseBookmarked(dailyVerse.surahId, dailyVerse.verseNumber) : false
 
-  const ringRadius = 33
+  const ringRadius = 31
   const ringCircumference = 2 * Math.PI * ringRadius
   const ringOffset = countdown ? ringCircumference * (1 - countdown.progress) : ringCircumference * 0.72
 
-  // ─── Reusable Above-The-Fold PulseHero Card (Circular Countdown + 6 Waktu + Dhuha) ───
+  // ─── Calm 1-Screen Hero Solat (Pillars + TheNoor Flat Strip, Zero Box-in-Box) ───
   const prayerHeroCard = (
     <section
       aria-label="Waktu Solat Rasmi"
-      className="rounded-[1.75rem] glass-v7 p-4 transition-colors"
+      className="rounded-[1.75rem] glass-v7 px-4 py-3.5 transition-colors"
       style={{
         borderColor: 'var(--qp-accent-border, rgba(212, 175, 55, 0.35))',
       }}
@@ -344,12 +344,8 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
           <button
             type="button"
             onClick={() => setActiveTab('tetapan')}
-            className="inline-flex min-h-[34px] max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium qp-press cursor-pointer"
-            style={{
-              background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
-              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
-              color: 'var(--qp-text-secondary, #a1a1aa)',
-            }}
+            className="inline-flex max-w-full items-center gap-1 text-xs font-medium qp-press cursor-pointer"
+            style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
           >
             <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-accent, #d4af37)' }} />
             <span className="truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
@@ -360,61 +356,53 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
                 className="shrink-0 font-mono text-[11px]"
                 style={{ color: 'var(--qp-text-muted, #71717a)' }}
               >
-                ({effectiveSelectedZone})
+                · {effectiveSelectedZone}
               </span>
             )}
           </button>
 
           {prayerLoading ? (
-            <div className="mt-2.5 h-7 w-40 qp-skeleton" />
+            <div className="mt-2 h-7 w-36 qp-skeleton" />
           ) : livePrayers && nextPrayerInfo ? (
-            <div className="mt-2">
-              <div
-                className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: 'var(--qp-text-muted, #71717a)' }}
+            <div className="mt-1 flex items-baseline gap-2">
+              <span
+                className={`${effectiveElderlyMode ? 'text-2xl' : 'text-xl'} font-bold tracking-tight`}
+                style={{ color: 'var(--qp-text, #f4f4f5)' }}
               >
-                Waktu Seterusnya
-              </div>
-              <div className="mt-0.5 flex items-baseline gap-2">
-                <span
-                  className={`${effectiveElderlyMode ? 'text-2xl' : 'text-xl'} font-bold tracking-tight`}
-                  style={{ color: 'var(--qp-text, #f4f4f5)' }}
-                >
-                  {nextPrayerInfo.label}
-                </span>
-                <span
-                  className={`${effectiveElderlyMode ? 'text-xl' : 'text-base'} font-mono font-bold qp-tabular`}
-                  style={{ color: 'var(--qp-gold, #d4af37)' }}
-                >
-                  {nextPrayerInfo.time}
-                </span>
-              </div>
+                {nextPrayerInfo.label}
+              </span>
+              <span
+                className={`${effectiveElderlyMode ? 'text-xl' : 'text-lg'} font-mono font-bold qp-tabular`}
+                style={{ color: 'var(--qp-gold, #d4af37)' }}
+              >
+                {nextPrayerInfo.time}
+              </span>
             </div>
           ) : null}
         </div>
 
-        {/* Circular SVG Countdown Ring (V2027 PulseHero — Adaptive High Contrast) */}
+        {/* Circular SVG Countdown Ring */}
         {livePrayers && countdown && (
           <div
-            className="relative flex h-[78px] w-[78px] shrink-0 items-center justify-center"
+            className="relative flex h-[70px] w-[70px] shrink-0 items-center justify-center"
             aria-label={`Akan masuk dalam ${String(countdown.hours).padStart(2, '0')} jam ${String(countdown.minutes).padStart(2, '0')} minit`}
           >
-            <svg className="h-full w-full -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
+            <svg className="h-full w-full -rotate-90" viewBox="0 0 74 74" aria-hidden="true">
               <circle
-                cx="40"
-                cy="40"
+                cx="37"
+                cy="37"
                 r={ringRadius}
                 fill="none"
                 stroke="var(--qp-border, rgba(255,255,255,0.12))"
-                strokeWidth="4.5"
+                strokeWidth="4"
               />
               <circle
-                cx="40"
-                cy="40"
+                cx="37"
+                cy="37"
                 r={ringRadius}
                 fill="none"
                 stroke="var(--qp-gold-bright, #d4af37)"
-                strokeWidth="4.5"
+                strokeWidth="4"
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
                 strokeDashoffset={ringOffset}
@@ -422,12 +410,6 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span
-                className="text-[9px] font-semibold uppercase tracking-wide"
-                style={{ color: 'var(--qp-text-muted, #71717a)' }}
-              >
-                Masuk
-              </span>
               <span
                 className="font-mono text-[11px] font-bold qp-tabular leading-tight"
                 style={{ color: 'var(--qp-text, #f4f4f5)' }}
@@ -445,16 +427,19 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
         )}
       </div>
 
-      {/* Prayer schedule OR honest error state */}
+      {/* Flat 6 Prayer Times + Dhuha Strip OR Honest Error State */}
       {prayerLoading ? (
-        <div className="mt-3.5 grid grid-cols-4 gap-1.5 sm:grid-cols-7">
+        <div
+          className="mt-3 grid grid-cols-7 gap-1 border-t pt-2.5"
+          style={{ borderColor: 'var(--qp-border, rgba(255,255,255,0.08))' }}
+        >
           {Array.from({ length: 7 }).map((_, i) => (
-            <div key={i} className="h-12 qp-skeleton" />
+            <div key={i} className="h-9 qp-skeleton" />
           ))}
         </div>
       ) : prayerError || !livePrayers ? (
         <div
-          className="mt-3.5 rounded-2xl border p-3"
+          className="mt-3 rounded-xl border p-3"
           style={{
             background: 'var(--qp-warn-bg, rgba(245,158,11,0.12))',
             borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.38))',
@@ -495,52 +480,52 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
         </div>
       ) : (
         <>
-          {/* Compact 6 Prayer Times + Waktu Dhuha Grid (Zero duplicate labels!) */}
-          <div className="mt-3.5 grid grid-cols-4 gap-1.5 sm:grid-cols-7">
+          {/* Flat Pillars-Style Strip — 0 Nested Boxes */}
+          <div
+            className={`mt-3 border-t pt-2.5 ${
+              effectiveElderlyMode ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-7 gap-0.5'
+            }`}
+            style={{ borderColor: 'var(--qp-border, rgba(255,255,255,0.08))' }}
+          >
             {scheduleSlots.map((slot) => {
               const isNext = nextPrayerInfo?.key === slot.key
               const isDhuha = slot.key === 'dhuha'
               return (
                 <div
                   key={slot.key}
-                  className="flex flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition-colors"
+                  className="flex flex-col items-center justify-center rounded-xl py-1.5 text-center transition-colors"
                   style={{
                     background: isNext
                       ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
-                      : isDhuha
-                        ? 'var(--qp-emerald-soft, rgba(16,185,129,0.10))'
-                        : 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
-                    borderColor: isNext
-                      ? 'var(--qp-accent-border, rgba(212,175,55,0.55))'
-                      : isDhuha
-                        ? 'var(--qp-emerald-border, rgba(16,185,129,0.3))'
-                        : 'var(--qp-border, rgba(255,255,255,0.08))',
+                      : 'transparent',
                   }}
                 >
                   <span
-                    className={`${effectiveElderlyMode ? 'text-xs' : 'text-[11px]'} font-semibold leading-tight`}
+                    className={`${effectiveElderlyMode ? 'text-xs' : 'text-[10px]'} font-semibold leading-tight`}
                     style={{
                       color: isNext
                         ? 'var(--qp-accent, #d4af37)'
                         : isDhuha
                           ? 'var(--qp-emerald-text, #34d399)'
-                          : 'var(--qp-text-secondary, #a1a1aa)',
+                          : 'var(--qp-text-muted, #71717a)',
                     }}
                   >
                     {slot.label}
                   </span>
                   <span
-                    className={`mt-0.5 font-mono ${effectiveElderlyMode ? 'text-sm' : 'text-xs'} font-bold qp-tabular`}
-                    style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                    className={`mt-0.5 font-mono ${effectiveElderlyMode ? 'text-sm' : 'text-[11px]'} font-bold qp-tabular`}
+                    style={{
+                      color: isNext ? 'var(--qp-accent, #d4af37)' : 'var(--qp-text, #f4f4f5)',
+                    }}
                   >
                     {slot.time}
                   </span>
                   {isDhuha && slot.isEstimate && (
                     <span
-                      className="mt-0.5 text-[9px] leading-none"
+                      className="text-[8px] leading-none"
                       style={{ color: 'var(--qp-emerald-text, #34d399)' }}
                     >
-                      Anggaran
+                      ~
                     </span>
                   )}
                 </div>
@@ -549,17 +534,17 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
           </div>
 
           <div
-            className="mt-2.5 flex items-center justify-between gap-2 text-[11px]"
+            className="mt-2 flex items-center justify-between gap-2 text-[11px]"
             style={{ color: 'var(--qp-text-muted, #71717a)' }}
           >
             <span className="truncate">Sumber: {livePrayers.source || 'JAKIM e-Solat'}</span>
             <button
               type="button"
               onClick={() => navigateToIbadah('prayer')}
-              className="inline-flex min-h-[32px] shrink-0 items-center gap-0.5 font-semibold hover:underline cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-0.5 font-semibold hover:underline cursor-pointer"
               style={{ color: 'var(--qp-accent, #d4af37)' }}
             >
-              Jadual &amp; Musafir <ChevronRight className="h-3.5 w-3.5" />
+              Jadual penuh <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </>
@@ -570,7 +555,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
   // ─── Mod Warga Emas (Simplified High-Contrast Large View) ───
   if (effectiveElderlyMode) {
     return (
-      <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-3 pb-6 space-y-4">
+      <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-3 pb-4 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
@@ -595,9 +580,8 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
         >
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
               style={{
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
                 background: 'var(--qp-accent-soft, rgba(212,175,55,0.14))',
                 color: 'var(--qp-accent, #d4af37)',
               }}
@@ -642,44 +626,34 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
     )
   }
 
-  // ─── Standard V2027 Editorial-Bento Utama View (Raudhah + Calm OLED Adaptive) ───
+  // ─── Calm 1-Screen Utama Dashboard (<= 950px at 390x844, <= 12 Content Buttons) ───
   return (
-    <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-2.5 pb-6 space-y-3.5">
-      {/* Compact Header & MYT Date Row */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h1
-            className="truncate text-lg font-bold tracking-tight"
-            style={{ color: 'var(--qp-text, #f4f4f5)' }}
-          >
-            {greeting}
-          </h1>
-          {isClient && mytParts && (
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
-              <span
-                className="inline-flex items-center gap-1 font-semibold"
-                style={{ color: 'var(--qp-gold, #d4af37)' }}
-              >
-                <Calendar className="h-3.5 w-3.5 shrink-0" />
-                {hijriLabel}
-              </span>
-              <span style={{ color: 'var(--qp-text-muted, #71717a)' }}>·</span>
-              <span className="truncate" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
-                {mytParts.gregorianLabel}
-              </span>
-            </div>
-          )}
-        </div>
+    <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-2.5 pb-4 space-y-3">
+      {/* 1. Single-Line Greeting + Hijri/Gregorian Date */}
+      <div className="flex items-baseline justify-between gap-2">
+        <h1
+          className="truncate text-base font-bold tracking-tight"
+          style={{ color: 'var(--qp-text, #f4f4f5)' }}
+        >
+          {greeting}
+        </h1>
+        {isClient && mytParts && (
+          <p className="shrink-0 truncate text-[11px] font-medium">
+            <span className="font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+              {hijriLabel}
+            </span>
+          </p>
+        )}
       </div>
 
-      {/* 1. Above-The-Fold PulseHero: Next Prayer + Circular Countdown + 6 Waktu + Dhuha */}
+      {/* 2. Calm Hero Solat (Next Prayer + Countdown Ring + Flat 6 Waktu & Dhuha Strip) */}
       {prayerHeroCard}
 
-      {/* 2027 Selangor / Sarawak Zone Split Confirmation Banner (Dismissible & Confirmable) */}
+      {/* 2027 Selangor / Sarawak Zone Split Banner (Only when user is on affected legacy zone) */}
       {zoneSplit2027Notice?.affected && (
         <section
           aria-label="Pengesahan Zon JAKIM 2027"
-          className="rounded-2xl border p-3.5 space-y-2.5"
+          className="rounded-2xl border p-3 space-y-2"
           style={{
             background: 'var(--qp-warn-bg, rgba(245,158,11,0.12))',
             borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.38))',
@@ -696,17 +670,17 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
                   {zoneSplit2027Notice.messageMs}
                 </p>
                 <p
-                  className="mt-0.5 text-xs leading-relaxed"
+                  className="mt-0.5 text-[11px] leading-snug"
                   style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
                 >
-                  Zon semasa ({zoneSplit2027Notice.currentZone} · {zoneSplit2027Notice.state}) terlibat dengan pecahan daerah baharu 1 Jan 2027. Sahkan daerah anda untuk waktu solat yang tepat.
+                  Zon {zoneSplit2027Notice.currentZone} ({zoneSplit2027Notice.state}) terlibat dengan pecahan daerah 2027.
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={handleDismiss2027Banner}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg qp-press cursor-pointer"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg qp-press cursor-pointer"
               style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
               aria-label="Tutup peringatan zon 2027"
             >
@@ -718,7 +692,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
             <button
               type="button"
               onClick={() => setShowZoneSplitPicker((v) => !v)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold qp-press cursor-pointer"
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold qp-press cursor-pointer"
               style={{
                 background: 'var(--qp-accent-soft, rgba(212,175,55,0.16))',
                 borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
@@ -726,19 +700,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
               }}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
-              {showZoneSplitPicker ? 'Tutup Senarai Daerah' : 'Sahkan Daerah 2027'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('tetapan')}
-              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-medium qp-press cursor-pointer"
-              style={{
-                background: 'var(--qp-card-bg, #0a0a0a)',
-                borderColor: 'var(--qp-border, rgba(255,255,255,0.12))',
-                color: 'var(--qp-text, #f4f4f5)',
-              }}
-            >
-              <Settings className="h-3.5 w-3.5" /> Buka Tetapan Zon
+              {showZoneSplitPicker ? 'Tutup Daerah' : 'Sahkan Daerah 2027'}
             </button>
           </div>
 
@@ -773,7 +735,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
       {/* Non-blocking 3-Step First-Time Onboarding Pill (skippable) */}
       {mounted && !effectiveOnboardingCompleted && onOpenOnboarding && (
         <div
-          className="flex items-center justify-between gap-2 rounded-2xl border px-3 py-1.5"
+          className="flex items-center justify-between gap-2 rounded-2xl border px-3 py-1"
           style={{
             borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
             background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
@@ -801,29 +763,23 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
         </div>
       )}
 
-      {/* 2. RaudhahQuickActions — Single Clean Scrollable Row (6 Exact Sub-View Shortcuts) */}
-      <div
-        className="flex gap-2 overflow-x-auto pb-0.5 qp-no-scrollbar snap-x"
-        aria-label="Aksi Pantas"
-      >
+      {/* 3. 4 Flat Quick Access Icons (TheNoor Favourite Style — Zero Outer Box Borders) */}
+      <div className="grid grid-cols-4 gap-2 py-0.5" aria-label="Aksi Pantas">
         {[
-          { label: 'Waktu Solat', icon: <Clock className="h-4 w-4" />, onClick: () => navigateToIbadah('prayer') },
-          { label: 'Kiblat', icon: <Compass className="h-4 w-4" />, onClick: () => navigateToIbadah('qibla') },
-          { label: 'Tasbih', icon: <CircleDot className="h-4 w-4" />, onClick: () => navigateToIbadah('tasbih') },
-          { label: 'Tahlil', icon: <ScrollText className="h-4 w-4" />, onClick: () => navigateToIbadah('tahlil') },
-          { label: 'Ustaz AI', icon: <MessageCircleQuestion className="h-4 w-4" />, onClick: () => openUstazWithPrompt(null) },
-          { label: 'Qadha', icon: <CalendarCheck className="h-4 w-4" />, onClick: () => navigateToIbadah('qadha') },
+          { label: 'Al-Quran', icon: <BookOpen className="h-[18px] w-[18px]" />, onClick: handleResumeQuran },
+          { label: 'Kiblat', icon: <Compass className="h-[18px] w-[18px]" />, onClick: () => navigateToIbadah('qibla') },
+          { label: 'Tasbih', icon: <CircleDot className="h-[18px] w-[18px]" />, onClick: () => navigateToIbadah('tasbih') },
+          { label: 'Ustaz AI', icon: <MessageCircleQuestion className="h-[18px] w-[18px]" />, onClick: () => openUstazWithPrompt(null) },
         ].map((action) => (
           <button
             key={action.label}
             type="button"
             onClick={action.onClick}
-            className="snap-start flex min-h-[60px] min-w-[76px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl glass-v7 px-2.5 py-2 text-center qp-press qp-card-hover cursor-pointer"
+            className="flex min-h-[58px] flex-col items-center justify-center gap-1.5 rounded-2xl py-1 text-center qp-press cursor-pointer"
           >
             <span
-              className="flex h-8 w-8 items-center justify-center rounded-xl border"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl"
               style={{
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.28))',
                 background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
                 color: 'var(--qp-accent, #d4af37)',
               }}
@@ -831,7 +787,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
               {action.icon}
             </span>
             <span
-              className="whitespace-nowrap text-[11px] font-semibold"
+              className="truncate text-[11px] font-semibold"
               style={{ color: 'var(--qp-text, #f4f4f5)' }}
             >
               {action.label}
@@ -840,331 +796,205 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
         ))}
       </div>
 
-      {/* 3. V2027 Editorial Bento 2-Column Row (Adaptive min-h-[148px], zero fixed-height clipping) */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {/* 3A. Sambung Bacaan + Ringkasan Khatam */}
-        <button
-          type="button"
-          onClick={handleResumeQuran}
-          className="flex min-h-[148px] w-full flex-col justify-between gap-3 rounded-2xl glass-v7 p-4 text-left qp-press qp-card-hover cursor-pointer"
-          style={{ borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.30))' }}
-        >
-          <div className="flex w-full items-start justify-between gap-2">
-            <div
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
-              style={{
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.30))',
-                background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
-                color: 'var(--qp-accent, #d4af37)',
-              }}
-            >
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <span
-              className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-              style={{
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.32))',
-                background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
-                color: 'var(--qp-accent, #d4af37)',
-              }}
-            >
-              Sambung <ChevronRight className="h-3 w-3" />
-            </span>
-          </div>
-
+      {/* 4. Compact 1-Row Sambung Bacaan Strip (~60px, with Khatam % when active) */}
+      <button
+        type="button"
+        onClick={handleResumeQuran}
+        className="flex min-h-[58px] w-full items-center justify-between gap-3 rounded-2xl glass-v7 px-3.5 py-2.5 text-left qp-press cursor-pointer"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+            style={{
+              background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+              color: 'var(--qp-accent, #d4af37)',
+            }}
+          >
+            <BookOpen className="h-4 w-4" />
+          </span>
           <div className="min-w-0">
-            <div
-              className="text-[11px] font-semibold uppercase tracking-wide"
-              style={{ color: 'var(--qp-gold, #d4af37)' }}
-            >
-              Sambung Bacaan
+            <div className="flex items-center gap-1.5">
+              <span
+                className="text-[11px] font-semibold"
+                style={{ color: 'var(--qp-gold, #d4af37)' }}
+              >
+                Sambung Bacaan
+              </span>
+              {khatamSummary && khatamPlan && (
+                <span
+                  className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold qp-tabular"
+                  style={{
+                    background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                    color: 'var(--qp-accent, #d4af37)',
+                  }}
+                >
+                  Khatam {khatamSummary.percentComplete}%
+                </span>
+              )}
             </div>
             <div
-              className="mt-0.5 truncate text-base font-bold"
+              className="truncate text-sm font-bold"
               style={{ color: 'var(--qp-text, #f4f4f5)' }}
             >
               {effectiveLastReadSurah
                 ? `${effectiveLastReadSurahName} · Ayat ${effectiveLastReadAyah}`
-                : 'Mula Membaca Al-Fatihah'}
+                : 'Al-Fatihah · Ayat 1'}
             </div>
-            {khatamSummary && khatamPlan ? (
-              <div className="mt-2 space-y-1">
-                <div
-                  className="flex items-center justify-between text-[11px] qp-tabular"
-                  style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
-                >
-                  <span className="truncate">{khatamPlan.titleMs}</span>
-                  <span className="shrink-0 font-semibold" style={{ color: 'var(--qp-accent, #d4af37)' }}>
-                    {khatamSummary.percentComplete}% · Sasaran {khatamSummary.todayTargetAyahs} ayat
-                  </span>
-                </div>
-                <div
-                  className="h-1.5 w-full overflow-hidden rounded-full"
-                  style={{ background: 'var(--qp-surface-subtle, rgba(255,255,255,0.08))' }}
-                >
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: `${Math.max(4, khatamSummary.percentComplete)}%`,
-                      background: 'var(--qp-accent, #d4af37)',
-                    }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <p
-                className="mt-1 text-xs leading-snug"
-                style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
-              >
-                114 Surah luar talian (Rasm Uthmani) · Sasaran Khatam fleksibel 1 ayat sehari.
-              </p>
-            )}
           </div>
-        </button>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-accent, #d4af37)' }} />
+      </button>
 
-        {/* 3B. Ayat Harian Card (Rasm Uthmani ONLY — Zero Rumi) */}
-        {isClient && dailyVerse ? (
-          <section
-            aria-label="Ayat Harian"
-            className="flex min-h-[148px] flex-col justify-between rounded-2xl glass-v7 p-4"
-            style={{
-              borderLeftWidth: '3px',
-              borderLeftColor: 'var(--qp-gold-bright, #d4af37)',
-            }}
-          >
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span
-                  className="flex items-center gap-1.5 text-xs font-semibold"
-                  style={{ color: 'var(--qp-gold, #d4af37)' }}
-                >
-                  <Sparkles className="h-3.5 w-3.5" /> Ayat Harian
-                </span>
-                <span
-                  className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-                  style={{
-                    borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
-                    background: 'var(--qp-accent-soft, rgba(212,175,55,0.10))',
-                    color: 'var(--qp-accent, #d4af37)',
-                  }}
-                >
-                  {dailyVerse.reference}
-                </span>
-              </div>
-
-              <p
-                className={`font-arabic text-right ${getArabicFontClass(arabicFontSize, false)}`}
-                style={{ color: 'var(--qp-text, #f4f4f5)' }}
-                dir="rtl"
-              >
-                {dailyVerse.arabic}
-              </p>
-              <p
-                className="mt-2 text-xs leading-relaxed"
-                style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
-              >
-                {dailyVerse.translationMs}
-              </p>
-
-              {audioError && (
-                <p
-                  className="mt-2 flex items-center gap-1 text-[11px]"
-                  style={{ color: 'var(--qp-warn-text, #fde68a)' }}
-                >
-                  <AlertTriangle className="h-3 w-3 shrink-0" /> {audioError}
-                </p>
-              )}
-            </div>
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => void handlePlayDailyVerse()}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium qp-press cursor-pointer"
-                style={{
-                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
-                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
-                  color: 'var(--qp-text, #f4f4f5)',
-                }}
-              >
-                {isPlayingAudio ? <Pause className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                {isPlayingAudio ? 'Henti' : 'Dengar'}
-              </button>
-              <button
-                type="button"
-                onClick={handleBookmarkDailyVerse}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium qp-press cursor-pointer"
-                style={{
-                  background: isDailyBookmarked
-                    ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
-                    : 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
-                  borderColor: isDailyBookmarked
-                    ? 'var(--qp-accent-border, rgba(212,175,55,0.5))'
-                    : 'var(--qp-border, rgba(255,255,255,0.1))',
-                  color: isDailyBookmarked ? 'var(--qp-accent, #d4af37)' : 'var(--qp-text, #f4f4f5)',
-                }}
-              >
-                <Bookmark
-                  className="h-3.5 w-3.5"
-                  fill={isDailyBookmarked ? 'currentColor' : 'none'}
-                />
-                {isDailyBookmarked ? 'Disimpan' : 'Simpan'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowDailyPoster(true)}
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold qp-press cursor-pointer"
-                style={{
-                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
-                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.32))',
-                  color: 'var(--qp-accent, #d4af37)',
-                }}
-              >
-                <Share2 className="h-3.5 w-3.5" /> Poster
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  openUstazWithPrompt(
-                    `Terangkan maksud, pengajaran dan tafsir ringkas bagi ${dailyVerse.reference}: "${dailyVerse.translationMs}"`
-                  )
-                }
-                className="flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium qp-press cursor-pointer"
-                style={{
-                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
-                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
-                  color: 'var(--qp-text, #f4f4f5)',
-                }}
-              >
-                <MessageCircleQuestion
-                  className="h-3.5 w-3.5"
-                  style={{ color: 'var(--qp-gold, #d4af37)' }}
-                />{' '}
-                Tanya ayat ini
-              </button>
-            </div>
-          </section>
-        ) : (
-          <div className="min-h-[148px] rounded-2xl glass-v7 p-4 space-y-2.5">
-            <div className="h-4 w-28 qp-skeleton" />
-            <div className="h-12 w-full qp-skeleton" />
-            <div className="h-8 w-3/4 qp-skeleton" />
-          </div>
-        )}
-      </div>
-
-      {/* 4. Single Seasonal Context Card (Jumaat / Ramadhan / Syawal / Zulhijjah — MYT) */}
-      {isClient && seasonalContext && (
+      {/* 5. Calm & Compact Ayat Harian Card (Rasm Uthmani ONLY — Zero Rumi) */}
+      {isClient && dailyVerse ? (
         <section
-          aria-label={seasonalContext.badge}
-          className="rounded-2xl glass-v7 p-4"
+          aria-label="Ayat Harian"
+          className="rounded-2xl glass-v7 px-4 py-3.5"
+          style={{
+            borderLeftWidth: '3px',
+            borderLeftColor: 'var(--qp-gold-bright, #d4af37)',
+          }}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="mb-1.5 flex items-center justify-between gap-2">
             <span
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide"
-              style={{
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.32))',
-                background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
-                color: 'var(--qp-accent, #d4af37)',
-              }}
+              className="flex items-center gap-1 text-xs font-semibold"
+              style={{ color: 'var(--qp-gold, #d4af37)' }}
             >
-              <Sparkles className="h-3 w-3 shrink-0" />
-              <span className="truncate">{seasonalContext.badge}</span>
+              <Sparkles className="h-3.5 w-3.5" /> Ayat Harian
             </span>
-            {seasonalContext.isFriday && seasonalContext.kind !== 'friday' && (
-              <span
-                className="shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold"
-                style={{
-                  borderColor: 'var(--qp-emerald-border, rgba(16,185,129,0.3))',
-                  background: 'var(--qp-emerald-soft, rgba(16,185,129,0.1))',
-                  color: 'var(--qp-emerald-text, #34d399)',
-                }}
-              >
-                Jumaat
-              </span>
-            )}
+            <span
+              className="text-[11px] font-semibold"
+              style={{ color: 'var(--qp-text-muted, #71717a)' }}
+            >
+              {dailyVerse.reference}
+            </span>
           </div>
-          <h2
-            className="mt-2 text-sm font-bold leading-snug"
-            style={{ color: 'var(--qp-text, #f4f4f5)' }}
-          >
-            {seasonalContext.title}
-          </h2>
+
           <p
-            className="mt-0.5 text-xs leading-relaxed"
+            className={`font-arabic text-right ${getArabicFontClass(arabicFontSize, false)}`}
+            style={{ color: 'var(--qp-text, #f4f4f5)' }}
+            dir="rtl"
+          >
+            {dailyVerse.arabic}
+          </p>
+          <p
+            className="mt-1.5 text-xs leading-relaxed"
             style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
           >
-            {seasonalContext.subtitle}
+            {dailyVerse.translationMs}
           </p>
-          {seasonalContext.fridayNote && (
+
+          {audioError && (
             <p
-              className="mt-2 rounded-xl border px-2.5 py-1.5 text-xs leading-relaxed"
-              style={{
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.25))',
-                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
-                color: 'var(--qp-gold, #d4af37)',
-              }}
+              className="mt-1.5 flex items-center gap-1 text-[11px]"
+              style={{ color: 'var(--qp-warn-text, #fde68a)' }}
             >
-              {seasonalContext.fridayNote}
+              <AlertTriangle className="h-3 w-3 shrink-0" /> {audioError}
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-2">
-            {seasonalContext.actions.map((action) => (
-              <button
-                key={action.id}
-                type="button"
-                onClick={() => handleSeasonalAction(action)}
-                className="inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-xl border px-3 py-2 text-left text-xs font-medium qp-press cursor-pointer"
-                style={{
-                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
-                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
-                  color: 'var(--qp-text, #f4f4f5)',
-                }}
-              >
-                <span className="truncate">{action.label}</span>
-                <ChevronRight
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: 'var(--qp-accent, #d4af37)' }}
-                />
-              </button>
-            ))}
+
+          {/* 4 Subtle Ghost Icon Actions — Single Row, Zero Heavy Boxes */}
+          <div
+            className="mt-2.5 grid grid-cols-4 border-t pt-1.5"
+            style={{ borderColor: 'var(--qp-border, rgba(255,255,255,0.08))' }}
+          >
+            <button
+              type="button"
+              onClick={() => void handlePlayDailyVerse()}
+              className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-[11px] font-medium qp-press cursor-pointer"
+              style={{ color: isPlayingAudio ? 'var(--qp-accent, #d4af37)' : 'var(--qp-text-secondary, #a1a1aa)' }}
+            >
+              {isPlayingAudio ? <Pause className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              <span>{isPlayingAudio ? 'Henti' : 'Dengar'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleBookmarkDailyVerse}
+              className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-[11px] font-medium qp-press cursor-pointer"
+              style={{ color: isDailyBookmarked ? 'var(--qp-accent, #d4af37)' : 'var(--qp-text-secondary, #a1a1aa)' }}
+            >
+              <Bookmark className="h-3.5 w-3.5" fill={isDailyBookmarked ? 'currentColor' : 'none'} />
+              <span>{isDailyBookmarked ? 'Disimpan' : 'Simpan'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowDailyPoster(true)}
+              className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-[11px] font-medium qp-press cursor-pointer"
+              style={{ color: 'var(--qp-accent, #d4af37)' }}
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Poster</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openUstazWithPrompt(
+                  `Terangkan maksud, pengajaran dan tafsir ringkas bagi ${dailyVerse.reference}: "${dailyVerse.translationMs}"`
+                )
+              }
+              className="flex min-h-[44px] items-center justify-center gap-1 rounded-xl text-[11px] font-medium qp-press cursor-pointer"
+              style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+            >
+              <MessageCircleQuestion className="h-3.5 w-3.5" />
+              <span>Tanya</span>
+            </button>
           </div>
         </section>
+      ) : (
+        <div className="rounded-2xl glass-v7 p-4 space-y-2">
+          <div className="h-4 w-28 qp-skeleton" />
+          <div className="h-10 w-full qp-skeleton" />
+          <div className="h-6 w-3/4 qp-skeleton" />
+        </div>
       )}
 
-      {/* Independent Compliance Footer */}
-      <footer
-        className="rounded-2xl glass-v7 p-3.5 text-xs"
-        style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
-      >
-        <div
-          className="flex items-center gap-1.5 font-semibold"
-          style={{ color: 'var(--qp-text, #f4f4f5)' }}
+      {/* 6. Slim 1-Row Seasonal Strip (Only on Jumaat / Ramadhan / Syawal / Zulhijjah MYT) */}
+      {isClient && seasonalContext && seasonalContext.kind !== 'daily' && seasonalContext.actions[0] && (
+        <button
+          type="button"
+          onClick={() => handleSeasonalAction(seasonalContext.actions[0])}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-left text-xs qp-press cursor-pointer"
+          style={{
+            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.28))',
+            background: 'var(--qp-accent-soft, rgba(212,175,55,0.10))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
         >
-          <ShieldCheck className="h-3.5 w-3.5" style={{ color: 'var(--qp-accent, #d4af37)' }} />
-          QuranPulse Malaysia · 0 Iklan · 0 Penjejakan
-        </div>
-        <p className="mt-1 leading-relaxed">
-          QuranPulse ialah inisiatif bebas dan bukan aplikasi rasmi JAKIM. Hukum fiqh mengikut ASWJ Malaysia (Mazhab Al-Syafi&apos;i).
-        </p>
-        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-          <a
-            href="https://www.e-solat.gov.my"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium hover:underline"
-            style={{ color: 'var(--qp-accent, #d4af37)' }}
-          >
-            <ExternalLink className="h-3 w-3" /> e-Solat JAKIM
-          </a>
-          <Link
-            href="/privacy"
-            className="font-medium hover:underline"
-            style={{ color: 'var(--qp-text, #f4f4f5)' }}
-          >
-            Polisi Privasi
-          </Link>
-        </div>
+          <span className="flex min-w-0 items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-accent, #d4af37)' }} />
+            <span className="truncate font-semibold">{seasonalContext.badge}:</span>
+            <span className="truncate" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+              {seasonalContext.actions[0].label}
+            </span>
+          </span>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-accent, #d4af37)' }} />
+        </button>
+      )}
+
+      {/* 7. Subtle Single-Line Independent Compliance Footer (Zero Heavy Box) */}
+      <footer
+        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-1 pt-0.5 text-center text-[11px]"
+        style={{ color: 'var(--qp-text-muted, #71717a)' }}
+      >
+        <span>Inisiatif bebas · Bukan app rasmi JAKIM · ASWJ Syafi&apos;i</span>
+        <span aria-hidden="true">·</span>
+        <a
+          href="https://www.e-solat.gov.my"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium hover:underline"
+          style={{ color: 'var(--qp-accent, #d4af37)' }}
+        >
+          e-Solat JAKIM
+        </a>
+        <span aria-hidden="true">·</span>
+        <Link
+          href="/privacy"
+          className="font-medium hover:underline"
+          style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+        >
+          Polisi Privasi
+        </Link>
       </footer>
 
       {dailyVerse && (

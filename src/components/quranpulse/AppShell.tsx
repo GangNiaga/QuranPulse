@@ -316,7 +316,6 @@ export function AppShell() {
 
       <ThemeSwitcherModal isOpen={showThemeModal} onClose={() => setShowThemeModal(false)} />
       <OnboardingFlow isOpen={showOnboarding} onClose={() => setShowOnboarding(false)} />
-      <PwaInstallBanner />
 
       {/* Main Content */}
       <main
@@ -339,6 +338,7 @@ export function AppShell() {
             {renderTab()}
           </motion.div>
         </AnimatePresence>
+        {!effectiveFocusMode && <PwaInstallBanner />}
       </main>
 
       {/* ═══ Contextual Ustaz AI Sheet (Escape + overscroll-contain) ═══ */}

@@ -106,40 +106,55 @@ export function PwaInstallBanner() {
 
   return (
     <div
-      className="fixed left-1/2 z-[45] w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0c]/95 p-3 shadow-2xl backdrop-blur-xl"
-      style={{ bottom: 'calc(5.25rem + env(safe-area-inset-bottom, 0px))' }}
+      className="mx-4 mt-2 rounded-2xl border px-3 py-2 glass-v7"
+      style={{
+        borderColor: 'var(--qp-accent-border, rgba(212, 175, 55, 0.32))',
+      }}
       role="region"
       aria-label="Pasang aplikasi QuranPulse"
     >
-      <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 text-[#d4af37]">
+      <div className="flex items-center gap-2.5">
+        <div
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+          style={{
+            background: 'var(--qp-accent-soft, rgba(212, 175, 55, 0.14))',
+            color: 'var(--qp-accent, #d4af37)',
+          }}
+        >
           <Download className="h-4 w-4" />
         </div>
 
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-xs font-semibold text-white">Pasang QuranPulse</p>
+        <div className="min-w-0 flex-1">
           {deferredPrompt ? (
-            <>
-              <p className="text-[11px] leading-relaxed text-zinc-400">
-                Akses pantas skrin penuh untuk bacaan Al-Quran, Iqra &amp; waktu solat.
+            <div className="flex items-center justify-between gap-2">
+              <p
+                className="truncate text-xs font-medium"
+                style={{ color: 'var(--qp-text, #f4f4f5)' }}
+              >
+                Pasang QuranPulse untuk akses luar talian penuh
               </p>
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={handleInstallClick}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#d4af37] px-3 py-1.5 text-[11px] font-semibold text-black transition-colors hover:bg-[#e5c158] cursor-pointer"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Pasang App
-                </button>
-              </div>
-            </>
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl px-2.5 text-xs font-semibold qp-press cursor-pointer"
+                style={{
+                  background: 'var(--qp-accent, #d4af37)',
+                  color: '#000000',
+                }}
+              >
+                Pasang
+              </button>
+            </div>
           ) : (
-            <p className="text-[11px] leading-relaxed text-zinc-300">
-              Tekan <Share className="mx-0.5 inline h-3.5 w-3.5 text-[#d4af37]" />{' '}
-              <strong className="text-white">Kongsi</strong> →{' '}
-              <PlusSquare className="mx-0.5 inline h-3.5 w-3.5 text-[#d4af37]" />{' '}
-              <strong className="text-white">Add to Home Screen</strong> untuk aktifkan Azan &amp; simpanan lokal kekal di iPhone.
+            <p
+              className="text-[11px] leading-snug"
+              style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+            >
+              Tekan <Share className="mx-0.5 inline h-3 w-3" style={{ color: 'var(--qp-accent, #d4af37)' }} />{' '}
+              <strong style={{ color: 'var(--qp-text, #f4f4f5)' }}>Kongsi</strong> →{' '}
+              <PlusSquare className="mx-0.5 inline h-3 w-3" style={{ color: 'var(--qp-accent, #d4af37)' }} />{' '}
+              <strong style={{ color: 'var(--qp-text, #f4f4f5)' }}>Add to Home Screen</strong>{' '}
+              untuk aktifkan Azan &amp; simpanan lokal kekal di iPhone.
             </p>
           )}
         </div>
@@ -147,7 +162,8 @@ export function PwaInstallBanner() {
         <button
           type="button"
           onClick={handleDismiss}
-          className="shrink-0 rounded-lg p-1 text-zinc-500 transition-colors hover:bg-white/5 hover:text-zinc-200 cursor-pointer"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl qp-press cursor-pointer"
+          style={{ color: 'var(--qp-text-muted, #71717a)' }}
           aria-label="Tutup panduan pasang"
         >
           <X className="h-4 w-4" />

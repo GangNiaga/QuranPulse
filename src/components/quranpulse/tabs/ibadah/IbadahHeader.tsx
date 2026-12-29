@@ -1,19 +1,15 @@
 'use client'
 
-import { IBADAH_GROUPS, SUB_TABS, getGroupForView, type IbadahGroupId, type IbadahView } from './types'
+import { ChevronLeft } from 'lucide-react'
+import { SUB_TABS, getGroupForView, type IbadahView } from './types'
 
 interface IbadahHeaderProps {
   activeView: IbadahView
   onViewChange: (view: IbadahView) => void
+  onBackToHub?: () => void
 }
 
-const GROUP_DISPLAY_LABELS: Record<IbadahGroupId, string> = {
-  solat: 'Solat',
-  zikir: 'Zikir & Doa',
-  ilmu: 'Ilmu & Sokong',
-}
-
-const SUB_TAB_COMPACT_LABELS: Record<IbadahView, string> = {
+export const IBADAH_VIEW_LABELS: Record<IbadahView, string> = {
   prayer: 'Jadual & Musafir',
   qibla: 'Kiblat',
   tracker: 'Jejak & Uzur',
@@ -22,106 +18,69 @@ const SUB_TAB_COMPACT_LABELS: Record<IbadahView, string> = {
   tahlil: 'Rumah Arwah',
   hadith: 'Hadis & Tabayyun',
   khutbah: 'e-Khutbah',
-  kalendar: 'Kalendar',
+  kalendar: 'Kalendar Islam',
   wakaf: 'Sokong Pembangun',
 }
 
-export function IbadahHeader({ activeView, onViewChange }: IbadahHeaderProps) {
+/**
+ * Single-row focused top bar (~52px) shown when user opens any of the 10 Ibadah modules.
+ * Replaces the old 2-tier 7-button header (~220px) for a calm, spacious reading/worship canvas.
+ */
+export function IbadahHeader({ activeView, onViewChange, onBackToHub }: IbadahHeaderProps) {
   const activeGroup = getGroupForView(activeView)
-  const groupItems = SUB_TABS.filter((t) => t.group === activeGroup)
+  const siblingViews = SUB_TABS.filter((t) => t.group === activeGroup)
+  const currentTab = SUB_TABS.find((t) => t.key === activeView)
+  const title = IBADAH_VIEW_LABELS[activeView] || currentTab?.label || 'Ibadah'
 
   return (
-    <div className="px-4 pt-2.5 pb-3 space-y-2.5">
-      <div>
-        <h2
-          className="text-lg font-bold tracking-tight"
-          style={{ color: 'var(--qp-text, #f4f4f5)' }}
-        >
-          Ibadah
-        </h2>
-        <p
-          className="text-xs leading-relaxed"
-          style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
-        >
-          Solat, Zikir &amp; Doa, serta Rujukan Ilmu ASWJ Malaysia
-        </p>
-      </div>
-
-      {/* 3 Consolidated Groups: Solat · Zikir & Doa · Ilmu & Sokong */}
-      <div
-        role="tablist"
-        aria-label="Kumpulan Ibadah"
-        className="glass-v7 grid grid-cols-3 gap-1.5 rounded-2xl border p-1"
-        style={{
-          background: 'var(--qp-card-bg, #0a0a0a)',
-          borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
-        }}
+    <div
+      className="flex items-center justify-between gap-2 px-4 py-2 border-b"
+      style={{
+        background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.92))',
+        borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+      }}
+    >
+      <button
+        type="button"
+        onClick={onBackToHub}
+        className="qp-press inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-semibold cursor-pointer"
+        style={{ color: 'var(--qp-gold, #d4af37)' }}
+        aria-label="Kembali ke Hab Ibadah"
       >
-        {IBADAH_GROUPS.map((group) => {
-          const isActive = activeGroup === group.id
-          return (
-            <button
-              key={group.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => {
-                if (!isActive) onViewChange(group.defaultView)
-              }}
-              className="qp-press flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold cursor-pointer"
-              style={{
-                transition: 'all 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))',
-                background: isActive
-                  ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, transparent)'
-                  : 'transparent',
-                borderColor: isActive
-                  ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 52%, transparent)'
-                  : 'transparent',
-                color: isActive
-                  ? 'var(--qp-gold, #d4af37)'
-                  : 'var(--qp-text-secondary, #a1a1aa)',
-              }}
-            >
-              <span className="shrink-0">{group.icon}</span>
-              <span className="truncate">{GROUP_DISPLAY_LABELS[group.id]}</span>
-            </button>
-          )
-        })}
-      </div>
+        <ChevronLeft className="h-4 w-4 shrink-0" />
+        <span>Ibadah</span>
+      </button>
 
-      {/* Sub-pills within the selected group (clean, >= 44px touch targets, zero overflow at 360px) */}
-      <div
-        className={`grid gap-1.5 ${
-          groupItems.length === 2 ? 'grid-cols-2' : 'grid-cols-2'
-        }`}
+      <h2
+        className="min-w-0 flex-1 truncate text-center text-sm font-bold tracking-tight"
+        style={{ color: 'var(--qp-text, #f4f4f5)' }}
       >
-        {groupItems.map((tab) => {
-          const active = activeView === tab.key
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onViewChange(tab.key)}
-              className="qp-press flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium cursor-pointer"
-              style={{
-                transition: 'all 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))',
-                background: active
-                  ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, var(--qp-card-bg, #0a0a0a))'
-                  : 'var(--qp-card-bg, #0a0a0a)',
-                borderColor: active
-                  ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 55%, transparent)'
-                  : 'var(--qp-border, rgba(255, 255, 255, 0.08))',
-                color: active
-                  ? 'var(--qp-gold, #d4af37)'
-                  : 'var(--qp-text, #f4f4f5)',
-              }}
-            >
-              <span className="shrink-0">{tab.icon}</span>
-              <span className="truncate">{SUB_TAB_COMPACT_LABELS[tab.key] || tab.label}</span>
-            </button>
-          )
-        })}
+        {title}
+      </h2>
+
+      {/* Compact inline quick-switcher for sibling modules within the same group */}
+      <div className="shrink-0">
+        <label className="sr-only" htmlFor="ibadah-quick-switch">
+          Tukar modul pantas
+        </label>
+        <select
+          id="ibadah-quick-switch"
+          aria-label="Tukar modul pantas"
+          value={activeView}
+          onChange={(e) => onViewChange(e.target.value as IbadahView)}
+          className="min-h-[44px] max-w-[116px] rounded-xl border px-2 text-xs font-medium outline-none cursor-pointer"
+          style={{
+            background: 'var(--qp-card-bg, #0a0a0a)',
+            borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.1))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
+        >
+          {siblingViews.map((tab) => (
+            <option key={tab.key} value={tab.key}>
+              {IBADAH_VIEW_LABELS[tab.key] || tab.label}
+            </option>
+          ))}
+        </select>
       </div>
     </div>
   )

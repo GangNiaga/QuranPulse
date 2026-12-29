@@ -12,6 +12,8 @@ import {
   Loader2,
   Brain,
   GraduationCap,
+  ChevronDown,
+  Wrench,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { apiUrl } from '@/lib/api-client'
@@ -104,6 +106,7 @@ export function IqraTab() {
 
   const [subTab, setSubTab] = useState<IqraSubTab>('belajar')
   const [letterFilter, setLetterFilter] = useState<LetterFilter>('all')
+  const [showToolsTray, setShowToolsTray] = useState(false)
   const [showAITutor, setShowAITutor] = useState(false)
   const [showLetterDetail, setShowLetterDetail] = useState<number | null>(null)
   const [makhrajLetter, setMakhrajLetter] = useState<string | null>(null)
@@ -214,7 +217,7 @@ export function IqraTab() {
     transition: 'all 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))',
     background: active
       ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, var(--qp-card-bg, #0a0a0a))'
-      : 'var(--qp-card-bg, #0a0a0a)',
+      : 'var(--qp-bg-medium, #111114)',
     borderColor: active
       ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 52%, transparent)'
       : 'var(--qp-border, rgba(255, 255, 255, 0.08))',
@@ -237,67 +240,6 @@ export function IqraTab() {
         audioSpeed={audioSpeed}
         setAudioSpeed={setAudioSpeed}
       />
-
-      {/* Secondary Tools Strip (>= 44px touch targets, >= 12px text, theme-adaptive) */}
-      <div
-        className="px-4 pb-2 flex items-center gap-1.5 overflow-x-auto"
-        style={{ scrollbarWidth: 'none' }}
-      >
-        <button
-          type="button"
-          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
-          style={toolButtonStyle(subTab === 'latihan')}
-          onClick={() => setSubTab(subTab === 'latihan' ? 'tajwid' : 'latihan')}
-        >
-          <Brain className="h-3.5 w-3.5" /> Latihan Huruf
-        </button>
-        <button
-          type="button"
-          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
-          style={toolButtonStyle(subTab === 'hafazan')}
-          onClick={() => setSubTab(subTab === 'hafazan' ? 'tajwid' : 'hafazan')}
-        >
-          <GraduationCap className="h-3.5 w-3.5" /> Hafazan
-        </button>
-        <button
-          type="button"
-          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
-          style={toolButtonStyle(Boolean(makhrajLetter))}
-          onClick={() => setMakhrajLetter(MAKHRAJ_DATA[1]?.letter || 'ب')}
-        >
-          <Volume2 className="h-3.5 w-3.5" /> Makhraj
-        </button>
-        <button
-          type="button"
-          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
-          style={toolButtonStyle(subTab === 'connected')}
-          onClick={() => setSubTab(subTab === 'connected' ? 'belajar' : 'connected')}
-        >
-          <Link2 className="h-3.5 w-3.5" /> Bersambung
-        </button>
-        <button
-          type="button"
-          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
-          style={toolButtonStyle(subTab === 'stroke')}
-          onClick={() => setSubTab(subTab === 'stroke' ? 'belajar' : 'stroke')}
-        >
-          <PenTool className="h-3.5 w-3.5" /> Strok
-        </button>
-        <button
-          type="button"
-          className="qp-press shrink-0 inline-flex min-h-[44px] items-center gap-1.5 px-3 rounded-xl text-xs font-semibold border cursor-pointer"
-          style={{
-            background:
-              'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, var(--qp-card-bg, #0a0a0a))',
-            borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 50%, transparent)',
-            color: 'var(--qp-gold, #d4af37)',
-          }}
-          onClick={() => setShowAITutor(true)}
-          aria-label="Tanya Cikgu Iqra AI"
-        >
-          <MessageCircle className="h-3.5 w-3.5" /> Tutor AI
-        </button>
-      </div>
 
       {audioError && (
         <div
@@ -365,6 +307,93 @@ export function IqraTab() {
                 setSubTab={setSubTab}
                 setShowAITutor={setShowAITutor}
               />
+
+              {/* Compact collapsible extra tools drawer (keeps header minimal without losing any tool) */}
+              <div
+                className="glass-v7 rounded-2xl border overflow-hidden"
+                style={{
+                  background: 'var(--qp-card-bg, #0a0a0a)',
+                  borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowToolsTray((v) => !v)}
+                  aria-expanded={showToolsTray}
+                  className="qp-press flex min-h-[48px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-semibold cursor-pointer"
+                  style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                >
+                  <span className="flex items-center gap-2">
+                    <Wrench className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+                    <span>Alatan Latihan Tambahan (Makhraj, Huruf, Strok, Tutor AI)</span>
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform ${showToolsTray ? 'rotate-180' : ''}`}
+                    style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                  />
+                </button>
+                {showToolsTray && (
+                  <div
+                    className="grid grid-cols-2 gap-1.5 border-t p-3"
+                    style={{ borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))' }}
+                  >
+                    <button
+                      type="button"
+                      className="qp-press inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+                      style={toolButtonStyle(false)}
+                      onClick={() => setSubTab('latihan')}
+                    >
+                      <Brain className="h-3.5 w-3.5" /> Latihan Huruf
+                    </button>
+                    <button
+                      type="button"
+                      className="qp-press inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+                      style={toolButtonStyle(false)}
+                      onClick={() => setSubTab('hafazan')}
+                    >
+                      <GraduationCap className="h-3.5 w-3.5" /> Hafazan
+                    </button>
+                    <button
+                      type="button"
+                      className="qp-press inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+                      style={toolButtonStyle(Boolean(makhrajLetter))}
+                      onClick={() => setMakhrajLetter(MAKHRAJ_DATA[1]?.letter || 'ب')}
+                    >
+                      <Volume2 className="h-3.5 w-3.5" /> Makhraj
+                    </button>
+                    <button
+                      type="button"
+                      className="qp-press inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+                      style={toolButtonStyle(false)}
+                      onClick={() => setSubTab('connected')}
+                    >
+                      <Link2 className="h-3.5 w-3.5" /> Bersambung
+                    </button>
+                    <button
+                      type="button"
+                      className="qp-press inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-medium border cursor-pointer"
+                      style={toolButtonStyle(false)}
+                      onClick={() => setSubTab('stroke')}
+                    >
+                      <PenTool className="h-3.5 w-3.5" /> Strok
+                    </button>
+                    <button
+                      type="button"
+                      className="qp-press inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-semibold border cursor-pointer"
+                      style={{
+                        background:
+                          'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, var(--qp-bg-medium, #111114))',
+                        borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 50%, transparent)',
+                        color: 'var(--qp-gold, #d4af37)',
+                      }}
+                      onClick={() => setShowAITutor(true)}
+                      aria-label="Tanya Cikgu Iqra AI"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" /> Tutor AI
+                    </button>
+                  </div>
+                )}
+              </div>
 
               {/* Blok Ulangan Harian: Kuiz Mini Surah */}
               <KuizMiniSurah

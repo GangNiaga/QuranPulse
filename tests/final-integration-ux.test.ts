@@ -37,7 +37,7 @@ describe('Final Integration — Raudhah V2027 + Calm OLED, Auto-Solat, Deep-Link
     expect(css).toContain('@media (hover: hover) and (pointer: fine)')
   })
 
-  test('AppShell Floating Raudhah Dock and HomeTab PulseHero + Bento preserve 5-tab 3D WebP & zero clipping', () => {
+  test('AppShell Floating Raudhah Dock, PwaInstallBanner non-overlap & HomeTab Calm 1-Screen Dashboard', () => {
     const shellSrc = fs.readFileSync(
       path.join(process.cwd(), 'src', 'components', 'quranpulse', 'AppShell.tsx'),
       'utf8'
@@ -48,16 +48,25 @@ describe('Final Integration — Raudhah V2027 + Calm OLED, Auto-Solat, Deep-Link
     expect(shellSrc).toContain("e.key === 'Escape'")
     expect(shellSrc).toContain('overscroll-contain')
 
+    const pwaSrc = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'components', 'quranpulse', 'PwaInstallBanner.tsx'),
+      'utf8'
+    )
+    expect(pwaSrc).not.toContain('fixed left-1/2')
+    expect(pwaSrc).not.toContain('Screenuntuk')
+    expect(pwaSrc).toContain('Add to Home Screen</strong>{\' \'}')
+
     const homeSrc = fs.readFileSync(
       path.join(process.cwd(), 'src', 'components', 'quranpulse', 'tabs', 'HomeTab.tsx'),
       'utf8'
     )
     expect(homeSrc).toContain('rounded-[1.75rem] glass-v7')
     expect(homeSrc).toContain('strokeDashoffset={ringOffset}')
-    expect(homeSrc).toContain('min-h-[148px]')
+    expect(homeSrc).toContain('grid-cols-7')
     expect(homeSrc).not.toContain('h-[140px] overflow-hidden')
-    expect(homeSrc).toContain("navigateToIbadah('qadha')")
+    expect(homeSrc).toContain('Jadual penuh')
     expect(homeSrc).toContain('openUstazWithPrompt(null)')
+    expect(homeSrc).toContain("seasonalContext.kind !== 'daily'")
   })
 
   test('TetapanTab integrates SokongBeradab, quran-reader JSON export/import, 2027 zone confirmation & language persistence', () => {

@@ -180,16 +180,18 @@ export function QuranTab() {
           <button
             type="button"
             onClick={() => openSurah(resumeSurahId, resumeAyahNum)}
-            className="qp-press glass-v7 mb-2.5 flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left transition-colors cursor-pointer"
+            className="qp-press mb-2 flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-2xl px-3 py-2 text-left transition-colors cursor-pointer"
             style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid rgba(212, 175, 55, 0.35)' }}
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ border: '1px solid rgba(212,175,55,0.35)', background: 'rgba(212,175,55,0.14)', color: 'var(--qp-gold, #d4af37)' }}>
-                <BookOpen className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--qp-gold, #d4af37)' }}>Sambung Bacaan</div>
-                <div className="truncate text-sm font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{`${resumeSurahName} · Ayat ${resumeAyahNum}`}</div>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <BookOpen className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+              <div className="min-w-0 flex items-center gap-1.5">
+                <span className="shrink-0 text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+                  Sambung:
+                </span>
+                <span className="truncate text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                  {`${resumeSurahName} · Ayat ${resumeAyahNum}`}
+                </span>
               </div>
             </div>
             <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
