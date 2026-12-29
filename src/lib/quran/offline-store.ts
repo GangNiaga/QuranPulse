@@ -6,9 +6,30 @@
 import { SURAH_LIST } from './data'
 
 export const OFFLINE_QURAN_DB_NAME = 'quranpulse_offline_quran_v1'
-export const OFFLINE_QURAN_DB_VERSION = 1
+export const OFFLINE_QURAN_DB_VERSION = 2
 export const OFFLINE_QURAN_INDEX_PATH = '/quran/index.json'
 export const OFFLINE_QURAN_CORPUS_PATH = '/quran/quran-uthmani-ms.json'
+
+const LEADING_BISMILLAH_RE =
+  /^\s*ب[\u064B-\u065F\u0670\u06D6-\u06ED]*س[\u064B-\u065F\u0670\u06D6-\u06ED]*م[\u064B-\u065F\u0670\u06D6-\u06ED]*\s+[ٱا]لل[\u064B-\u065F\u0670\u06D6-\u06ED]*ه[\u064B-\u065F\u0670\u06D6-\u06ED]*\s+[ٱا]لر[\u064B-\u065F\u0670\u06D6-\u06ED]*ح[\u064B-\u065F\u0670\u06D6-\u06ED]*م[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]*ن[\u064B-\u065F\u0670\u06D6-\u06ED]*\s+[ٱا]لر[\u064B-\u065F\u0670\u06D6-\u06ED]*ح[\u064B-\u065F\u0670\u06D6-\u06ED]*ي[\u064B-\u065F\u0670\u06D6-\u06ED]*م[\u064B-\u065F\u0670\u06D6-\u06ED]*\s+/u
+
+/**
+ * Strips duplicate Bismillah prepended to Ayah 1 by alquran.cloud editions
+ * for all surahs except Surah 1 (Al-Fatihah, where Bismillah IS Ayah 1)
+ * and Surah 9 (At-Taubah, which has no Bismillah). Mid-surah Bismillah
+ * (e.g. An-Naml 27:30) is never touched because ayahNumber !== 1.
+ */
+export function stripLeadingBismillah(
+  text: string,
+  surahNumber: number,
+  ayahNumber: number
+): string {
+  if (!text || surahNumber === 1 || surahNumber === 9 || ayahNumber !== 1) {
+    return text
+  }
+  const stripped = text.replace(LEADING_BISMILLAH_RE, '').trim()
+  return stripped.length > 0 ? stripped : text
+}
 
 export interface OfflineQuranComplianceMeta {
   rumiTransliterationIncluded: false
@@ -127,9 +148,14 @@ function openOfflineQuranDb(): Promise<IDBDatabase | null> {
         const db = req.result
         if (!db.objectStoreNames.contains('meta')) {
           db.createObjectStore('meta')
+        } else {
+          req.transaction?.objectStore('meta').clear()
         }
         if (!db.objectStoreNames.contains('surahs')) {
           db.createObjectStore('surahs')
+        } else {
+          // Invalidate v1 cached surah tuples so clean Bismillah-stripped JSON re-hydrates
+          req.transaction?.objectStore('surahs').clear()
         }
       }
       req.onsuccess = () => resolve(req.result)
@@ -377,7 +403,7 @@ function mapTuplesToAyahs(
       number: absNumber,
       numberInSurah,
       surahNumber,
-      text: arabicText,
+      text: stripLeadingBismillah(arabicText, surahNumber, numberInSurah),
       translationMs,
       translationEn: '',
       audioUrl: `https://cdn.islamic.network/quran/audio/128/${reciter}/${absNumber}.mp3`,
@@ -471,7 +497,7 @@ export async function getOfflineJuz(
         number: absNumber,
         numberInSurah,
         surahNumber: s,
-        text: arabicText,
+        text: stripLeadingBismillah(arabicText, s, numberInSurah),
         translationMs,
         translationEn: '',
         audioUrl: `https://cdn.islamic.network/quran/audio/128/${reciter}/${absNumber}.mp3`,
@@ -521,7 +547,7 @@ export async function getOfflinePage(
         number: absNumber,
         numberInSurah,
         surahNumber: s,
-        text: arabicText,
+        text: stripLeadingBismillah(arabicText, s, numberInSurah),
         translationMs,
         translationEn: '',
         audioUrl: `https://cdn.islamic.network/quran/audio/128/${reciter}/${absNumber}.mp3`,
@@ -578,14 +604,15 @@ export async function searchOfflineQuran(
     if (!entry || !tuples) continue
 
     for (let i = 0; i < tuples.length; i++) {
-      const [arabicText, translationMs] = tuples[i]
+      const [rawArabicText, translationMs] = tuples[i]
+      const numberInSurah = i + 1
+      const arabicText = stripLeadingBismillah(rawArabicText, entry.n, numberInSurah)
       const hay =
         language === 'ar'
           ? stripArabicDiacritics(arabicText)
           : translationMs.toLowerCase()
 
       if (hay.includes(normalizedQuery)) {
-        const numberInSurah = i + 1
         const absNumber = entry.s + i
         results.push({
           number: absNumber,

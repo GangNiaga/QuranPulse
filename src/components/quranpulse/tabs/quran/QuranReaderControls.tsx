@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import {
-  Bookmark, ChevronLeft, Calendar, Play, Pause, Loader2,
+  Bookmark, ChevronLeft, Play, Pause, Loader2,
   Type, Sparkles, SlidersHorizontal, Command,
 } from 'lucide-react'
 import type { SurahInfo } from '@/lib/quran-data'
@@ -101,9 +101,15 @@ export function QuranReaderControls({
   const bookmarked = store.isSurahBookmarked(selectedSurah)
 
   return (
-    <div className="space-y-2.5 mb-3">
-      {/* Compact Top Bar */}
-      <div className="flex items-center justify-between gap-1.5">
+    <>
+      {/* Sticky Top Bar (direct child of scroll container so it stays visible while scrolling) */}
+      <div
+        className="sticky top-0 z-20 mb-2 flex items-center justify-between gap-1.5 rounded-2xl px-2 py-1 backdrop-blur-md"
+        style={{
+          background: 'color-mix(in srgb, var(--qp-bg-deep, #050505) 92%, transparent)',
+          border: '1px solid var(--qp-border, rgba(255,255,255,0.08))',
+        }}
+      >
         <button
           type="button"
           className="qp-press flex min-h-[44px] items-center gap-1 rounded-xl px-2 text-sm font-semibold cursor-pointer"
@@ -159,7 +165,8 @@ export function QuranReaderControls({
         </div>
       </div>
 
-      {/* Study Mode Deep-Link Active Banner */}
+      <div className="space-y-2.5 mb-3">
+        {/* Study Mode Deep-Link Active Banner */}
       {studyModeActive && (
         <div
           className="flex items-center justify-between gap-2 rounded-2xl px-3 py-2"
@@ -275,22 +282,6 @@ export function QuranReaderControls({
         </button>
       </div>
 
-      {hijriDate && (
-        <div className="flex items-center justify-end">
-          <div
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs"
-            style={{
-              background: 'rgba(212, 175, 55, 0.1)',
-              border: '1px solid rgba(212, 175, 55, 0.25)',
-              color: 'var(--qp-gold, #d4af37)',
-            }}
-          >
-            <Calendar className="h-3.5 w-3.5" />
-            <span>{hijriDate}</span>
-          </div>
-        </div>
-      )}
-
       <QuranAdvancedToolsDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -311,6 +302,7 @@ export function QuranReaderControls({
         onOpenOfflineAudio={onOpenOfflineAudio}
         hasVerses={hasVerses}
       />
-    </div>
+      </div>
+    </>
   )
 }

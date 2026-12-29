@@ -13,6 +13,7 @@ import {
   getOfflinePage,
   getOfflinePageList,
   searchOfflineQuran,
+  stripLeadingBismillah,
 } from './quran/offline-store'
 
 export interface Surah {
@@ -480,7 +481,7 @@ class QuranService {
           return {
             number: a.number,
             numberInSurah: a.numberInSurah,
-            text: a.text,
+            text: stripLeadingBismillah(a.text, surahNumber, a.numberInSurah),
             translationMs: msTranslation?.text || '',
             translationEn: enTranslation?.text || '',
             audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`,
@@ -543,8 +544,9 @@ class QuranService {
     if (arResponse.status === 'fulfilled' && arResponse.value.ok) {
       const data = await arResponse.value.json().catch(() => null)
       if (data?.code === 200 && data?.data) {
-        arabicText = data.data.text || ''
         numberInSurah = data.data.numberInSurah || 0
+        const surahNum = data.data.surah?.number ?? 0
+        arabicText = stripLeadingBismillah(data.data.text || '', surahNum, numberInSurah)
         sajda = typeof data.data.sajda === 'object'
           ? (data.data.sajda.recommended || data.data.sajda.obligatory)
           : !!data.data.sajda
@@ -628,7 +630,7 @@ class QuranService {
         const ayahs: Ayah[] = data.data.matches.map((m: { number: number; numberInSurah: number; text: string; surah: { number: number }; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => ({
           number: m.number,
           numberInSurah: m.numberInSurah,
-          text: language === 'ar' ? m.text : '',
+          text: language === 'ar' ? stripLeadingBismillah(m.text, m.surah?.number ?? 0, m.numberInSurah) : '',
           translationMs: language === 'ms' ? m.text : '',
           translationEn: language === 'en' ? m.text : '',
           audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${m.number}.mp3`,
@@ -698,7 +700,7 @@ class QuranService {
         const ayahs: Ayah[] = data.data.ayahs.map((a: { number: number; numberInSurah: number; text: string; surah: { number: number }; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => ({
           number: a.number,
           numberInSurah: a.numberInSurah,
-          text: a.text,
+          text: stripLeadingBismillah(a.text, a.surah?.number ?? 0, a.numberInSurah),
           translationMs: '',
           translationEn: '',
           audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`,
@@ -775,10 +777,10 @@ class QuranService {
       const data = await response.json()
 
       if (data.code === 200 && Array.isArray(data.data?.ayahs) && data.data.ayahs.length > 0) {
-        const ayahs: Ayah[] = data.data.ayahs.map((a: { number: number; numberInSurah: number; text: string; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => ({
+        const ayahs: Ayah[] = data.data.ayahs.map((a: { number: number; numberInSurah: number; text: string; surah?: { number: number }; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => ({
           number: a.number,
           numberInSurah: a.numberInSurah,
-          text: a.text,
+          text: stripLeadingBismillah(a.text, a.surah?.number ?? 0, a.numberInSurah),
           translationMs: '',
           translationEn: '',
           audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`,

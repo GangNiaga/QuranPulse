@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { CheckCircle2, Loader2, AlertCircle, BookOpen } from 'lucide-react'
 import { SURAH_LIST } from '@/lib/quran-data'
-import { getOfflinePage } from '@/lib/quran/offline-store'
+import { getOfflinePage, stripLeadingBismillah } from '@/lib/quran/offline-store'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { toArabicIndicDigits, type VerseData } from './types'
@@ -29,6 +29,7 @@ interface DigitalMushafViewProps {
   showTajwid: boolean
   setShowTajwid: (v: boolean) => void
   onSwitchToAyatView: (surahId: number) => void
+  onBackToList?: () => void
   onMarkPageRead: (page: number) => void
 }
 
@@ -42,6 +43,7 @@ export function DigitalMushafView({
   showTajwid,
   setShowTajwid,
   onSwitchToAyatView,
+  onBackToList,
   onMarkPageRead,
 }: DigitalMushafViewProps) {
   const store = useQuranPulseStore()
@@ -120,7 +122,7 @@ export function DigitalMushafView({
                 surahNumber: sNum,
                 surahNameAr: a.surah?.name || sMeta?.name || '',
                 surahNameMs: sMeta?.nameMs || a.surah?.englishName || `Surah ${sNum}`,
-                text: a.text,
+                text: stripLeadingBismillah(a.text, sNum, a.numberInSurah),
                 juz: a.juz,
               }
             }
@@ -212,15 +214,28 @@ export function DigitalMushafView({
         showTajwid={showTajwid}
         setShowTajwid={setShowTajwid}
         onSwitchToAyatView={onSwitchToAyatView}
+        onBackToList={onBackToList}
         onResetRevealed={() => setRevealedKeys(new Set())}
       />
 
       {errorMsg && (
-        <div className="flex items-start gap-2 rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/10 px-3 py-2 text-xs text-amber-200">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#d4af37]" />
+        <div
+          className="flex items-start gap-2 rounded-xl px-3 py-2 text-xs"
+          style={{
+            border: '1px solid rgba(212, 175, 55, 0.35)',
+            background: 'rgba(212, 175, 55, 0.1)',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" style={{ color: 'var(--qp-gold, #d4af37)' }} />
           <div className="flex-1">
             <p>{errorMsg}</p>
-            <button type="button" onClick={triggerReload} className="mt-1 underline text-[#d4af37] text-xs cursor-pointer">
+            <button
+              type="button"
+              onClick={triggerReload}
+              className="mt-1 underline text-xs cursor-pointer"
+              style={{ color: 'var(--qp-gold, #d4af37)' }}
+            >
               Cuba muat semula muka {mushafPage}
             </button>
           </div>

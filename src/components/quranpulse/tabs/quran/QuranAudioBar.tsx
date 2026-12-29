@@ -39,10 +39,17 @@ export function QuranAudioBar({
   if (!isPlaying) return null
 
   return (
-    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl mt-3 bg-zinc-950 border border-[#d4af37]/35">
+    <div
+      className="sticky bottom-2 z-30 mt-3 flex items-center justify-between gap-2 rounded-2xl px-3 py-2 shadow-xl backdrop-blur-md"
+      style={{
+        background: 'color-mix(in srgb, var(--qp-card-bg, #0a0a0a) 92%, transparent)',
+        border: '1px solid rgba(212, 175, 55, 0.42)',
+      }}
+    >
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center text-[#d4af37] cursor-pointer"
+        className="qp-press flex h-11 w-11 items-center justify-center rounded-xl cursor-pointer"
+        style={{ color: 'var(--qp-gold, #d4af37)' }}
         onClick={prevAyah}
         aria-label="Ayat sebelumnya"
       >
@@ -51,7 +58,8 @@ export function QuranAudioBar({
 
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center rounded-full bg-[#d4af37]/20 text-[#d4af37] cursor-pointer"
+        className="qp-press flex h-11 w-11 items-center justify-center rounded-full cursor-pointer"
+        style={{ background: 'rgba(212, 175, 55, 0.2)', color: 'var(--qp-gold, #d4af37)' }}
         onClick={togglePlay}
         aria-label="Jeda atau main audio"
       >
@@ -60,7 +68,8 @@ export function QuranAudioBar({
 
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center text-[#d4af37] cursor-pointer"
+        className="qp-press flex h-11 w-11 items-center justify-center rounded-xl cursor-pointer"
+        style={{ color: 'var(--qp-gold, #d4af37)' }}
         onClick={nextAyah}
         aria-label="Ayat seterusnya"
       >
@@ -68,24 +77,31 @@ export function QuranAudioBar({
       </button>
 
       <div className="flex flex-col items-center min-w-0">
-        <span className="text-xs font-mono text-zinc-100">
+        <span className="qp-tabular text-xs font-mono font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
           {currentPlayingAyah}/{versesCount || '?'}
           {ayahRepeatCount > 1 ? ` · ${currentAyahRepetition}/${ayahRepeatCount}x` : ''}
         </span>
         {isMuallimWaiting && (
-          <span className="text-xs text-emerald-300">Ulang sekarang ({muallimRemainingSec}s)</span>
+          <span className="text-xs" style={{ color: 'var(--qp-accent, #10b981)' }}>
+            Ulang sekarang ({muallimRemainingSec}s)
+          </span>
         )}
-        {audioError && <span className="text-xs text-red-400">{audioError}</span>}
+        {audioError && <span className="text-xs text-red-500">{audioError}</span>}
       </div>
 
       <button
         type="button"
-        className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 text-zinc-300 cursor-pointer"
+        className="qp-press flex h-11 w-11 items-center justify-center rounded-xl cursor-pointer"
+        style={{
+          background: 'var(--qp-bg-light, #141417)',
+          border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+          color: repeatMode !== 'none' ? 'var(--qp-gold, #d4af37)' : 'var(--qp-text-secondary, #a1a1aa)',
+        }}
         onClick={onOpenSettings}
         aria-label="Tetapan audio"
       >
         {repeatMode !== 'none' ? (
-          <Repeat className="h-4 w-4 text-[#d4af37]" />
+          <Repeat className="h-4 w-4" />
         ) : (
           <Volume2 className="h-4 w-4" />
         )}

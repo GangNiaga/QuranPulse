@@ -4,10 +4,12 @@ import path from 'node:path'
 import zlib from 'node:zlib'
 import { quranService } from '@/lib/quran-service'
 import {
+  OFFLINE_QURAN_DB_VERSION,
   clearOfflineQuranMemoryCache,
   getOfflineQuranStatus,
   loadOfflineQuranCorpus,
   loadOfflineQuranIndex,
+  stripLeadingBismillah,
 } from '@/lib/quran/offline-store'
 import {
   QURAN_AUDIO_OFFLINE_CACHE,
@@ -226,6 +228,58 @@ describe('Offline 114-Surah Quran Corpus (Rasm Uthmani + Malay, KDN Akta 326 Com
 
     // Confirm ZERO network requests were attempted
     expect(fetchCalls).toBe(0)
+  })
+
+  test('no duplicate Bismillah on Ayah 1 across Surahs 2..8 and 10..114; keeps 1:1, 9:1, and 27:30 intact', async () => {
+    expect(OFFLINE_QURAN_DB_VERSION).toBeGreaterThanOrEqual(2)
+
+    // Unit checks for stripLeadingBismillah (standard + shadda variants + exceptions)
+    expect(stripLeadingBismillah('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', 1, 1)).toBe(
+      'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'
+    )
+    expect(stripLeadingBismillah('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ الٓمٓ', 2, 1)).toBe('الٓمٓ')
+    expect(stripLeadingBismillah('بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ وَٱلتِّينِ وَٱلزَّيْتُونِ', 95, 1)).toBe(
+      'وَٱلتِّينِ وَٱلزَّيْتُونِ'
+    )
+    expect(
+      stripLeadingBismillah('إِنَّهُۥ مِن سُلَيْمَٰنَ وَإِنَّهُۥ بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', 27, 30)
+    ).toContain('بِسْمِ ٱللَّهِ')
+
+    const corpus = await loadOfflineQuranCorpus()
+    expect(corpus).not.toBeNull()
+
+    const leadingBismillahPrefix =
+      /^\s*ب[\u064B-\u065F\u0670\u06D6-\u06ED]*س[\u064B-\u065F\u0670\u06D6-\u06ED]*م[\u064B-\u065F\u0670\u06D6-\u06ED]*\s+[ٱا]لل/u
+
+    // Surah 1:1 MUST remain Bismillah
+    expect(leadingBismillahPrefix.test(corpus!.surahs[0][0][0])).toBe(true)
+
+    // Surahs 2..8 and 10..114 MUST NOT have duplicate Bismillah prepended to Ayah 1
+    for (let s = 2; s <= 114; s++) {
+      if (s === 9) continue
+      const ayah1 = corpus!.surahs[s - 1][0][0]
+      expect(ayah1.trim().length).toBeGreaterThan(0)
+      expect(leadingBismillahPrefix.test(ayah1)).toBe(false)
+    }
+
+    // Spot-check canonical surahs via quranService
+    const baqarah = await quranService.getSurah(2)
+    expect(baqarah.ayahs[0].text).toBe('الٓمٓ')
+
+    const yasin = await quranService.getSurah(36)
+    expect(yasin.ayahs[0].text).toBe('يسٓ')
+
+    const tin = await quranService.getSurah(95)
+    expect(tin.ayahs[0].text).toBe('وَٱلتِّينِ وَٱلزَّيْتُونِ')
+
+    const qadr = await quranService.getSurah(97)
+    expect(qadr.ayahs[0].text).toBe('إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ')
+
+    const nas = await quranService.getSurah(114)
+    expect(nas.ayahs[0].text).toBe('قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ')
+
+    const naml30 = await quranService.getAyah(27, 30)
+    expect(naml30.text).toContain('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')
   })
 })
 

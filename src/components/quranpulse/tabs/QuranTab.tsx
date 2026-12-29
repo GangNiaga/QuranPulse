@@ -175,7 +175,7 @@ export function QuranTab() {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden px-4 pt-2">
-      {!store.focusMode && view === 'list' && (
+      {!store.focusMode && view === 'list' && readingMode !== 'mushaf' && (
         <>
           <button
             type="button"
@@ -200,7 +200,7 @@ export function QuranTab() {
         </>
       )}
 
-      {!store.focusMode && (
+      {!store.focusMode && view !== 'reader' && readingMode !== 'mushaf' && (
         <QuranHeader
           readingMode={readingMode} setReadingMode={setReadingMode} setView={setView}
           searchQuery={search.searchQuery} setSearchQuery={search.setSearchQuery}
@@ -216,7 +216,7 @@ export function QuranTab() {
         />
       )}
 
-      <div ref={readerScrollRef} className="qp-scroll flex-1 overflow-y-auto pb-4">
+      <div ref={readerScrollRef} className="qp-scroll flex-1 overflow-y-auto pb-4 scroll-pt-16">
         {readingMode === 'surah' && view === 'list' && (
           <>
             <QuranSearchResults
@@ -308,6 +308,11 @@ export function QuranTab() {
               setSelectedSurah(surahId)
               setReadingMode('surah')
               setView('reader')
+              store.setFocusMode(false)
+            }}
+            onBackToList={() => {
+              setReadingMode('surah')
+              setView('list')
               store.setFocusMode(false)
             }}
             onMarkPageRead={(page) => {
