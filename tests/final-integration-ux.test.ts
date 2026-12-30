@@ -56,10 +56,15 @@ describe('Final Integration — Raudhah V2027 + Calm OLED, Auto-Solat, Deep-Link
     expect(pwaSrc).not.toContain('Screenuntuk')
     expect(pwaSrc).toContain('Add to Home Screen</strong>{\' \'}')
 
-    const homeSrc = fs.readFileSync(
-      path.join(process.cwd(), 'src', 'components', 'quranpulse', 'tabs', 'HomeTab.tsx'),
-      'utf8'
-    )
+    const tabsDir = path.join(process.cwd(), 'src', 'components', 'quranpulse', 'tabs')
+    const homeSrc = [
+      path.join(tabsDir, 'HomeTab.tsx'),
+      path.join(tabsDir, 'home', 'HomePrayerHero.tsx'),
+      path.join(tabsDir, 'home', 'HomeQuickCards.tsx'),
+      path.join(tabsDir, 'home', 'HomeDailyInspiration.tsx'),
+    ]
+      .map((fp) => fs.readFileSync(fp, 'utf8'))
+      .join('\n')
     expect(homeSrc).toContain('rounded-[1.75rem] glass-v7')
     expect(homeSrc).toContain('strokeDashoffset={ringOffset}')
     expect(homeSrc).toContain('grid-cols-7')
