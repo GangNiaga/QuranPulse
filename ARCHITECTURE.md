@@ -3,12 +3,12 @@
 > **System Architecture & Technical Design**
 > *Malaysia's First AI-Powered Quran Learning App*
 
-**Version:** 7.1 (2027 Suite)  
-**Last Updated:** 28 December 2026  
-**Active Repository:** [GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`, latest commit `e083dfe`)  
+**Version:** 7.2 (2027 Suite + Google AI Edge Fasa 1–3)  
+**Last Updated:** 30 December 2026  
+**Active Repository:** [GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`, latest commit `d68d976` + A/B updates)  
 **Live Production:** [https://quranpulse.gangniaga.my](https://quranpulse.gangniaga.my) (Vercel `sin1`, auto-deploy)
 
-**Status Terkini:** Aplikasi beroperasi pada **Next.js 16.2.11** (App Router + Turbopack + `src/proxy.ts`), **React 19**, **TypeScript strict**, **Tailwind CSS v4**, **Zustand 5**, **Framer Motion 12**, **Capacitor 6** (Android/iOS), dan **Bun test** (`48 pass` across `9` test files). Dilengkapi tema lalai **Calm OLED (`#000000` + `#D4AF37`)**, cangkerang mudah alih *Zero-Overlap*, **Studio Poster Ayat & Doa Arwah** 100% *client-side* berwatermark rasmi `QURAN PULSE`, modul **Tahlil & Doa Arwah**, serta **Ustaz AI** (Classic / Fatwa-RAG).
+**Status Terkini:** Aplikasi beroperasi pada **Next.js 16** (App Router + Turbopack + `src/proxy.ts`), **React 19**, **TypeScript strict**, **Tailwind CSS v4**, **Zustand 5**, **Capacitor 6** (Android SDK 35 + `LiteRtLmPlugin.java`), dan **Bun test** (`252 pass` across `40` test files). Dilengkapi Dwi-Tema **Raudhah V2027 (Light) + Calm OLED (Dark) + Auto-Solat MYT**, Floating 3D WebP Dock, `HomeTab` modular (`HomePrayerHero`, `HomeQuickCards`, `HomeDailyInspiration`), registri **`IBADAH_MODULES`** (`11` modul termasuk Koleksi Doa 2-lajur: `20` kategori / `44` doa), **`AsyncStateView`**, `.qp-elderly`, **`Ctrl+K`** di `AppShell` (`/` di `QuranTab`), `QuranAudioBar` terapung `fixed`, **`sw.js v1.4.0`** (SWR `/quran/*.json`), CSP ketat (`https://api.aladhan.com`), sanitasi ralat `/api/supabase/*` & `/api/ustaz-ai`, serta **`16` modul Google AI Edge** di `src/lib/ai-edge/` (model `.litertlm`/`.tflite` bersifat opt-in/luaran, tidak dibundel dalam APK/JS).
 
 ---
 
@@ -92,20 +92,14 @@ RootLayout (layout.tsx — Geist, Geist Mono, Amiri, Outfit, Reem Kufi)
           │   ├── BrandMark + QURAN PULSE wordmark (+ Fokus badge)
           │   └── AzanNotifier (inlineTrigger) · Mod Fokus · ThemeSwitcherModal (5 themes)
           ├── PwaInstallBanner
-          ├── Main Content Area (single safe-area-inset-bottom clearance)
-          │   └── AnimatePresence
-          │       └── [ActiveTab Component]
-          │           ├── HomeTab (dashboard, streak/XP, countdown, daily verse, quick actions)
-          │           ├── QuranTab (6 modes: Surah, Mushaf, Juz, Tanda, Hafazan, Baca + VersePosterModal)
-          │           ├── UstazAITab → UstazAIChat (Classic/Fatwa-RAG)
-          │           ├── IbadahTab (9 subtabs: Solat, Tahlil, Kiblat, Jejak, Tasbih, Kalendar, Hadis, Khutbah, Wakaf)
-          │           └── IqraTab (Belajar, Latihan, Tajwid, Hafazan, Huruf Bersambung, Animasi Strok, Makhraj, Tutor AI)
-          └── Single Bottom Navigation (fixed, safe-area-inset-bottom, hidden in Focus Mode)
-              ├── Home
-              ├── Quran
-              ├── Ustaz AI (center, elevated)
-              ├── Ibadah
-              └── Iqra
+          ├── Main Content Area (single safe-area-inset-bottom clearance + Ctrl+K palette)
+          │   └── [ActiveTab Component]
+          │       ├── HomeTab (HomePrayerHero [aria-live="off"], HomeQuickCards, HomeDailyInspiration, QuickActionsBar)
+          │       ├── QuranTab (Surah/Mushaf 604/Juz, / search, ShazamQuranCard, MushafScannerModal, QuranAudioBar fixed, VersePosterModal)
+          │       ├── IbadahTab (IBADAH_MODULES unified registry: 11 modules incl. Koleksi Doa 2-col [20 kat / 44 doa, DuaCardArtwork], TahlilView + EloquentDictatePanel, KhutbahView + TadabburForesightCard)
+          │       ├── IqraTab (Iqra 1–6, Makhraj, Tajwid, Mod Kelas Mengaji)
+          │       └── TetapanTab (JAKIM Zone, AzanHealthCard, AiEdgeSettingsView [WebGPU/WebNN/RAM + 4 opt-in models], .qp-elderly)
+          └── Floating 3D WebP Dock (5 tabs: Utama, Quran, Ibadah, Belajar, Tetapan; hidden in Focus Mode)
 ```
 
 ### 2.2.1 Client-Side Studio Poster Canvas Engine (`src/lib/verse-poster-canvas.ts` + `VersePosterModal.tsx`)

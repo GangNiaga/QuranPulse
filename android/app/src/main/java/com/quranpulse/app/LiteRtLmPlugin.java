@@ -12,7 +12,12 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Locale;
 
 /**
@@ -37,6 +42,8 @@ public class LiteRtLmPlugin extends Plugin {
     private static final String ERR_RUNTIME_UNAVAILABLE = "RUNTIME_UNAVAILABLE";
     private static final String ERR_MODEL_NOT_INSTALLED = "MODEL_NOT_INSTALLED";
     private static final String ERR_INVALID_FILENAME = "INVALID_FILENAME";
+    private static final String ERR_INVALID_URL = "INVALID_URL";
+    private static final String ERR_DOWNLOAD_FAILED = "DOWNLOAD_FAILED";
 
     @PluginMethod
     public void getCapabilities(PluginCall call) {
@@ -120,6 +127,90 @@ public class LiteRtLmPlugin extends Plugin {
         ret.put("deleted", deleted);
         ret.put("filename", filename);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void downloadModel(PluginCall call) {
+        String urlStr = call.getString("url");
+        String filename = call.getString("filename");
+
+        if (urlStr == null || !urlStr.startsWith("https://")) {
+            call.reject("Model URL must use https://.", ERR_INVALID_URL);
+            return;
+        }
+        if (!isSafeFilename(filename)) {
+            call.reject("Invalid model filename.", ERR_INVALID_FILENAME);
+            return;
+        }
+
+        final URL url;
+        try {
+            url = new URL(urlStr);
+            if (!"https".equalsIgnoreCase(url.getProtocol())) {
+                call.reject("Model URL must use https://.", ERR_INVALID_URL);
+                return;
+            }
+        } catch (Exception e) {
+            call.reject("Malformed model URL: " + e.getMessage(), ERR_INVALID_URL);
+            return;
+        }
+
+        File target = new File(getModelDir(getContext()), filename);
+
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            InputStream in = null;
+            FileOutputStream out = null;
+            boolean success = false;
+            try {
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(60000);
+                conn.setInstanceFollowRedirects(true);
+                conn.connect();
+
+                int code = conn.getResponseCode();
+                if (code != HttpURLConnection.HTTP_OK) {
+                    call.reject("Download failed with HTTP " + code, ERR_DOWNLOAD_FAILED);
+                    return;
+                }
+
+                in = new BufferedInputStream(conn.getInputStream());
+                out = new FileOutputStream(target);
+                byte[] buffer = new byte[8192];
+                long totalBytes = 0L;
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                    totalBytes += read;
+                }
+                out.flush();
+                success = true;
+
+                JSObject ret = new JSObject();
+                ret.put("filename", filename);
+                ret.put("bytes", totalBytes);
+                ret.put("path", target.getAbsolutePath());
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject("Model download failed: " + e.getMessage(), ERR_DOWNLOAD_FAILED);
+            } finally {
+                if (out != null) {
+                    try { out.close(); } catch (Exception ignored) {}
+                }
+                if (in != null) {
+                    try { in.close(); } catch (Exception ignored) {}
+                }
+                if (conn != null) {
+                    conn.disconnect();
+                }
+                if (!success && target.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    target.delete();
+                }
+            }
+        }).start();
     }
 
     @PluginMethod

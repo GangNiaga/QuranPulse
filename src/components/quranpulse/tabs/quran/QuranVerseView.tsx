@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { BookOpen, Loader2, AlertCircle, Sparkles } from 'lucide-react'
+import { BookOpen, AlertCircle, Sparkles } from 'lucide-react'
+import { AsyncStateView } from '@/components/quranpulse/AsyncStateView'
 import type { SurahInfo } from '@/lib/quran-data'
 import { buildStudyModeUrl, buildStudyShareText } from '@/lib/quran/study-link'
 import { useWakeLock } from '@/hooks/useWakeLock'
@@ -264,20 +265,23 @@ export function QuranVerseView(props: QuranVerseViewProps) {
       )}
 
       {isLoadingVerses && (
-        <div className="text-center py-8">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto" style={{ color: 'var(--qp-gold, #d4af37)' }} />
-          <p className="text-xs mt-2" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Memuatkan ayat...</p>
-        </div>
+        <AsyncStateView
+          state={{ status: 'loading', label: 'Memuatkan ayat...' }}
+          compact
+          className="my-4"
+        />
       )}
 
       {verseError && !isLoadingVerses && verses.length === 0 && (
-        <div className="text-center py-8">
-          <AlertCircle className="h-10 w-10 mx-auto mb-3" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
-          <p className="text-sm" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Gagal memuatkan ayat</p>
-          <button type="button" className="qp-press mt-3 min-h-[44px] px-4 rounded-xl text-xs cursor-pointer" style={{ background: 'rgba(212,175,55,0.15)', color: 'var(--qp-gold, #d4af37)', border: '1px solid rgba(212,175,55,0.35)' }} onClick={() => fetchSurahFromApi(selectedSurah)}>
-            Cuba Lagi
-          </button>
-        </div>
+        <AsyncStateView
+          state={{
+            status: 'error',
+            message: 'Gagal memuatkan ayat',
+            onRetry: () => fetchSurahFromApi(selectedSurah),
+          }}
+          compact
+          className="my-4"
+        />
       )}
 
       {!isLoadingVerses && verses.length > 0 && (

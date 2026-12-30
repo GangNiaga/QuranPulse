@@ -8,10 +8,23 @@ Format fail ini mematuhi [Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+- **Google AI Edge (Fasa 1–3, Edge-First Cloud-Fallback)** (`d68d976`, 2026-12-30):
+  - `16` modul baharu dalam `src/lib/ai-edge/` termasuk `semantic-search.ts` (`EmbeddingGemma 2` hook + carian semantik BM/Arab tempatan), `decision-guard.ts` (penapis sensitiviti fiqh ASWJ & semakan Tabayyun hadith tular sifar token), dan *local parser* untuk skema `FunctionGemma 270M`.
+  - `QuickActionsBar` di `HomeTab`, `AiEdgeSettingsView` di `Tetapan` (pengesan WebGPU/WebNN/RAM, 4 model **opt-in / luaran** yang **tidak** dibundel dalam APK/JS, penanda aras perkakasan), `TadabburForesightCard` di `KhutbahView`, `ShazamQuranCard` & `MushafScannerModal` (halaman 1–604 + kad kosa kata Arab↔BM, 0 Rumi) di `QuranTab`, `EloquentDictatePanel` di `TahlilView`, fallback RAG offline `UstazAIChat` (`fatwa-db.json` + MyHadith), serta plugin Android Capacitor `LiteRtLmPlugin.java`.
+- **Koleksi Doa 2-Lajur & Registri Bersatu `IBADAH_MODULES`** (2026-12-30):
+  - `IBADAH_MODULES` menyatukan `11` modul Ibadah termasuk **Koleksi Doa** (`Harian | Situasi | Perasaan` + `Kegemaran`, `20` kategori / `44` doa sahih) dengan ilustrasi vektor editorial `DuaCardArtwork`.
+- **Refaktor UI/UX & Kebolehcapaian Calm 1-Screen Dashboard** (2026-12-30):
+  - Pemecahan modular `HomeTab` (`HomePrayerHero` dengan `aria-live="off"`, `HomeQuickCards`, `HomeDailyInspiration`), `AsyncStateView` *discriminated union*, pemboleh ubah CSS `.qp-elderly`, pintasan **`Ctrl+K`** bersepadu di `AppShell` (`/` di `QuranTab`), dan `QuranAudioBar` terapung `fixed` di atas Floating 3D WebP Dock.
+
 ### Changed
-- Kemas kini dokumentasi produk dan strategi kanonikal (`PRD.md`, `docs/COMPETITIVE-ANALYSIS.md`, `docs/RESEARCH-GUIDE.md`) supaya selaras sepenuhnya dengan realiti kod sumber semasa (*OBSERVED*) serta perbandingan objektif terhadap 6 pesaing teras (Quran.com, Tarteel AI, Muslim Pro, TheNoor, QalbyApp, Quranly).
-- Penciptaan dokumen hala tuju berfasa (`ROADMAP.md`) bagi menutup 5 jurang utama (audio mushaf offline penuh per qari, tajwid AI tanpa kunci API luar, pakej natif App Store/Google Play via Capacitor, penyelarasan awan Supabase pilihan pengguna, dan majlis khatam/tahlil keluarga berkumpulan).
-- Penciptaan sejarah keluaran rasmi (`CHANGELOG.md`) berasaskan sejarah commit sebenar.
+- **PWA, Keselamatan & Liputan Ujian** (2026-12-30):
+  - `sw.js v1.4.0` (strategi SWR untuk `/quran/*.json`), CSP ketat dalam `next.config.ts` (termasuk `https://api.aladhan.com`), sanitasi ralat `/api/supabase/*` & `/api/ustaz-ai`, pengesahan 0 Rumi (KDN Akta 326), 0 `AD_ID`, dan 0 domain terlarang.
+  - Liputan ujian unit meningkat kepada **`40` fail ujian (`252` ujian lulus)**.
+- Penyelarasan dokumentasi teras (`README.md`, `CHANGELOG.md`, `ARCHITECTURE.md`, `DESIGN.md`, `ROADMAP.md`) dengan keadaan sebenar `2026-12-30` (`d68d976` + kemas kini A/B). Penyerahan KDN/JAKIM/Google Play kekal menunggu kelulusan pengguna.
+
+### Fixed
+- Pembuangan duplikat Bismillah merentas **112 surah** dan pembaikan jarak *word highlight* audio pada paparan ayat Al-Quran.
 
 ---
 

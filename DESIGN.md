@@ -30,13 +30,15 @@
 - **Jenama:** `Outfit` (`.font-logo`) & `Reem Kufi` (`.font-kufi`).
 
 ## 4. Layout Grid, Spacing & Elevation
-- **Shell Mobile-First:** `max-w-lg sm:max-w-xl md:max-w-2xl`, diuji pada `360×800` dan `390×844` dengan **0 horizontal overflow** dan **0 pertindihan dock bawah** (`paddingBottom: calc(6.25rem + env(safe-area-inset-bottom))`).
+- **Shell Mobile-First:** `max-w-lg sm:max-w-xl md:max-w-2xl`, diuji pada `360×800` dan `390×844` dengan **0 horizontal overflow** dan **0 pertindihan dock bawah** (`paddingBottom: calc(6.25rem + env(safe-area-inset-bottom))`). Pintasan **`Ctrl+K`** disatukan di `AppShell` (`/` di `QuranTab`).
 - **Skala Spacing:** Asas `4px` (`gap-1.5` = 6px, `gap-2` = 8px, `gap-3` = 12px, `p-4` = 16px).
-- **Hierarki Laman Utama (`HomeTab.tsx`):**
-  1. `PulseHero` (`rounded-[1.75rem]` `.glass-v7`): Gelang SVG countdown bulat + kod zon JAKIM + jadual padat 6 waktu solat + Waktu Dhuha.
-  2. `RaudhahQuickActions`: 1 jalur skrol mendatar (`Waktu Solat · Kiblat · Tasbih · Tahlil · Ustaz AI · Qadha`).
-  3. **Bento 2-Lajur** (`grid-cols-1 sm:grid-cols-2`, `min-h-[148px]`, tiada klip `h-[140px] overflow-hidden`): **Sambung Bacaan + Khatam** & **Ayat Harian**.
+- **Hierarki Laman Utama (`HomeTab.tsx` — Modular):**
+  1. `HomePrayerHero` (`rounded-[1.75rem]` `.glass-v7`): Gelang SVG countdown bulat (`aria-live="off"`) + kod zon JAKIM + jadual padat 6 waktu solat + Waktu Dhuha.
+  2. `QuickActionsBar` (`FunctionGemma 270M` schema + *local parser*): 1 jalur skrol mendatar (`Waktu Solat · Kiblat · Tasbih · Tahlil · Ustaz AI · Qadha`).
+  3. `HomeQuickCards` & `HomeDailyInspiration` (**Bento 2-Lajur**, `grid-cols-1 sm:grid-cols-2`, `min-h-[148px]`): **Sambung Bacaan + Khatam** & **Ayat Harian**.
   4. 1 Kad Bermusim MYT + Footer Pematuhan Bebas.
+- **Koleksi Doa (Grid 2-Lajur dalam `IBADAH_MODULES`):** Penapis `Harian | Situasi | Perasaan` + `Kegemaran` (`20` kategori / `44` doa sahih) dengan ilustrasi vektor editorial lembut `DuaCardArtwork`.
+- **Audio Terapung:** `QuranAudioBar` terapung `fixed` di atas Floating 3D WebP Dock supaya kawalan audio tidak menindih navigasi; duplikat Bismillah dibersihkan merentas 112 surah & jarak *word highlight* audio dibaiki.
 
 ## 5. Component Patterns & Navigation
 - **Sticky Top Bar (`52px`):** 1 baris padat (`BrandMark`, `AzanNotifier`, `Mod Fokus`, `Penukar Tema`) dengan `env(safe-area-inset-top)`.
@@ -50,12 +52,12 @@
 - **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` melumpuhkan animasi berterusan.
 
 ## 7. Loading, Empty & Error Honesty States
-- **Skeleton:** `.qp-skeleton` menggunakan `--qp-skeleton-base` & `--qp-skeleton-hi` supaya kelihatan jelas dalam kedua-dua mod Raudhah terang & OLED gelap.
+- **`AsyncStateView` (Discriminated Union):** Semua keadaan `loading`, `empty`, `error`, dan `ready` diurus melalui komponen bersepadu dengan skeleton `.qp-skeleton` (`--qp-skeleton-base` & `--qp-skeleton-hi`) supaya kelihatan jelas dalam kedua-dua mod Raudhah terang & OLED gelap.
 - **Ralat Jujur:** Kegagalan memuat e-Solat atau cache luput hari MYT wajib memaparkan amaran jelas + butang `Cuba Semula`; dilarang sama sekali memaparkan waktu solat rekaan.
 
 ## 8. Accessibility, Elderly Mode & Poster Studio
 - **Sasaran Sentuh:** Semua kawalan interaktif `>= 44px`.
-- **Mod Warga Emas (`elderlyMode`):** Paparan kontras tinggi bersaiz besar untuk Waktu Solat, Sambung Bacaan, Kiblat, Tasbih & Tetapan.
+- **Mod Warga Emas (`.qp-elderly`):** Pemboleh ubah CSS berskala kontras tinggi untuk Waktu Solat, Sambung Bacaan, Kiblat, Tasbih & Tetapan.
 - **Studio Poster 1080p:** 3 nisbah (`9:16`, `1:1`, `4:5`), 6 tema + foto peribadi, dan watermark kekal `QURAN PULSE · نبض القرآن · quranpulse.gangniaga.my`.
 
 ## 9. Anti-Patterns (Dilarang)

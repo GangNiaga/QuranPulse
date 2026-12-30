@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { CheckCircle2, Loader2, AlertCircle, BookOpen } from 'lucide-react'
+import { CheckCircle2, BookOpen } from 'lucide-react'
+import { AsyncStateView } from '@/components/quranpulse/AsyncStateView'
 import { SURAH_LIST } from '@/lib/quran-data'
 import { getOfflinePage, stripLeadingBismillah } from '@/lib/quran/offline-store'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
@@ -219,27 +220,10 @@ export function DigitalMushafView({
       />
 
       {errorMsg && (
-        <div
-          className="flex items-start gap-2 rounded-xl px-3 py-2 text-xs"
-          style={{
-            border: '1px solid rgba(212, 175, 55, 0.35)',
-            background: 'rgba(212, 175, 55, 0.1)',
-            color: 'var(--qp-text, #f4f4f5)',
-          }}
-        >
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" style={{ color: 'var(--qp-gold, #d4af37)' }} />
-          <div className="flex-1">
-            <p>{errorMsg}</p>
-            <button
-              type="button"
-              onClick={triggerReload}
-              className="mt-1 underline text-xs cursor-pointer"
-              style={{ color: 'var(--qp-gold, #d4af37)' }}
-            >
-              Cuba muat semula muka {mushafPage}
-            </button>
-          </div>
-        </div>
+        <AsyncStateView
+          state={{ status: 'error', message: errorMsg, onRetry: triggerReload }}
+          compact
+        />
       )}
 
       <div
@@ -251,9 +235,11 @@ export function DigitalMushafView({
         dir="rtl"
       >
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3" dir="ltr">
-            <Loader2 className="h-6 w-6 animate-spin" style={{ color: 'var(--qp-gold, #d4af37)' }} />
-            <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Memuatkan muka surat {mushafPage}...</p>
+          <div dir="ltr">
+            <AsyncStateView
+              state={{ status: 'loading', label: `Memuatkan muka surat ${mushafPage}...` }}
+              className="border-0 bg-transparent py-16"
+            />
           </div>
         ) : groupedSections.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 gap-2 text-center" dir="ltr">

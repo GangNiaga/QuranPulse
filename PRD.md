@@ -3,9 +3,9 @@
 > بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
 >
 > **Status Dokumen:** Semakan Kanonikal Semasa (Diselaraskan dengan Codebase Sebenar `QuranPulseBeta7`)
-> **Tarikh Kemas Kini:** 28 Disember 2026
+> **Tarikh Kemas Kini:** 30 Disember 2026
 > **Versi Aplikasi (`package.json`):** `0.2.0` (Next.js `16.1.1`, React `19.0.0`, Tailwind CSS `4`, Capacitor `6.2.1`)
-> **Prinsip Utama:** 100% Teras Percuma Tanpa Iklan · *Privacy-First* Simpanan Lokal · Kepatuhan Konteks Malaysia (JAKIM) · Wakaf Manfaat Digital Telus
+> **Prinsip Utama:** 100% Teras Percuma Tanpa Iklan · *Privacy-First* Simpanan Lokal · *Edge-First Cloud-Fallback* · Kepatuhan Konteks Malaysia (JAKIM) · Wakaf Manfaat Digital Telus
 
 ---
 
@@ -50,7 +50,12 @@
 ## 4. Spesifikasi Ciri Teras (`OBSERVED` vs Had Semasa)
 
 > [!NOTE]
-> Setiap status di bawah disemak terus terhadap fail sumber dalam `G:\PROJECT-8\QuranPulseBeta7\src\` pada 28 Disember 2026.
+> Setiap status di bawah disemak terus terhadap fail sumber dalam `G:\PROJECT-8\QuranPulseBeta7\src\` pada 30 Disember 2026.
+
+### 4.0 Ekosistem Google AI Edge (Fasa 1–3: *Edge-First Cloud-Fallback*)
+- **Prinsip:** Semua modul AI Edge mengutamakan pemprosesan tempatan (*on-device*) di pelayar (OPFS / Cache API) atau Android (`filesDir/ai-edge-models` melalui `LiteRtLmPlugin.java`), dan hanya jatuh balik ke awan apabila peranti/kunci tidak tersedia dengan penanda jujur.
+- **Status Weights On-Device (Jujur Opt-In):** Fail model `.litertlm` / `.tflite` **tidak** dibundel secara paksa dalam APK/PWA; muat turun adalah **100% opt-in** melalui `NEXT_PUBLIC_EDGE_MODEL_BASE_URL` dan boleh dipadam oleh pengguna pada bila-bila masa.
+- **Ciri Fasa 1–3 (`src/lib/ai-edge/*`):** Quick Actions pantas, Semantic Search Al-Quran/Doa lokal, Decision Guard, Tadabbur Foresight, kamus peribadi Eloquent, serta pratonton imej Mushaf tempatan (tidak pernah dimuat naik ke pelayan luar).
 
 ### 4.1 Pembaca Al-Quran & Hafazan (`src/components/quranpulse/tabs/QuranTab.tsx`, `src/lib/quran-service.ts`, `src/lib/srs-engine.ts`)
 - **Terlaksana (`OBSERVED`):**
@@ -74,8 +79,10 @@
   - Fail PDF dalam `public/books/` memerlukan pengesahan lesen penerbit sebelum edaran awam/komersial terbuka.
   - Latihan menulis huruf dengan *stylus/canvas* dan penilaian fonetik *on-device* masih dalam perancangan.
 
-### 4.3 Ibadah, JAKIM e-Solat 52 Zon & Kiblat (`src/components/quranpulse/tabs/IbadahTab.tsx`, `src/lib/jakim-service.ts`)
+### 4.3 Ibadah (11 Modul), JAKIM e-Solat 52 Zon, Koleksi Doa & Kiblat (`src/components/quranpulse/tabs/IbadahTab.tsx`, `src/lib/jakim-service.ts`)
 - **Terlaksana (`OBSERVED`):**
+  - **11 Modul Ibadah** bersepadu dalam tab Ibadah termasuk Waktu Solat, Kiblat, Koleksi Doa, Tasbih, Kalendar Hijriah, Hadis Harian, e-Khutbah, Penjejak Ibadah, Tahlil & Doa Arwah, Semakan Halal, dan Wakaf Manfaat Digital.
+  - **Koleksi Doa 2-Column Grid:** Susun atur grid 2 lajur *mobile-first* dengan penapis kategori `Harian | Situasi | Perasaan` + `Kegemaran` (disimpan secara lokal).
   - **Waktu Solat JAKIM 52 Zon** merangkumi seluruh negeri di Malaysia melalui `api.waktusolat.app` v2 dengan penanda jujur `isFallback` & `source`, undur masa (*countdown*) solat seterusnya, dan `AzanNotifier.tsx`.
   - **Kompas Kiblat** (`QiblaView.tsx`, `useQibla.ts`, `qibla-utils.ts`) dengan pengiraan trigonometri sfera (diuji dalam `tests/qibla.test.ts`).
   - **Tasbih Digital** (`TasbihView.tsx`, `useTasbih.ts`), **Kalendar Hijriah** (`KalendarView.tsx`), **Hadis Harian** (`HadithView.tsx`), **e-Khutbah** (`KhutbahView.tsx`), **Penjejak Ibadah** (`TrackerView.tsx`, `IbadahTracker.tsx`), serta API semakan Halal (`/api/jakim/halal`).
@@ -120,8 +127,9 @@
   - Pemisahan telus antara manfaat digital percuma dengan saluran **Infaq Operasi sukarela (Laluan A)** — tidak mengelirukan pengguna dengan label *"Wakaf Tunai"* tidak berdaftar, sambil menyertakan pautan rasmi **MAIDAM** dan **Yayasan Waqaf Malaysia (GoWakaf)**.
   - Rekod niat & dedikasi peribadi (*Diri Sendiri, Arwah Bapa, Arwah Ibu, Keluarga & Muslimin*) disimpan secara lokal di peranti (`qp-wakaf-intentions`).
 
-### 4.8 Identiti Jenama v2.0 & Keperluan Mobile-First (`BRAND_GUIDELINES.md`, Commits `523d70b` & `1ae3499`)
+### 4.8 Identiti Jenama v2.0, Dual-Theme (Calm OLED & Raudhah) & Calm 1-Screen (`BRAND_GUIDELINES.md`, Commits `523d70b` & `1ae3499`)
 - **Terlaksana (`OBSERVED`):**
+  - **Dual-Theme Rasmi:** Sokongan tema **Calm OLED** (`oled` — `#000000` / `#D4AF37`) dan **Raudhah** (`raudhah` — hijau zamrud tenang & kontras seimbang) dengan reka bentuk **Calm 1-Screen** untuk bacaan tanpa gangguan.
   - Sistem identiti bersatu **Brand Guidelines v2.0 (Nadi 60)**: markah vektor SVG (`public/brand/`), favicon `.ico`/`.svg`, ikon PWA 192/512/maskable, `apple-touch-icon.png`, dan skrin pembuka **Calm OLED SplashScreen**.
   - Tipografi rasmi: `Outfit` + `Reem Kufi` (wordmark), `Geist` + `Geist Mono` (UI & angka *tabular*), `Amiri` (teks Arab).
   - Rangka kerja antaramuka *zero-overlap* (`AppShell.tsx`) dan pembaikan keserasian fon Turbopack untuk skrin mudah alih kecil (`360×800`, `390×844`).
@@ -166,7 +174,7 @@ QuranPulse tidak bersaing untuk menjadi "klon" mana-mana satu pesaing global; ia
 
 ## 7. Pengesahan & Liputan Ujian Semasa (`OBSERVED`)
 
-Repositori mengandungi **9 fail ujian unit (`tests/*.test.ts`)** melalui `bun test`:
+Repositori mengandungi **40 fail ujian unit (`252` ujian)** melalui `bun test` (rujuk [docs/TESTING-AND-QA.md](docs/TESTING-AND-QA.md) untuk perincian penuh & 4-gate `agy-verify.cmd`):
 - `tests/tahlil-data.test.ts` — logik 13 langkah Tahlil, mod Ringkas/Lengkap, ganti nama Arab dinamik & payload poster.
 - `tests/verse-poster.test.ts` — konfigurasi nisbah aspek 1080p, tema & struktur poster.
 - `tests/wakaf-fatwa.test.ts` — ketelusan wakaf & pemadanan `fatwa-db.json`.

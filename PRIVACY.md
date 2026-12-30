@@ -1,6 +1,6 @@
 # Dasar Privasi (Privacy Policy) — QuranPulse
 
-*Kemas kini terakhir: 28 Disember 2026*
+*Kemas kini terakhir: 30 Disember 2026*
 
 **QuranPulse** dibina atas prinsip **Privacy-First** setanding produk Al-Quran antarabangsa yang dihormati seperti Quran.com dan QalbyApp. Ibadah, pembacaan Al-Quran, doa buat ibu bapa yang telah kembali ke rahmatullah, dan persoalan agama adalah ruang peribadi antara seorang hamba dengan Tuhannya — bukan komoditi untuk pengiklanan atau profil data.
 
@@ -11,7 +11,8 @@
 - **0 Iklan:** Tiada rangkaian iklan (*ad networks*), tiada sepanduk penajaan berjejak, dan tiada pemasaran semula (*retargeting*).
 - **0 Jualan Data Lokasi & Ibadah:** Kami tidak pernah menjual, menyewa, atau memperdagangkan lokasi GPS, waktu solat, sejarah bacaan Al-Quran, atau rekod ibadah anda kepada mana-mana pihak ketiga.
 - **Lokal Secara Lalai (*Local-First*):** Semua ciri teras aplikasi berfungsi sepenuhnya tanpa memerlukan pendaftaran akaun atau log masuk.
-- **Tiada Telemetri Tersembunyi:** Aplikasi tidak menyuntik piksel penjejak iklan pihak ketiga atau analitik tingkah laku intrusif.
+- **Tiada Telemetri Tersembunyi & Zero `AD_ID`:** Aplikasi tidak menyuntik piksel penjejak iklan pihak ketiga, analitik tingkah laku intrusif, atau pengenal pengiklanan Android (`AD_ID`).
+- **Kepatuhan PDPA 2024 (Malaysia):** Pemprosesan data peribadi dihadkan kepada tujuan fungsi ibadah dengan persetujuan eksplisit pengguna (*opt-in*) dan kawalan penuh untuk memadam data.
 
 ---
 
@@ -34,6 +35,13 @@ Secara lalai, data peribadi anda disimpan **100% secara lokal dalam pelayar pera
 > Laluan `/api/supabase/*` dan penyegaran sesi di `src/lib/supabase/middleware.ts` **hanya aktif** sekiranya pengendali hos mengkonfigurasi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` serta pengguna sendiri memilih untuk log masuk. Tanpa konfigurasi tersebut, tiada data pengguna disegerakkan ke awan.
 
 ---
+
+## 2A. Pemprosesan 100% Lokal Google AI Edge
+
+Modul **Google AI Edge** (`src/lib/ai-edge/*`) memproses data berikut **100% secara lokal di peranti pengguna**:
+- **Quick Actions, Semantic Search, Decision Guard, Tadabbur Foresight, dan Kamus Peribadi Eloquent:** Semua inferens dan carian tempatan kekal dalam peranti tanpa menghantar kandungan peribadi ke pelayan luar.
+- **Pratonton Imej Mushaf:** Imej mushaf yang dipilih untuk pratonton **tidak pernah dimuat naik** ke mana-mana pelayan luaran.
+- **Cache Model Opt-In:** Fail model `.litertlm` / `.tflite` hanya dimuat turun atas pilihan pengguna (*opt-in*) ke dalam **OPFS / Cache API** (web) atau direktori **`filesDir/ai-edge-models`** (Android), dengan kawalan penuh pengguna untuk memadam model tersebut pada bila-bila masa.
 
 ## 3. Kebenaran Peranti (Mikrofon, Lokasi & Kamera)
 

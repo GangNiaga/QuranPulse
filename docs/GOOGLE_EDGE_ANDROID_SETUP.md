@@ -11,18 +11,17 @@ Dokumen ini menerangkan cara mengaktifkan sokongan **Google AI Edge LiteRT-LM** 
 - **Ruang Storan Dalaman:** Minimum 3–5 GB ruang kosong di direktori `filesDir/ai-edge-models` untuk fail model `.litertlm` / `.tflite`.
 - **Akselerasi:** Peranti dengan GPU Vulkan/OpenCL atau NPU yang disokong memberi prestasi terbaik; jika tiada, runtime boleh jatuh balik ke CPU.
 
-## 2. Dependency Maven (Opt-In)
+## 2. Dependency Maven & Flag Gradle (Opt-In)
 
-Tambah kebergantungan berikut ke dalam `android/app/build.gradle` di dalam blok `dependencies { ... }` apabila anda bersedia untuk mengaktifkan runtime sebenar:
+Konfigurasi `android/app/build.gradle` menyokong flag Gradle pilihan **`-PenableLiteRtLm=true`** untuk mengaktifkan artifak runtime sebenar secara opt-in tanpa memecahkan binaan APK lalai:
 
-```gradle
-dependencies {
-    // Opt-in Google AI Edge LiteRT-LM Android runtime
-    implementation "com.google.ai.edge.litertlm:litertlm-android:0.1.0"
-}
+```bash
+# Binaan lalai (tanpa memuat turun AAR LiteRT-LM)
+.\gradlew.bat assembleDebug
+
+# Binaan opt-in dengan Google AI Edge LiteRT-LM diaktifkan
+.\gradlew.bat assembleDebug -PenableLiteRtLm=true
 ```
-
-*(Gantikan versi dengan keluaran stabil terkini di Maven Central / Google Maven jika perlu.)*
 
 ## 3. Nota ProGuard / R8
 
@@ -49,4 +48,7 @@ cd android
 1. Panggil `getLiteRtLmBridge().getCapabilities()` dari aplikasi.
 2. Pada pelayar web / SSR, ia mengembalikan `{ available: false, reason: 'web-platform' }`.
 3. Pada Android tanpa AAR LiteRT-LM, `runtimeAvailable` ialah `false` dan kaedah inferens (`generateText`, `embedText`, `transcribeAudio`, `analyzeImage`) menolak secara jujur dengan kod ralat `RUNTIME_UNAVAILABLE`.
-4. Selepas fail model `.litertlm` / `.tflite` diletakkan di `filesDir/ai-edge-models`, `listModels()` akan menyenaraikan nama fail dan saiz bait sebenar.
+4. **Pengurusan Model (`LiteRtLmPlugin.java`):** Gunakan kaedah natif yang disediakan dengan sanitasi *path-traversal* (menolak `..`, `/`, dan `\`) di dalam `filesDir/ai-edge-models`:
+   - `downloadModel()` — muat turun fail `.litertlm` / `.tflite` secara opt-in daripada `NEXT_PUBLIC_EDGE_MODEL_BASE_URL`.
+   - `listModels()` — senaraikan nama fail model dan saiz bait sebenar yang tersimpan di peranti.
+   - `deleteModel()` — padam fail model pilihan pengguna untuk membebaskan ruang storan.

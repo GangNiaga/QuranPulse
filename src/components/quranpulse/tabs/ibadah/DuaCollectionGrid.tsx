@@ -82,7 +82,8 @@ export function DuaCollectionGrid() {
   }>({ status: 'idle', results: [] })
 
   useEffect(() => {
-    setFavoriteIds(readStoredFavorites())
+    const t = window.setTimeout(() => setFavoriteIds(readStoredFavorites()), 0)
+    return () => window.clearTimeout(t)
   }, [])
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds])

@@ -13,6 +13,7 @@ export type IbadahTargetView =
   | 'qadha'
   | 'tasbih'
   | 'tahlil'
+  | 'doa'
   | 'hadith'
   | 'khutbah'
   | 'kalendar'

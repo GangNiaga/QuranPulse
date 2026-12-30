@@ -32,6 +32,7 @@ Tetapan penting lain dalam `next.config.ts`:
 ### 2.1 Konfigurasi Projek & Auto-Deploy GitHub
 
 - **Projek Vercel**: `quranpulse`
+- **Domain Produksi Rasmi**: `https://quranpulse.gangniaga.my`
 - **Konfigurasi `vercel.json`**:
   ```json
   {
@@ -63,7 +64,8 @@ Semua pemboleh ubah berikut dirujuk terus daripada `.env.example`:
 | `GROQ_API_KEY` | ASR (`/api/asr`) & fallback Ustaz AI | Disyorkan | Rahsia (Server-only) | `/api/asr` memulangkan **HTTP 503**; `/api/ustaz-ai` jatuh ke `OPENAI_API_KEY` atau 503. |
 | `OPENAI_API_KEY` | Ustaz AI (`/api/ustaz-ai`) & fallback TTS | Opsyenal* | Rahsia (Server-only) | Jika kedua-dua `OPENAI_API_KEY` & `GROQ_API_KEY` tiada, `/api/ustaz-ai` memulangkan **HTTP 503** bersama rujukan fatwa tempatan sahaja. |
 | `OPENAI_BASE_URL` | Ustaz AI | Opsyenal | `https://api.openai.com/v1` | Guna URL lalai OpenAI (boleh ditukar ke penyedia serasi OpenAI). |
-| `LLM_MODEL` | Ustaz AI | Opsyenal | `gpt-4o-mini` (OpenAI) / `openai/gpt-oss-20b` (Groq) | Guna model lalai mengikut penyedia aktif. |
+| `LLM_MODEL` | Ustaz AI | Opsyenal | `gpt-4o-mini` (OpenAI) / `llama-3.3-70b-versatile` (Groq) | Guna model lalai mengikut penyedia aktif. |
+| `NEXT_PUBLIC_EDGE_MODEL_BASE_URL` | Google AI Edge (Opt-In CDN) | Opsyenal | Kosong (opt-in) | Base URL CDN untuk muat turun *on-device weights* `.litertlm` / `.tflite` secara sukarela oleh pengguna. |
 | `TTS_API_KEY` | TTS (`/api/tts`) | Opsyenal | Rahsia (Server-only) | Fallback ke `OPENAI_API_KEY`; jika kedua-duanya tiada, `/api/tts` memulangkan **HTTP 503**. |
 | `TTS_BASE_URL` | TTS | Opsyenal | `https://api.openai.com/v1` | Guna URL lalai OpenAI. |
 | `TTS_MODEL` | TTS | Opsyenal | `tts-1` | Guna `tts-1`. |
@@ -182,12 +184,18 @@ Status direktori natif dalam repositori semasa:
 ### 4.2 Arahan Binaan & Penyegerakan
 
 ```bash
-# Bina eksport statik (menetapkan NEXT_PUBLIC_BUILD_TARGET=mobile -> output: 'export') & segerak Capacitor
-bun run build:mobile
+# 1. Bina eksport statik mudah alih (NEXT_PUBLIC_BUILD_TARGET=mobile -> output: 'export')
+npm run build:mobile
 
-# Atau langkah berasingan:
-NEXT_PUBLIC_BUILD_TARGET=mobile npx next build
-bun run cap:sync
+# 2. Segerakkan aset web & plugin Capacitor ke Android
+npx cap sync android
+
+# 3. Bina APK debug (Android)
+cd android
+.\gradlew.bat assembleDebug
+
+# Opsyenal: Aktifkan runtime Google AI Edge LiteRT-LM sebenar melalui flag Gradle
+.\gradlew.bat assembleDebug -PenableLiteRtLm=true
 
 # Buka IDE natif
 bun run cap:android   # Android Studio

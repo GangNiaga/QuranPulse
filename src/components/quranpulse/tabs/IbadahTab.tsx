@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronRight, Loader2 } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
+import { AsyncStateView } from '@/components/quranpulse/AsyncStateView'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { IbadahHeader } from './ibadah/IbadahHeader'
 import {
@@ -16,16 +17,11 @@ import {
 
 function SubViewLoader() {
   return (
-    <div
-      className="flex flex-1 items-center justify-center py-12 text-xs"
-      style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
-    >
-      <Loader2
-        className="mr-2 h-4 w-4 animate-spin"
-        style={{ color: 'var(--qp-gold, #d4af37)' }}
-      />
-      Memuatkan modul...
-    </div>
+    <AsyncStateView
+      state={{ status: 'loading', label: 'Memuatkan modul...' }}
+      compact
+      className="my-6"
+    />
   )
 }
 
@@ -110,10 +106,8 @@ function getInitialIbadahDisplayMode(storeView: IbadahViewType): 'hub' | 'module
 }
 
 export function IbadahTab() {
-  const activeView = useQuranPulseStore((s) => s.ibadahTargetView) as IbadahViewType
-  const setActiveView = useQuranPulseStore((s) => s.setIbadahTargetView) as (
-    view: IbadahViewType
-  ) => void
+  const activeView = useQuranPulseStore((s) => s.ibadahTargetView)
+  const setActiveView = useQuranPulseStore((s) => s.setIbadahTargetView)
 
   const [displayMode, setDisplayMode] = useState<'hub' | 'module'>(() =>
     getInitialIbadahDisplayMode(activeView)

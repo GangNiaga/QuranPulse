@@ -56,14 +56,15 @@ export function HomePrayerHero({
 
   // UX Fix #8: Screen-reader announcement ONLY when the active prayer window
   // changes or crosses the 5-minute threshold — never every second.
+  const hasCountdown = Boolean(countdown)
+  const isUnderFiveMin = countdown ? countdown.hours * 60 + countdown.minutes <= 5 : false
   const politeAnnouncement = useMemo(() => {
-    if (!livePrayers || !nextPrayerInfo || !countdown) return ''
-    const totalMinutes = countdown.hours * 60 + countdown.minutes
-    if (totalMinutes <= 5) {
+    if (!livePrayers || !nextPrayerInfo || !hasCountdown) return ''
+    if (isUnderFiveMin) {
       return `Waktu ${nextPrayerInfo.label} akan masuk dalam kurang daripada 5 minit (${nextPrayerInfo.time}).`
     }
     return `Waktu solat seterusnya ialah ${nextPrayerInfo.label} pada ${nextPrayerInfo.time}.`
-  }, [livePrayers, nextPrayerInfo, countdown?.hours, countdown?.minutes ? countdown.hours * 60 + countdown.minutes <= 5 : false])
+  }, [livePrayers, nextPrayerInfo, hasCountdown, isUnderFiveMin])
 
   return (
     <section

@@ -1,7 +1,7 @@
 # QuranPulse — Product & Engineering Roadmap
 
-> **Tarikh Kemas Kini:** 28 Disember 2026
-> **Garis Dasar Semasa (`OBSERVED`):** Commit `e083dfe` (`package.json` v`0.2.0` · PWA Mobile-First · Next.js `16.1.1` · React `19.0.0` · Capacitor `6.2.1`)
+> **Tarikh Kemas Kini:** 30 Disember 2026
+> **Garis Dasar Semasa (`OBSERVED`):** Commit `d68d976` + kemas kini A/B (Next.js 16 · React 19 · Capacitor 6 Android SDK 35 · `40` fail ujian / `252` ujian lulus)
 > **Dokumen Berkaitan:** [PRD.md](PRD.md) · [docs/COMPETITIVE-ANALYSIS.md](docs/COMPETITIVE-ANALYSIS.md) · [CHANGELOG.md](CHANGELOG.md) · [WAQF.md](WAQF.md)
 
 ---
@@ -14,18 +14,19 @@
 
 ---
 
-## Garis Dasar Terlaksana (`OBSERVED` — Selesai Sehingga 28 Disember 2026)
+## Garis Dasar Terlaksana (`OBSERVED` — Selesai Sehingga 30 Disember 2026)
 
 | Kawasan | Status | Ringkasan Terbukti Dalam Codebase |
 |---|---|---|
-| **Identiti & Shell Mobile-First** | ✅ Selesai | Brand Guidelines v2.0 (Nadi 60 SVG/ICO/OG, `Outfit` + `Reem Kufi` + `Geist` + `Amiri`, Calm OLED SplashScreen), *zero-overlap* `AppShell`, pembaikan fon Turbopack (`523d70b`, `1ae3499`) |
-| **Al-Quran & Hafazan Teras** | ✅ Asas Siap | 114 surah (Uthmani + BM Basmeih + EN), 30 Juz, penstriman audio qari CDN, SRS SM-2 (`srs-engine.ts`), Khatam tracker, komponen carian suara & semakan bacaan berasaskan `/api/asr` |
+| **Identiti & Shell Mobile-First** | ✅ Selesai | Dwi-Tema **Raudhah V2027 (Light) + Calm OLED (Dark) + Auto-Solat MYT**, Floating 3D WebP Dock, `HomeTab` modular (`HomePrayerHero` `aria-live="off"`, `HomeQuickCards`, `HomeDailyInspiration`), `AsyncStateView`, `.qp-elderly`, `Ctrl+K` di `AppShell` (`/` di `QuranTab`) |
+| **Al-Quran & Audio Offline** | ✅ Selesai | 114 surah (Uthmani + BM Basmeih, 604 halaman Mushaf, 0 Rumi), duplikat Bismillah dibersihkan (112 surah), `QuranAudioBar` terapung `fixed`, jarak *word highlight* dibaiki, SWR `sw.js v1.4.0` untuk `/quran/*.json`, `OfflineAudioManager` |
+| **Koleksi Doa & `IBADAH_MODULES`** | ✅ Selesai | Registri bersatu `11` modul termasuk **Koleksi Doa Grid 2-Lajur** (`Harian \| Situasi \| Perasaan` + `Kegemaran`, `20` kategori / `44` doa sahih) dengan vektor editorial `DuaCardArtwork` |
+| **Google AI Edge (Fasa 1–3)** | ✅ Kod Teras Siap | `16` modul di `src/lib/ai-edge/`, `QuickActionsBar`, `semantic-search.ts`, `decision-guard.ts`, `AiEdgeSettingsView` (WebGPU/WebNN/RAM, 4 model **opt-in / luaran**, tidak dibundel dalam APK/JS), `UstazAIChat` fallback RAG offline, `TadabburForesightCard`, `ShazamQuranCard`, `MushafScannerModal`, `EloquentDictatePanel`, & `LiteRtLmPlugin.java` |
+| **Keselamatan & Pematuhan** | ✅ Selesai | CSP ketat (`https://api.aladhan.com`), sanitasi ralat `/api/supabase/*` & `/api/ustaz-ai`, 0 Rumi (KDN Akta 326), 0 `AD_ID`, 0 domain terlarang, `40` fail ujian (`252` lulus). **Penyerahan KDN/JAKIM/Google Play menunggu kelulusan pengguna.** |
 | **Iqra Digital 1–6 Malaysia** | ✅ Asas Siap | 6 buku Iqra, rajah Makhraj, huruf bersambung, latihan Ikhfa/Iqlab & Lam Jalalah, progres tempatan, gamifikasi XP |
-| **JAKIM e-Solat 52 Zon & Kiblat** | ✅ Selesai | 52 zon rasmi Malaysia (`jakim-service.ts`) dengan penanda jujur `isFallback`, kompas kiblat sfera (`tests/qibla.test.ts`), Tasbih, Hijriah, Hadis, e-Khutbah |
-| **Modul Tahlil & Doa Arwah** | ✅ Selesai | 13 langkah Tahlil Malaysia, mod Ringkas/Lengkap, senarai nama arwah lokal, ganti nama Arab dinamik (`لَهُ / لَهَا / لَهُمْ`), integrasi terus ke Studio Poster (`e083dfe`) |
-| **Studio Poster Ayat & Doa Arwah** | ✅ Selesai | Canvas PNG 1080p sisi klien (Story `9:16`, Feed `1:1`, Portrait `4:5`), 6 tema + foto latar tersuai + watermark rasmi **QURANPULSE** untuk WhatsApp/Sosial (`e083dfe`) |
-| **Ustaz AI Berpandukan e-Fatwa RAG** | ✅ Asas Siap | RAG lokal (`fatwa-db.json`, 12 entri), 3 tahap jawapan (`ringkas`/`konteks`/`mendalam`), sitasi berstruktur hanya bila sepadan, penafian JAKIM |
-| **Wakaf & Dedikasi Telus** | ✅ Selesai | Piagam `WAQF.md` + `WakafView.tsx` (Wakaf Manfaat Digital vs Infaq Operasi Laluan A, pautan rasmi MAIDAM/YWM, rekod niat lokal) (`2aa57fe`) |
+| **JAKIM e-Solat & Kiblat** | ✅ Selesai | Zon rasmi Malaysia (`jakim-service.ts`) dengan penanda jujur `isFallback`, kompas kiblat sfera, Tasbih, Hijriah, Hadis, e-Khutbah |
+| **Modul Tahlil & Studio Poster** | ✅ Selesai | 13 langkah Tahlil Malaysia, ganti nama Arab dinamik (`لَهُ / لَهَا / لَهُمْ`), Canvas PNG 1080p sisi klien dengan watermark rasmi **QURANPULSE** |
+| **Wakaf & Dedikasi Telus** | ✅ Selesai | Piagam `WAQF.md` + `WakafView.tsx` (Wakaf Manfaat Digital vs Infaq Operasi Laluan A, pautan rasmi MAIDAM/YWM) |
 
 ---
 

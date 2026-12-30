@@ -47,6 +47,7 @@ Semua laluan (`/(.*)`) menghantar header pengerasan pelayar berikut:
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Mengehadkan kebocoran URL rujukan kepada pihak ketiga |
 | `X-XSS-Protection` | `1; mode=block` | Perlindungan penapisan XSS legasi pelayar |
 | `Permissions-Policy` | `camera=(), microphone=(self), geolocation=(self)` | Menyekat kamera sepenuhnya; mengehadkan mikrofon dan geolokasi kepada origin aplikasi sendiri sahaja |
+| `Content-Security-Policy` (CSP) | Dikonfigurasi dalam `next.config.ts` | Mengehadkan sumber skrip, gaya, imej dan sambungan rangkaian — termasuk `connect-src` eksplisit ke `https://api.aladhan.com` bersama domain API rasmi QuranPulse/AlQuran Cloud/Waktu Solat |
 
 **Dasar Cache API (`next.config.ts`):**
 - **Laluan Sensitif / Dinamik (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`):** `/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/(.*)` tidak pernah disimpan pada Edge CDN.
@@ -90,6 +91,11 @@ Semua endpoint API utama dilindungi oleh pengehad kadar tetingkap gelongsor sebe
 4. **Ketat Pada Masa Binaan:** `next.config.ts` menetapkan `typescript: { ignoreBuildErrors: false }` untuk menghalang ralat jenis daripada lolos ke produksi.
 
 ---
+
+### F. Respons `HTTP 503` Disanitasi & Keselamatan Plugin Android
+- **Zero Env Var Name Leakage:** Semua **7 laluan `/api/supabase/*`** serta **`/api/ustaz-ai`** memulangkan respons **`HTTP 503`** yang disanitasi apabila konfigurasi pelayan tiada — **tiada nama pemboleh ubah persekitaran** (seperti kunci atau nama env dalaman) didedahkan dalam mesej ralat JSON kepada klien.
+- **Sanitasi Path-Traversal (`LiteRtLmPlugin.java`):** Semua kaedah pengendalian fail model (`downloadModel`, `listModels`, `deleteModel`) menolak dan menapis jujukan **`..`**, **`/`**, dan **`\`** bagi memastikan operasi fail kekal terkunci di dalam direktori `filesDir/ai-edge-models`.
+- **Zero Secret Leakage:** Tiada kunci API, token, atau rahsia sebenar disimpan dalam kod sumber, dokumentasi, atau `.env.example`.
 
 ## 4. Amalan Terbaik Untuk Pengendali Self-Host
 

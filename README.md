@@ -12,7 +12,7 @@
 [![React 19](https://img.shields.io/badge/React-19-149eca?logo=react)](https://react.dev/)
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5_Strict-3178c6?logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
-[![Bun Test](https://img.shields.io/badge/Bun_Test-125%2B_Pass_(20%2B_Files)-f472b6?logo=bun)](https://bun.sh/)
+[![Bun Test](https://img.shields.io/badge/Bun_Test-252_Pass_(40_Files)-f472b6?logo=bun)](https://bun.sh/)
 [![Capacitor 6 SDK 35](https://img.shields.io/badge/Capacitor-6_Android_SDK_35_%2F_iOS-119eff?logo=capacitor)](https://capacitorjs.com/)
 [![Vercel sin1](https://img.shields.io/badge/Live-quranpulse.gangniaga.my-d4af37?logo=vercel)](https://quranpulse.gangniaga.my)
 
@@ -30,37 +30,42 @@
 
 - **Repositori Aktif:** [github.com/GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`)
 - **Produksi Live:** [quranpulse.gangniaga.my](https://quranpulse.gangniaga.my) (Vercel rantau `sin1` Singapura)
-- **Liputan Ujian Unit:** `bun test` — **125+ ujian lulus** merentas **20+ fail ujian** (`tests/*.test.ts`)
-- **Binaan Mudah Alih:** Capacitor 6 (`appName: "QuranPulse Malaysia"`, Android `targetSdkVersion >= 35`, enjin Azan natif Foreground Service, 0 `AD_ID`)
-- **Al-Quran Luar Talian:** 114 Surah (6,236 ayat Rasm Uthmani + terjemahan BM, 604 halaman Mushaf, **sifar tulisan Rumi** patuh KDN Akta 326 & Muzakarah MKI)
+- **Liputan Ujian Unit:** `bun test` — **252 ujian lulus** merentas **40 fail ujian** (`tests/*.test.ts`)
+- **Binaan Mudah Alih:** Capacitor 6 (`appName: "QuranPulse Malaysia"`, Android `targetSdkVersion >= 35`, enjin Azan natif Foreground Service, plugin natif `LiteRtLmPlugin.java`, 0 `AD_ID`)
+- **Al-Quran Luar Talian:** 114 Surah (6,236 ayat Rasm Uthmani + terjemahan BM, 604 halaman Mushaf, **duplikat Bismillah dibersihkan merentas 112 surah**, jarak *word highlight* audio dibaiki, **sifar tulisan Rumi** patuh KDN Akta 326 & Muzakarah MKI)
+- **Google AI Edge (Fasa 1–3, Edge-First Cloud-Fallback):** 16 modul di `src/lib/ai-edge/` untuk *local parsing*, carian semantik BM/Arab, `decision-guard` ASWJ/Tabayyun sifar token, fallback RAG offline `UstazAIChat`, imbasan Mushaf & kad kosa kata Arab↔BM, `ShazamQuranCard`, `TadabburForesightCard`, dan `EloquentDictatePanel`. Model `.litertlm`/`.tflite` pada peranti adalah **opt-in / luaran** dan **TIDAK dibundel** dalam APK atau JS.
+- **PWA & Keselamatan:** `sw.js v1.4.0` (SWR untuk `/quran/*.json`), CSP ketat di `next.config.ts` (termasuk `https://api.aladhan.com`), ralat `/api/supabase/*` & `/api/ustaz-ai` disanitasi, **0 Rumi (KDN Akta 326)**, **0 `AD_ID`**, **0 domain terlarang**. Penyerahan rasmi KDN/JAKIM/Google Play menunggu kelulusan pengguna.
 
 ---
 
 ## 5 Tab Utama Bahasa Melayu (Mobile-First)
 
-Antaramuka teras dikawal oleh `src/components/quranpulse/AppShell.tsx` dengan **5 tab penuh Bahasa Melayu** berikon SVG ringan (`>= 44px` sasaran sentuhan, zero-overlap `360×800` & `390×844`):
+Antaramuka teras dikawal oleh `src/components/quranpulse/AppShell.tsx` dengan **5 tab penuh Bahasa Melayu** pada **Floating 3D WebP Dock** (`>= 44px` sasaran sentuhan, zero-overlap `360×800` & `390×844`), **Dwi-Tema Raudhah V2027 (Light) + Calm OLED (Dark) + Auto-Solat MYT**, serta pintasan **`Ctrl+K`** bersepadu di `AppShell` (`/` di `QuranTab`):
 
 ### 1. Utama (`HomeTab.tsx`)
+- Seni bina modular: `HomePrayerHero` (countdown dengan `aria-live="off"`), `HomeQuickCards`, `HomeDailyInspiration`, bersama `QuickActionsBar` (`FunctionGemma 270M` schema + *local parser*)
 - Waktu solat seterusnya bersama jadual padat **6 waktu solat + Waktu Dhuha** (tanda anggaran jujur apabila upstream tidak membekalkan medan Dhuha; sifar waktu lalai rekaan apabila gagal memuat)
-- **Aksi Pantas** terus ke sub-paparan (`Waktu Solat`, `Kiblat`, `Tasbih`, `Tahlil`), kad **Sambung Bacaan**, **Ayat Harian**, dan 1 kad konteks bermusim zon masa `Asia/Kuala_Lumpur` (Jumaat / Ramadhan / Syawal / Zulhijjah)
-- Sokongan **Mod Warga Emas** berteks besar dan paparan ringkas
+- **Aksi Pantas** terus ke sub-paparan (`Waktu Solat`, `Kiblat`, `Tasbih`, `Tahlil`), kad **Sambung Bacaan**, **Ayat Harian**, dan 1 kad konteks bermusim zon masa `Asia/Kuala_Lumpur`
+- Sokongan **Mod Warga Emas** (pemboleh ubah CSS `.qp-elderly`) berteks besar dan paparan ringkas
 
 ### 2. Quran (`QuranTab.tsx`)
-- Kad **Sambung Bacaan** + 3 mod bacaan (**Surah · Mushaf 604 halaman · Juz 30**) beroperasi **100% luar talian** dari pelancaran pertama (`public/quran/` + IndexedDB)
-- Pengurus muat turun audio per surah & per juzuk (`OfflineAudioManager.tsx`)
-- **Sifar tulisan Rumi** pada ayat Al-Quran (patuh KDN Akta 326 & Muzakarah MKI)
-- Butang kontekstual **"Tanya tentang ayat ini"** (Ustaz AI dengan guardrail ASWJ Malaysia & rujukan HTTPS `.gov.my`), **Studio Poster Ayat 1080p** (HTML5 Canvas lokal, watermark `QURAN PULSE`), dan **Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik)**
+- Kad **Sambung Bacaan** + 3 mod bacaan (**Surah · Mushaf 604 halaman · Juz 30**) beroperasi **100% luar talian** dari pelancaran pertama (`public/quran/` + IndexedDB + SWR `sw.js v1.4.0`)
+- **`QuranAudioBar`** terapung (`fixed`) di atas dock, pengurus muat turun audio per surah & per juzuk (`OfflineAudioManager.tsx`), dan jarak *word highlight* audio yang dibaiki
+- **Duplikat Bismillah dibersihkan merentas 112 surah** & **sifar tulisan Rumi** pada ayat Al-Quran (patuh KDN Akta 326 & Muzakarah MKI)
+- Ciri **Google AI Edge**: **`ShazamQuranCard`**, **`MushafScannerModal`** (halaman 1–604 + kad kosa kata Arab↔BM, 0 Rumi), carian semantik tempatan BM/Arab (`semantic-search.ts` + `/` pintasan)
+- Butang kontekstual **"Tanya tentang ayat ini"** (`UstazAIChat` dengan guardrail ASWJ Malaysia, `decision-guard.ts` sifar token, fallback RAG offline `fatwa-db.json` + MyHadith, & rujukan HTTPS `.gov.my`) dan **Studio Poster Ayat 1080p** (HTML5 Canvas lokal, watermark `QURAN PULSE`)
 
-### 3. Ibadah (`IbadahTab.tsx` — 3 Kumpulan Bersih)
+### 3. Ibadah (`IbadahTab.tsx` — Registri Bersatu `IBADAH_MODULES`, 11 Modul)
 - **Solat:** Jadual waktu solat JAKIM (zon dinamik + sedia perpecahan 9 zon Selangor & 12 zon Sarawak 2027), kompas Kiblat, **Panduan Musafir (Mazhab Syafi'i)** dengan senarai semak syarat sah, Panduan Solat & Doa Qunut Syafi'i, serta penjejak solat
-- **Zikir & Doa:** Tasbih digital, Wirid & Doa Selepas Solat Syafi'i, dan **Tahlil 13 Langkah & Rumah Arwah Keluarga** (peringatan lokal Hari ke-7/40/100 & haul, ganti nama Arab dinamik, Wake Lock, serta kongsi Poster Doa Arwah 1080p 1-klik ke WhatsApp)
-- **Ilmu:** **MyHadith & Tabayyun** (metadata tadbir urus rasmi, sifar label "palsu" automatik bagi mesej tiada dalam rekod tempatan), pautan HTTPS ke `e-Khutbah` JAKIM, Kalendar Islam Malaysia (`Asia/Kuala_Lumpur`, tanpa `islamic-umalqura`), serta Wakaf & Sokong Pembangun patuh JAWHAR 2026
+- **Koleksi Doa (Grid 2-Lajur):** Penapis `Harian | Situasi | Perasaan` + `Kegemaran` (**20 kategori / 44 doa sahih**) dengan ilustrasi vektor editorial `DuaCardArtwork`
+- **Zikir & Doa:** Tasbih digital, Wirid & Doa Selepas Solat Syafi'i, dan **Tahlil 13 Langkah & Rumah Arwah Keluarga** (peringatan lokal Hari ke-7/40/100 & haul, ganti nama Arab dinamik, Wake Lock, **`EloquentDictatePanel`**, serta kongsi Poster Doa Arwah 1080p 1-klik ke WhatsApp)
+- **Ilmu:** **MyHadith & Tabayyun** (termasuk semakan hadith tular `decision-guard.ts` sifar token, sifar label "palsu" automatik bagi mesej tiada dalam rekod tempatan), `KhutbahView` dengan **`TadabburForesightCard`** & pautan HTTPS ke `e-Khutbah` JAKIM, Kalendar Islam Malaysia (`Asia/Kuala_Lumpur`, tanpa `islamic-umalqura`), serta Wakaf & Sokong Pembangun patuh JAWHAR 2026
 
 ### 4. Belajar (`IqraTab.tsx`)
 - Kad **"Teruskan"**, laluan padat 6 buku Iqra interaktif (tanpa lencana JAKIM tanpa izin), latihan Makhraj & Tajwid, dan **Mod Kelas Mengaji** (rekod halaman Iqra / tasmik murid & profil Kanak-kanak/Dewasa 100% lokal dengan eksport laporan ringkas WhatsApp)
 
 ### 5. Tetapan (`TetapanTab.tsx`)
-- Pemilih Zon Dinamik JAKIM (GPS hanya mencadangkan, pengguna mengesahkan), **Kesihatan Azan** (`AzanHealthCard.tsx` + ujian bunyi & Azan Ringkas), **Pelaras Saiz Fon Arab dengan pratonton langsung**, **Mod Warga Emas**, Bahasa, Tema, Eksport/Import JSON lokal, **Tentang & Pematuhan** (penafian bebas JAKIM, pautan HTTPS rasmi, ruang nombor perakuan LPPPQ KDN Akta 326), Polisi Privasi (`/privacy`), dan **Aliran Kali Pertama 3-Langkah** boleh langkau
+- Pemilih Zon Dinamik JAKIM (GPS hanya mencadangkan, pengguna mengesahkan), **Kesihatan Azan** (`AzanHealthCard.tsx` + ujian bunyi & Azan Ringkas), **`AiEdgeSettingsView`** (pengesan WebGPU/WebNN/RAM, 4 model opt-in *tidak* dibundel dalam APK/JS, penanda aras perkakasan), **Pelaras Saiz Fon Arab dengan pratonton langsung**, **Mod Warga Emas** (`.qp-elderly`), Bahasa, Tema (`Raudhah V2027` / `Calm OLED` / `Auto-Solat MYT`), Eksport/Import JSON lokal, **Tentang & Pematuhan** (penafian bebas JAKIM, pautan HTTPS rasmi, ruang nombor perakuan LPPPQ KDN Akta 326), Polisi Privasi (`/privacy`), dan **Aliran Kali Pertama 3-Langkah** boleh langkau
 
 ---
 
@@ -88,7 +93,7 @@ Antaramuka teras dikawal oleh `src/components/quranpulse/AppShell.tsx` dengan **
 | **Gayaan** | Tailwind CSS + `tw-animate-css` | `^4` |
 | **Komponen & Ikon** | Radix UI + shadcn/ui + Lucide React | SVG sahaja |
 | **Pengurusan Negeri** | Zustand (`persist` + `localStorage` + `IndexedDB`) | `^5.0.6` |
-| **Ujian** | Bun Test (`bun test`) | `125+ pass` (`20+` fail) |
+| **Ujian** | Bun Test (`bun test`) | `252 pass` (`40` fail) |
 | **Binaan Mudah Alih** | Capacitor (Android `targetSdk >= 35` & iOS) | `^6.2.1` |
 | **Rate Limit** | Upstash Redis REST (dengan sandaran in-memory) | Zero dep baharu |
 | **Hosting Produksi** | Vercel (rantau `sin1`) | `quranpulse.gangniaga.my` |

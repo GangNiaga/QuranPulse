@@ -51,13 +51,13 @@ QuranPulse **tidak memalsukan kejayaan** apabila pemboleh ubah persekitaran belu
 | :--- | :--- | :--- |
 | `POST /api/asr` | `GROQ_API_KEY` | Mengembalikan **HTTP 503** (`{ success: false, error: '... (GROQ_API_KEY tiada).' }`). |
 | `POST /api/tts` | `TTS_API_KEY` atau `OPENAI_API_KEY` | Mengembalikan **HTTP 503** (`{ success: false, error: '... (TTS_API_KEY atau OPENAI_API_KEY tiada).' }`). |
-| `POST /api/ustaz-ai` | `OPENAI_API_KEY` atau `GROQ_API_KEY` | Mengembalikan **HTTP 503** bersama `isFallback: true` serta `citations` & `fatwaReferences` tempatan yang sepadan (tanpa menjana teks LLM palsu). |
-| `/api/supabase/*` (7 laluan) | `NEXT_PUBLIC_SUPABASE_URL` (`https://...`) & `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Mengembalikan **HTTP 503** daripada `getAuthenticatedUser()` sebelum sebarang capaian pangkalan data. |
+| `POST /api/ustaz-ai` | Kunci LLM pelayan | Mengembalikan **HTTP 503** yang disanitasi (tanpa mendedahkan nama env) bersama `isFallback: true` serta `citations` & `fatwaReferences` tempatan daripada `fatwa-db.json` (tanpa menjana teks LLM palsu). |
+| `/api/supabase/*` (7 laluan) | Konfigurasi Supabase pelayan | Mengembalikan **HTTP 503** yang disanitasi (tanpa mendedahkan nama env) daripada `getAuthenticatedUser()` sebelum sebarang capaian pangkalan data. |
 | `/api/jakim/halal`, `/api/quran/surah`, `/api/quran/juz`, `/api/quran/tafsir` | Sumber upstream luaran | Mengembalikan **HTTP 503** + `Cache-Control: no-store` apabila `isFallback: true`. |
 
 ---
 
-## 2. Jadual Induk Kesemua 29 Endpoint
+## 2. Jadual Induk Kesemua 19 Endpoint
 
 | # | Laluan | Kaedah HTTP | Parameter / Badan Ringkas | `Cache-Control` | Rate Limit (`/60s`) | Keperluan Auth / Env |
 | :-: | :--- | :--- | :--- | :--- | :-: | :--- |
@@ -147,8 +147,8 @@ Pembantu rujukan Islam Malaysia dengan RAG ringan terhadap `fatwa-db.json` tempa
   - `enableFatwaDB` (opsyenal, lalai `true`): Mengawal carian RAG tempatan (mengembalikan sehingga 3 padanan sebenar sahaja; pertanyaan tidak berkaitan menghasilkan `[]`).
 - **Keutamaan Penyedia LLM**:
   1. `OPENAI_API_KEY` -> `${OPENAI_BASE_URL || 'https://api.openai.com/v1'}/chat/completions`, model `LLM_MODEL || 'gpt-4o-mini'`.
-  2. `GROQ_API_KEY` -> `https://api.groq.com/openai/v1/chat/completions`, model `LLM_MODEL || 'openai/gpt-oss-20b'`.
-- **Kod Status**: `200`, `400`, `429` (15 req/min), `502` (LLM gagal/timeout 30s), `503` (tiada `OPENAI_API_KEY`/`GROQ_API_KEY` — memulangkan `citations` & `fatwaReferences` tempatan secara jujur), `500`.
+  2. `GROQ_API_KEY` -> `https://api.groq.com/openai/v1/chat/completions`, model `LLM_MODEL || 'llama-3.3-70b-versatile'`.
+- **Kod Status**: `200`, `400`, `429` (15 req/min), `502` (LLM gagal/timeout 30s), `503` (disanitasi tanpa mendedahkan nama env — memulangkan `citations` & `fatwaReferences` tempatan daripada `fatwa-db.json`), `500`.
 
 ---
 
@@ -204,4 +204,13 @@ Ringkasan kontrak setiap endpoint:
    - Menyimpan/mengemas kini sesi tasbih terkini dengan `{ count: 0..100000, target: 1..10000, total: 0..10000000, dhikr_text: 1..200 aksara }`.
 7. **`/api/supabase/chat`** (`GET`, `POST`, `DELETE`)
    - `GET ?limit=1..200` (lalai `50`), `POST { role: 'user' | 'assistant', content: 1..8000 aksara }`, `DELETE` memadam semua sejarah sembang pengguna.
+
+---
+
+## 4. Antara Muka Klien Google AI Edge (`src/lib/ai-edge/*`)
+
+Selain 19 endpoint `/api/*` pelayan, QuranPulse menyediakan lapisan **Edge-First Cloud-Fallback** di sisi klien (`src/lib/ai-edge/*`):
+- **Bridge Native (`LiteRtLmPlugin.java`):** `getCapabilities()`, `downloadModel()`, `listModels()`, dan `deleteModel()` dengan pengasingan direktori `filesDir/ai-edge-models` (sanitasi path traversal `..`, `/`, `\`).
+- **Storan Cache Model Opt-In:** Menggunakan OPFS / Cache API pada web atau `filesDir/ai-edge-models` pada Android apabila `NEXT_PUBLIC_EDGE_MODEL_BASE_URL` dikonfigurasi secara opt-in.
+- **Modul Fasa 1–3:** Quick Actions, Semantic Search, Decision Guard, Tadabbur Foresight, kamus peribadi Eloquent, dan pratonton imej Mushaf 100% tempatan.
 

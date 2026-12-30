@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger'
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { ChevronRight, ArrowLeftRight } from 'lucide-react'
+import { AsyncStateView } from '@/components/quranpulse/AsyncStateView'
 import type { IslamicCalendarEntry, HijriDate } from './types'
 import { jakimService } from '@/lib/jakim-service'
 import { getMalaysiaDateParts, getMalaysiaWallDate } from '@/components/quranpulse/malaysia-time'
@@ -138,11 +139,12 @@ export function KalendarView() {
 
         <div className="grid grid-cols-7 gap-1">
           {loading ? (
-            <div
-              className="col-span-7 text-center py-8 text-xs"
-              style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
-            >
-              Memuatkan kalendar...
+            <div className="col-span-7">
+              <AsyncStateView
+                state={{ status: 'loading', label: 'Memuatkan kalendar...' }}
+                compact
+                className="border-0 bg-transparent"
+              />
             </div>
           ) : (
             Array.from({ length: 30 }).map((_, i) => {

@@ -4,9 +4,9 @@ Dokumen ini menetapkan senarai lengkap suite ujian unit semasa, pintu semakan wa
 
 ---
 
-## 1. Inventori Suite Unit Test (9 Fail · 48 Ujian · 332 Assertions)
+## 1. Inventori Suite Unit Test (40 Fail · 252 Ujian)
 
-Keputusan terukur terkini daripada `bun test` (`2026-12-28`): **`48 pass, 0 fail, 332 expect() calls`** merentas **9 fail** dalam `tests/*.test.ts`.
+Keputusan terukur terkini daripada `bun test` (`2026-12-30`): **`252` ujian merentas `40` fail ujian** dalam `tests/*.test.ts`. Jadual di bawah menyenaraikan teras 9 fail ujian asas (bersama 31 fail ujian tambahan untuk modul AI Edge, Koleksi Doa, tema & keselamatan).
 
 | # | Fail Ujian | Bil. Ujian | Modul Diuji | Skop Liputan Utama |
 | :-: | :--- | :-: | :--- | :--- |
@@ -42,9 +42,12 @@ npx next build
 ```
 
 > [!TIP]
-> Bagi aliran kerja beraudit tempatan di Windows, balut arahan di atas dengan `agy-verify.cmd` untuk mengikat kod keluar kepada hash sumber:
+> Bagi aliran kerja beraudit tempatan di Windows, gunakan `agy-verify.cmd` untuk **4-gate verification** (`tsc`, `lint`, `bun test`, `build`) supaya setiap kod keluar diikat kepada hash sumber:
 > ```powershell
+> C:/Users/megat/Scripts/agy-verify.cmd --cwd G:\PROJECT-8\QuranPulseBeta7 -- npx tsc --noEmit --incremental false
+> C:/Users/megat/Scripts/agy-verify.cmd --cwd G:\PROJECT-8\QuranPulseBeta7 -- npx eslint . --quiet
 > C:/Users/megat/Scripts/agy-verify.cmd --cwd G:\PROJECT-8\QuranPulseBeta7 -- bun test
+> C:/Users/megat/Scripts/agy-verify.cmd --cwd G:\PROJECT-8\QuranPulseBeta7 -- npx next build
 > ```
 
 ---
@@ -55,11 +58,17 @@ Ujian unit dan `next build` yang lulus **tidak membuktikan** susun atur UI bebas
 
 ### 3.1 Matriks Viewport Wajib
 
-| Profil | Resolusi (`width × height`) | Sasaran Peranti Malaysia |
-| :--- | :---: | :--- |
-| **Mobile Compact** | **`360 × 800`** | Telefon Android kompak / kelas pertengahan (garis asas paling ketat bagi limpahan teks & tab) |
-| **Mobile Standard** | **`390 × 844`** | iPhone 13 / 14 / 15 / 16 & telefon skrin penuh standard |
-| *Desktop (Opsyenal Regresi)* | `1280 × 800` | Semakan susun atur skrin lebar / tablet |
+| Profil | Resolusi (`width × height`) | Tema Ujian | Sasaran Peranti Malaysia |
+| :--- | :---: | :---: | :--- |
+| **Mobile Compact** | **`360 × 800`** | `oled` (Calm OLED) | Telefon Android kompak / kelas pertengahan (garis asas paling ketat bagi limpahan teks & tab) |
+| **Mobile Standard** | **`390 × 844`** | `raudhah` (Raudhah) | iPhone 13 / 14 / 15 / 16 & telefon skrin penuh standard |
+| *Desktop (Opsyenal Regresi)* | `1280 × 800` | `oled` / `raudhah` | Semakan susun atur skrin lebar / tablet |
+
+### 3.1A Semakan Forensik REA
+Selain QA Playwright *dual-viewport*, laksanakan semakan forensik REA terhadap bundel produksi untuk mengesahkan:
+- Tiada kebocoran rahsia atau nama pemboleh ubah env dalam respons `503` (`/api/supabase/*`, `/api/ustaz-ai`).
+- Header keselamatan & CSP (`connect-src` termasuk `https://api.aladhan.com`) dihantar dengan betul.
+- Tiada panggilan rangkaian luar yang tidak dijangka daripada modul AI Edge 100% tempatan.
 
 ### 3.2 Lima Kriteria Lulus Keras (*Zero-Tolerance Gates*)
 
