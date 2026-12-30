@@ -40,10 +40,10 @@ export function QuranAudioBar({
 
   return (
     <div
-      className="sticky bottom-2 z-30 mt-3 flex items-center justify-between gap-2 rounded-2xl px-3 py-2 shadow-xl backdrop-blur-md"
+      className="fixed bottom-[5.25rem] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md flex items-center justify-between gap-2 rounded-2xl px-3 py-2 shadow-2xl backdrop-blur-md"
       style={{
-        background: 'color-mix(in srgb, var(--qp-card-bg, #0a0a0a) 92%, transparent)',
-        border: '1px solid rgba(212, 175, 55, 0.42)',
+        background: 'color-mix(in srgb, var(--qp-card-bg, #0a0a0a) 94%, transparent)',
+        border: '1px solid rgba(212, 175, 55, 0.45)',
       }}
     >
       <button

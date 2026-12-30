@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   try {
     const { user, error: authError, supabase } = await getAuthenticatedUser(request)
     if (authError || !user || !supabase) {
-      return NextResponse.json({ error: authError!.message }, { status: authError!.status })
+      return NextResponse.json({ success: false, error: authError!.message }, { status: authError!.status })
     }
 
     const parsedLimit = parseInt(request.nextUrl.searchParams.get('limit') || '50', 10)
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   try {
     const { user, error: authError, supabase } = await getAuthenticatedUser(request)
     if (authError || !user || !supabase) {
-      return NextResponse.json({ error: authError!.message }, { status: authError!.status })
+      return NextResponse.json({ success: false, error: authError!.message }, { status: authError!.status })
     }
 
     const body = await request.json()
@@ -81,7 +81,7 @@ export async function DELETE(request: NextRequest) {
   try {
     const { user, error: authError, supabase } = await getAuthenticatedUser(request)
     if (authError || !user || !supabase) {
-      return NextResponse.json({ error: authError!.message }, { status: authError!.status })
+      return NextResponse.json({ success: false, error: authError!.message }, { status: authError!.status })
     }
 
     const { error } = await supabase

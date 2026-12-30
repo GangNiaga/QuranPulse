@@ -134,14 +134,14 @@ export function IqraSpeedReading({ iqraBook, playAudio, addXp }: IqraSpeedReadin
   const earnedXp = wordsRead * 5 + (wordsRead > 10 ? 20 : 0)
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-10">
       <div className="flex items-center gap-2 mb-2">
-        <div className="h-8 w-8 rounded-lg flex items-center justify-center bg-[#d4af37]/15">
-          <Timer className="h-4 w-4 text-[#d4af37]" />
+        <div className="h-8 w-8 rounded-lg flex items-center justify-center bg-[var(--qp-accent-soft)]">
+          <Timer className="h-4 w-4 text-[var(--qp-gold)]" />
         </div>
         <div>
-          <h3 className="text-sm font-bold text-white">Bacaan Pantas</h3>
-          <p className="text-xs text-zinc-400">Latihan kelancaran membaca Arab (turutan rawak sepadan dengan audio)</p>
+          <h3 className="text-sm font-bold text-[var(--qp-text)]">Bacaan Pantas</h3>
+          <p className="text-xs text-[var(--qp-text-secondary)]">Latihan kelancaran membaca Arab (turutan rawak sepadan dengan audio)</p>
         </div>
       </div>
 
@@ -150,17 +150,22 @@ export function IqraSpeedReading({ iqraBook, playAudio, addXp }: IqraSpeedReadin
           {(Object.entries(DIFFICULTY_CONFIG) as [Difficulty, typeof DIFFICULTY_CONFIG[Difficulty]][]).map(([key, config]) => (
             <button
               key={key}
-              className="rounded-xl p-3 text-center transition-all"
+              type="button"
+              className="min-h-[84px] rounded-xl p-3 text-center transition-all cursor-pointer"
               style={{
-                background: difficulty === key ? 'rgba(212,175,55,0.15)' : 'rgba(17,17,24,0.85)',
-                border: difficulty === key ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(255,255,255,0.08)',
+                background: difficulty === key ? 'var(--qp-accent-soft)' : 'var(--qp-card-bg)',
+                border: difficulty === key ? '1px solid var(--qp-accent-border)' : '1px solid var(--qp-border)',
               }}
               onClick={() => setDifficulty(key)}
             >
-              <div className="text-lg">{config.icon}</div>
-              <div className="text-xs font-semibold" style={{ color: difficulty === key ? '#ffffff' : '#a1a1aa' }}>{config.labelMs}</div>
-              <div className="text-xs text-zinc-400">{config.desc}</div>
-              <div className="text-xs mt-1 text-[#d4af37]">{config.time}s</div>
+              <div
+                className="text-xs font-semibold"
+                style={{ color: difficulty === key ? 'var(--qp-text)' : 'var(--qp-text-secondary)' }}
+              >
+                {config.labelMs}
+              </div>
+              <div className="text-xs text-[var(--qp-text-muted)] mt-0.5">{config.desc}</div>
+              <div className="text-xs mt-1 font-semibold text-[var(--qp-gold)]">{config.time}s</div>
             </button>
           ))}
         </div>
@@ -170,61 +175,63 @@ export function IqraSpeedReading({ iqraBook, playAudio, addXp }: IqraSpeedReadin
         <div className="space-y-3">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-1.5">
-              <Timer className="h-3.5 w-3.5" style={{ color: timeLeft <= 10 ? '#ef4444' : '#d4af37' }} />
-              <span className="text-sm font-bold tabular-nums" style={{ color: timeLeft <= 10 ? '#ef4444' : '#ffffff' }}>
+              <Timer className="h-3.5 w-3.5" style={{ color: timeLeft <= 10 ? '#e11d48' : 'var(--qp-gold)' }} />
+              <span className="text-sm font-bold tabular-nums" style={{ color: timeLeft <= 10 ? '#e11d48' : 'var(--qp-text)' }}>
                 {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-900 border border-white/10 text-zinc-300">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--qp-bg-medium)] border border-[var(--qp-border)] text-[var(--qp-text)]">
                 {wordsRead} dibaca
               </span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-[#d4af37]/15 text-[#d4af37]">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--qp-accent-soft)] text-[var(--qp-gold)] font-medium">
                 ~{wpm} wpm
               </span>
             </div>
           </div>
 
-          <div className="h-1.5 rounded-full overflow-hidden bg-white/10">
+          <div className="h-1.5 rounded-full overflow-hidden bg-[var(--qp-surface-subtle)]">
             <motion.div
               className="h-full rounded-full"
-              style={{ background: timeLeft <= 10 ? '#ef4444' : '#d4af37' }}
+              style={{ background: timeLeft <= 10 ? '#e11d48' : 'var(--qp-gold)' }}
               animate={{ width: `${progressPercent}%` }}
               transition={{ duration: 0.3 }}
             />
           </div>
 
           <motion.div
-            className="rounded-xl p-6 text-center min-h-[160px] flex flex-col items-center justify-center bg-zinc-900/70 border border-white/10"
+            className="rounded-xl p-6 text-center min-h-[160px] flex flex-col items-center justify-center bg-[var(--qp-card-bg)] border border-[var(--qp-border)]"
             key={currentIndex}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="text-xs uppercase tracking-wide mb-2 text-zinc-400">
+            <div className="text-xs uppercase tracking-wide mb-2 text-[var(--qp-text-secondary)]">
               {difficulty === 'perlahan' ? 'Huruf' : difficulty === 'biasa' ? 'Perkataan' : 'Ayat'}
             </div>
             <div
-              className={`${difficulty === 'pantas' ? 'text-xl' : 'text-4xl'} font-arabic leading-relaxed text-[#d4af37]`}
+              className={`${difficulty === 'pantas' ? 'text-xl' : 'text-4xl'} font-arabic leading-relaxed text-[var(--qp-gold)]`}
               style={{ direction: 'rtl' }}
             >
               {currentWord}
             </div>
-            <div className="text-xs mt-2 text-zinc-500">
+            <div className="text-xs mt-2 text-[var(--qp-text-muted)]">
               #{(currentIndex % activeItems.length) + 1} daripada {activeItems.length}
             </div>
           </motion.div>
 
           <div className="flex gap-2">
             <button
-              className="flex-1 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-zinc-900 border border-white/10 text-zinc-200"
+              type="button"
+              className="flex-1 min-h-[44px] py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-[var(--qp-bg-medium)] border border-[var(--qp-border)] text-[var(--qp-text)] cursor-pointer"
               onClick={() => setIsRunning(false)}
             >
               <Pause className="h-4 w-4" />
               Jeda
             </button>
             <button
-              className="flex-[2] py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37]"
+              type="button"
+              className="flex-[2] min-h-[44px] py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-[var(--qp-accent-soft)] border border-[var(--qp-accent-border)] text-[var(--qp-gold)] cursor-pointer"
               onClick={handleNext}
             >
               <SkipForward className="h-4 w-4" />
@@ -236,20 +243,22 @@ export function IqraSpeedReading({ iqraBook, playAudio, addXp }: IqraSpeedReadin
 
       {!isRunning && !showResults && hasStarted && timeLeft > 0 && (
         <div className="space-y-3">
-          <div className="rounded-xl p-4 text-center bg-zinc-900/70 border border-white/10">
-            <div className="text-sm text-zinc-400">Dijeda</div>
-            <div className="text-lg font-bold text-white">{wordsRead} item dibaca</div>
+          <div className="rounded-xl p-4 text-center bg-[var(--qp-card-bg)] border border-[var(--qp-border)]">
+            <div className="text-sm text-[var(--qp-text-secondary)]">Dijeda</div>
+            <div className="text-lg font-bold text-[var(--qp-text)]">{wordsRead} item dibaca</div>
           </div>
           <div className="flex gap-2">
             <button
-              className="flex-1 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37]"
+              type="button"
+              className="flex-1 min-h-[44px] py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-[var(--qp-accent-soft)] border border-[var(--qp-accent-border)] text-[var(--qp-gold)] cursor-pointer"
               onClick={() => setIsRunning(true)}
             >
               <Play className="h-4 w-4" />
               Sambung
             </button>
             <button
-              className="py-3 px-4 rounded-xl text-xs font-semibold bg-rose-500/10 border border-rose-500/25 text-rose-400"
+              type="button"
+              className="min-h-[44px] py-3 px-4 rounded-xl text-xs font-semibold bg-rose-500/12 border border-rose-500/30 text-rose-500 cursor-pointer"
               onClick={() => endSession(wordsRead)}
             >
               Tamat
@@ -264,32 +273,32 @@ export function IqraSpeedReading({ iqraBook, playAudio, addXp }: IqraSpeedReadin
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <div className="rounded-xl p-5 text-center bg-zinc-900/80 border border-[#d4af37]/25">
+          <div className="rounded-xl p-5 text-center bg-[var(--qp-card-bg)] border border-[var(--qp-accent-border)]">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <Trophy className="h-6 w-6 text-[#d4af37]" />
-              <span className="text-sm font-bold text-[#d4af37]">Keputusan</span>
+              <Trophy className="h-6 w-6 text-[var(--qp-gold)]" />
+              <span className="text-sm font-bold text-[var(--qp-gold)]">Keputusan</span>
             </div>
 
             <div className="grid grid-cols-3 gap-3 mt-3">
-              <div className="rounded-lg p-2 bg-zinc-950 border border-white/5">
-                <div className="text-xs uppercase tracking-wide text-zinc-400">WPM</div>
-                <div className="text-lg font-bold text-[#d4af37]">{wpm}</div>
+              <div className="rounded-lg p-2 bg-[var(--qp-bg-medium)] border border-[var(--qp-border)]">
+                <div className="text-xs uppercase tracking-wide text-[var(--qp-text-secondary)]">WPM</div>
+                <div className="text-lg font-bold text-[var(--qp-gold)]">{wpm}</div>
               </div>
-              <div className="rounded-lg p-2 bg-zinc-950 border border-white/5">
-                <div className="text-xs uppercase tracking-wide text-zinc-400">Dibaca</div>
-                <div className="text-lg font-bold text-white">{wordsRead}</div>
+              <div className="rounded-lg p-2 bg-[var(--qp-bg-medium)] border border-[var(--qp-border)]">
+                <div className="text-xs uppercase tracking-wide text-[var(--qp-text-secondary)]">Dibaca</div>
+                <div className="text-lg font-bold text-[var(--qp-text)]">{wordsRead}</div>
               </div>
-              <div className="rounded-lg p-2 bg-zinc-950 border border-white/5">
-                <div className="text-xs uppercase tracking-wide text-zinc-400">Masa</div>
-                <div className="text-lg font-bold text-zinc-300">{elapsedSeconds}s</div>
+              <div className="rounded-lg p-2 bg-[var(--qp-bg-medium)] border border-[var(--qp-border)]">
+                <div className="text-xs uppercase tracking-wide text-[var(--qp-text-secondary)]">Masa</div>
+                <div className="text-lg font-bold text-[var(--qp-text-secondary)]">{elapsedSeconds}s</div>
               </div>
             </div>
 
             <div className="mt-3 flex items-center justify-center gap-2">
-              <Zap className="h-4 w-4 text-[#d4af37]" />
-              <span className="text-sm font-bold text-[#d4af37]">+{earnedXp} XP</span>
+              <Zap className="h-4 w-4 text-[var(--qp-gold)]" />
+              <span className="text-sm font-bold text-[var(--qp-gold)]">+{earnedXp} XP</span>
               {wordsRead > 10 && (
-                <span className="text-xs px-1.5 py-0.5 rounded-full bg-[#d4af37]/15 text-[#d4af37]">
+                <span className="text-xs px-1.5 py-0.5 rounded-full bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]">
                   +20 Bonus
                 </span>
               )}
@@ -297,7 +306,8 @@ export function IqraSpeedReading({ iqraBook, playAudio, addXp }: IqraSpeedReadin
           </div>
 
           <button
-            className="w-full py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-zinc-900 border border-white/10 text-zinc-200"
+            type="button"
+            className="w-full min-h-[44px] py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-[var(--qp-bg-medium)] border border-[var(--qp-border)] text-[var(--qp-text)] cursor-pointer"
             onClick={resetSession}
           >
             <RotateCcw className="h-4 w-4" />
@@ -308,7 +318,8 @@ export function IqraSpeedReading({ iqraBook, playAudio, addXp }: IqraSpeedReadin
 
       {!isRunning && !showResults && !hasStarted && (
         <button
-          className="w-full py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-[#d4af37]/15 border border-[#d4af37]/30 text-[#d4af37]"
+          type="button"
+          className="w-full min-h-[44px] py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 bg-[var(--qp-accent-soft)] border border-[var(--qp-accent-border)] text-[var(--qp-gold)] cursor-pointer"
           onClick={startSession}
         >
           <Play className="h-4 w-4" />

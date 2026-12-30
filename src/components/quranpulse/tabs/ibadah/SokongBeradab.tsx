@@ -120,17 +120,17 @@ export function SokongBeradab({
   return (
     <section
       aria-label="Sokong Pembangun Beradab"
-      className={`rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a] ${compact ? 'p-3.5' : 'p-4'} space-y-3 ${className}`}
+      className={`rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] ${compact ? 'p-3.5' : 'p-4'} space-y-3 ${className}`}
     >
       <div className="space-y-1">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#d4af37]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--qp-gold)]">
           <HeartHandshake className="h-3.5 w-3.5 shrink-0" />
           {copy.badge}
         </span>
-        <h4 className="text-sm font-bold text-zinc-100 leading-snug">
+        <h4 className="text-sm font-bold text-[var(--qp-text)] leading-snug">
           {title || copy.heading}
         </h4>
-        <p className="text-xs leading-relaxed text-zinc-400">{copy.body}</p>
+        <p className="text-xs leading-relaxed text-[var(--qp-text-secondary)]">{copy.body}</p>
       </div>
 
       {/* Quick Amounts: RM5 / RM10 / RM30 / RM50 / Bebas */}
@@ -143,8 +143,8 @@ export function SokongBeradab({
               onClick={() => setSelectedAmount(amt)}
               className={`min-h-[44px] rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                 selectedAmount === amt
-                  ? 'border-[#d4af37] bg-[#d4af37]/20 text-[#d4af37]'
-                  : 'border-white/10 bg-zinc-950 text-zinc-300 hover:border-white/25'
+                  ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:border-[var(--qp-accent-border)] hover:text-[var(--qp-text)]'
               }`}
             >
               RM{amt}
@@ -155,8 +155,8 @@ export function SokongBeradab({
             onClick={() => setSelectedAmount('bebas')}
             className={`min-h-[44px] rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
               selectedAmount === 'bebas'
-                ? 'border-[#d4af37] bg-[#d4af37]/20 text-[#d4af37]'
-                : 'border-white/10 bg-zinc-950 text-zinc-300 hover:border-white/25'
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:border-[var(--qp-accent-border)] hover:text-[var(--qp-text)]'
             }`}
           >
             Bebas
@@ -170,7 +170,7 @@ export function SokongBeradab({
             value={customAmount}
             onChange={(e) => setCustomAmount(e.target.value)}
             placeholder="Masukkan amaun pilihan anda (RM)"
-            className="min-h-[44px] w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-[#d4af37]/50"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
           />
         )}
       </div>
@@ -181,7 +181,7 @@ export function SokongBeradab({
           href={SUPPORT_CHANNEL_CONFIG.paymentUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-[44px] flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-xl bg-[#d4af37] px-3 text-xs font-bold text-black hover:bg-[#e5c454]"
+          className="flex min-h-[44px] flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-xl bg-[var(--qp-gold-bright)] px-3 text-xs font-bold text-[#111111] hover:brightness-105"
         >
           <Wallet className="h-4 w-4 shrink-0" />
           <span className="truncate">Sokong {displayAmount}</span>
@@ -191,33 +191,39 @@ export function SokongBeradab({
         <button
           type="button"
           onClick={() => void handleCopyDuitNow()}
-          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/20 cursor-pointer"
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 text-xs font-semibold text-[var(--qp-gold)] hover:brightness-105 cursor-pointer"
         >
-          {copiedAccount ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-          <span>{copiedAccount ? 'No. DuitNow Disalin' : 'Salin DuitNow'}</span>
+          {copiedAccount ? (
+            <Check className="h-4 w-4 text-[var(--qp-emerald-text)]" />
+          ) : (
+            <Copy className="h-4 w-4" />
+          )}
+          <span className={copiedAccount ? 'text-[var(--qp-emerald-text)]' : undefined}>
+            {copiedAccount ? 'No. DuitNow Disalin' : 'Salin DuitNow'}
+          </span>
         </button>
 
         {compact && (
           <button
             type="button"
             onClick={() => setShowQrPreview((v) => !v)}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs font-medium text-zinc-200 hover:border-[#d4af37]/40 cursor-pointer"
+            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] cursor-pointer"
           >
-            <QrCode className="h-4 w-4 text-[#d4af37]" />
+            <QrCode className="h-4 w-4 text-[var(--qp-gold)]" />
             <span>{showQrPreview ? 'Tutup QR' : 'QR'}</span>
           </button>
         )}
       </div>
 
       {compact && showQrPreview && (
-        <div className="rounded-xl border border-white/10 bg-black p-3 flex flex-col items-center gap-2 text-center">
+        <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 flex flex-col items-center gap-2 text-center">
           <img
             src={SUPPORT_CHANNEL_CONFIG.qrPath}
             alt="Kod QR Touch 'n Go eWallet / DuitNow Sokong Pembangun QuranPulse"
             className="w-44 h-auto rounded-lg bg-white p-1"
           />
-          <p className="text-xs font-mono text-zinc-200">{SUPPORT_CHANNEL_CONFIG.duitNowAccount}</p>
-          <p className="text-[11px] text-zinc-400">
+          <p className="text-xs font-mono text-[var(--qp-text)]">{SUPPORT_CHANNEL_CONFIG.duitNowAccount}</p>
+          <p className="text-[11px] text-[var(--qp-text-secondary)]">
             {SUPPORT_CHANNEL_CONFIG.duitNowBank} · {SUPPORT_CHANNEL_CONFIG.duitNowName}
           </p>
         </div>
@@ -225,21 +231,21 @@ export function SokongBeradab({
 
       {/* Penyokong Pro Framework (Opt-In Heavy AI/ASR & Cloud — Core Remains 100% Free) */}
       {!compact && (
-        <div className="rounded-xl border border-white/10 bg-zinc-950 p-3.5 space-y-2.5">
+        <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
-              <Sparkles className="h-4 w-4 shrink-0 text-[#d4af37]" />
-              <span className="truncate text-xs font-bold text-zinc-100">
+              <Sparkles className="h-4 w-4 shrink-0 text-[var(--qp-gold)]" />
+              <span className="truncate text-xs font-bold text-[var(--qp-text)]">
                 Kerangka Penyokong Pro (Opt-In)
               </span>
             </div>
-            <span className="shrink-0 rounded-full border border-[#d4af37]/35 bg-[#d4af37]/10 px-2 py-0.5 text-[11px] font-semibold text-[#d4af37]">
+            <span className="shrink-0 rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--qp-gold)]">
               {penyokongPro.tier === 'penyokong-pro' ? 'Penyokong Pro' : 'Pelan Percuma'}
             </span>
           </div>
 
-          <p className="text-xs leading-relaxed text-zinc-400">
-            Bacaan Al-Quran, Azan, Solat, Qiblat, Tasbih &amp; Tahlil kekal <strong className="text-zinc-200">100% percuma</strong>. Pelan percuma menyertakan kuota harian <strong className="text-[#d4af37]">{penyokongPro.dailyAiQuotaLimit} permintaan AI/ASR sehari</strong>; ciri berat atau sandaran awan ditawarkan secara sukarela kepada Penyokong Pro.
+          <p className="text-xs leading-relaxed text-[var(--qp-text-secondary)]">
+            Bacaan Al-Quran, Azan, Solat, Qiblat, Tasbih &amp; Tahlil kekal <strong className="text-[var(--qp-text)]">100% percuma</strong>. Pelan percuma menyertakan kuota harian <strong className="text-[var(--qp-gold)]">{penyokongPro.dailyAiQuotaLimit} permintaan AI/ASR sehari</strong>; ciri berat atau sandaran awan ditawarkan secara sukarela kepada Penyokong Pro.
           </p>
 
           <div className="grid grid-cols-2 gap-2">
@@ -248,8 +254,8 @@ export function SokongBeradab({
               onClick={() => setPenyokongTier('percuma')}
               className={`min-h-[44px] rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer ${
                 penyokongPro.tier === 'percuma'
-                  ? 'border-[#d4af37]/50 bg-[#d4af37]/15 text-[#d4af37]'
-                  : 'border-white/10 bg-black text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-card-bg)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
               }`}
             >
               Percuma (10 AI/hari)
@@ -259,8 +265,8 @@ export function SokongBeradab({
               onClick={() => setPenyokongTier('penyokong-pro')}
               className={`min-h-[44px] rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer ${
                 penyokongPro.tier === 'penyokong-pro'
-                  ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                  : 'border-white/10 bg-black text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] text-[var(--qp-emerald-text)]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-card-bg)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
               }`}
             >
               Mod Penyokong Pro
@@ -271,37 +277,37 @@ export function SokongBeradab({
 
       {/* Affiliate Buku Iqra Fizikal & Kelengkapan Ibadah (No pop-ups) */}
       {!compact && (
-        <div className="rounded-xl border border-white/10 bg-zinc-950 p-3.5 space-y-2.5">
+        <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3.5 space-y-2.5">
           <div className="flex items-center gap-1.5">
-            <ShoppingBag className="h-4 w-4 text-[#d4af37]" />
-            <span className="text-xs font-bold text-zinc-100">
+            <ShoppingBag className="h-4 w-4 text-[var(--qp-gold)]" />
+            <span className="text-xs font-bold text-[var(--qp-text)]">
               Affiliate Buku Iqra Fizikal &amp; Kelengkapan Ibadah
             </span>
           </div>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-[var(--qp-text-secondary)]">
             Rujukan produk fizikal bermanfaat tanpa iklan pop-up. Pembelian melalui pautan rasmi membantu kos penyelenggaraan secara telus.
           </p>
           <div className="space-y-2">
             {HALAL_AFFILIATE_SLOTS.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-black/50 p-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-3"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-zinc-100">{item.title}</div>
-                  <div className="mt-0.5 text-[11px] text-zinc-400">{item.desc}</div>
+                  <div className="text-xs font-semibold text-[var(--qp-text)]">{item.title}</div>
+                  <div className="mt-0.5 text-[11px] text-[var(--qp-text-secondary)]">{item.desc}</div>
                 </div>
                 {item.url ? (
                   <a
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/20"
+                    className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 text-xs font-semibold text-[var(--qp-gold)] hover:brightness-105"
                   >
                     Lihat <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 ) : (
-                  <span className="shrink-0 rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] text-zinc-400">
+                  <span className="shrink-0 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-2.5 py-1.5 text-[11px] text-[var(--qp-text-secondary)]">
                     Slot Rasmi
                   </span>
                 )}
@@ -315,14 +321,14 @@ export function SokongBeradab({
         <button
           type="button"
           onClick={onOpenFullSupport}
-          className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-zinc-950 text-xs font-medium text-zinc-300 hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+          className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-xs font-medium text-[var(--qp-text-secondary)] hover:border-[var(--qp-accent-border)] hover:text-[var(--qp-gold)] cursor-pointer"
         >
           Buka Halaman Penuh Sokong Pembangun &amp; QR
         </button>
       )}
 
-      <div className="flex items-start gap-1.5 text-[11px] text-zinc-500 leading-relaxed">
-        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-zinc-400 mt-0.5" />
+      <div className="flex items-start gap-1.5 text-[11px] text-[var(--qp-text-muted)] leading-relaxed">
+        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--qp-text-secondary)] mt-0.5" />
         <span>
           Jelas &amp; telus (JAWHAR 2026): ini ialah upah kejuruteraan halal &amp; kos pelayan, bukan kutipan wakaf tunai rasmi MAIN.
         </span>

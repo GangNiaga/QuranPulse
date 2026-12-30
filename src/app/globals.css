@@ -104,7 +104,7 @@
   --qp-silver: #a1a1aa;
   --qp-text: #f4f4f5;
   --qp-text-secondary: #a1a1aa;
-  --qp-text-muted: #71717a;
+  --qp-text-muted: #8e8e98;
   --qp-shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --qp-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35);
   --qp-dot-color: rgba(212, 175, 55, 0.06);
@@ -161,12 +161,12 @@
   --qp-accent-light: #248873 !important;
   --qp-accent-soft: rgba(27, 107, 90, 0.11) !important;
   --qp-accent-border: rgba(27, 107, 90, 0.30) !important;
-  --qp-gold: #9A7417 !important;
+  --qp-gold: #7A590D !important;
   --qp-gold-bright: #C4972A !important;
   --qp-gold-light: #D4AA3E !important;
   --qp-text: #2D2A26 !important;
-  --qp-text-secondary: #534E46 !important;
-  --qp-text-muted: #6E685E !important;
+  --qp-text-secondary: #48433B !important;
+  --qp-text-muted: #59534A !important;
   --qp-shadow-dock: 0 12px 32px rgba(45, 42, 38, 0.14), 0 2px 8px rgba(27, 107, 90, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
   --qp-shadow-card: 0 6px 24px rgba(45, 42, 38, 0.06), 0 1px 3px rgba(45, 42, 38, 0.04) !important;
   --qp-dot-color: rgba(27, 107, 90, 0.09) !important;
@@ -198,7 +198,7 @@
   --qp-gold-bright: #d4af37 !important;
   --qp-text: #f4f4f5 !important;
   --qp-text-secondary: #a1a1aa !important;
-  --qp-text-muted: #71717a !important;
+  --qp-text-muted: #8e8e98 !important;
   --qp-shadow-dock: 0 12px 32px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   --qp-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
   --qp-dot-color: rgba(212, 175, 55, 0.06) !important;
@@ -313,7 +313,14 @@
   }
 }
 
-/* QuranPulse custom scrollbar - Deep Blue theme */
+/* Guarantee <html> and <body> honor the active QuranPulse theme (0 dark bleed in Raudhah/Parchment) */
+html[data-theme],
+body[data-theme] {
+  background-color: var(--qp-bg-deep);
+  color: var(--qp-text);
+}
+
+/* QuranPulse custom scrollbar - Dual-theme adaptive */
 .qp-scroll::-webkit-scrollbar {
   width: 4px;
 }
@@ -321,7 +328,7 @@
   background: transparent;
 }
 .qp-scroll::-webkit-scrollbar-thumb {
-  background: rgba(74, 74, 166, 0.3);
+  background: var(--qp-border, rgba(212, 175, 55, 0.25));
   border-radius: 2px;
 }
 
@@ -720,11 +727,26 @@
   will-change: transform;
 }
 
+/* ─── Dual-Theme Link Card Hover (Desktop fine-pointer only) ── */
+.qp-link-card {
+  transition: transform 160ms var(--ease-out),
+              background-color 180ms var(--ease-out),
+              border-color 180ms var(--ease-out),
+              box-shadow 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .qp-link-card:hover {
+    border-color: var(--qp-accent-border) !important;
+    background-color: var(--qp-surface-subtle) !important;
+  }
+}
+
 /* ─── Focus Ring for Accessibility ──────────────────────────── */
 .qp-focus-ring:focus-visible {
-  outline: 2px solid rgba(212, 175, 55, 0.6);
+  outline: 2px solid var(--qp-accent, #d4af37);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* ─── Minimum Touch Target (44px) ──────────────────────────── */

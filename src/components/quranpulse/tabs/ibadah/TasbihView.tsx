@@ -66,7 +66,7 @@ export function TasbihView() {
 
   return (
     <motion.div
-      className="qp-scroll flex-1 overflow-y-auto flex flex-col items-center px-4 pb-6"
+      className="qp-scroll flex-1 overflow-y-auto flex flex-col items-center px-4 pb-12"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
@@ -76,12 +76,12 @@ export function TasbihView() {
         {DHIKR_CATEGORIES.map(cat => (
           <button
             key={cat.id}
-            className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all"
-            style={{
-              background: activeCategory === cat.id ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-              color: activeCategory === cat.id ? '#4a4aa6' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
-              border: `1px solid ${activeCategory === cat.id ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.1)'}`,
-            }}
+            type="button"
+            className={`min-h-[40px] flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+              activeCategory === cat.id
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-accent)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
+            }`}
             onClick={() => handleCategoryChange(cat.id)}
           >
             {cat.icon} {cat.name}
@@ -94,16 +94,21 @@ export function TasbihView() {
         {dhikrList.map((dhikr, i) => (
           <button
             key={`${activeCategory}-${i}`}
-            className="flex-shrink-0 px-3 py-2 rounded-xl text-center transition-transform active:scale-95"
-            style={{
-              background: selectedDhikr === i ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-              border: `1px solid ${selectedDhikr === i ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.1)'}`,
-              minWidth: '100px',
-            }}
+            type="button"
+            className={`min-h-[48px] flex-shrink-0 px-3 py-2 rounded-xl border text-center transition-transform active:scale-95 cursor-pointer ${
+              selectedDhikr === i
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)]'
+            }`}
+            style={{ minWidth: '100px' }}
             onClick={() => handleDhikrChange(i)}
           >
-            <div className="text-lg font-arabic" style={{ color: 'var(--qp-text, #ffffff)', direction: 'rtl' }}>{dhikr.arabic}</div>
-            <div className="text-[10px] mt-0.5" style={{ color: selectedDhikr === i ? '#4a4aa6' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+            <div className="text-lg font-arabic text-[var(--qp-text)]" dir="rtl">{dhikr.arabic}</div>
+            <div
+              className={`text-[10px] mt-0.5 ${
+                selectedDhikr === i ? 'text-[var(--qp-accent)] font-semibold' : 'text-[var(--qp-text-secondary)]'
+              }`}
+            >
               {dhikr.malay}
             </div>
           </button>
@@ -112,36 +117,38 @@ export function TasbihView() {
 
       {/* Current Dhikr Display */}
       <div className="text-center mb-2">
-        <p className="text-2xl font-arabic" style={{ color: '#d4af37', direction: 'rtl' }}>
+        <p className="text-2xl font-arabic text-[var(--qp-gold)]" dir="rtl">
           {dhikrList[selectedDhikr]?.arabic}
         </p>
-        <p className="text-xs mt-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+        <p className="text-xs mt-1 text-[var(--qp-text-secondary)]">
           {dhikrList[selectedDhikr]?.meaning}
         </p>
       </div>
 
       {/* Tasbih Counter Button */}
       <motion.div
-        className="flex flex-col items-center mt-2"
+        className="flex flex-col items-center mt-2 w-full"
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
       >
         <motion.button
-          className="relative flex h-48 w-48 items-center justify-center rounded-full transition-transform"
+          type="button"
+          aria-label={`Kira tasbih ${tasbihCount} daripada ${tasbihTarget}`}
+          className="relative flex h-48 w-48 items-center justify-center rounded-full transition-transform cursor-pointer shadow-md"
           style={{
             background: isComplete
-              ? 'conic-gradient(#d4af37 100%, rgba(212,175,55,0.1) 100%)'
-              : `conic-gradient(#4a4aa6 ${progress}%, rgba(74,74,166,0.08) ${progress}%)`,
+              ? 'conic-gradient(var(--qp-gold) 100%, var(--qp-accent-soft) 100%)'
+              : `conic-gradient(var(--qp-accent) ${progress}%, var(--qp-accent-soft) ${progress}%)`,
           }}
           onClick={handleTap}
           whileTap={{ scale: 0.95 }}
         >
           <div
-            className="flex h-40 w-40 flex-col items-center justify-center rounded-full"
+            className="flex h-40 w-40 flex-col items-center justify-center rounded-full border border-[var(--qp-border)]"
             style={{
               background: isComplete
-                ? 'radial-gradient(circle, rgba(212,175,55,0.1), #1a1a4a)'
-                : '#1a1a4a',
+                ? 'radial-gradient(circle, var(--qp-accent-soft), var(--qp-card-bg))'
+                : 'var(--qp-card-bg)',
             }}
           >
             {isComplete ? (
@@ -150,13 +157,12 @@ export function TasbihView() {
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', stiffness: 300 }}
               >
-                <Check className="h-12 w-12" style={{ color: '#d4af37' }} />
+                <Check className="h-12 w-12 text-[var(--qp-gold)]" />
               </motion.div>
             ) : (
               <>
                 <motion.span
-                  className="text-5xl font-bold"
-                  style={{ color: '#4a4aa6' }}
+                  className="text-5xl font-bold text-[var(--qp-accent)] tabular-nums"
                   key={tasbihCount}
                   initial={{ scale: 1.2, opacity: 0.5 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -164,7 +170,7 @@ export function TasbihView() {
                 >
                   {tasbihCount}
                 </motion.span>
-                <span className="text-xs mt-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+                <span className="text-xs mt-1 text-[var(--qp-text-secondary)] tabular-nums">
                   / {tasbihTarget}
                 </span>
               </>
@@ -175,53 +181,49 @@ export function TasbihView() {
         {/* Stats row */}
         <div className="mt-3 flex gap-4 text-center">
           <div>
-            <div className="text-sm font-bold" style={{ color: '#4a4aa6' }}>{tasbihTotal}</div>
-            <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Jumlah</div>
+            <div className="text-sm font-bold text-[var(--qp-accent)] tabular-nums">{tasbihTotal}</div>
+            <div className="text-[10px] text-[var(--qp-text-secondary)]">Jumlah</div>
           </div>
-          <div className="w-px" style={{ background: 'rgba(74,74,166,0.2)' }} />
+          <div className="w-px bg-[var(--qp-border)]" />
           <div>
-            <div className="text-sm font-bold" style={{ color: '#d4af37' }}>{todayTotal}</div>
-            <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Hari Ini</div>
+            <div className="text-sm font-bold text-[var(--qp-gold)] tabular-nums">{todayTotal}</div>
+            <div className="text-[10px] text-[var(--qp-text-secondary)]">Hari Ini</div>
           </div>
-          <div className="w-px" style={{ background: 'rgba(74,74,166,0.2)' }} />
+          <div className="w-px bg-[var(--qp-border)]" />
           <div>
-            <div className="text-sm font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>{todaySessions.length}</div>
-            <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Sesi</div>
+            <div className="text-sm font-bold text-[var(--qp-text)] tabular-nums">{todaySessions.length}</div>
+            <div className="text-[10px] text-[var(--qp-text-secondary)]">Sesi</div>
           </div>
         </div>
 
         {/* Controls */}
         <div className="flex gap-2 mt-3 flex-wrap justify-center">
           <button
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs transition-transform active:scale-95"
-            style={{
-              background: 'rgba(212,175,55,0.1)',
-              color: '#d4af37',
-              border: '1px solid rgba(212,175,55,0.2)',
-            }}
+            type="button"
+            className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)] text-xs font-medium transition-transform active:scale-95 cursor-pointer"
             onClick={resetTasbih}
           >
             <RotateCcw className="h-3.5 w-3.5" /> Set Semula
           </button>
           <button
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs transition-transform active:scale-95"
-            style={{
-              background: tasbihVibration ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-              color: tasbihVibration ? '#4a4aa6' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
-              border: `1px solid ${tasbihVibration ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.1)'}`,
-            }}
+            type="button"
+            className={`min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium transition-transform active:scale-95 cursor-pointer ${
+              tasbihVibration
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-accent)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
+            }`}
             onClick={() => setTasbihVibration(!tasbihVibration)}
           >
             {tasbihVibration ? <Vibrate className="h-3.5 w-3.5" /> : <VibrateOff className="h-3.5 w-3.5" />}
             {tasbihVibration ? 'Getar' : 'Senyap'}
           </button>
           <button
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs transition-transform active:scale-95"
-            style={{
-              background: tasbihSound ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-              color: tasbihSound ? '#4a4aa6' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
-              border: `1px solid ${tasbihSound ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.1)'}`,
-            }}
+            type="button"
+            className={`min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium transition-transform active:scale-95 cursor-pointer ${
+              tasbihSound
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-accent)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
+            }`}
             onClick={() => setTasbihSound(!tasbihSound)}
           >
             {tasbihSound ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
@@ -232,34 +234,30 @@ export function TasbihView() {
         {/* Settings row */}
         <div className="flex gap-2 mt-2 flex-wrap justify-center">
           <button
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs"
-            style={{
-              background: 'rgba(42,42,106,0.3)',
-              color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))',
-              border: '1px solid rgba(74,74,166,0.1)',
-            }}
+            type="button"
+            className={`min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
+              showSettings
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-accent)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
+            }`}
             onClick={() => setShowSettings(!showSettings)}
           >
             <Minus className="h-3 w-3" /> Tetapan
           </button>
           <button
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs"
-            style={{
-              background: 'rgba(42,42,106,0.3)',
-              color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))',
-              border: '1px solid rgba(74,74,166,0.1)',
-            }}
+            type="button"
+            className={`min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
+              showHistory
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-accent)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
+            }`}
             onClick={() => setShowHistory(!showHistory)}
           >
             <History className="h-3 w-3" /> Sejarah
           </button>
           <select
-            className="px-3 py-2 rounded-xl text-xs outline-none"
-            style={{
-              background: 'rgba(42,42,106,0.5)',
-              border: '1px solid rgba(74,74,166,0.15)',
-              color: 'var(--qp-text, #ffffff)',
-            }}
+            aria-label="Sasaran kiraan tasbih"
+            className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] text-xs font-medium text-[var(--qp-text)] outline-none cursor-pointer"
             value={tasbihTarget}
             onChange={e => setTasbihTarget(Number(e.target.value))}
           >
@@ -277,23 +275,22 @@ export function TasbihView() {
         <AnimatePresence>
           {showSettings && (
             <motion.div
-              className="w-full mt-3 rounded-xl p-3"
-              style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.1)' }}
+              className="w-full mt-3 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-3"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
             >
-              <div className="text-xs font-semibold mb-2" style={{ color: '#4a4aa6' }}>Corak Getaran</div>
+              <div className="text-xs font-semibold mb-2 text-[var(--qp-accent)]">Corak Getaran</div>
               <div className="flex gap-2">
                 {(['short', 'medium', 'long'] as const).map(pattern => (
                   <button
                     key={pattern}
-                    className="flex-1 py-2 rounded-lg text-xs"
-                    style={{
-                      background: tasbihVibrationPattern === pattern ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-                      color: tasbihVibrationPattern === pattern ? '#4a4aa6' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
-                      border: `1px solid ${tasbihVibrationPattern === pattern ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.1)'}`,
-                    }}
+                    type="button"
+                    className={`min-h-[40px] flex-1 py-2 rounded-lg border text-xs font-medium cursor-pointer ${
+                      tasbihVibrationPattern === pattern
+                        ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-accent)]'
+                        : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
+                    }`}
                     onClick={() => setTasbihVibrationPattern(pattern)}
                   >
                     {pattern === 'short' ? 'Singkat' : pattern === 'medium' ? 'Sederhana' : 'Panjang'}
@@ -308,15 +305,14 @@ export function TasbihView() {
         <AnimatePresence>
           {showHistory && (
             <motion.div
-              className="w-full mt-3 rounded-xl p-3 max-h-48 overflow-y-auto"
-              style={{ background: 'rgba(42,42,106,0.5)', border: '1px solid rgba(74,74,166,0.1)' }}
+              className="w-full mt-3 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-3 max-h-48 overflow-y-auto"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
             >
-              <div className="text-xs font-semibold mb-2" style={{ color: '#4a4aa6' }}>Sejarah Hari Ini</div>
+              <div className="text-xs font-semibold mb-2 text-[var(--qp-accent)]">Sejarah Hari Ini</div>
               {todaySessions.length === 0 ? (
-                <div className="text-xs text-center py-4" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+                <div className="text-xs text-center py-4 text-[var(--qp-text-muted)]">
                   Tiada sesi tasbih hari ini
                 </div>
               ) : (
@@ -324,18 +320,17 @@ export function TasbihView() {
                   {todaySessions.map(session => (
                     <div
                       key={session.id}
-                      className="flex items-center justify-between py-1.5 px-2 rounded-lg"
-                      style={{ background: 'rgba(42,42,106,0.3)' }}
+                      className="flex items-center justify-between py-1.5 px-2.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-bg-medium)]"
                     >
                       <div>
-                        <div className="text-xs font-medium" style={{ color: 'var(--qp-text, #ffffff)' }}>
+                        <div className="text-xs font-medium text-[var(--qp-text)]">
                           {session.dhikr || 'Tasbih'}
                         </div>
-                        <div className="text-[10px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+                        <div className="text-[10px] text-[var(--qp-text-muted)]">
                           {new Date(session.timestamp).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })}
                         </div>
                       </div>
-                      <div className="text-xs font-bold" style={{ color: '#d4af37' }}>
+                      <div className="text-xs font-bold text-[var(--qp-gold)] tabular-nums">
                         {session.count}/{session.target}
                       </div>
                     </div>
@@ -353,7 +348,7 @@ export function TasbihView() {
       </div>
 
       {/* Wirid & Doa Rasmi 2026 (Selepas Solat Fardu — Mazhab Al-Syafi'i) */}
-      <div className="w-full mt-4 rounded-2xl border border-[#d4af37]/25 bg-[#0a0a0a] overflow-hidden">
+      <div className="w-full mt-4 rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] overflow-hidden">
         <button
           type="button"
           onClick={() => setShowWirid((v) => !v)}
@@ -361,13 +356,13 @@ export function TasbihView() {
           className="flex min-h-[48px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left cursor-pointer"
         >
           <span className="flex items-center gap-2 min-w-0">
-            <BookOpen className="h-4 w-4 shrink-0 text-[#d4af37]" />
-            <span className="truncate text-xs font-semibold text-zinc-100">
+            <BookOpen className="h-4 w-4 shrink-0 text-[var(--qp-gold)]" />
+            <span className="truncate text-xs font-semibold text-[var(--qp-text)]">
               Wirid &amp; Doa Rasmi 2026 (Selepas Solat)
             </span>
           </span>
           <ChevronDown
-            className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${showWirid ? 'rotate-180' : ''}`}
+            className={`h-4 w-4 shrink-0 text-[var(--qp-text-secondary)] transition-transform ${showWirid ? 'rotate-180' : ''}`}
           />
         </button>
 
@@ -377,24 +372,24 @@ export function TasbihView() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden border-t border-white/10"
+              className="overflow-hidden border-t border-[var(--qp-border)]"
             >
               <div className="space-y-3 p-3.5">
                 {WIRID_RASMI_2026.map((item) => (
                   <div
                     key={item.title}
-                    className="rounded-xl border border-white/8 bg-zinc-950 p-3 space-y-1.5"
+                    className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#d4af37]">{item.title}</span>
-                      <span className="rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2 py-0.5 text-[10px] font-medium text-[#d4af37]">
+                      <span className="text-xs font-semibold text-[var(--qp-gold)]">{item.title}</span>
+                      <span className="rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--qp-gold)]">
                         {item.count}
                       </span>
                     </div>
-                    <p className="font-arabic text-right text-xl leading-[2.25] text-zinc-100" dir="rtl">
+                    <p className="font-arabic text-right text-xl leading-[2.25] text-[var(--qp-text)]" dir="rtl">
                       {item.arabic}
                     </p>
-                    <p className="text-[11px] leading-relaxed text-zinc-400">{item.meaning}</p>
+                    <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)]">{item.meaning}</p>
                   </div>
                 ))}
               </div>
@@ -404,14 +399,14 @@ export function TasbihView() {
       </div>
 
       {/* Adhan Toggle */}
-      <div className="flex gap-2 mt-3 justify-center">
+      <div className="flex gap-2 mt-4 mb-4 justify-center">
         <button
-          className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs"
-          style={{
-            background: adhanEnabled ? 'rgba(74,74,166,0.2)' : 'rgba(42,42,106,0.3)',
-            color: adhanEnabled ? '#4a4aa6' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
-            border: `1px solid ${adhanEnabled ? 'rgba(74,74,166,0.4)' : 'rgba(74,74,166,0.1)'}`,
-          }}
+          type="button"
+          className={`min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-medium cursor-pointer ${
+            adhanEnabled
+              ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-accent)]'
+              : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
+          }`}
           onClick={() => setAdhanEnabled(!adhanEnabled)}
         >
           {adhanEnabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
@@ -429,20 +424,20 @@ export function TasbihView() {
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="text-center"
+              className="text-center rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] px-6 py-4 shadow-xl"
               initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: [0.5, 1.3, 1], opacity: 1 }}
+              animate={{ scale: [0.5, 1.15, 1], opacity: 1 }}
               transition={{ type: 'tween', duration: 0.5 }}
             >
               <motion.div
-                className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full border border-[#d4af37]/50 bg-[#d4af37]/20 text-[#d4af37]"
+                className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]"
                 animate={{ rotate: [0, 12, -12, 0], scale: [1, 1.15, 1] }}
                 transition={{ type: 'tween', duration: 0.6, repeat: 2 }}
               >
                 <Sparkles className="h-7 w-7" />
               </motion.div>
-              <div className="text-lg font-bold" style={{ color: '#d4af37' }}>Mabruk!</div>
-              <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.7))' }}>Tasbih selesai +25 XP</div>
+              <div className="text-lg font-bold text-[var(--qp-gold)]">Mabruk!</div>
+              <div className="text-xs text-[var(--qp-text-secondary)]">Tasbih selesai +25 XP</div>
             </motion.div>
           </motion.div>
         )}

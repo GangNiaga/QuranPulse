@@ -36,35 +36,57 @@ export function HafazanGoalsCard({ onResumeGoal }: HafazanGoalsCardProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a] p-3.5 space-y-3">
+    <div
+      className="rounded-2xl p-3.5 space-y-3"
+      style={{
+        background: 'var(--qp-card-bg, #0a0a0a)',
+        border: '1px solid rgba(212, 175, 55, 0.35)',
+      }}
+    >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-xs font-semibold text-[#d4af37]">
+          <h3 className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
             Matlamat Hafazan Susunan Bebas
           </h3>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             Susun surah pilihan sendiri &amp; sambung tepat di ayat terakhir.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowGoalCreator((v) => !v)}
-          className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 text-xs font-semibold text-[#d4af37] cursor-pointer"
+          className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-3 text-xs font-semibold cursor-pointer"
+          style={{
+            background: 'rgba(212, 175, 55, 0.16)',
+            border: '1px solid rgba(212, 175, 55, 0.42)',
+            color: 'var(--qp-gold, #d4af37)',
+          }}
         >
           <Plus className="h-4 w-4" /> Baharu
         </button>
       </div>
 
       {showGoalCreator && (
-        <div className="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+        <div
+          className="space-y-2.5 rounded-xl p-3"
+          style={{
+            background: 'var(--qp-bg-medium, #0e0e11)',
+            border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+          }}
+        >
           <input
             type="text"
             value={goalTitle}
             onChange={(e) => setGoalTitle(e.target.value)}
             placeholder="Nama matlamat (cth: Surah Pilihan Ramadan)"
-            className="min-h-[44px] w-full rounded-xl border border-zinc-800 bg-black px-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-[#d4af37]/50"
+            className="min-h-[44px] w-full rounded-xl px-3 text-xs outline-none"
+            style={{
+              background: 'var(--qp-bg-light, #141417)',
+              border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+              color: 'var(--qp-text, #f4f4f5)',
+            }}
           />
-          <div className="text-xs text-zinc-400">
+          <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             Pilih urutan surah ({selectedGoalSurahs.length} dipilih):
           </div>
           <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
@@ -77,11 +99,20 @@ export function HafazanGoalsCard({ onResumeGoal }: HafazanGoalsCardProps) {
                   key={s.id}
                   type="button"
                   onClick={() => toggleGoalSurah(s.id)}
-                  className={`min-h-[36px] rounded-lg border px-2.5 text-xs font-medium cursor-pointer ${
+                  className="min-h-[40px] rounded-lg px-2.5 text-xs font-medium cursor-pointer"
+                  style={
                     active
-                      ? 'border-[#d4af37]/50 bg-[#d4af37]/20 text-[#d4af37]'
-                      : 'border-zinc-800 bg-zinc-900 text-zinc-300'
-                  }`}
+                      ? {
+                          background: 'rgba(212, 175, 55, 0.2)',
+                          border: '1px solid rgba(212, 175, 55, 0.5)',
+                          color: 'var(--qp-gold, #d4af37)',
+                        }
+                      : {
+                          background: 'var(--qp-bg-light, #141417)',
+                          border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                          color: 'var(--qp-text, #f4f4f5)',
+                        }
+                  }
                 >
                   {s.id}. {s.nameMs}
                 </button>
@@ -106,11 +137,17 @@ export function HafazanGoalsCard({ onResumeGoal }: HafazanGoalsCardProps) {
             return (
               <div
                 key={goal.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950 p-3"
+                className="flex items-center justify-between gap-2 rounded-xl p-3"
+                style={{
+                  background: 'var(--qp-bg-medium, #0e0e11)',
+                  border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                }}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-semibold text-zinc-100">{goal.title}</div>
-                  <div className="text-xs text-zinc-400">
+                  <div className="truncate text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                    {goal.title}
+                  </div>
+                  <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                     Sambung: {currSurah?.nameMs || `Surah ${goal.currentSurahId}`} · Ayat{' '}
                     {goal.currentAyah} ({goal.completedAyahKeys.length} selesai)
                   </div>
@@ -121,14 +158,20 @@ export function HafazanGoalsCard({ onResumeGoal }: HafazanGoalsCardProps) {
                     setActiveHafazanGoal(goal.id)
                     onResumeGoal(goal.currentSurahId, goal.currentAyah)
                   }}
-                  className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-300 cursor-pointer"
+                  className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-3 text-xs font-semibold cursor-pointer"
+                  style={{
+                    background: 'rgba(27, 107, 90, 0.16)',
+                    border: '1px solid rgba(27, 107, 90, 0.4)',
+                    color: 'var(--qp-accent, #10b981)',
+                  }}
                 >
                   <Play className="h-3.5 w-3.5" /> Sambung
                 </button>
                 <button
                   type="button"
                   onClick={() => deleteHafazanGoal(goal.id)}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-500 hover:text-red-400 cursor-pointer"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:text-red-500 cursor-pointer"
+                  style={{ color: 'var(--qp-text-muted, #71717a)' }}
                   aria-label={`Padam matlamat ${goal.title}`}
                 >
                   <Trash2 className="h-4 w-4" />

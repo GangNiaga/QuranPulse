@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Target, Volume2, CheckCircle, Circle, ChevronDown, ChevronUp, BookOpen, Shield } from 'lucide-react'
+import { Target, Volume2, CheckCircle, Circle, ChevronDown, ChevronUp, BookOpen, Shield, Waves } from 'lucide-react'
 import {
   TAJWID_CATEGORIES, TAJWID_COLORS, AL_QAMARIYYAH, AL_SYAMSIYYAH,
   IDGHAM_DETAIL, IKHFA_LETTERS, IQLAB_DATA, QALQALAH_DETAIL, MAD_DETAIL,
@@ -54,22 +54,23 @@ export function IqraTajwidExplorer({
   const sections: { key: typeof activeSection; label: string; icon: React.ReactNode }[] = [
     { key: 'rules', label: 'Hukum', icon: <BookOpen className="h-3.5 w-3.5" /> },
     { key: 'visual', label: 'Rujukan', icon: <Target className="h-3.5 w-3.5" /> },
-    { key: 'mad', label: 'Mad', icon: <span className="text-sm">〰</span> },
+    { key: 'mad', label: 'Mad', icon: <Waves className="h-3.5 w-3.5" /> },
     { key: 'mastery', label: 'Kuasai', icon: <Shield className="h-3.5 w-3.5" /> },
   ]
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 pb-10">
       {/* Section Tabs */}
-      <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'rgba(42,42,106,0.4)' }}>
+      <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
         {sections.map(sec => (
           <button
             key={sec.key}
-            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg text-xs font-medium transition-all"
+            type="button"
+            className="flex-1 min-h-[40px] flex items-center justify-center gap-1 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer"
             style={{
-              background: activeSection === sec.key ? 'rgba(74,74,166,0.25)' : 'transparent',
-              color: activeSection === sec.key ? 'var(--qp-text, #ffffff)' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
-              border: activeSection === sec.key ? '1px solid rgba(74,74,166,0.3)' : '1px solid transparent',
+              background: activeSection === sec.key ? 'var(--qp-accent-soft)' : 'transparent',
+              color: activeSection === sec.key ? 'var(--qp-gold)' : 'var(--qp-text-secondary)',
+              border: activeSection === sec.key ? '1px solid var(--qp-accent-border)' : '1px solid transparent',
             }}
             onClick={() => setActiveSection(sec.key)}
           >
@@ -80,15 +81,15 @@ export function IqraTajwidExplorer({
       </div>
 
       {/* Quick Mastery Bar */}
-      <div className="rounded-xl p-3" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
+      <div className="rounded-xl p-3" style={{ background: 'var(--qp-card-bg)', border: '1px solid var(--qp-border)' }}>
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-xs font-medium" style={{ color: '#d4af37' }}>Penguasaan Tajwid</span>
-          <span className="text-xs font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>{masteredCount}/{totalRules}</span>
+          <span className="text-xs font-medium" style={{ color: 'var(--qp-gold)' }}>Penguasaan Tajwid</span>
+          <span className="text-xs font-bold" style={{ color: 'var(--qp-text)' }}>{masteredCount}/{totalRules}</span>
         </div>
-        <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(74,74,166,0.15)' }}>
+        <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-subtle)' }}>
           <motion.div
             className="h-full rounded-full"
-            style={{ background: 'linear-gradient(90deg, #4a4aa6, #d4af37)' }}
+            style={{ background: 'linear-gradient(90deg, var(--qp-accent), var(--qp-gold))' }}
             animate={{ width: `${totalRules > 0 ? (masteredCount / totalRules) * 100 : 0}%` }}
             transition={{ duration: 0.5 }}
           />
@@ -127,27 +128,28 @@ export function IqraTajwidExplorer({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: catIdx * 0.05 }}
               className="rounded-xl overflow-hidden"
-              style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}
+              style={{ background: 'var(--qp-card-bg)', border: '1px solid var(--qp-border)' }}
             >
               {/* Category Header */}
               <button
-                className="w-full flex items-center justify-between p-3"
+                type="button"
+                className="w-full min-h-[52px] flex items-center justify-between p-3 cursor-pointer"
                 onClick={() => toggleCategory(cat.id)}
               >
                 <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(74,74,166,0.15)' }}>
-                    <Target className="h-4 w-4" style={{ color: '#4a4aa6' }} />
+                  <div className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ background: 'var(--qp-accent-soft)' }}>
+                    <Target className="h-4 w-4" style={{ color: 'var(--qp-accent)' }} />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>{cat.name}</div>
-                    <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))', direction: 'rtl' as const }}>{cat.nameAr}</div>
+                    <div className="text-xs font-semibold" style={{ color: 'var(--qp-text)' }}>{cat.name}</div>
+                    <div className="text-xs" style={{ color: 'var(--qp-text-secondary)', direction: 'rtl' as const }}>{cat.nameAr}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="px-1.5 py-0.5 rounded-full text-xs font-bold" style={{ background: catMastered === cat.rules.length ? 'rgba(34,197,94,0.15)' : 'rgba(74,74,166,0.12)', color: catMastered === cat.rules.length ? '#22c55e' : '#4a4aa6' }}>
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: catMastered === cat.rules.length ? 'var(--qp-emerald-soft)' : 'var(--qp-accent-soft)', color: catMastered === cat.rules.length ? 'var(--qp-emerald-text)' : 'var(--qp-accent)' }}>
                     {catMastered}/{cat.rules.length}
                   </span>
-                  {isExpanded ? <ChevronUp className="h-4 w-4" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }} /> : <ChevronDown className="h-4 w-4" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }} />}
+                  {isExpanded ? <ChevronUp className="h-4 w-4" style={{ color: 'var(--qp-text-secondary)' }} /> : <ChevronDown className="h-4 w-4" style={{ color: 'var(--qp-text-secondary)' }} />}
                 </div>
               </button>
 
@@ -174,54 +176,56 @@ export function IqraTajwidExplorer({
                             transition={{ delay: ruleIdx * 0.05 }}
                             className="rounded-lg p-3"
                             style={{
-                              background: 'rgba(42,42,106,0.5)',
-                              border: `1px solid ${isMastered ? 'rgba(34,197,94,0.2)' : 'rgba(74,74,166,0.08)'}`,
+                              background: 'var(--qp-bg-medium)',
+                              border: `1px solid ${isMastered ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}`,
                             }}
                           >
                             <div className="flex items-start gap-2">
                               <div className="h-2 w-2 rounded-full mt-1.5 shrink-0" style={{ background: ruleColor }} />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>{rule.name}</span>
-                                  <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))', direction: 'rtl' as const }}>{rule.nameAr}</span>
+                                  <span className="text-xs font-semibold" style={{ color: 'var(--qp-text)' }}>{rule.name}</span>
+                                  <span className="text-xs" style={{ color: 'var(--qp-text-muted)', direction: 'rtl' as const }}>{rule.nameAr}</span>
                                 </div>
-                                <p className="text-xs mt-0.5" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>{rule.desc}</p>
+                                <p className="text-xs mt-0.5" style={{ color: 'var(--qp-text-secondary)' }}>{rule.desc}</p>
 
                                 {/* Example */}
-                                <div className="mt-2 rounded-lg p-2" style={{ background: 'rgba(26,26,74,0.5)' }}>
-                                  <div className="text-lg font-arabic text-center" style={{ color: '#d4af37', direction: 'rtl' as const }}>{rule.example}</div>
+                                <div className="mt-2 rounded-lg p-2" style={{ background: 'var(--qp-card-bg)', border: '1px solid var(--qp-border)' }}>
+                                  <div className="text-lg font-arabic text-center" style={{ color: 'var(--qp-gold)', direction: 'rtl' as const }}>{rule.example}</div>
                                 </div>
 
                                 {/* Quran Reference */}
                                 <div className="mt-1.5 flex items-center gap-1">
-                                  <BookOpen className="h-3 w-3" style={{ color: 'rgba(74,74,166,0.4)' }} />
-                                  <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>{rule.quranRef}</span>
+                                  <BookOpen className="h-3 w-3" style={{ color: 'var(--qp-text-muted)' }} />
+                                  <span className="text-xs" style={{ color: 'var(--qp-text-muted)' }}>{rule.quranRef}</span>
                                 </div>
 
                                 {/* Action Buttons */}
                                 <div className="flex items-center gap-2 mt-2">
                                   <button
-                                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium transition-all"
+                                    type="button"
+                                    className="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
                                     style={{
-                                      background: isMastered ? 'rgba(34,197,94,0.12)' : 'rgba(74,74,166,0.1)',
-                                      border: `1px solid ${isMastered ? 'rgba(34,197,94,0.2)' : 'rgba(74,74,166,0.15)'}`,
-                                      color: isMastered ? '#22c55e' : '#4a4aa6',
+                                      background: isMastered ? 'var(--qp-emerald-soft)' : 'var(--qp-accent-soft)',
+                                      border: `1px solid ${isMastered ? 'var(--qp-emerald-border)' : 'var(--qp-accent-border)'}`,
+                                      color: isMastered ? 'var(--qp-emerald-text)' : 'var(--qp-accent)',
                                     }}
                                     onClick={() => toggleMastery(rule.id)}
                                   >
-                                    {isMastered ? <CheckCircle className="h-3 w-3" /> : <Circle className="h-3 w-3" />}
+                                    {isMastered ? <CheckCircle className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
                                     {isMastered ? 'Dikuasai' : 'Tandai Kuasai'}
                                   </button>
                                   <button
-                                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs transition-all"
+                                    type="button"
+                                    className="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer"
                                     style={{
-                                      background: playingAudio === `tajwid-${rule.id}` ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.4)',
-                                      border: `1px solid ${playingAudio === `tajwid-${rule.id}` ? 'rgba(212,175,55,0.25)' : 'rgba(74,74,166,0.08)'}`,
-                                      color: playingAudio === `tajwid-${rule.id}` ? '#d4af37' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
+                                      background: playingAudio === `tajwid-${rule.id}` ? 'var(--qp-accent-soft)' : 'var(--qp-card-bg)',
+                                      border: `1px solid ${playingAudio === `tajwid-${rule.id}` ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
+                                      color: playingAudio === `tajwid-${rule.id}` ? 'var(--qp-gold)' : 'var(--qp-text-secondary)',
                                     }}
                                     onClick={() => playAudio(rule.example, `tajwid-${rule.id}`)}
                                   >
-                                    <Volume2 className="h-3 w-3" />
+                                    <Volume2 className="h-3.5 w-3.5" />
                                     Dengar
                                   </button>
                                 </div>
@@ -233,9 +237,9 @@ export function IqraTajwidExplorer({
 
                       {/* JAKIM Reference */}
                       {JAKIM_TAJWID_REFS[cat.id] && (
-                        <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.1)' }}>
-                          <Shield className="h-3 w-3 shrink-0" style={{ color: '#d4af37' }} />
-                          <span className="text-xs" style={{ color: 'rgba(212,175,55,0.7)' }}>{JAKIM_TAJWID_REFS[cat.id]}</span>
+                        <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg" style={{ background: 'var(--qp-accent-soft)', border: '1px solid var(--qp-accent-border)' }}>
+                          <Shield className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold)' }} />
+                          <span className="text-xs" style={{ color: 'var(--qp-gold)' }}>{JAKIM_TAJWID_REFS[cat.id]}</span>
                         </div>
                       )}
                     </div>
@@ -499,13 +503,13 @@ export function IqraTajwidExplorer({
     return (
       <div className="space-y-2">
         <div className="flex items-center gap-1.5 mb-1">
-          <span className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>Hukum Mad — 6 Jenis</span>
+          <span className="text-xs font-semibold" style={{ color: 'var(--qp-text)' }}>Hukum Mad — 6 Jenis</span>
         </div>
         {MAD_DETAIL.map((mad, i) => (
           <motion.div
             key={mad.id}
             className="rounded-xl p-3"
-            style={{ background: `${mad.color}08`, border: `1px solid ${mad.color}20` }}
+            style={{ background: 'var(--qp-card-bg)', border: `1px solid ${mad.color}30` }}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06 }}
@@ -513,38 +517,39 @@ export function IqraTajwidExplorer({
             <div className="flex items-center gap-2 mb-1.5">
               <div className="h-2.5 w-2.5 rounded-full shrink-0" style={{ background: mad.color }} />
               <div>
-                <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>{mad.name}</div>
-                <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))', direction: 'rtl' as const }}>{mad.nameAr}</div>
+                <div className="text-xs font-semibold" style={{ color: 'var(--qp-text)' }}>{mad.name}</div>
+                <div className="text-xs" style={{ color: 'var(--qp-text-secondary)', direction: 'rtl' as const }}>{mad.nameAr}</div>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 mb-2">
-              <div className="rounded-lg p-2" style={{ background: 'rgba(42,42,106,0.4)' }}>
-                <div className="text-xs uppercase tracking-wide" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Panjang</div>
+              <div className="rounded-lg p-2" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
+                <div className="text-xs uppercase tracking-wide" style={{ color: 'var(--qp-text-muted)' }}>Panjang</div>
                 <div className="text-xs font-semibold" style={{ color: mad.color }}>{mad.length}</div>
               </div>
-              <div className="rounded-lg p-2" style={{ background: 'rgba(42,42,106,0.4)' }}>
-                <div className="text-xs uppercase tracking-wide" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Iqra&apos; Buku</div>
-                <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>{mad.book}</div>
+              <div className="rounded-lg p-2" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
+                <div className="text-xs uppercase tracking-wide" style={{ color: 'var(--qp-text-muted)' }}>Iqra&apos; Buku</div>
+                <div className="text-xs font-semibold" style={{ color: 'var(--qp-text)' }}>{mad.book}</div>
               </div>
             </div>
-            <div className="rounded-lg p-2 mb-1.5" style={{ background: 'rgba(26,26,74,0.5)' }}>
-              <div className="text-xs mb-0.5" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Syarat</div>
-              <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.7))' }}>{mad.condition}</div>
+            <div className="rounded-lg p-2 mb-1.5" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
+              <div className="text-xs mb-0.5" style={{ color: 'var(--qp-text-muted)' }}>Syarat</div>
+              <div className="text-xs" style={{ color: 'var(--qp-text-secondary)' }}>{mad.condition}</div>
             </div>
-            <div className="rounded-lg p-2 text-center" style={{ background: 'rgba(26,26,74,0.5)' }}>
-              <div className="text-lg font-arabic" style={{ color: '#d4af37', direction: 'rtl' as const }}>{mad.example}</div>
+            <div className="rounded-lg p-2 text-center" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
+              <div className="text-lg font-arabic" style={{ color: 'var(--qp-gold)', direction: 'rtl' as const }}>{mad.example}</div>
             </div>
             <div className="flex items-center gap-2 mt-2">
               <button
-                className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs transition-all"
+                type="button"
+                className="min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
                 style={{
-                  background: playingAudio === `mad-${mad.id}` ? `${mad.color}20` : 'rgba(42,42,106,0.4)',
-                  border: `1px solid ${playingAudio === `mad-${mad.id}` ? `${mad.color}30` : 'rgba(74,74,166,0.08)'}`,
-                  color: playingAudio === `mad-${mad.id}` ? mad.color : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
+                  background: playingAudio === `mad-${mad.id}` ? `${mad.color}20` : 'var(--qp-bg-medium)',
+                  border: `1px solid ${playingAudio === `mad-${mad.id}` ? `${mad.color}40` : 'var(--qp-border)'}`,
+                  color: playingAudio === `mad-${mad.id}` ? mad.color : 'var(--qp-text-secondary)',
                 }}
                 onClick={() => playAudio(mad.example, `mad-${mad.id}`)}
               >
-                <Volume2 className="h-3 w-3" />
+                <Volume2 className="h-3.5 w-3.5" />
                 Dengar
               </button>
             </div>
@@ -561,28 +566,28 @@ export function IqraTajwidExplorer({
     return (
       <div className="space-y-3">
         {/* Overall Progress */}
-        <div className="rounded-xl p-4 text-center" style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.1)' }}>
-          <div className="text-3xl font-bold mb-1" style={{ color: masteryPct >= 75 ? '#22c55e' : masteryPct >= 40 ? '#d4af37' : '#4a4aa6' }}>
+        <div className="rounded-xl p-4 text-center" style={{ background: 'var(--qp-card-bg)', border: '1px solid var(--qp-border)' }}>
+          <div className="text-3xl font-bold mb-1" style={{ color: masteryPct >= 75 ? 'var(--qp-emerald-text)' : masteryPct >= 40 ? 'var(--qp-gold)' : 'var(--qp-accent)' }}>
             {masteryPct}%
           </div>
-          <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>Penguasaan Tajwid</div>
-          <div className="h-3 rounded-full overflow-hidden mt-3" style={{ background: 'rgba(74,74,166,0.15)' }}>
+          <div className="text-xs" style={{ color: 'var(--qp-text-secondary)' }}>Penguasaan Tajwid</div>
+          <div className="h-3 rounded-full overflow-hidden mt-3" style={{ background: 'var(--qp-surface-subtle)' }}>
             <motion.div
               className="h-full rounded-full"
               style={{
                 background: masteryPct >= 75
-                  ? 'linear-gradient(90deg, #22c55e, #4ade80)'
+                  ? 'linear-gradient(90deg, #16a34a, #22c55e)'
                   : masteryPct >= 40
-                    ? 'linear-gradient(90deg, #d4af37, #fbbf24)'
-                    : 'linear-gradient(90deg, #4a4aa6, #6a6ab6)',
+                    ? 'linear-gradient(90deg, var(--qp-gold), var(--qp-gold-bright))'
+                    : 'linear-gradient(90deg, var(--qp-accent), var(--qp-accent-light))',
               }}
               animate={{ width: `${masteryPct}%` }}
               transition={{ duration: 0.8 }}
             />
           </div>
           <div className="flex justify-between mt-1">
-            <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>{masteredCount} dikuasai</span>
-            <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>{totalRules - masteredCount} belum</span>
+            <span className="text-xs" style={{ color: 'var(--qp-text-muted)' }}>{masteredCount} dikuasai</span>
+            <span className="text-xs" style={{ color: 'var(--qp-text-muted)' }}>{totalRules - masteredCount} belum</span>
           </div>
         </div>
 
@@ -595,43 +600,44 @@ export function IqraTajwidExplorer({
             <motion.div
               key={cat.id}
               className="rounded-xl p-3"
-              style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.08)' }}
+              style={{ background: 'var(--qp-card-bg)', border: '1px solid var(--qp-border)' }}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.05 }}
             >
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold" style={{ color: 'var(--qp-text, #ffffff)' }}>{cat.name}</span>
-                  <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))', direction: 'rtl' as const }}>{cat.nameAr}</span>
+                  <span className="text-xs font-semibold" style={{ color: 'var(--qp-text)' }}>{cat.name}</span>
+                  <span className="text-xs" style={{ color: 'var(--qp-text-muted)', direction: 'rtl' as const }}>{cat.nameAr}</span>
                 </div>
-                <span className="text-xs font-bold" style={{ color: catPct === 100 ? '#22c55e' : '#4a4aa6' }}>
+                <span className="text-xs font-bold" style={{ color: catPct === 100 ? 'var(--qp-emerald-text)' : 'var(--qp-accent)' }}>
                   {catMastered}/{cat.rules.length}
                 </span>
               </div>
-              <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(74,74,166,0.12)' }}>
+              <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-subtle)' }}>
                 <motion.div
                   className="h-full rounded-full"
-                  style={{ background: catPct === 100 ? '#22c55e' : '#4a4aa6' }}
+                  style={{ background: catPct === 100 ? 'var(--qp-emerald-text)' : 'var(--qp-accent)' }}
                   animate={{ width: `${catPct}%` }}
                   transition={{ duration: 0.5 }}
                 />
               </div>
-              <div className="flex flex-wrap gap-1 mt-2">
+              <div className="flex flex-wrap gap-1.5 mt-2.5">
                 {cat.rules.map(rule => {
                   const isMastered = tajwidMastered.has(rule.id)
                   return (
                     <button
                       key={rule.id}
-                      className="flex items-center gap-0.5 px-2 py-1 rounded-full text-xs transition-all"
+                      type="button"
+                      className="min-h-[40px] flex items-center gap-1 px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer"
                       style={{
-                        background: isMastered ? 'rgba(34,197,94,0.12)' : 'rgba(42,42,106,0.5)',
-                        border: `1px solid ${isMastered ? 'rgba(34,197,94,0.2)' : 'rgba(74,74,166,0.08)'}`,
-                        color: isMastered ? '#22c55e' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
+                        background: isMastered ? 'var(--qp-emerald-soft)' : 'var(--qp-bg-medium)',
+                        border: `1px solid ${isMastered ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}`,
+                        color: isMastered ? 'var(--qp-emerald-text)' : 'var(--qp-text-secondary)',
                       }}
                       onClick={() => toggleMastery(rule.id)}
                     >
-                      {isMastered ? <CheckCircle className="h-2.5 w-2.5" /> : <Circle className="h-2.5 w-2.5" />}
+                      {isMastered ? <CheckCircle className="h-3 w-3" /> : <Circle className="h-3 w-3" />}
                       {rule.name}
                     </button>
                   )
@@ -642,12 +648,12 @@ export function IqraTajwidExplorer({
         })}
 
         {/* Rujukan Tajwid Note */}
-        <div className="rounded-xl p-3" style={{ background: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.12)' }}>
+        <div className="rounded-xl p-3" style={{ background: 'var(--qp-accent-soft)', border: '1px solid var(--qp-accent-border)' }}>
           <div className="flex items-center gap-1.5 mb-1">
-            <Shield className="h-3.5 w-3.5" style={{ color: '#d4af37' }} />
-            <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>Rujukan Panduan Tajwid</span>
+            <Shield className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
+            <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>Rujukan Panduan Tajwid</span>
           </div>
-          <p className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+          <p className="text-xs" style={{ color: 'var(--qp-text-secondary)' }}>
             Nota tajwid kendiri berdasarkan panduan tilawah Al-Quran di Malaysia. Sila rujuk guru Al-Quran bertauliah untuk talaqqi dan semakan bacaan.
           </p>
         </div>

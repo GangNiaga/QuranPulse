@@ -71,7 +71,7 @@ function persistHomeZone(zoneCode: string) {
   } catch {
     // Ignore storage quota or private-mode restriction
   }
-  homeZoneListeners.forEach(listener => listener())
+  homeZoneListeners.forEach((listener) => listener())
 }
 
 const SOLAT_COLS: Array<{ key: keyof IbadahRecord['solat']; label: string }> = [
@@ -82,16 +82,36 @@ const SOLAT_COLS: Array<{ key: keyof IbadahRecord['solat']; label: string }> = [
   { key: 'isyak', label: 'Isy' },
 ]
 
+const CARD_SURFACE = {
+  background: 'var(--qp-card-bg, #0a0a0a)',
+  border: '1px solid var(--qp-border, rgba(255, 255, 255, 0.08))',
+  color: 'var(--qp-text, #f4f4f5)',
+} as const
+
+const SUB_SURFACE = {
+  background: 'var(--qp-surface-subtle, var(--qp-bg-medium, #141417))',
+  border: '1px solid var(--qp-border, rgba(255, 255, 255, 0.08))',
+} as const
+
 export function PrayerTimesView() {
   const {
-    prayerZone, setPrayerZone,
-    livePrayers, loading, isFallback, error, retryFetch,
-    zones, showZonePicker, setShowZonePicker,
-    currentPrayerIdx, prayerList,
-    currentZone, zonesByState,
+    prayerZone,
+    setPrayerZone,
+    livePrayers,
+    loading,
+    isFallback,
+    error,
+    retryFetch,
+    zones,
+    showZonePicker,
+    setShowZonePicker,
+    currentPrayerIdx,
+    prayerList,
+    currentZone,
+    zonesByState,
   } = usePrayerTimes()
 
-  const ibadahRecords = useQuranPulseStore(s => s.ibadahRecords)
+  const ibadahRecords = useQuranPulseStore((s) => s.ibadahRecords)
 
   const storedHomeZone = useSyncExternalStore(
     subscribeHomeZone,
@@ -110,7 +130,7 @@ export function PrayerTimesView() {
   const [gpsError, setGpsError] = useState<string | null>(null)
 
   const homeZoneInfo = useMemo(
-    () => zones.find(z => z.code === homeZoneCode),
+    () => zones.find((z) => z.code === homeZoneCode),
     [zones, homeZoneCode]
   )
 
@@ -121,7 +141,7 @@ export function PrayerTimesView() {
 
   const nearestZoneInfo = useMemo(() => {
     if (!musafirEval) return null
-    return zones.find(z => z.code === musafirEval.nearestZoneCode) ?? null
+    return zones.find((z) => z.code === musafirEval.nearestZoneCode) ?? null
   }, [zones, musafirEval])
 
   const handleDetectGps = () => {
@@ -146,7 +166,9 @@ export function PrayerTimesView() {
       (geoError) => {
         setGpsState('error')
         if (geoError.code === 1) {
-          setGpsError('Kebenaran lokasi ditolak. Sila benarkan akses lokasi di pelayar dan cuba semula.')
+          setGpsError(
+            'Kebenaran lokasi ditolak. Sila benarkan akses lokasi di pelayar dan cuba semula.'
+          )
         } else if (geoError.code === 2) {
           setGpsError('Isyarat GPS tidak tersedia buat masa ini. Pastikan GPS peranti dihidupkan.')
         } else if (geoError.code === 3) {
@@ -184,34 +206,38 @@ export function PrayerTimesView() {
 
   return (
     <motion.div
-      className="qp-scroll flex-1 overflow-y-auto px-4 pb-6"
+      className="qp-scroll flex-1 overflow-y-auto px-4 pt-3 pb-12"
+      style={{ color: 'var(--qp-text, #f4f4f5)' }}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
       {/* Zone Selector */}
       <button
-        className="w-full flex items-center gap-2 mb-3 px-3 py-2.5 rounded-xl"
-        style={{ background: 'rgba(17,17,24,0.9)', border: '1px solid rgba(255,255,255,0.08)' }}
+        type="button"
+        className="qp-press w-full min-h-[44px] flex items-center gap-2 mb-3 px-3.5 py-2.5 rounded-xl cursor-pointer"
+        style={CARD_SURFACE}
         onClick={() => setShowZonePicker(!showZonePicker)}
       >
-        <MapPin className="h-4 w-4" style={{ color: '#d4af37' }} />
-        <span className="text-xs flex-1 text-left" style={{ color: 'var(--qp-text, #ffffff)' }}>
+        <MapPin className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+        <span className="text-xs font-medium flex-1 text-left truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
           {currentZone ? `${currentZone.nameMs}, ${currentZone.stateMs}` : prayerZone}
         </span>
         <span
-          className="text-[10px] px-2 py-0.5 rounded-full"
+          className="text-xs px-2 py-0.5 rounded-full font-semibold shrink-0"
           style={{
-            background: isFallback ? 'rgba(245,158,11,0.15)' : 'rgba(212,175,55,0.15)',
-            color: isFallback ? '#fbbf24' : '#d4af37',
+            background: isFallback
+              ? 'color-mix(in srgb, #f59e0b 16%, transparent)'
+              : 'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, transparent)',
+            color: isFallback ? '#d97706' : 'var(--qp-gold, #d4af37)',
           }}
         >
           {isFallback ? 'Offline' : 'JAKIM'}
         </span>
         <ChevronDown
-          className="h-3.5 w-3.5"
+          className="h-4 w-4 shrink-0"
           style={{
-            color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
+            color: 'var(--qp-text-secondary, #a1a1aa)',
             transform: showZonePicker ? 'rotate(180deg)' : 'none',
             transition: 'transform 0.2s',
           }}
@@ -220,14 +246,20 @@ export function PrayerTimesView() {
 
       {/* Honest failure banner (zero fake fallback times) */}
       {(error || (!loading && !livePrayers)) && (
-        <div className="mb-3 rounded-xl p-3.5 bg-amber-500/10 border border-amber-500/35 space-y-2.5">
+        <div
+          className="mb-3 rounded-xl p-3.5 space-y-2.5 border"
+          style={{
+            background: 'color-mix(in srgb, #f59e0b 12%, var(--qp-card-bg, #0a0a0a))',
+            borderColor: 'color-mix(in srgb, #f59e0b 45%, transparent)',
+          }}
+        >
           <div className="flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-            <div className="text-xs text-amber-200 leading-relaxed">
-              <strong className="block font-semibold text-amber-300">
+            <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+            <div className="text-xs leading-relaxed" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+              <strong className="block font-semibold">
                 {error || PRAYER_TIMES_ERROR_MESSAGE_MS}
               </strong>
-              <span className="text-[11px] text-amber-200/80">
+              <span className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                 Waktu solat tidak direka apabila sambungan gagal. Sila semak sambungan internet anda.
               </span>
             </div>
@@ -235,7 +267,12 @@ export function PrayerTimesView() {
           <button
             type="button"
             onClick={() => void retryFetch()}
-            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/20 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 cursor-pointer"
+            className="qp-press flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
+            style={{
+              background: 'color-mix(in srgb, #f59e0b 18%, transparent)',
+              borderColor: 'color-mix(in srgb, #f59e0b 45%, transparent)',
+              color: 'var(--qp-text, #f4f4f5)',
+            }}
           >
             <RefreshCw className="h-3.5 w-3.5" /> Cuba Semula
           </button>
@@ -247,7 +284,7 @@ export function PrayerTimesView() {
         {showZonePicker && (
           <motion.div
             className="mb-4 rounded-xl overflow-hidden max-h-64 overflow-y-auto"
-            style={{ background: 'rgba(17,17,24,0.98)', border: '1px solid rgba(255,255,255,0.12)' }}
+            style={CARD_SURFACE}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -255,21 +292,39 @@ export function PrayerTimesView() {
           >
             {Object.entries(zonesByState).map(([state, stateZones]) => (
               <div key={state}>
-                <div className="px-3 py-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: '#d4af37', background: 'rgba(212,175,55,0.08)' }}>
+                <div
+                  className="px-3 py-2 text-xs font-semibold uppercase tracking-wider"
+                  style={{
+                    color: 'var(--qp-gold, #d4af37)',
+                    background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 10%, var(--qp-bg-medium, #141417))',
+                  }}
+                >
                   {state}
                 </div>
-                {(stateZones ?? []).map(zone => (
+                {(stateZones ?? []).map((zone) => (
                   <button
                     key={zone.code}
-                    className="w-full flex items-center justify-between px-3 py-2 text-xs transition-colors hover:bg-white/5"
+                    type="button"
+                    className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 text-xs transition-colors cursor-pointer"
                     style={{
-                      color: zone.code === prayerZone ? '#d4af37' : 'var(--qp-text, #ffffff)',
-                      background: zone.code === prayerZone ? 'rgba(212,175,55,0.1)' : 'transparent',
+                      color:
+                        zone.code === prayerZone
+                          ? 'var(--qp-gold, #d4af37)'
+                          : 'var(--qp-text, #f4f4f5)',
+                      background:
+                        zone.code === prayerZone
+                          ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 14%, transparent)'
+                          : 'transparent',
                     }}
-                    onClick={() => { setPrayerZone(zone.code); setShowZonePicker(false) }}
+                    onClick={() => {
+                      setPrayerZone(zone.code)
+                      setShowZonePicker(false)
+                    }}
                   >
-                    <span>{zone.nameMs}</span>
-                    <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>{zone.code}</span>
+                    <span className="truncate pr-2">{zone.nameMs}</span>
+                    <span className="text-xs font-mono shrink-0" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                      {zone.code}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -279,25 +334,25 @@ export function PrayerTimesView() {
       </AnimatePresence>
 
       {/* Panduan Musafir (Mazhab Syafi'i) — Informative Checklist, Zero Automated Hukum Verdict */}
-      <div
-        className="mb-3 rounded-xl overflow-hidden"
-        style={{ background: 'rgba(17,17,24,0.9)', border: '1px solid rgba(255,255,255,0.08)' }}
-      >
+      <div className="mb-3 rounded-xl overflow-hidden" style={CARD_SURFACE}>
         <button
           type="button"
-          className="w-full min-h-[44px] flex items-center gap-2 px-3 py-2.5 text-left cursor-pointer"
-          onClick={() => setShowMusafirCard(prev => !prev)}
+          className="w-full min-h-[44px] flex items-center gap-2 px-3.5 py-2.5 text-left cursor-pointer"
+          onClick={() => setShowMusafirCard((prev) => !prev)}
           aria-expanded={showMusafirCard}
         >
-          <Compass className="h-4 w-4 shrink-0" style={{ color: '#d4af37' }} />
-          <span className="text-xs font-medium flex-1 min-w-0 truncate text-white">
+          <Compass className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          <span
+            className="text-xs font-semibold flex-1 min-w-0 truncate"
+            style={{ color: 'var(--qp-text, #f4f4f5)' }}
+          >
             {MUSAFIR_GUIDE_TITLE_MS}
           </span>
           <span
-            className="text-[11px] px-2 py-0.5 rounded-full shrink-0"
+            className="text-xs px-2 py-0.5 rounded-full shrink-0 font-medium"
             style={{
-              background: 'rgba(212,175,55,0.12)',
-              color: '#d4af37',
+              background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 14%, transparent)',
+              color: 'var(--qp-gold, #d4af37)',
             }}
           >
             {musafirEval
@@ -305,9 +360,9 @@ export function PrayerTimesView() {
               : `>= ${MARHALAH_TWO_KM} km`}
           </span>
           <ChevronDown
-            className="h-3.5 w-3.5 shrink-0"
+            className="h-4 w-4 shrink-0"
             style={{
-              color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
+              color: 'var(--qp-text-secondary, #a1a1aa)',
               transform: showMusafirCard ? 'rotate(180deg)' : 'none',
               transition: 'transform 0.2s',
             }}
@@ -317,7 +372,8 @@ export function PrayerTimesView() {
         <AnimatePresence initial={false}>
           {showMusafirCard && (
             <motion.div
-              className="overflow-hidden border-t border-white/10"
+              className="overflow-hidden border-t"
+              style={{ borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))' }}
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -325,31 +381,36 @@ export function PrayerTimesView() {
             >
               <div className="p-3 space-y-3">
                 {/* Home Zone Row */}
-                <div className="rounded-lg p-2.5 bg-black/40 border border-white/8 space-y-2">
+                <div className="rounded-lg p-2.5 space-y-2" style={SUB_SURFACE}>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Home className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-                      <span className="text-[11px] text-zinc-400 shrink-0">Zon Asal:</span>
-                      <span className="text-[11px] font-medium text-white truncate">
+                      <Home className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }} />
+                      <span className="text-xs shrink-0" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                        Zon Asal:
+                      </span>
+                      <span className="text-xs font-semibold truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                         {homeZoneInfo ? `${homeZoneInfo.nameMs} (${homeZoneCode})` : homeZoneCode}
                       </span>
                     </div>
                     <button
                       type="button"
-                      className="text-[10px] px-2 py-1 rounded-md shrink-0 font-medium transition-colors"
+                      className="min-h-[40px] text-xs px-2.5 py-1.5 rounded-lg shrink-0 font-semibold transition-colors cursor-pointer"
                       style={{
-                        background: 'rgba(212,175,55,0.14)',
-                        color: '#d4af37',
-                        border: '1px solid rgba(212,175,55,0.28)',
+                        background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 14%, transparent)',
+                        color: 'var(--qp-gold, #d4af37)',
+                        border: '1px solid color-mix(in srgb, var(--qp-gold, #d4af37) 35%, transparent)',
                       }}
-                      onClick={() => setShowHomeZoneEditor(prev => !prev)}
+                      onClick={() => setShowHomeZoneEditor((prev) => !prev)}
                     >
                       Tetapkan Zon Asal
                     </button>
                   </div>
 
                   {showHomeZoneEditor && (
-                    <div className="pt-1.5 border-t border-white/8 space-y-2">
+                    <div
+                      className="pt-2 border-t space-y-2"
+                      style={{ borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))' }}
+                    >
                       <label htmlFor="musafir-home-zone-select" className="sr-only">
                         Pilih Zon Asal Bermastautin
                       </label>
@@ -360,12 +421,17 @@ export function PrayerTimesView() {
                           persistHomeZone(e.target.value)
                           setShowHomeZoneEditor(false)
                         }}
-                        className="w-full max-w-full rounded-lg px-2.5 py-2 text-xs bg-[#0b0b10] text-white border border-white/15 focus:outline-none focus:border-[#d4af37]"
+                        className="w-full min-h-[44px] max-w-full rounded-lg px-2.5 py-2 text-xs outline-none"
+                        style={{
+                          background: 'var(--qp-card-bg, #0a0a0a)',
+                          color: 'var(--qp-text, #f4f4f5)',
+                          border: '1px solid var(--qp-border, rgba(255, 255, 255, 0.14))',
+                        }}
                       >
                         {Object.entries(zonesByState).map(([state, stateZones]) => (
-                          <optgroup key={state} label={state} className="bg-[#0b0b10] text-zinc-300">
-                            {(stateZones ?? []).map(zone => (
-                              <option key={zone.code} value={zone.code} className="bg-[#0b0b10] text-white">
+                          <optgroup key={state} label={state}>
+                            {(stateZones ?? []).map((zone) => (
+                              <option key={zone.code} value={zone.code}>
                                 {zone.nameMs} ({zone.code})
                               </option>
                             ))}
@@ -375,7 +441,11 @@ export function PrayerTimesView() {
                       {homeZoneCode !== prayerZone && (
                         <button
                           type="button"
-                          className="w-full text-[11px] py-1.5 px-2.5 rounded-lg text-zinc-200 bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
+                          className="w-full min-h-[40px] text-xs py-1.5 px-2.5 rounded-lg font-medium transition-colors cursor-pointer"
+                          style={{
+                            ...CARD_SURFACE,
+                            color: 'var(--qp-text, #f4f4f5)',
+                          }}
                           onClick={() => {
                             persistHomeZone(prayerZone)
                             setShowHomeZoneEditor(false)
@@ -393,11 +463,11 @@ export function PrayerTimesView() {
                   type="button"
                   onClick={handleDetectGps}
                   disabled={gpsState === 'locating'}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60"
+                  className="qp-press w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors disabled:opacity-60 cursor-pointer"
                   style={{
-                    background: 'rgba(212,175,55,0.16)',
-                    color: '#f3d46b',
-                    border: '1px solid rgba(212,175,55,0.35)',
+                    background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, transparent)',
+                    color: 'var(--qp-gold, #d4af37)',
+                    border: '1px solid color-mix(in srgb, var(--qp-gold, #d4af37) 40%, transparent)',
                   }}
                 >
                   {gpsState === 'locating' ? (
@@ -415,40 +485,48 @@ export function PrayerTimesView() {
 
                 {/* GPS Error Feedback */}
                 {gpsState === 'error' && gpsError && (
-                  <div className="rounded-lg p-2.5 bg-amber-500/10 border border-amber-500/30 flex items-start gap-2">
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
-                    <p className="text-[11px] text-amber-200 leading-relaxed break-words min-w-0">
+                  <div
+                    className="rounded-lg p-2.5 border flex items-start gap-2"
+                    style={{
+                      background: 'color-mix(in srgb, #f59e0b 12%, var(--qp-card-bg, #0a0a0a))',
+                      borderColor: 'color-mix(in srgb, #f59e0b 40%, transparent)',
+                    }}
+                  >
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-500 shrink-0 mt-0.5" />
+                    <p className="text-xs leading-relaxed break-words min-w-0" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                       {gpsError}
                     </p>
                   </div>
                 )}
 
-                {/* GPS Success & Musafir Eligibility Result */}
+                {/* GPS Success & Musafir Guidance Result */}
                 {musafirEval && (
-                  <div className="rounded-lg p-3 bg-black/45 border border-white/10 space-y-2.5">
+                  <div className="rounded-lg p-3 space-y-2.5" style={SUB_SURFACE}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-[10px] text-zinc-400">Zon JAKIM Terdekat</div>
-                        <div className="text-xs font-semibold text-white break-words">
+                        <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                          Zon JAKIM Terdekat
+                        </div>
+                        <div className="text-xs font-semibold break-words" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                           {nearestZoneInfo
                             ? `${nearestZoneInfo.nameMs}, ${nearestZoneInfo.stateMs}`
                             : musafirEval.nearestZoneLabel}{' '}
-                          <span className="text-[#d4af37]">({musafirEval.nearestZoneCode})</span>
+                          <span style={{ color: 'var(--qp-gold, #d4af37)' }}>({musafirEval.nearestZoneCode})</span>
                         </div>
                       </div>
 
                       {prayerZone === musafirEval.nearestZoneCode ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-                          <CheckCircle2 className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35 shrink-0">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
                           Zon Aktif
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => setPrayerZone(musafirEval.nearestZoneCode)}
-                          className="text-[11px] font-semibold px-2.5 py-1.5 rounded-md shrink-0 transition-colors"
+                          className="min-h-[40px] text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0 transition-colors cursor-pointer"
                           style={{
-                            background: '#d4af37',
+                            background: 'var(--qp-gold, #d4af37)',
                             color: '#0a0a0f',
                           }}
                         >
@@ -457,26 +535,45 @@ export function PrayerTimesView() {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/8">
-                      <div className="rounded-md p-2 bg-white/[0.03] border border-white/6 min-w-0">
-                        <div className="text-[11px] text-zinc-400">Anggaran Garis Lurus</div>
-                        <div className="text-sm font-bold tabular-nums text-white mt-0.5">
+                    <div
+                      className="grid grid-cols-2 gap-2 pt-2 border-t"
+                      style={{ borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))' }}
+                    >
+                      <div className="rounded-md p-2 min-w-0" style={CARD_SURFACE}>
+                        <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                          Anggaran Garis Lurus
+                        </div>
+                        <div
+                          className="text-sm font-bold tabular-nums mt-0.5"
+                          style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                        >
                           {musafirEval.straightLineDistanceKm.toFixed(1)} km
                         </div>
                       </div>
-                      <div className="rounded-md p-2 bg-white/[0.03] border border-white/6 min-w-0">
-                        <div className="text-[11px] text-zinc-400">Rujukan 2 Marhalah</div>
-                        <div className="text-sm font-bold tabular-nums text-[#d4af37] mt-0.5">
+                      <div className="rounded-md p-2 min-w-0" style={CARD_SURFACE}>
+                        <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                          Rujukan 2 Marhalah
+                        </div>
+                        <div
+                          className="text-sm font-bold tabular-nums mt-0.5"
+                          style={{ color: 'var(--qp-gold, #d4af37)' }}
+                        >
                           &gt;= {musafirEval.thresholdKm} km
                         </div>
                       </div>
                     </div>
 
-                    <div className="rounded-lg border border-[#d4af37]/25 bg-[#d4af37]/8 px-3 py-2.5 space-y-1">
-                      <div className="text-xs font-semibold text-[#d4af37]">
+                    <div
+                      className="rounded-lg border px-3 py-2.5 space-y-1"
+                      style={{
+                        background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 10%, var(--qp-card-bg, #0a0a0a))',
+                        borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 35%, transparent)',
+                      }}
+                    >
+                      <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                         Panduan Jarak (Bukan Keputusan Hukum Automatik)
                       </div>
-                      <p className="text-xs text-zinc-200 leading-relaxed break-words">
+                      <p className="text-xs leading-relaxed break-words" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                         {musafirEval.summaryMs}
                       </p>
                     </div>
@@ -484,50 +581,66 @@ export function PrayerTimesView() {
                 )}
 
                 {/* Senarai Semak 4 Syarat Sah Musafir (Mazhab Al-Syafi'i) */}
-                <div className="rounded-lg border border-white/10 bg-black/45 p-3 space-y-2">
-                  <div className="text-xs font-semibold text-[#d4af37]">
+                <div className="rounded-lg p-3 space-y-2" style={SUB_SURFACE}>
+                  <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                     Senarai Semak Syarat Sah Musafir (Mazhab Al-Syafi&apos;i)
                   </div>
                   <ul className="space-y-2">
                     {(musafirEval?.checklist ?? SYAFII_MUSAFIR_CHECKLIST).map((item) => (
-                      <li
-                        key={item.id}
-                        className="rounded-lg border border-white/8 bg-zinc-950/90 p-2.5 space-y-0.5"
-                      >
+                      <li key={item.id} className="rounded-lg p-2.5 space-y-0.5" style={CARD_SURFACE}>
                         <div className="flex items-start gap-2">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#d4af37] shrink-0 mt-0.5" />
-                          <span className="text-xs font-semibold text-zinc-100 leading-snug">
+                          <CheckCircle2
+                            className="h-3.5 w-3.5 shrink-0 mt-0.5"
+                            style={{ color: 'var(--qp-gold, #d4af37)' }}
+                          />
+                          <span
+                            className="text-xs font-semibold leading-snug"
+                            style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                          >
                             {item.titleMs}
                           </span>
                         </div>
-                        <p className="pl-5 text-xs text-zinc-400 leading-relaxed">
+                        <p
+                          className="pl-5 text-xs leading-relaxed"
+                          style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                        >
                           {item.detailMs}
                         </p>
                       </li>
                     ))}
                   </ul>
-                  <p className="text-[11px] text-zinc-400 leading-relaxed border-t border-white/8 pt-2">
+                  <p
+                    className="text-xs leading-relaxed border-t pt-2"
+                    style={{
+                      color: 'var(--qp-text-secondary, #a1a1aa)',
+                      borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+                    }}
+                  >
                     {musafirEval?.consultationNoteMs ?? MUSAFIR_CONSULTATION_NOTE_MS}
                   </p>
                 </div>
 
                 {/* Collapsible Offline Panduan Jamak & Qasar */}
-                <div className="rounded-lg border border-white/8 bg-black/30 overflow-hidden">
+                <div className="rounded-lg overflow-hidden" style={SUB_SURFACE}>
                   <button
                     type="button"
-                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-left"
-                    onClick={() => setShowJamakGuide(prev => !prev)}
+                    className="w-full min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 text-left cursor-pointer"
+                    onClick={() => setShowJamakGuide((prev) => !prev)}
                     aria-expanded={showJamakGuide}
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
-                      <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
-                      <span className="text-[11px] font-medium text-zinc-200 truncate">
+                      <BookOpen className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+                      <span
+                        className="text-xs font-medium truncate"
+                        style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                      >
                         Panduan Ringkas Jamak &amp; Qasar (Offline)
                       </span>
                     </span>
                     <ChevronDown
-                      className="h-3.5 w-3.5 shrink-0 text-zinc-400"
+                      className="h-4 w-4 shrink-0"
                       style={{
+                        color: 'var(--qp-text-secondary, #a1a1aa)',
                         transform: showJamakGuide ? 'rotate(180deg)' : 'none',
                         transition: 'transform 0.2s',
                       }}
@@ -537,48 +650,62 @@ export function PrayerTimesView() {
                   <AnimatePresence initial={false}>
                     {showJamakGuide && (
                       <motion.div
-                        className="overflow-hidden border-t border-white/8"
+                        className="overflow-hidden border-t"
+                        style={{ borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))' }}
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
                         transition={{ duration: 0.2 }}
                       >
                         <div className="p-2.5 space-y-2.5">
-                          {JAMAK_QASAR_GUIDE.map(section => (
-                            <div
-                              key={section.id}
-                              className="rounded-md p-2.5 bg-white/[0.02] border border-white/6 space-y-1.5"
-                            >
+                          {JAMAK_QASAR_GUIDE.map((section) => (
+                            <div key={section.id} className="rounded-md p-2.5 space-y-1.5" style={CARD_SURFACE}>
                               <div className="flex items-center justify-between gap-2">
-                                <h4 className="text-[11px] font-semibold text-white leading-snug min-w-0 break-words">
+                                <h4
+                                  className="text-xs font-semibold leading-snug min-w-0 break-words"
+                                  style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                                >
                                   {section.titleMs}
                                 </h4>
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#d4af37]/15 text-[#d4af37] shrink-0 font-medium">
+                                <span
+                                  className="text-xs px-2 py-0.5 rounded shrink-0 font-medium"
+                                  style={{
+                                    background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 14%, transparent)',
+                                    color: 'var(--qp-gold, #d4af37)',
+                                  }}
+                                >
                                   {section.badgeMs}
                                 </span>
                               </div>
-                              <ul className="space-y-1 pl-3.5 list-disc text-[10px] text-zinc-300 leading-relaxed">
+                              <ul
+                                className="space-y-1 pl-4 list-disc text-xs leading-relaxed"
+                                style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                              >
                                 {section.pointsMs.map((point, idx) => (
                                   <li key={idx} className="break-words">
                                     {point}
                                   </li>
                                 ))}
                               </ul>
-                              <div className="text-[9px] text-zinc-500 pt-0.5">
+                              <div className="text-xs pt-0.5" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
                                 {section.referenceMs}
                               </div>
                             </div>
                           ))}
 
-                          <div className="pt-1 text-[10px] text-zinc-400 leading-relaxed space-y-1">
+                          <div
+                            className="pt-1 text-xs leading-relaxed space-y-1"
+                            style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                          >
                             <p>{JAMAK_QASAR_SOURCE_CITATION.noteMs}</p>
                             <a
                               href={JAMAK_QASAR_SOURCE_CITATION.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[#d4af37]/85 hover:underline"
+                              className="inline-flex min-h-[40px] items-center gap-1.5 font-medium hover:underline"
+                              style={{ color: 'var(--qp-gold, #d4af37)' }}
                             >
-                              <ExternalLink className="h-2.5 w-2.5" />
+                              <ExternalLink className="h-3.5 w-3.5" />
                               Rujuk {JAMAK_QASAR_SOURCE_CITATION.authorityMs}
                             </a>
                           </div>
@@ -596,30 +723,34 @@ export function PrayerTimesView() {
       {/* Current/Next Prayer Highlight (strictly live official data) */}
       {livePrayers && currentPrayerIdx >= 0 && prayerList[currentPrayerIdx] && (
         <motion.div
-          className="rounded-xl p-4 mb-3.5 relative overflow-hidden"
+          className="glass-v7 rounded-2xl p-4 mb-3.5 relative overflow-hidden border"
           style={{
-            background: 'linear-gradient(135deg, rgba(212,175,55,0.12), rgba(17,17,24,0.95))',
-            border: '1px solid rgba(212,175,55,0.28)',
+            background:
+              'color-mix(in srgb, var(--qp-gold, #d4af37) 12%, var(--qp-card-bg, #0a0a0a))',
+            borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 35%, transparent)',
           }}
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
         >
           <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-medium mb-0.5" style={{ color: '#d4af37' }}>
+              <div className="text-xs font-semibold mb-0.5" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                 Solat Seterusnya
               </div>
-              <div className="text-xl font-bold" style={{ color: 'var(--qp-text, #ffffff)' }}>
+              <div className="text-xl font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                 {prayerList[currentPrayerIdx].label}
               </div>
               {livePrayers.hijriDate && (
-                <div className="text-[11px] mt-1" style={{ color: 'rgba(212,175,55,0.85)' }}>
+                <div className="text-xs mt-1 font-medium" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                   {livePrayers.hijriDate}
                 </div>
               )}
             </div>
             <div className="text-right">
-              <div className="text-3xl font-mono font-bold tabular-nums" style={{ color: '#d4af37' }}>
+              <div
+                className="text-3xl font-mono font-bold tabular-nums"
+                style={{ color: 'var(--qp-gold, #d4af37)' }}
+              >
                 {loading ? '...' : prayerList[currentPrayerIdx].time}
               </div>
             </div>
@@ -635,43 +766,48 @@ export function PrayerTimesView() {
             const isDhuha = prayer.key === 'dhuha'
             const slotIcon =
               prayer.key === 'subuh' || prayer.key === 'syuruk' ? (
-                <Sunrise className="h-4 w-4 text-[#d4af37]" />
+                <Sunrise className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
               ) : prayer.key === 'dhuha' ? (
-                <Sparkles className="h-4 w-4 text-emerald-400" />
+                <Sparkles className="h-4 w-4 text-emerald-500" />
               ) : prayer.key === 'zohor' || prayer.key === 'asar' ? (
-                <Sun className="h-4 w-4 text-[#d4af37]" />
+                <Sun className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
               ) : prayer.key === 'maghrib' ? (
-                <Sunset className="h-4 w-4 text-amber-400" />
+                <Sunset className="h-4 w-4 text-amber-500" />
               ) : (
-                <Moon className="h-4 w-4 text-indigo-300" />
+                <Moon className="h-4 w-4 text-indigo-400" />
               )
 
             return (
               <div
                 key={prayer.key}
-                className="flex min-h-[48px] items-center justify-between rounded-xl px-3.5 py-2.5"
+                className="flex min-h-[48px] items-center justify-between rounded-xl px-3.5 py-2.5 border"
                 style={{
                   background: isCurrent
-                    ? 'rgba(212,175,55,0.12)'
+                    ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 14%, var(--qp-card-bg, #0a0a0a))'
                     : isDhuha
-                      ? 'rgba(16,185,129,0.08)'
-                      : 'rgba(17,17,24,0.85)',
-                  border: isCurrent
-                    ? '1px solid rgba(212,175,55,0.35)'
+                      ? 'color-mix(in srgb, #10b981 10%, var(--qp-card-bg, #0a0a0a))'
+                      : 'var(--qp-card-bg, #0a0a0a)',
+                  borderColor: isCurrent
+                    ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 45%, transparent)'
                     : isDhuha
-                      ? '1px solid rgba(16,185,129,0.28)'
-                      : '1px solid rgba(255,255,255,0.06)',
+                      ? 'color-mix(in srgb, #10b981 32%, transparent)'
+                      : 'var(--qp-border, rgba(255, 255, 255, 0.08))',
                 }}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-black/40">
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                    style={SUB_SURFACE}
+                  >
                     {slotIcon}
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-medium text-white">{prayer.label}</span>
+                      <span className="text-sm font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                        {prayer.label}
+                      </span>
                       {isDhuha && prayer.isEstimate && (
-                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-medium text-emerald-300">
+                        <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-1.5 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-300">
                           Anggaran
                         </span>
                       )}
@@ -680,13 +816,21 @@ export function PrayerTimesView() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {isCurrent && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#d4af37]/20 text-[#d4af37] font-semibold">
+                    <span
+                      className="text-xs px-2 py-0.5 rounded-full font-semibold"
+                      style={{
+                        background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 18%, transparent)',
+                        color: 'var(--qp-gold, #d4af37)',
+                      }}
+                    >
                       Seterusnya
                     </span>
                   )}
                   <span
                     className="text-base font-mono font-bold tabular-nums"
-                    style={{ color: isCurrent ? '#d4af37' : '#f4f4f5' }}
+                    style={{
+                      color: isCurrent ? 'var(--qp-gold, #d4af37)' : 'var(--qp-text, #f4f4f5)',
+                    }}
                   >
                     {loading ? '...' : prayer.time}
                   </span>
@@ -698,7 +842,7 @@ export function PrayerTimesView() {
       )}
 
       {/* Panduan Solat & Doa Qunut Subuh (Mazhab Al-Syafi'i) */}
-      <div className="mt-4 rounded-xl border border-[#d4af37]/25 bg-[#0a0a0a] overflow-hidden">
+      <div className="mt-4 rounded-xl overflow-hidden" style={CARD_SURFACE}>
         <button
           type="button"
           onClick={() => setShowQunutGuide((v) => !v)}
@@ -706,13 +850,14 @@ export function PrayerTimesView() {
           className="flex min-h-[48px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left cursor-pointer"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <BookOpen className="h-4 w-4 shrink-0 text-[#d4af37]" />
-            <span className="truncate text-xs font-semibold text-zinc-100">
+            <BookOpen className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+            <span className="truncate text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
               Panduan Solat &amp; Doa Qunut (Mazhab Al-Syafi&apos;i)
             </span>
           </div>
           <ChevronDown
-            className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${showQunutGuide ? 'rotate-180' : ''}`}
+            className={`h-4 w-4 shrink-0 transition-transform ${showQunutGuide ? 'rotate-180' : ''}`}
+            style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
           />
         </button>
 
@@ -722,26 +867,33 @@ export function PrayerTimesView() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden border-t border-white/10"
+              className="overflow-hidden border-t"
+              style={{ borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))' }}
             >
               <div className="space-y-3 p-3.5">
-                <div className="rounded-xl border border-white/10 bg-zinc-950 p-3 space-y-2">
-                  <div className="text-xs font-semibold text-[#d4af37]">
+                <div className="rounded-xl p-3 space-y-2" style={SUB_SURFACE}>
+                  <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                     Doa Qunut Solat Subuh (Sunat Ab&apos;ad — Mazhab Al-Syafi&apos;i)
                   </div>
-                  <p className="font-arabic text-right text-xl leading-[2.3] text-zinc-100" dir="rtl">
+                  <p
+                    className="font-arabic text-right text-xl leading-[2.3]"
+                    style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                    dir="rtl"
+                  >
                     اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ، فَلَكَ الْحَمْدُ عَلَى مَا قَضَيْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ، وَصَلَّى اللَّهُ عَلَى سَيِّدِنَا مُحَمَّدٍ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمَ.
                   </p>
-                  <p className="text-[11px] leading-relaxed text-zinc-300">
+                  <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                     Maksud: Ya Allah, berilah aku petunjuk bersama orang yang Engkau beri petunjuk, sejahterakanlah aku bersama orang yang Engkau sejahterakan, pimpinlah aku bersama orang yang Engkau pimpin, berkatilah bagiku pada apa yang Engkau kurniakan, dan peliharalah aku daripada keburukan apa yang Engkau takdirkan. Sesungguhnya Engkau yang memutuskan dan tidak diputuskan ke atas-Mu...
                   </p>
-                  <p className="text-[10px] text-zinc-500">
+                  <p className="text-xs" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
                     Nota: Jika menjadi imam, tukar lafaz <em>ihdini</em> kepada <em>ihdina</em> (jamak). Jika terlupa Qunut Subuh, disunatkan Sujud Sahwi sebelum salam.
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-zinc-950 p-3 space-y-1.5 text-[11px] text-zinc-300">
-                  <div className="text-xs font-semibold text-[#d4af37]">Ringkasan Rakaat Solat Fardu</div>
+                <div className="rounded-xl p-3 space-y-1.5 text-xs" style={SUB_SURFACE}>
+                  <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+                    Ringkasan Rakaat Solat Fardu
+                  </div>
                   <div className="grid grid-cols-5 gap-1.5 text-center pt-1">
                     {[
                       { name: 'Subuh', r: '2' },
@@ -750,9 +902,13 @@ export function PrayerTimesView() {
                       { name: 'Maghrib', r: '3' },
                       { name: 'Isyak', r: '4' },
                     ].map((s) => (
-                      <div key={s.name} className="rounded-lg border border-white/8 bg-black/40 py-2">
-                        <div className="text-[10px] text-zinc-400">{s.name}</div>
-                        <div className="text-sm font-bold text-[#d4af37]">{s.r}</div>
+                      <div key={s.name} className="rounded-lg py-2" style={CARD_SURFACE}>
+                        <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                          {s.name}
+                        </div>
+                        <div className="text-sm font-bold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+                          {s.r}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -764,38 +920,52 @@ export function PrayerTimesView() {
       </div>
 
       {/* Real 7-Day Logged Prayer History */}
-      <div className="mt-4 rounded-xl p-3.5" style={{ background: 'rgba(17,17,24,0.85)', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="mt-4 rounded-xl p-3.5" style={CARD_SURFACE}>
         <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[11px] font-semibold text-white">Rekod Solat 7 Hari Lepas</span>
-          <span className="text-[10px] tabular-nums" style={{ color: totalLoggedLast7 > 0 ? '#d4af37' : '#71717a' }}>
+          <span className="text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            Rekod Solat 7 Hari Lepas
+          </span>
+          <span
+            className="text-xs tabular-nums font-medium"
+            style={{
+              color: totalLoggedLast7 > 0 ? 'var(--qp-gold, #d4af37)' : 'var(--qp-text-muted, #71717a)',
+            }}
+          >
             {totalLoggedLast7}/35 direkod
           </span>
         </div>
 
         {totalLoggedLast7 === 0 ? (
-          <p className="text-[11px] text-zinc-400 py-3 text-center">
-            Belum ada rekod solat. Tanda solat anda di tab <strong className="text-zinc-200">Jejak</strong> untuk melihat statistik sebenar.
+          <p className="text-xs py-3 text-center" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+            Belum ada rekod solat. Tanda solat anda di modul{' '}
+            <strong style={{ color: 'var(--qp-text, #f4f4f5)' }}>Jejak &amp; Uzur</strong> untuk melihat statistik sebenar.
           </p>
         ) : (
           <div className="space-y-1.5">
-            <div className="grid grid-cols-6 gap-1 text-[9px] text-zinc-500 text-center pb-1">
+            <div
+              className="grid grid-cols-6 gap-1 text-xs text-center pb-1"
+              style={{ color: 'var(--qp-text-muted, #71717a)' }}
+            >
               <div className="text-left">Hari</div>
-              {SOLAT_COLS.map(col => (
+              {SOLAT_COLS.map((col) => (
                 <div key={col.key}>{col.label}</div>
               ))}
             </div>
-            {last7Days.map(day => (
+            {last7Days.map((day) => (
               <div key={day.key} className="grid grid-cols-6 gap-1 items-center text-center">
-                <div className="text-[10px] text-zinc-400 text-left">{day.label}</div>
-                {SOLAT_COLS.map(col => {
+                <div className="text-xs text-left" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                  {day.label}
+                </div>
+                {SOLAT_COLS.map((col) => {
                   const done = Boolean(day.record?.solat[col.key])
                   return (
                     <div key={col.key} className="flex justify-center">
                       <div
                         className="w-2.5 h-2.5 rounded-full"
                         style={{
-                          background: done ? '#d4af37' : 'rgba(255,255,255,0.08)',
-                          border: done ? 'none' : '1px solid rgba(255,255,255,0.08)',
+                          background: done
+                            ? 'var(--qp-gold, #d4af37)'
+                            : 'var(--qp-border, rgba(255,255,255,0.12))',
                         }}
                         title={`${day.key} · ${col.label}: ${done ? 'Selesai' : 'Belum direkod'}`}
                       />
@@ -809,23 +979,24 @@ export function PrayerTimesView() {
       </div>
 
       {/* Source Info Badge */}
-      <div className="mt-3 rounded-xl p-3" style={{ background: 'rgba(17,17,24,0.85)', border: '1px solid rgba(255,255,255,0.08)' }}>
+      <div className="mt-3 rounded-xl p-3.5" style={CARD_SURFACE}>
         <div className="flex items-center gap-2 mb-1">
-          <Shield className="h-3.5 w-3.5" style={{ color: isFallback ? '#fbbf24' : '#22c55e' }} />
-          <span className="text-[10px] font-semibold" style={{ color: isFallback ? '#fbbf24' : '#22c55e' }}>
+          <Shield className="h-4 w-4" style={{ color: isFallback ? '#d97706' : '#10b981' }} />
+          <span className="text-xs font-semibold" style={{ color: isFallback ? '#d97706' : '#10b981' }}>
             {isFallback ? 'Mod Anggaran Offline' : 'Sumber: JAKIM e-Solat'}
           </span>
         </div>
-        <p className="text-[10px] leading-relaxed text-zinc-400">
-          Hukum fiqh mengikut mazhab Syafie. Rujuk mufti negeri untuk hukum rasmi.
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+          Hukum fiqh mengikut Mazhab Al-Syafi&apos;i. Rujuk pejabat mufti negeri untuk hukum rasmi.
         </p>
         <a
           href="https://www.islam.gov.my"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1 text-[10px] mt-1 hover:underline text-[#d4af37]/80"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium mt-1 hover:underline"
+          style={{ color: 'var(--qp-gold, #d4af37)' }}
         >
-          <ExternalLink className="h-2.5 w-2.5" /> Rujuk islam.gov.my
+          <ExternalLink className="h-3.5 w-3.5" /> Rujuk islam.gov.my
         </a>
       </div>
     </motion.div>

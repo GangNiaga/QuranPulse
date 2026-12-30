@@ -79,18 +79,18 @@ export function IqraHafazanView({
   }, [playingSurahId, stopAudio])
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 pb-10">
       <div className="flex items-center gap-1.5">
-        <GraduationCap className="h-3.5 w-3.5 text-[#d4af37]" />
-        <span className="text-xs font-semibold text-white">Hafazan Surah</span>
-        <span className="text-xs ml-auto text-zinc-400 tabular-nums">
+        <GraduationCap className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
+        <span className="text-xs font-semibold text-[var(--qp-text)]">Hafazan Surah</span>
+        <span className="text-xs ml-auto text-[var(--qp-text-secondary)] tabular-nums">
           {hafazanVersesDone}/{totalHafazanVerses} ayat (lapor kendiri)
         </span>
       </div>
 
       {audioError && (
-        <div className="rounded-xl p-2.5 bg-amber-950/40 border border-amber-500/30 flex items-center gap-2 text-xs text-amber-200">
-          <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+        <div className="rounded-xl p-2.5 bg-[var(--qp-warn-bg)] border border-[var(--qp-warn-border)] flex items-center gap-2 text-xs text-[var(--qp-warn-text)]">
+          <AlertTriangle className="h-3.5 w-3.5 text-[var(--qp-warn-text)] shrink-0" />
           <span>{audioError}</span>
         </div>
       )}
@@ -107,47 +107,55 @@ export function IqraHafazanView({
               key={surah.id}
               className="rounded-xl p-3"
               style={{
-                background: isComplete ? 'rgba(34,197,94,0.06)' : 'rgba(17,17,24,0.85)',
-                border: `1px solid ${isComplete ? 'rgba(34,197,94,0.2)' : 'rgba(255,255,255,0.08)'}`,
+                background: isComplete ? 'var(--qp-emerald-soft)' : 'var(--qp-card-bg)',
+                border: `1px solid ${isComplete ? 'var(--qp-emerald-border)' : 'var(--qp-border)'}`,
               }}
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
             >
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg font-arabic" style={{ color: isComplete ? '#22c55e' : '#ffffff' }}>
+                  <span
+                    className="text-lg font-arabic"
+                    style={{ color: isComplete ? 'var(--qp-emerald-text)' : 'var(--qp-text)' }}
+                  >
                     {surah.name}
                   </span>
-                  <span className="text-xs text-zinc-400">
+                  <span className="text-xs text-[var(--qp-text-secondary)]">
                     {surah.nameMs}
                   </span>
                 </div>
-                {isComplete && <CheckCircle className="h-3.5 w-3.5 text-emerald-400" />}
+                {isComplete && <CheckCircle className="h-3.5 w-3.5 text-[var(--qp-emerald-text)]" />}
               </div>
 
               <div className="flex items-center gap-2">
-                <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-white/10">
+                <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-[var(--qp-surface-subtle)]">
                   <motion.div
                     className="h-full rounded-full"
-                    style={{ background: isComplete ? '#22c55e' : '#d4af37' }}
+                    style={{ background: isComplete ? 'var(--qp-emerald-text)' : 'var(--qp-gold)' }}
                     animate={{ width: `${(progress / surah.verses) * 100}%` }}
                   />
                 </div>
-                <span className="text-xs tabular-nums" style={{ color: isComplete ? '#22c55e' : '#a1a1aa' }}>
+                <span
+                  className="text-xs tabular-nums"
+                  style={{ color: isComplete ? 'var(--qp-emerald-text)' : 'var(--qp-text-secondary)' }}
+                >
                   {progress}/{surah.verses}
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+              <div className="flex flex-wrap items-center gap-2 mt-2.5">
                 <button
-                  className="px-2.5 py-1 rounded-lg text-xs inline-flex items-center gap-1 bg-zinc-900 text-zinc-200 border border-white/10 hover:border-[#d4af37]/40"
+                  type="button"
+                  className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 bg-[var(--qp-bg-medium)] text-[var(--qp-text)] border border-[var(--qp-border)] hover:border-[var(--qp-accent-border)] cursor-pointer"
                   onClick={() => playAyahAudio(surah.id, nextAyah)}
                 >
-                  {isPlaying ? <Square className="h-2.5 w-2.5 text-rose-400" /> : <Volume2 className="h-3 w-3 text-[#d4af37]" />}
+                  {isPlaying ? <Square className="h-3 w-3 text-rose-500" /> : <Volume2 className="h-3.5 w-3.5 text-[var(--qp-gold)]" />}
                   {isPlaying ? 'Henti' : `Dengar Ayat ${nextAyah}`}
                 </button>
                 <button
-                  className="px-2.5 py-1 rounded-lg text-xs disabled:opacity-40 bg-[#d4af37]/10 text-[#d4af37] border border-[#d4af37]/25"
+                  type="button"
+                  className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 bg-[var(--qp-accent-soft)] text-[var(--qp-gold)] border border-[var(--qp-accent-border)] cursor-pointer"
                   disabled={isComplete}
                   onClick={() => {
                     if (progress >= surah.verses) return

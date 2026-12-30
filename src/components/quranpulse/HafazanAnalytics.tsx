@@ -156,21 +156,28 @@ export const HafazanAnalytics: React.FC = () => {
   }
 
   return (
-    <div className="w-full bg-black text-zinc-100 p-4 rounded-2xl border border-zinc-800 space-y-4 font-sans">
+    <div
+      className="w-full p-4 rounded-2xl border space-y-4 font-sans glass-v7"
+      style={{
+        background: 'var(--qp-card-bg, #0a0a0a)',
+        borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+        color: 'var(--qp-text, #f4f4f5)',
+      }}
+    >
       {/* Header */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h2 className="text-base font-bold tracking-tight text-white flex items-center gap-2">
-            <Activity className="w-4 h-4 text-amber-400" />
+          <h2 className="text-base font-bold tracking-tight flex items-center gap-2" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            <Activity className="w-4 h-4" style={{ color: 'var(--qp-accent, #d4af37)' }} />
             Analitik Hafazan &amp; Sejarah Bacaan
           </h2>
-          <p className="text-zinc-500 text-[11px] mt-0.5">
+          <p className="text-[11px] mt-0.5" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             Dikira terus daripada rekod sebenar dalam peranti anda
           </p>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+          <Calendar className="w-3.5 h-3.5" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
           {([
             { id: '7d', label: '7 Hari' },
             { id: '30d', label: '30 Hari' },
@@ -180,11 +187,20 @@ export const HafazanAnalytics: React.FC = () => {
               key={opt.id}
               type="button"
               onClick={() => setRange(opt.id)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] border transition-colors ${
+              className="min-h-[38px] px-2.5 py-1 rounded-lg text-[11px] border qp-press cursor-pointer"
+              style={
                 range === opt.id
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                  : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'
-              }`}
+                  ? {
+                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                      borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
+                      color: 'var(--qp-accent, #d4af37)',
+                    }
+                  : {
+                      background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                      borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                      color: 'var(--qp-text-secondary, #a1a1aa)',
+                    }
+              }
             >
               {opt.label}
             </button>
@@ -194,10 +210,18 @@ export const HafazanAnalytics: React.FC = () => {
 
       {/* Honest Empty State */}
       {totalSessions === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-800 bg-[#0a0a0a] p-8 text-center space-y-2">
-          <BookOpen className="w-8 h-8 text-zinc-600 mx-auto" />
-          <h3 className="text-sm font-semibold text-zinc-200">Belum ada sesi hafazan atau bacaan direkodkan</h3>
-          <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+        <div
+          className="rounded-xl border border-dashed p-8 text-center space-y-2"
+          style={{
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.12))',
+            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.03))',
+          }}
+        >
+          <BookOpen className="w-8 h-8 mx-auto" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
+          <h3 className="text-sm font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            Belum ada sesi hafazan atau bacaan direkodkan
+          </h3>
+          <p className="text-xs max-w-sm mx-auto" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             Gunakan Mod Baca (ASR), Semak Langsung, atau Ulangan SRS untuk mula merekod skor kelancaran sebenar. Tiada data simulasi dipaparkan.
           </p>
         </div>
@@ -205,38 +229,82 @@ export const HafazanAnalytics: React.FC = () => {
         <div className="space-y-4">
           {/* Summary Stats Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-3 text-center">
-              <BarChart2 className="w-4 h-4 text-amber-400 mx-auto mb-1" />
-              <div className="text-xl font-bold text-white">
+            <div
+              className="border rounded-xl p-3 text-center"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <BarChart2 className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--qp-accent, #d4af37)' }} />
+              <div className="text-xl font-bold qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                 {overallFluency !== null ? `${overallFluency}%` : '—'}
               </div>
-              <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Purata Ketepatan</div>
+              <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                Purata Ketepatan
+              </div>
             </div>
-            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-3 text-center">
-              <Target className="w-4 h-4 text-emerald-400 mx-auto mb-1" />
-              <div className="text-xl font-bold text-white">{masteredCount}</div>
-              <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Ayat Dikuasai</div>
+            <div
+              className="border rounded-xl p-3 text-center"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <Target className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--qp-emerald-text, #34d399)' }} />
+              <div className="text-xl font-bold qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {masteredCount}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                Ayat Dikuasai
+              </div>
             </div>
-            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-3 text-center">
-              <Activity className="w-4 h-4 text-blue-400 mx-auto mb-1" />
-              <div className="text-xl font-bold text-white">{filteredHistory.length}</div>
-              <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Sesi Bacaan</div>
+            <div
+              className="border rounded-xl p-3 text-center"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <Activity className="w-4 h-4 text-sky-500 mx-auto mb-1" />
+              <div className="text-xl font-bold qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {filteredHistory.length}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                Sesi Bacaan
+              </div>
             </div>
-            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-3 text-center">
-              <AlertTriangle className="w-4 h-4 text-red-400 mx-auto mb-1" />
-              <div className="text-xl font-bold text-white">{totalWordsMistakes}</div>
-              <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Perkataan Ralat</div>
+            <div
+              className="border rounded-xl p-3 text-center"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <AlertTriangle className="w-4 h-4 text-rose-500 mx-auto mb-1" />
+              <div className="text-xl font-bold qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {totalWordsMistakes}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                Perkataan Ralat
+              </div>
             </div>
           </div>
 
           {/* Daily Fluency Chart */}
-          <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4">
+          <div
+            className="border rounded-xl p-4"
+            style={{
+              background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+            }}
+          >
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 text-amber-400" />
+              <h3 className="text-xs font-semibold flex items-center gap-1.5" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                <Target className="w-3.5 h-3.5" style={{ color: 'var(--qp-accent, #d4af37)' }} />
                 Graf Ketepatan Harian ({range === '7d' ? '7 Hari' : '30 Hari'})
               </h3>
-              <span className="text-[10px] text-zinc-400">
+              <span className="text-[10px]" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                 {overallFluency !== null ? `Purata ${overallFluency}%` : 'Tiada rekod ASR'}
               </span>
             </div>
@@ -247,14 +315,17 @@ export const HafazanAnalytics: React.FC = () => {
                   <div
                     className={`w-full rounded-sm transition-all ${
                       b.avgScore === null
-                        ? 'bg-zinc-900'
+                        ? ''
                         : b.avgScore >= 80
                           ? 'bg-emerald-500/80'
                           : b.avgScore >= 50
                             ? 'bg-amber-500/80'
-                            : 'bg-red-500/80'
+                            : 'bg-rose-500/80'
                     }`}
-                    style={{ height: b.avgScore === null ? '4%' : `${Math.max(8, b.avgScore)}%` }}
+                    style={{
+                      height: b.avgScore === null ? '4%' : `${Math.max(8, b.avgScore)}%`,
+                      background: b.avgScore === null ? 'var(--qp-border, rgba(255,255,255,0.12))' : undefined,
+                    }}
                     title={b.avgScore === null ? `${b.label}: tiada sesi` : `${b.label}: ${b.avgScore}% (${b.count} sesi)`}
                   />
                 </div>
@@ -264,52 +335,81 @@ export const HafazanAnalytics: React.FC = () => {
 
           {/* Mistake Trend & Weakest Ayahs */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4">
-              <h3 className="text-xs font-semibold text-zinc-200 mb-3 flex items-center gap-1.5">
-                <TrendingDown className="w-3.5 h-3.5 text-emerald-400" />
+            <div
+              className="border rounded-xl p-4"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <h3 className="text-xs font-semibold mb-3 flex items-center gap-1.5" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                <TrendingDown className="w-3.5 h-3.5" style={{ color: 'var(--qp-emerald-text, #34d399)' }} />
                 Trend Kesilapan Bacaan
               </h3>
               {mistakeTrend.length === 0 ? (
-                <p className="text-[11px] text-zinc-500 py-4 text-center">Tiada data bacaan dalam tempoh ini.</p>
+                <p className="text-[11px] py-4 text-center" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                  Tiada data bacaan dalam tempoh ini.
+                </p>
               ) : (
                 <div className="h-28 flex items-end justify-around gap-3 pt-2">
                   {mistakeTrend.map((t, idx) => (
                     <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                      <span className="text-[10px] text-zinc-300 font-mono">{t.mistakes}</span>
+                      <span className="text-[10px] font-mono qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                        {t.mistakes}
+                      </span>
                       <div
-                        className="w-full max-w-[36px] bg-zinc-700 rounded-t-md"
-                        style={{ height: `${Math.max(6, (t.mistakes / maxTrendMistake) * 100)}%` }}
+                        className="w-full max-w-[36px] rounded-t-md"
+                        style={{
+                          height: `${Math.max(6, (t.mistakes / maxTrendMistake) * 100)}%`,
+                          background: 'var(--qp-accent-border, rgba(212,175,55,0.45))',
+                        }}
                       />
-                      <span className="text-[10px] text-zinc-500">{t.label}</span>
+                      <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                        {t.label}
+                      </span>
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4">
-              <h3 className="text-xs font-semibold text-zinc-200 mb-3 flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
+            <div
+              className="border rounded-xl p-4"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <h3 className="text-xs font-semibold mb-3 flex items-center gap-1.5" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
                 Ayat Perlu Diberi Perhatian
               </h3>
               {weakAyahs.length === 0 ? (
-                <p className="text-[11px] text-zinc-500 py-4 text-center">Tiada ayat bermasalah direkodkan.</p>
+                <p className="text-[11px] py-4 text-center" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                  Tiada ayat bermasalah direkodkan.
+                </p>
               ) : (
-                <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-36 overflow-y-auto pr-1 qp-scroll">
                   {weakAyahs.map(item => {
                     const surah = SURAH_LIST.find(s => s.id === item.surahId)
                     return (
                       <div
                         key={`${item.surahId}:${item.ayah}`}
-                        className="flex items-center justify-between bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-lg"
+                        className="flex items-center justify-between border px-3 py-2 rounded-lg"
+                        style={{
+                          background: 'var(--qp-bg-medium, #0a0a0a)',
+                          borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                        }}
                       >
                         <div>
-                          <div className="text-xs font-medium text-white">
+                          <div className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                             {surah?.nameMs || `Surah ${item.surahId}`} : {item.ayah}
                           </div>
-                          <div className="text-[10px] text-zinc-500">{item.source}</div>
+                          <div className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                            {item.source}
+                          </div>
                         </div>
-                        <span className="bg-red-500/10 text-red-400 text-[10px] px-2 py-0.5 rounded font-medium">
+                        <span className="bg-rose-500/15 text-rose-500 dark:text-rose-400 text-[10px] px-2 py-0.5 rounded font-medium">
                           {item.errorCount} ralat
                         </span>
                       </div>
@@ -326,13 +426,21 @@ export const HafazanAnalytics: React.FC = () => {
       <button
         type="button"
         onClick={handleExportJson}
-        className="w-full flex items-center justify-between bg-[#0a0a0a] hover:bg-zinc-900 border border-zinc-800 hover:border-amber-500/40 rounded-xl px-4 py-3 transition-colors"
+        className="w-full min-h-[48px] flex items-center justify-between border rounded-xl px-4 py-3 qp-press cursor-pointer"
+        style={{
+          background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+          borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+        }}
       >
         <div className="text-left">
-          <div className="text-xs font-semibold text-white">Muat Turun Laporan JSON</div>
-          <div className="text-[10px] text-zinc-500">Eksport semua data analitik hafazan &amp; bacaan</div>
+          <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            Muat Turun Laporan JSON
+          </div>
+          <div className="text-[10px]" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+            Eksport semua data analitik hafazan &amp; bacaan
+          </div>
         </div>
-        <Download className="w-4 h-4 text-amber-400" />
+        <Download className="w-4 h-4" style={{ color: 'var(--qp-accent, #d4af37)' }} />
       </button>
     </div>
   )

@@ -9,6 +9,11 @@ interface QuranBookmarksViewProps {
   openSurah: (id: number, targetVerse?: number) => void
 }
 
+const CARD_STYLE = {
+  background: 'var(--qp-card-bg, #0a0a0a)',
+  border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+}
+
 export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
   const store = useQuranPulseStore()
   const ayahNotes = useQuranReaderStore((s) => s.ayahNotes)
@@ -19,15 +24,15 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
   const notesList = Object.values(ayahNotes).sort((a, b) => b.updatedAt - a.updatedAt)
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-10">
       {/* Local Notes / Tadabbur Section */}
       <div>
-        <h3 className="text-xs font-semibold mb-2 flex items-center gap-1.5 text-[#d4af37]">
+        <h3 className="text-xs font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'var(--qp-gold, #d4af37)' }}>
           <StickyNote className="h-4 w-4" /> Nota Tadabbur Lokal ({notesList.length})
         </h3>
         {notesList.length === 0 ? (
-          <div className="rounded-xl p-4 text-center bg-[#0a0a0a] border border-zinc-800">
-            <p className="text-xs text-zinc-400">
+          <div className="rounded-xl p-4 text-center" style={CARD_STYLE}>
+            <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
               Belum ada nota tadabbur. Ketik ikon nota pada mana-mana ayat untuk menyimpan catatan 100% lokal.
             </p>
           </div>
@@ -38,24 +43,26 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
               return (
                 <div
                   key={`${note.surahId}:${note.ayahNumber}`}
-                  className="flex items-start justify-between gap-2 rounded-xl p-3 bg-[#0a0a0a] border border-zinc-800"
+                  className="flex items-start justify-between gap-2 rounded-xl p-3"
+                  style={CARD_STYLE}
                 >
                   <button
                     type="button"
                     className="flex-1 min-w-0 text-left cursor-pointer"
                     onClick={() => openSurah(note.surahId, note.ayahNumber)}
                   >
-                    <div className="text-xs font-semibold text-[#d4af37]">
+                    <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                       {surah?.nameMs || `Surah ${note.surahId}`} : Ayat {note.ayahNumber}
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-200 line-clamp-3">
+                    <p className="mt-1 text-xs leading-relaxed line-clamp-3" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                       {note.text}
                     </p>
                   </button>
                   <button
                     type="button"
                     onClick={() => deleteAyahNote(note.surahId, note.ayahNumber)}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-400 hover:bg-red-500/15 hover:text-red-400 cursor-pointer"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-red-500/15 hover:text-red-500 cursor-pointer"
+                    style={{ color: 'var(--qp-text-muted, #71717a)' }}
                     aria-label={`Padam nota ${note.surahId}:${note.ayahNumber}`}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -69,31 +76,39 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
 
       {/* Bookmarked Surahs */}
       <div>
-        <h3 className="text-xs font-semibold mb-2 flex items-center gap-1.5 text-[#d4af37]">
+        <h3 className="text-xs font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'var(--qp-gold, #d4af37)' }}>
           <BookMarked className="h-4 w-4" /> Surah Ditanda ({bookmarkedSurahs.length})
         </h3>
         {bookmarkedSurahs.length === 0 ? (
-          <div className="rounded-xl p-4 text-center bg-[#0a0a0a] border border-zinc-800">
-            <p className="text-xs text-zinc-400">Belum ada surah ditanda</p>
+          <div className="rounded-xl p-4 text-center" style={CARD_STYLE}>
+            <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Belum ada surah ditanda</p>
           </div>
         ) : (
           <div className="space-y-1.5">
             {bookmarkedSurahs.map((surah) => (
               <div
                 key={surah.id}
-                className="flex items-center justify-between rounded-xl p-2.5 bg-[#0a0a0a] border border-zinc-800"
+                className="flex items-center justify-between rounded-xl p-2.5"
+                style={CARD_STYLE}
               >
                 <button
                   type="button"
                   className="flex min-h-[44px] flex-1 items-center gap-3 text-left cursor-pointer min-w-0"
                   onClick={() => openSurah(surah.id)}
                 >
-                  <div className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold bg-[#d4af37]/15 text-[#d4af37]">
+                  <div
+                    className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold"
+                    style={{ background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }}
+                  >
                     {surah.id}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-white">{surah.nameMs}</div>
-                    <span className="text-xs text-zinc-400">{surah.versesCount} ayat</span>
+                    <div className="truncate text-sm font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                      {surah.nameMs}
+                    </div>
+                    <span className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                      {surah.versesCount} ayat
+                    </span>
                   </div>
                 </button>
                 <button
@@ -102,7 +117,7 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl cursor-pointer"
                   aria-label={`Buang tanda Surah ${surah.nameMs}`}
                 >
-                  <Bookmark className="h-4 w-4 text-[#d4af37]" fill="#d4af37" />
+                  <Bookmark className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} fill="var(--qp-gold, #d4af37)" />
                 </button>
               </div>
             ))}
@@ -112,12 +127,12 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
 
       {/* Bookmarked Verses */}
       <div>
-        <h3 className="text-xs font-semibold mb-2 flex items-center gap-1.5 text-zinc-200">
-          <Bookmark className="h-4 w-4 text-[#d4af37]" /> Ayat Ditanda ({bookmarkedVersesList.length})
+        <h3 className="text-xs font-semibold mb-2 flex items-center gap-1.5" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+          <Bookmark className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} /> Ayat Ditanda ({bookmarkedVersesList.length})
         </h3>
         {bookmarkedVersesList.length === 0 ? (
-          <div className="rounded-xl p-4 text-center bg-[#0a0a0a] border border-zinc-800">
-            <p className="text-xs text-zinc-400">Belum ada ayat ditanda</p>
+          <div className="rounded-xl p-4 text-center" style={CARD_STYLE}>
+            <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Belum ada ayat ditanda</p>
           </div>
         ) : (
           <div className="space-y-1.5">
@@ -126,17 +141,20 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
               return (
                 <div
                   key={`${bv.surahId}-${bv.verseNumber}-${i}`}
-                  className="flex items-center justify-between rounded-xl p-2.5 bg-[#0a0a0a] border border-zinc-800"
+                  className="flex items-center justify-between rounded-xl p-2.5"
+                  style={CARD_STYLE}
                 >
                   <button
                     type="button"
                     className="min-h-[44px] flex-1 text-left cursor-pointer min-w-0"
                     onClick={() => openSurah(bv.surahId, bv.verseNumber)}
                   >
-                    <div className="truncate text-sm font-medium text-white">
+                    <div className="truncate text-sm font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                       {surah?.nameMs} : {bv.verseNumber}
                     </div>
-                    <span className="text-xs text-zinc-400">Ayat {bv.verseNumber}</span>
+                    <span className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                      Ayat {bv.verseNumber}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -144,7 +162,7 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl cursor-pointer"
                     aria-label={`Buang tanda Ayat ${bv.surahId}:${bv.verseNumber}`}
                   >
-                    <Bookmark className="h-4 w-4 text-[#d4af37]" fill="#d4af37" />
+                    <Bookmark className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} fill="var(--qp-gold, #d4af37)" />
                   </button>
                 </div>
               )

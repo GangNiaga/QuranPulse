@@ -330,69 +330,69 @@ export function WakafView() {
 
   return (
     <motion.div
-      className="qp-scroll flex-1 overflow-y-auto px-4 pb-8 pt-2 space-y-4"
+      className="qp-scroll flex-1 overflow-y-auto px-4 pb-12 pt-2 space-y-4"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
       {/* 1. Dedikasi Ringkas */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0c] p-5">
+      <section className="relative overflow-hidden rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-5">
         <div
           className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full opacity-15 blur-3xl"
-          style={{ background: '#d4af37' }}
+          style={{ background: 'var(--qp-gold)' }}
         />
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
             <HeartHandshake className="h-3.5 w-3.5" />
             <span>Dari Nadi 60 ke Nadi Al-Quran</span>
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-white leading-snug">
+            <h3 className="text-base font-bold text-[var(--qp-text)] leading-snug">
               Wakaf Manfaat Digital QuranPulse
             </h3>
-            <p className="text-xs text-zinc-300 leading-relaxed">
-              Didedikasikan buat <strong className="text-[#d4af37]">Allahyarham Ab Shukor bin Nawi</strong>{' '}
-              <span className="text-zinc-400">(30 Ogos 1941 – 23 Disember 2026)</span> serta arwah bonda tercinta.
+            <p className="text-xs text-[var(--qp-text-secondary)] leading-relaxed">
+              Didedikasikan buat <strong className="text-[var(--qp-gold)]">Allahyarham Ab Shukor bin Nawi</strong>{' '}
+              <span className="text-[var(--qp-text-muted)]">(30 Ogos 1941 – 23 Disember 2026)</span> serta arwah bonda tercinta.
             </p>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-black/70 p-3 text-center space-y-1">
-            <p className="font-arabic text-lg text-[#f3e5ab]" dir="rtl">
+          <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 text-center space-y-1">
+            <p className="font-arabic text-lg text-[var(--qp-text)]" dir="rtl">
               اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ
             </p>
-            <p className="text-[11px] italic text-zinc-300">
+            <p className="text-[11px] italic text-[var(--qp-text-secondary)]">
               Allahummaghfirlahu warhamhu wa &apos;afihi wa&apos;fu &apos;anhu
             </p>
-            <p className="text-[10px] text-zinc-500">
+            <p className="text-[10px] text-[var(--qp-text-muted)]">
               Ya Allah, ampunilah dia, rahmatilah dia, sejahterakanlah dia dan maafkanlah kesalahannya.
             </p>
           </div>
 
-          <p className="text-[11px] leading-relaxed text-zinc-400 border-t border-white/5 pt-3">
+          <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)] border-t border-[var(--qp-border)] pt-3">
             Teras bacaan Al-Quran, Iqra, waktu solat &amp; kiblat dibuka percuma tanpa iklan sebagai wakaf manfaat digital; sebarang sumbangan ikhlas sekali bayar diasingkan untuk kos pelayan &amp; upah kejuruteraan halal.
           </p>
         </div>
       </section>
 
       {/* 2. QR TNG & DuitNow — Sokong Pembangun (Upah Kejuruteraan Halal & Kos Pelayan — Bukan Wakaf Tunai) */}
-      <section className="rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0c] p-4 space-y-4">
+      <section className="rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-4 space-y-4">
         <div className="flex items-start gap-2.5">
-          <div className="rounded-lg border border-[#d4af37]/30 bg-[#d4af37]/10 p-2 text-[#d4af37] shrink-0">
+          <div className="rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] p-2 text-[var(--qp-gold)] shrink-0">
             <QrCode className="h-4 w-4" />
           </div>
           <div className="min-w-0 space-y-1">
-            <h4 className="text-xs font-bold text-white">
+            <h4 className="text-xs font-bold text-[var(--qp-text)]">
               Sokong Pembangun (Upah Kejuruteraan Halal &amp; Kos Pelayan — Bukan Wakaf Tunai)
             </h4>
-            <p className="text-xs text-zinc-300 leading-relaxed">
-              Teras QuranPulse (Al-Quran, Azan, Solat &amp; Tahlil) kekal <strong className="text-[#d4af37]">100% percuma tanpa iklan</strong> sebagai wakaf manfaat digital. Sumbangan ikhlas sekali bayar di bawah ini ialah <strong className="text-white">upah kejuruteraan halal &amp; kos pelayan</strong> — <strong className="text-zinc-200">bukan</strong> kutipan wakaf tunai rasmi di bawah Majlis Agama Islam Negeri (JAWHAR 2026).
+            <p className="text-xs text-[var(--qp-text-secondary)] leading-relaxed">
+              Teras QuranPulse (Al-Quran, Azan, Solat &amp; Tahlil) kekal <strong className="text-[var(--qp-gold)]">100% percuma tanpa iklan</strong> sebagai wakaf manfaat digital. Sumbangan ikhlas sekali bayar di bawah ini ialah <strong className="text-[var(--qp-text)]">upah kejuruteraan halal &amp; kos pelayan</strong> — <strong className="text-[var(--qp-text)]">bukan</strong> kutipan wakaf tunai rasmi di bawah Majlis Agama Islam Negeri (JAWHAR 2026).
             </p>
           </div>
         </div>
 
         {/* QR Display / Plug-and-play Slot */}
-        <div className="rounded-xl border border-white/10 bg-black p-4 flex flex-col items-center text-center gap-3">
+        <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-4 flex flex-col items-center text-center gap-3">
           {SUPPORT_QR_PATH && !qrUnavailable ? (
             <>
               <div className="w-full max-w-[260px] overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
@@ -404,8 +404,8 @@ export function WakafView() {
                 />
               </div>
               {SUPPORT_RECIPIENT_NAME && (
-                <p className="text-xs font-semibold text-white">
-                  Nama QR: <span className="text-[#d4af37]">{SUPPORT_RECIPIENT_NAME}</span>
+                <p className="text-xs font-semibold text-[var(--qp-text)]">
+                  Nama QR: <span className="text-[var(--qp-gold)]">{SUPPORT_RECIPIENT_NAME}</span>
                 </p>
               )}
               <div className="flex flex-wrap justify-center gap-2">
@@ -414,7 +414,7 @@ export function WakafView() {
                     href={SUPPORT_PAYMENT_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#d4af37] px-3.5 py-1.5 text-[11px] font-semibold text-black hover:bg-[#e5c158] transition-colors"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[var(--qp-gold-bright)] px-3.5 py-2 text-[11px] font-semibold text-[#111111] hover:brightness-105 transition-colors"
                   >
                     <Wallet className="h-3.5 w-3.5" />
                     Bayar via TNG ({SUPPORT_MERCHANT_NAME})
@@ -424,7 +424,7 @@ export function WakafView() {
                 <a
                   href={SUPPORT_QR_PATH}
                   download="quranpulse-tng-qr.jpg"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 py-1.5 text-[11px] font-semibold text-[#d4af37] hover:bg-[#d4af37]/20 transition-colors"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3.5 py-2 text-[11px] font-semibold text-[var(--qp-gold)] hover:brightness-105 transition-colors"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Muat Turun QR
@@ -432,43 +432,43 @@ export function WakafView() {
                 <button
                   type="button"
                   onClick={handleShareQr}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 transition-colors"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3.5 py-2 text-[11px] font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] transition-colors cursor-pointer"
                 >
-                  <Share2 className="h-3.5 w-3.5 text-[#d4af37]" />
+                  <Share2 className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
                   <span>{qrShareStatus || 'Kongsi QR'}</span>
                 </button>
                 {SUPPORT_PAYMENT_URL && (
                   <button
                     type="button"
                     onClick={handleCopyPayLink}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 transition-colors"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3.5 py-2 text-[11px] font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] transition-colors cursor-pointer"
                   >
                     {copiedPayLink ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
-                        <span className="text-emerald-300">Pautan Disalin</span>
+                        <Check className="h-3.5 w-3.5 text-[var(--qp-emerald-text)]" />
+                        <span className="text-[var(--qp-emerald-text)]">Pautan Disalin</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3.5 w-3.5 text-[#d4af37]" />
+                        <Copy className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
                         <span>Salin Pautan</span>
                       </>
                     )}
                   </button>
                 )}
               </div>
-              <p className="text-[10px] text-zinc-500 leading-relaxed max-w-xs">
-                Nota penerima: pautan terus TNG eWallet memaparkan nama akaun <strong className="text-zinc-300">{SUPPORT_MERCHANT_NAME}</strong>, manakala kod QR memaparkan <strong className="text-zinc-300">{SUPPORT_RECIPIENT_NAME}</strong>.
+              <p className="text-[10px] text-[var(--qp-text-muted)] leading-relaxed max-w-xs">
+                Nota penerima: pautan terus TNG eWallet memaparkan nama akaun <strong className="text-[var(--qp-text-secondary)]">{SUPPORT_MERCHANT_NAME}</strong>, manakala kod QR memaparkan <strong className="text-[var(--qp-text-secondary)]">{SUPPORT_RECIPIENT_NAME}</strong>.
               </p>
             </>
           ) : (
-            <div className="w-full rounded-xl border border-dashed border-[#d4af37]/35 bg-[#0a0a0c] p-4 space-y-1.5">
-              <QrCode className="h-8 w-8 text-[#d4af37]/70 mx-auto" />
-              <p className="text-xs font-semibold text-zinc-200">
+            <div className="w-full rounded-xl border border-dashed border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-4 space-y-1.5">
+              <QrCode className="h-8 w-8 text-[var(--qp-gold)] mx-auto opacity-80" />
+              <p className="text-xs font-semibold text-[var(--qp-text)]">
                 Imej QR TNG belum dimuat naik
               </p>
-              <p className="text-[10px] text-zinc-400 leading-relaxed">
-                Letakkan fail QR sebenar di <code className="text-zinc-300">public/images/tng-qr.jpg</code>, kemudian tetapkan <code className="text-zinc-300">NEXT_PUBLIC_SUPPORT_QR_PATH=/images/tng-qr.jpg</code> &amp; <code className="text-zinc-300">NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME</code> dalam <code className="text-zinc-300">.env.local</code>.
+              <p className="text-[10px] text-[var(--qp-text-secondary)] leading-relaxed">
+                Letakkan fail QR sebenar di <code className="text-[var(--qp-text)]">public/images/tng-qr.jpg</code>, kemudian tetapkan <code className="text-[var(--qp-text)]">NEXT_PUBLIC_SUPPORT_QR_PATH=/images/tng-qr.jpg</code> &amp; <code className="text-[var(--qp-text)]">NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME</code> dalam <code className="text-[var(--qp-text)]">.env.local</code>.
               </p>
             </div>
           )}
@@ -481,7 +481,7 @@ export function WakafView() {
                   href={whatsappProofUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-[10px] font-semibold text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--qp-emerald-text)] hover:brightness-105 transition-colors"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   Hantar Rujukan WhatsApp
@@ -492,7 +492,7 @@ export function WakafView() {
                   href={SUPPORT_TELEGRAM}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-3 py-1.5 text-[10px] font-semibold text-sky-300 hover:bg-sky-500/20 transition-colors"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--qp-accent)] hover:brightness-105 transition-colors"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   Saluran / Sokongan Telegram
@@ -501,7 +501,7 @@ export function WakafView() {
               {emailProofUrl && (
                 <a
                   href={emailProofUrl}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-zinc-900 px-3 py-1.5 text-[10px] font-semibold text-zinc-200 hover:border-[#d4af37]/40 transition-colors"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3 py-1.5 text-[11px] font-semibold text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] transition-colors"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Hantar Rujukan Emel
@@ -513,28 +513,28 @@ export function WakafView() {
 
         {/* DuitNow Account Number — 1-Tap Copy for any Malaysian Bank / eWallet */}
         {SUPPORT_DUITNOW_ACCOUNT && (
-          <div className="rounded-xl border border-[#d4af37]/25 bg-black p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-bg-medium)] p-3.5 flex items-center justify-between gap-3">
             <div className="min-w-0 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
                 <Building2 className="h-3 w-3 shrink-0" />
                 <span>DuitNow · {SUPPORT_DUITNOW_BANK}</span>
               </div>
-              <p className="font-mono text-sm font-bold tracking-wider text-white tabular-nums">
+              <p className="font-mono text-sm font-bold tracking-wider text-[var(--qp-text)] tabular-nums">
                 {SUPPORT_DUITNOW_ACCOUNT}
               </p>
-              <p className="text-[11px] text-zinc-400 truncate">
+              <p className="text-[11px] text-[var(--qp-text-secondary)] truncate">
                 {SUPPORT_DUITNOW_NAME}
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopyDuitNow}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/10 px-3 py-2 text-[11px] font-semibold text-[#d4af37] hover:bg-[#d4af37]/20 transition-colors"
+              className="min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3.5 py-2 text-[11px] font-semibold text-[var(--qp-gold)] hover:brightness-105 transition-colors cursor-pointer"
             >
               {copiedDuitNow ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  <span className="text-emerald-300">Disalin</span>
+                  <Check className="h-3.5 w-3.5 text-[var(--qp-emerald-text)]" />
+                  <span className="text-[var(--qp-emerald-text)]">Disalin</span>
                 </>
               ) : (
                 <>
@@ -548,22 +548,22 @@ export function WakafView() {
 
         {/* Transparent Use of Funds */}
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl border border-white/10 bg-black p-2.5 space-y-1">
-            <Server className="h-3.5 w-3.5 text-[#d4af37] mx-auto" />
-            <p className="text-[10px] font-medium text-zinc-200">Hosting &amp; Domain</p>
+          <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5 space-y-1">
+            <Server className="h-3.5 w-3.5 text-[var(--qp-gold)] mx-auto" />
+            <p className="text-[10px] font-medium text-[var(--qp-text)]">Hosting &amp; Domain</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-black p-2.5 space-y-1">
-            <Cpu className="h-3.5 w-3.5 text-[#d4af37] mx-auto" />
-            <p className="text-[10px] font-medium text-zinc-200">API AI &amp; ASR</p>
+          <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5 space-y-1">
+            <Cpu className="h-3.5 w-3.5 text-[var(--qp-gold)] mx-auto" />
+            <p className="text-[10px] font-medium text-[var(--qp-text)]">API AI &amp; ASR</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-black p-2.5 space-y-1">
-            <Wrench className="h-3.5 w-3.5 text-[#d4af37] mx-auto" />
-            <p className="text-[10px] font-medium text-zinc-200">Penyelenggaraan</p>
+          <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5 space-y-1">
+            <Wrench className="h-3.5 w-3.5 text-[var(--qp-gold)] mx-auto" />
+            <p className="text-[10px] font-medium text-[var(--qp-text)]">Penyelenggaraan</p>
           </div>
         </div>
 
-        <p className="text-[10px] text-zinc-500 leading-relaxed flex items-start gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-zinc-500 shrink-0 mt-0.5" />
+        <p className="text-[10px] text-[var(--qp-text-muted)] leading-relaxed flex items-start gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-[var(--qp-text-muted)] shrink-0 mt-0.5" />
           <span>
             Nota teknikal jujur: QR statik TNG tidak mengesahkan transaksi secara automatik pada pelayan. Simpan no. rujukan anda di bahagian bawah atau hantar bukti terus kepada pengasas jika memerlukan pengesahan manual.
           </span>
@@ -574,25 +574,25 @@ export function WakafView() {
       <SokongBeradab moment="wakaf" />
 
       {/* 3. Aliran Niat & Rekod Doa Peribadi (3 Langkah, Lokal) */}
-      <section className="rounded-2xl border border-white/10 bg-[#0a0a0c] p-4 space-y-4">
+      <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-4">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
-              <ScrollText className="h-4 w-4 text-[#d4af37]" />
+            <h4 className="text-xs font-bold text-[var(--qp-text)] flex items-center gap-1.5">
+              <ScrollText className="h-4 w-4 text-[var(--qp-gold)]" />
               Niat &amp; Rekod Doa Peribadi
             </h4>
-            <p className="text-[10px] text-zinc-400 mt-0.5">
+            <p className="text-[10px] text-[var(--qp-text-secondary)] mt-0.5">
               3 langkah ringkas untuk menyimpan peringatan doa &amp; lafaz niat.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black px-2 py-0.5 text-[9px] text-zinc-400 shrink-0">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-2 py-0.5 text-[9px] text-[var(--qp-text-secondary)] shrink-0">
             <Lock className="h-2.5 w-2.5" /> Lokal Sahaja
           </span>
         </div>
 
         {/* Step 1 */}
         <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
             Langkah 1 · Pilih Penerima
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -603,12 +603,11 @@ export function WakafView() {
                   key={opt.id}
                   type="button"
                   onClick={() => setRecipientType(opt.id)}
-                  className="rounded-xl border px-3 py-2 text-left text-[11px] font-medium transition-colors"
-                  style={{
-                    background: active ? 'rgba(212,175,55,0.14)' : '#000000',
-                    borderColor: active ? 'rgba(212,175,55,0.45)' : 'rgba(255,255,255,0.08)',
-                    color: active ? '#f3e5ab' : '#a1a1aa',
-                  }}
+                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-[11px] font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                      : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
+                  }`}
                 >
                   {opt.label}
                 </button>
@@ -619,7 +618,7 @@ export function WakafView() {
 
         {/* Step 2 */}
         <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
             Langkah 2 · Nama &amp; Catatan Doa (Pilihan)
           </p>
           <input
@@ -627,7 +626,7 @@ export function WakafView() {
             value={recipientName}
             onChange={e => setRecipientName(e.target.value)}
             placeholder="Nama penerima niat (pilihan, disimpan lokal sahaja)"
-            className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+            className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
             maxLength={80}
           />
           <div className="grid grid-cols-2 gap-2">
@@ -637,7 +636,7 @@ export function WakafView() {
               value={amountRm}
               onChange={e => setAmountRm(e.target.value)}
               placeholder="Jumlah RM (pilihan)"
-              className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+              className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
               maxLength={16}
             />
             <input
@@ -645,7 +644,7 @@ export function WakafView() {
               value={tngRef}
               onChange={e => setTngRef(e.target.value)}
               placeholder="No. rujukan TNG (pilihan)"
-              className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+              className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
               maxLength={40}
             />
           </div>
@@ -654,35 +653,35 @@ export function WakafView() {
             onChange={e => setPrayerNote(e.target.value)}
             placeholder="Catatan doa peribadi (kosongkan jika ingin simpan templat lafaz niat)"
             rows={2}
-            className="w-full rounded-xl border border-white/10 bg-black px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50 resize-none"
+            className="w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)] resize-none"
             maxLength={400}
           />
-          <p className="text-[9px] text-zinc-500">
-            Privasi: Rekod ini disimpan 100% dalam peranti anda (<code className="text-zinc-400">localStorage</code>) dan tidak dihantar ke mana-mana pelayan.
+          <p className="text-[9px] text-[var(--qp-text-muted)]">
+            Privasi: Rekod ini disimpan 100% dalam peranti anda (<code className="text-[var(--qp-text-secondary)]">localStorage</code>) dan tidak dihantar ke mana-mana pelayan.
           </p>
         </div>
 
         {/* Step 3 */}
         <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#d4af37]">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
             Langkah 3 · Templat Lafaz Niat
           </p>
-          <div className="rounded-xl border border-[#d4af37]/25 bg-black p-3 space-y-2.5">
-            <p className="text-xs leading-relaxed text-zinc-200">{intentionTemplate}</p>
+          <div className="rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-bg-medium)] p-3 space-y-2.5">
+            <p className="text-xs leading-relaxed text-[var(--qp-text)]">{intentionTemplate}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleCopyTemplate}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 transition-colors"
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3.5 py-2 text-[11px] font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] transition-colors cursor-pointer"
               >
                 {copiedTemplate ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    <span className="text-emerald-300">Disalin</span>
+                    <Check className="h-3.5 w-3.5 text-[var(--qp-emerald-text)]" />
+                    <span className="text-[var(--qp-emerald-text)]">Disalin</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-[#d4af37]" />
+                    <Copy className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
                     <span>Salin Lafaz</span>
                   </>
                 )}
@@ -691,7 +690,7 @@ export function WakafView() {
               <button
                 type="button"
                 onClick={handleSaveIntention}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#d4af37] px-3 py-1.5 text-[11px] font-semibold text-black hover:bg-[#e5c158] transition-colors"
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[var(--qp-gold-bright)] px-3.5 py-2 text-[11px] font-semibold text-[#111111] hover:brightness-105 transition-colors cursor-pointer"
               >
                 <BookmarkPlus className="h-3.5 w-3.5" />
                 <span>Simpan Peringatan Doa</span>
@@ -701,14 +700,14 @@ export function WakafView() {
         </div>
 
         {/* Saved local list */}
-        <div className="space-y-2 pt-2 border-t border-white/5">
+        <div className="space-y-2 pt-2 border-t border-[var(--qp-border)]">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-zinc-300">Rekod Tersimpan</span>
-            <span className="text-[10px] text-zinc-500 tabular-nums">{savedIntentions.length} catatan</span>
+            <span className="text-[11px] font-semibold text-[var(--qp-text)]">Rekod Tersimpan</span>
+            <span className="text-[10px] text-[var(--qp-text-muted)] tabular-nums">{savedIntentions.length} catatan</span>
           </div>
 
           {savedIntentions.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-white/10 bg-black/50 p-3 text-center text-[11px] text-zinc-500">
+            <p className="rounded-xl border border-dashed border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 text-center text-[11px] text-[var(--qp-text-muted)]">
               Belum ada peringatan doa disimpan pada peranti ini.
             </p>
           ) : (
@@ -718,15 +717,15 @@ export function WakafView() {
                 return (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-white/10 bg-black p-3 space-y-1.5"
+                    className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 space-y-1.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-[10px] font-semibold text-[#d4af37]">
+                        <span className="text-[10px] font-semibold text-[var(--qp-gold)]">
                           {label}
                           {item.recipientName ? ` · ${item.recipientName}` : ''}
                         </span>
-                        <span className="block text-[9px] text-zinc-500">
+                        <span className="block text-[9px] text-[var(--qp-text-muted)]">
                           {item.createdAt}
                           {item.amountRm ? ` · RM ${item.amountRm}` : ''}
                           {item.tngRef ? ` · Ruj: ${item.tngRef}` : ''}
@@ -735,14 +734,14 @@ export function WakafView() {
                       <button
                         type="button"
                         onClick={() => handleDeleteIntention(item.id)}
-                        className="rounded-lg p-1.5 text-zinc-500 hover:bg-rose-500/10 hover:text-rose-400 transition-colors"
+                        className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-[var(--qp-text-muted)] hover:bg-rose-500/10 hover:text-rose-500 transition-colors cursor-pointer"
                         aria-label="Padam catatan doa"
                         title="Padam catatan"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="text-[11px] leading-relaxed text-zinc-300 whitespace-pre-wrap">
+                    <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)] whitespace-pre-wrap">
                       {item.note}
                     </p>
                   </div>
@@ -754,10 +753,10 @@ export function WakafView() {
       </section>
 
       {/* 4. Dalil Al-Quran, Hadis Sahih & Takrif Mazhab Syafi'i */}
-      <section className="rounded-2xl border border-white/10 bg-[#0a0a0c] p-4 space-y-3">
+      <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
         <div className="flex items-center gap-2">
-          <BookOpen className="h-4 w-4 text-[#d4af37]" />
-          <h4 className="text-xs font-bold text-white">
+          <BookOpen className="h-4 w-4 text-[var(--qp-gold)]" />
+          <h4 className="text-xs font-bold text-[var(--qp-text)]">
             Dalil Al-Quran, Hadis Sahih &amp; Takrif Mazhab Syafi&apos;i
           </h4>
         </div>
@@ -768,23 +767,23 @@ export function WakafView() {
             return (
               <div
                 key={ref.id}
-                className="overflow-hidden rounded-xl border border-white/10 bg-black"
+                className="overflow-hidden rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)]"
               >
                 <button
                   type="button"
                   onClick={() => setExpandedRefId(isOpen ? null : ref.id)}
-                  className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left"
+                  className="min-h-[48px] flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left cursor-pointer"
                 >
                   <div className="min-w-0">
-                    <span className="block text-[9px] font-semibold uppercase tracking-wider text-[#d4af37]">
+                    <span className="block text-[9px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
                       {ref.category}
                     </span>
-                    <span className="block text-xs font-medium text-white truncate">
+                    <span className="block text-xs font-medium text-[var(--qp-text)] truncate">
                       {ref.title}
                     </span>
                   </div>
                   <ChevronDown
-                    className={`h-4 w-4 text-zinc-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    className={`h-4 w-4 text-[var(--qp-text-secondary)] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
 
@@ -797,16 +796,16 @@ export function WakafView() {
                       transition={{ duration: 0.18 }}
                       className="overflow-hidden"
                     >
-                      <div className="border-t border-white/5 px-3.5 py-3 space-y-2">
+                      <div className="border-t border-[var(--qp-border)] px-3.5 py-3 space-y-2">
                         {ref.arabic && (
-                          <p className="font-arabic text-lg leading-loose text-[#f3e5ab] text-right" dir="rtl">
+                          <p className="font-arabic text-lg leading-loose text-[var(--qp-text)] text-right" dir="rtl">
                             {ref.arabic}
                           </p>
                         )}
-                        <p className="text-[11px] leading-relaxed text-zinc-300">
+                        <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)]">
                           {ref.summaryMs}
                         </p>
-                        <p className="text-[10px] text-zinc-500">
+                        <p className="text-[10px] text-[var(--qp-text-muted)]">
                           Sumber: {ref.citation}
                         </p>
                       </div>
@@ -819,42 +818,42 @@ export function WakafView() {
         </div>
 
         {/* Attribution & Educational Disclaimer */}
-        <div className="rounded-xl border border-white/10 bg-black/80 p-3 space-y-1.5 text-[10px] text-zinc-400 leading-relaxed">
+        <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 space-y-1.5 text-[11px] text-[var(--qp-text-secondary)] leading-relaxed">
           <p>
-            <strong className="text-zinc-200">Penafian:</strong> Panduan ilmiah untuk pendidikan, bukan fatwa rasmi mana-mana pihak berkuasa agama. Sila rujuk Jabatan Mufti Negeri masing-masing untuk hukum rasmi.
+            <strong className="text-[var(--qp-text)]">Penafian:</strong> Panduan ilmiah untuk pendidikan, bukan fatwa rasmi mana-mana pihak berkuasa agama. Sila rujuk Jabatan Mufti Negeri masing-masing untuk hukum rasmi.
           </p>
-          <p>
-            Rujukan:{' '}
+          <p className="flex flex-wrap items-center gap-x-1">
+            <span>Rujukan:</span>
             <a
               href="https://zulkiflialbakri.com/artikel/wakaf-al-quran-bagi-bapa-yang-telah-meninggal-dunia"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#d4af37] hover:underline inline-flex items-center gap-0.5"
+              className="text-[var(--qp-gold)] hover:underline inline-flex min-h-[40px] items-center gap-1"
             >
-              Dr. Zulkifli Mohamad Al-Bakri — Siri #1542 <ExternalLink className="h-2.5 w-2.5" />
-            </a>{' '}
-            (17 Mei 2023) &amp; Al-Kafi #647 Pejabat Mufti Wilayah Persekutuan.
+              Dr. Zulkifli Mohamad Al-Bakri — Siri #1542 <ExternalLink className="h-3 w-3" />
+            </a>
+            <span>(17 Mei 2023) &amp; Al-Kafi #647 Pejabat Mufti Wilayah Persekutuan.</span>
           </p>
-          <p className="pt-1 border-t border-white/5 text-zinc-500">
-            Saluran wakaf tunai rasmi berdaftar:{' '}
+          <div className="pt-1 border-t border-[var(--qp-border)] text-[var(--qp-text-muted)] flex flex-wrap items-center gap-x-2">
+            <span>Saluran wakaf tunai rasmi berdaftar:</span>
             <a
               href="https://wakaf.maidam.gov.my/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-zinc-300 hover:text-[#d4af37] underline"
+              className="inline-flex min-h-[40px] items-center text-[var(--qp-text-secondary)] hover:text-[var(--qp-gold)] underline"
             >
               wakaf.maidam.gov.my
-            </a>{' '}
-            ·{' '}
+            </a>
+            <span>·</span>
             <a
               href="https://gowakaf.ywm.gov.my/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-zinc-300 hover:text-[#d4af37] underline"
+              className="inline-flex min-h-[40px] items-center text-[var(--qp-text-secondary)] hover:text-[var(--qp-gold)] underline"
             >
               gowakaf.ywm.gov.my
             </a>
-          </p>
+          </div>
         </div>
       </section>
     </motion.div>

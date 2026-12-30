@@ -23,8 +23,11 @@ import { inspectOfflineSolatCache } from '@/lib/prayer-times-client'
 
 function TabLoadingFallback() {
   return (
-    <div className="flex flex-1 items-center justify-center py-16 text-xs text-zinc-400">
-      <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#d4af37]" />
+    <div
+      className="flex flex-1 items-center justify-center py-16 text-xs"
+      style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+    >
+      <Loader2 className="mr-2 h-4 w-4 animate-spin" style={{ color: 'var(--qp-gold, #d4af37)' }} />
       Memuatkan paparan...
     </div>
   )
@@ -323,7 +326,7 @@ export function AppShell() {
         style={{
           paddingBottom: effectiveFocusMode
             ? 'max(1.25rem, env(safe-area-inset-bottom, 0px))'
-            : 'calc(6.25rem + env(safe-area-inset-bottom, 0px))',
+            : 'calc(7rem + env(safe-area-inset-bottom, 0px))',
         }}
       >
         <AnimatePresence mode="wait">
@@ -418,7 +421,7 @@ export function AppShell() {
       </AnimatePresence>
 
       {/* ═══ Floating Raudhah Dock — 5 Balanced Tabs (17KB 3D WebP Icons, >= 44px Targets) ═══ */}
-      {!effectiveFocusMode && (
+      {!effectiveFocusMode && !(isClient && ustazModalOpen) && (
         <nav
           aria-label="Navigasi Utama"
           className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-2.5"

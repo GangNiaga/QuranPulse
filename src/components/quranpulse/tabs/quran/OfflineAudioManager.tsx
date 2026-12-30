@@ -34,6 +34,12 @@ const AUDIO_RECITERS: Array<{ id: string; label: string }> = [
   { id: 'ar.mahermuaiqly', label: 'Maher Al-Muaiqly' },
 ]
 
+const CARD_STYLE = { background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }
+const PANEL_STYLE = { background: 'var(--qp-bg-medium, #0e0e11)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }
+const INPUT_STYLE = { background: 'var(--qp-bg-light, #141417)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))', color: 'var(--qp-text, #f4f4f5)' }
+const TAB_ACTIVE = { background: 'rgba(212, 175, 55, 0.16)', border: '1px solid rgba(212, 175, 55, 0.4)', color: 'var(--qp-gold, #d4af37)' }
+const TAB_IDLE = { border: '1px solid transparent', color: 'var(--qp-text-secondary, #a1a1aa)' }
+
 export interface OfflineAudioManagerProps {
   reciter?: string
   onReciterChange?: (reciterId: string) => void
@@ -223,11 +229,11 @@ export function OfflineAudioManager({
       />
 
       {/* Audio Download Manager */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-950/90 p-3.5 space-y-3">
+      <div className="rounded-xl p-3.5 space-y-3" style={CARD_STYLE}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Volume2 className="h-4 w-4 text-[#d4af37] shrink-0" />
-            <h3 className="text-sm font-semibold text-zinc-100 truncate">
+            <Volume2 className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+            <h3 className="text-sm font-semibold truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
               Pengurus Audio Luar Talian
             </h3>
           </div>
@@ -236,7 +242,7 @@ export function OfflineAudioManager({
               type="button"
               onClick={handleClearAll}
               disabled={Boolean(activeProgress)}
-              className="min-h-[44px] inline-flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 text-xs font-medium text-red-300 hover:bg-red-500/20 disabled:opacity-50 cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1 rounded-lg border border-red-500/35 bg-red-500/10 px-2.5 text-xs font-medium text-red-500 hover:bg-red-500/20 disabled:opacity-50 cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Padam Semua</span>
@@ -246,13 +252,14 @@ export function OfflineAudioManager({
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <label className="block space-y-1">
-            <span className="text-xs text-zinc-400">Pilih Qari</span>
+            <span className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Pilih Qari</span>
             <select
               aria-label="Pilih Qari Audio Luar Talian"
               value={activeReciter}
               onChange={(e) => handleReciterChange(e.target.value)}
               disabled={Boolean(activeProgress)}
-              className="w-full min-h-[44px] rounded-lg border border-zinc-800 bg-zinc-900 px-3 text-xs text-zinc-100 focus:border-[#d4af37] focus:outline-none"
+              className="w-full min-h-[44px] rounded-lg px-3 text-xs focus:outline-none"
+              style={INPUT_STYLE}
             >
               {AUDIO_RECITERS.map((r) => (
                 <option key={r.id} value={r.id}>{r.label}</option>
@@ -260,21 +267,21 @@ export function OfflineAudioManager({
             </select>
           </label>
 
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2 flex items-center justify-between">
+          <div className="rounded-lg px-3 py-2 flex items-center justify-between" style={PANEL_STYLE}>
             <div>
-              <div className="text-xs text-zinc-400">Storan Audio Dimuat Turun</div>
-              <div className="text-xs font-semibold text-zinc-100">
+              <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Storan Audio Dimuat Turun</div>
+              <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                 {formatBytesCompact(summary?.totalBytes || 0)} · {summary?.downloadedSurahCount || 0} Surah ·{' '}
                 {summary?.downloadedJuzCount || 0} Juzuk
               </div>
             </div>
-            <HardDrive className="h-4 w-4 text-zinc-500 shrink-0" />
+            <HardDrive className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
           </div>
         </div>
 
         {activeProgress && (
-          <div className="rounded-lg border border-[#d4af37]/35 bg-[#d4af37]/10 p-3 space-y-2">
-            <div className="flex items-center justify-between gap-2 text-xs text-zinc-100">
+          <div className="rounded-lg p-3 space-y-2" style={{ background: 'rgba(212, 175, 55, 0.12)', border: '1px solid rgba(212, 175, 55, 0.4)' }}>
+            <div className="flex items-center justify-between gap-2 text-xs" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
               <span className="font-medium truncate">
                 Memuat turun {activeProgress.kind === 'surah' ? 'Surah' : 'Juzuk'}{' '}
                 {activeProgress.targetNumber} ({activeProgress.completed}/{activeProgress.total} ayat ·{' '}
@@ -283,41 +290,40 @@ export function OfflineAudioManager({
               <button
                 type="button"
                 onClick={handleCancelDownload}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-[#d4af37]/30 bg-zinc-900 text-zinc-200 cursor-pointer"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md cursor-pointer"
+                style={INPUT_STYLE}
                 aria-label="Batal muat turun"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-900">
+            <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'var(--qp-surface-subtle, rgba(255,255,255,0.08))' }}>
               <div className="h-full bg-[#d4af37] transition-all duration-200" style={{ width: `${activeProgress.percent}%` }} />
             </div>
           </div>
         )}
 
         {errorMessage && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-200 flex items-start gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" />
+          <div className="rounded-lg border border-red-500/35 bg-red-500/10 p-2.5 text-xs text-red-500 flex items-start gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/70 p-1">
+        <div className="grid grid-cols-2 gap-1.5 rounded-lg p-1" style={PANEL_STYLE}>
           <button
             type="button"
             onClick={() => setMode('surah')}
-            className={`min-h-[44px] rounded-md text-xs font-medium transition-colors cursor-pointer ${
-              mode === 'surah' ? 'bg-zinc-800 text-zinc-50 border border-zinc-700' : 'text-zinc-400'
-            }`}
+            className="min-h-[44px] rounded-md text-xs font-medium transition-colors cursor-pointer"
+            style={mode === 'surah' ? TAB_ACTIVE : TAB_IDLE}
           >
             Mengikut Surah (114)
           </button>
           <button
             type="button"
             onClick={() => setMode('juz')}
-            className={`min-h-[44px] rounded-md text-xs font-medium transition-colors cursor-pointer ${
-              mode === 'juz' ? 'bg-zinc-800 text-zinc-50 border border-zinc-700' : 'text-zinc-400'
-            }`}
+            className="min-h-[44px] rounded-md text-xs font-medium transition-colors cursor-pointer"
+            style={mode === 'juz' ? TAB_ACTIVE : TAB_IDLE}
           >
             Mengikut Juzuk (30)
           </button>
@@ -325,13 +331,14 @@ export function OfflineAudioManager({
 
         {mode === 'surah' && (
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari surah (cth: Yasin, Maryam, Al-Kahfi, 18)..."
-              className="w-full min-h-[44px] rounded-lg border border-zinc-800 bg-zinc-900 pl-9 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#d4af37] focus:outline-none"
+              className="w-full min-h-[44px] rounded-lg pl-9 pr-3 text-xs focus:outline-none"
+              style={INPUT_STYLE}
             />
           </div>
         )}

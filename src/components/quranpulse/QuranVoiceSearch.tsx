@@ -300,11 +300,18 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
   }
 
   return (
-    <div className="w-full max-w-md mx-auto bg-black border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col p-5 text-zinc-100 font-sans">
+    <div
+      className="w-full max-w-md mx-auto border rounded-2xl overflow-hidden shadow-2xl flex flex-col p-5 font-sans glass-v7"
+      style={{
+        background: 'var(--qp-bg-medium, #0a0a0a)',
+        borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+        color: 'var(--qp-text, #f4f4f5)',
+      }}
+    >
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-4">
-        <h2 className="text-base font-semibold text-white flex items-center gap-2">
-          <Search className="w-4 h-4 text-amber-400" />
+        <h2 className="text-base font-semibold flex items-center gap-2" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+          <Search className="w-4 h-4" style={{ color: 'var(--qp-accent, #d4af37)' }} />
           Carian Suara &amp; Teks Al-Quran
         </h2>
         <div className="flex items-center gap-1">
@@ -312,7 +319,11 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
             <button
               type="button"
               onClick={clearAll}
-              className="text-[11px] px-2 py-1 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900"
+              className="min-h-[40px] text-[11px] px-2.5 py-1 rounded-lg qp-press cursor-pointer"
+              style={{
+                color: 'var(--qp-text-secondary, #a1a1aa)',
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              }}
             >
               Reset
             </button>
@@ -321,7 +332,8 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-zinc-900 text-zinc-400 hover:text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-lg qp-press cursor-pointer"
+              style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
               aria-label="Tutup carian suara"
             >
               <X className="w-4 h-4" />
@@ -336,8 +348,11 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
           {bars.map((height, i) => (
             <div
               key={i}
-              className={`w-1.5 rounded-full transition-all duration-100 ${isRecording ? 'bg-amber-400' : 'bg-zinc-800'}`}
-              style={{ height: `${height}px` }}
+              className="w-1.5 rounded-full transition-all duration-100"
+              style={{
+                height: `${height}px`,
+                background: isRecording ? 'var(--qp-gold-bright, #d4af37)' : 'var(--qp-border, rgba(255,255,255,0.12))',
+              }}
             />
           ))}
         </div>
@@ -346,11 +361,20 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
           type="button"
           onClick={isRecording ? stopRecording : () => void startAsrRecording()}
           disabled={isProcessing}
-          className={`relative flex items-center justify-center w-16 h-16 rounded-full transition-all border ${
+          className="relative flex items-center justify-center w-16 h-16 rounded-full transition-all border qp-press disabled:opacity-50 cursor-pointer"
+          style={
             isRecording
-              ? 'bg-red-500/15 text-red-400 border-red-500/40'
-              : 'bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25'
-          } disabled:opacity-50`}
+              ? {
+                  background: 'rgba(244, 63, 94, 0.15)',
+                  color: '#f43f5e',
+                  borderColor: 'rgba(244, 63, 94, 0.45)',
+                }
+              : {
+                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                  color: 'var(--qp-accent, #d4af37)',
+                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                }
+          }
           aria-label={isRecording ? 'Hentikan rakaman' : 'Mulakan rakaman suara'}
         >
           {isProcessing ? (
@@ -362,7 +386,7 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
           )}
         </button>
 
-        <p className="mt-3 text-xs font-medium text-zinc-400">
+        <p className="mt-3 text-xs font-medium" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
           {isProcessing
             ? 'Memproses audio & mencari ayat...'
             : isRecording
@@ -375,7 +399,8 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
           type="button"
           onClick={startSpeechApiFallback}
           disabled={isRecording || isProcessing}
-          className="mt-2 text-[11px] text-zinc-500 hover:text-amber-300 underline disabled:opacity-40"
+          className="mt-1 min-h-[40px] px-2 text-[11px] underline disabled:opacity-40 cursor-pointer"
+          style={{ color: 'var(--qp-text-muted, #71717a)' }}
         >
           Guna Web Speech API pelayar (sandaran ar-SA)
         </button>
@@ -394,12 +419,22 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
           value={manualQuery}
           onChange={e => setManualQuery(e.target.value)}
           placeholder="Atau taip kata kunci Arab / Melayu..."
-          className="flex-1 rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-amber-500/40"
+          className="min-h-[44px] flex-1 rounded-xl border px-3 py-2 text-xs outline-none"
+          style={{
+            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
         />
         <button
           type="submit"
           disabled={isProcessing || manualQuery.trim().length < 2}
-          className="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 disabled:opacity-40"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border qp-press disabled:opacity-40 cursor-pointer"
+          style={{
+            background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+            color: 'var(--qp-accent, #d4af37)',
+          }}
           aria-label="Cari teks"
         >
           <Send className="w-4 h-4" />
@@ -408,28 +443,45 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
 
       {/* Notice / Error / Transcript */}
       {notice && (
-        <p className="mt-3 text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
+        <p
+          className="mt-3 text-[11px] border rounded-lg px-3 py-2"
+          style={{
+            color: 'var(--qp-warn-text, #fde68a)',
+            background: 'var(--qp-warn-bg, rgba(245,158,11,0.12))',
+            borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.3))',
+          }}
+        >
           {notice}
         </p>
       )}
       {error && (
-        <div className="mt-3 flex items-start gap-2 text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+        <div className="mt-3 flex items-start gap-2 text-xs text-rose-500 dark:text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
       {transcript && (
-        <div className="mt-3 rounded-xl bg-zinc-950 border border-zinc-800 p-3">
-          <div className="text-[10px] text-zinc-500 mb-1">Transkripsi ({mode === 'asr' ? 'Groq ASR' : 'Web Speech API'}):</div>
-          <p className="text-lg font-arabic text-right text-white leading-relaxed" dir="rtl">{transcript}</p>
+        <div
+          className="mt-3 rounded-xl border p-3"
+          style={{
+            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+          }}
+        >
+          <div className="text-[10px] mb-1" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+            Transkripsi ({mode === 'asr' ? 'Groq ASR' : 'Web Speech API'}):
+          </div>
+          <p className="text-lg font-arabic text-right leading-relaxed" style={{ color: 'var(--qp-text, #f4f4f5)' }} dir="rtl">
+            {transcript}
+          </p>
         </div>
       )}
 
       {/* Real Search Results */}
       {hasSearched && !isProcessing && (
-        <div className="mt-4 max-h-60 overflow-y-auto space-y-2 pr-1">
+        <div className="mt-4 max-h-60 overflow-y-auto space-y-2 pr-1 qp-scroll">
           {results.length === 0 ? (
-            <p className="text-xs text-zinc-500 text-center py-4">
+            <p className="text-xs text-center py-4" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
               Tiada padanan ayat ditemui di /api/quran/search.
             </p>
           ) : (
@@ -438,21 +490,29 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
                 key={`${r.surahId}-${r.verseNumber}-${i}`}
                 type="button"
                 onClick={() => onSelectResult?.(r.surahId, r.verseNumber)}
-                className="w-full text-left bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 hover:border-amber-500/40 rounded-xl p-3 transition-colors"
+                className="w-full text-left border rounded-xl p-3 qp-press cursor-pointer"
+                style={{
+                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                }}
               >
                 <div className="flex justify-between items-center mb-1.5">
-                  <span className="text-[10px] font-semibold text-amber-400">
+                  <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-accent, #d4af37)' }}>
                     {r.surahNameMs} : {r.verseNumber}
                   </span>
-                  <span className="text-[10px] text-zinc-500">Buka ayat →</span>
+                  <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                    Buka ayat →
+                  </span>
                 </div>
                 {r.arabic && (
-                  <p className="text-lg text-white font-arabic text-right leading-loose" dir="rtl">
+                  <p className="text-lg font-arabic text-right leading-loose" style={{ color: 'var(--qp-text, #f4f4f5)' }} dir="rtl">
                     {r.arabic}
                   </p>
                 )}
                 {r.translation && (
-                  <p className="text-xs text-zinc-400 mt-1 line-clamp-2">{r.translation}</p>
+                  <p className="text-xs mt-1 line-clamp-2" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                    {r.translation}
+                  </p>
                 )}
               </button>
             ))

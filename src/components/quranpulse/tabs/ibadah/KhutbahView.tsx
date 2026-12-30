@@ -13,10 +13,15 @@ type ExtendedKhutbahEntry = Omit<KhutbahEntry, 'isFallback'> & {
 }
 
 const TYPE_LABELS: Record<KhutbahEntry['type'], { label: string; color: string }> = {
-  friday: { label: 'Jumaat', color: '#d4af37' },
-  eid: { label: 'Hari Raya', color: '#22c55e' },
-  ramadan: { label: 'Ramadan', color: '#818cf8' },
+  friday: { label: 'Jumaat', color: '#c4972a' },
+  eid: { label: 'Hari Raya', color: '#10b981' },
+  ramadan: { label: 'Ramadan', color: '#6366f1' },
 }
+
+const CARD_SURFACE = {
+  background: 'var(--qp-card-bg, #0a0a0a)',
+  borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+} as const
 
 export function KhutbahView() {
   const [entries, setEntries] = useState<ExtendedKhutbahEntry[]>([])
@@ -40,7 +45,12 @@ export function KhutbahView() {
       const list = data.data as ExtendedKhutbahEntry[]
       const detectedFallback = Boolean(
         data.isFallback ||
-        list.some(k => k.isFallback || k.id.startsWith('sample-') || /sample|offline|fallback/i.test(k.source || ''))
+          list.some(
+            (k) =>
+              k.isFallback ||
+              k.id.startsWith('sample-') ||
+              /sample|offline|fallback/i.test(k.source || '')
+          )
       )
       setEntries(list)
       setIsFallback(detectedFallback)
@@ -63,22 +73,29 @@ export function KhutbahView() {
 
   return (
     <motion.div
-      className="qp-scroll flex-1 overflow-y-auto px-4 pb-6 pt-2 space-y-3"
+      className="qp-scroll flex-1 overflow-y-auto px-4 pb-12 pt-3 space-y-3"
+      style={{ color: 'var(--qp-text, #f4f4f5)' }}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-[#d4af37] shrink-0" />
+          <h3
+            className="text-sm font-bold flex items-center gap-2"
+            style={{ color: 'var(--qp-text, #f4f4f5)' }}
+          >
+            <BookOpen className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
             <span className="truncate">Khutbah Jumaat &amp; Hikmah</span>
           </h3>
-          <p className="text-[10px] text-zinc-400">Sumber: {sourceLabel}</p>
+          <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+            Sumber: {sourceLabel}
+          </p>
         </div>
         <button
           type="button"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-zinc-900 border border-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+          className="qp-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer"
+          style={{ ...CARD_SURFACE, color: 'var(--qp-text, #f4f4f5)' }}
           onClick={fetchKhutbah}
           disabled={loading}
           title="Muat semula"
@@ -93,7 +110,12 @@ export function KhutbahView() {
         href="https://www.islam.gov.my/ms/e-khutbah"
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-3.5 py-2.5 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/20"
+        className="qp-press flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold"
+        style={{
+          background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 12%, var(--qp-card-bg, #0a0a0a))',
+          borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 40%, transparent)',
+          color: 'var(--qp-gold, #d4af37)',
+        }}
       >
         <span className="truncate">Portal Rasmi e-Khutbah JAKIM (HTTPS)</span>
         <ExternalLink className="h-4 w-4 shrink-0" />
@@ -101,28 +123,51 @@ export function KhutbahView() {
 
       {/* Honest fallback banner */}
       {isFallback && !loading && (
-        <div className="rounded-xl p-3 bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5">
-          <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-          <div className="text-[11px] text-amber-200 leading-relaxed">
-            <strong className="block font-semibold text-amber-300">Data Sampel / Offline</strong>
-            API e-Khutbah JAKIM tidak dapat dicapai buat masa ini. Entri di bawah adalah sampel rujukan tempatan, bukan teks rasmi minggu semasa.
+        <div
+          className="rounded-xl p-3 border flex items-start gap-2.5"
+          style={{
+            background: 'color-mix(in srgb, #f59e0b 12%, var(--qp-card-bg, #0a0a0a))',
+            borderColor: 'color-mix(in srgb, #f59e0b 40%, transparent)',
+          }}
+        >
+          <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+          <div className="text-xs leading-relaxed" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            <strong className="block font-semibold">Data Sampel / Offline</strong>
+            <span style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+              API e-Khutbah JAKIM tidak dapat dicapai buat masa ini. Entri di bawah adalah sampel
+              rujukan tempatan, bukan teks rasmi minggu semasa.
+            </span>
           </div>
         </div>
       )}
 
       {loading && (
         <div className="space-y-2.5">
-          {[0, 1].map(i => (
-            <div key={i} className="h-24 rounded-xl bg-zinc-900/70 border border-white/5 animate-pulse" />
+          {[0, 1].map((i) => (
+            <div key={i} className="h-24 rounded-xl border animate-pulse" style={CARD_SURFACE} />
           ))}
         </div>
       )}
 
       {error && !loading && (
-        <div className="rounded-xl p-4 bg-rose-500/10 border border-rose-500/30 text-center space-y-2">
-          <p className="text-xs text-rose-300">{error}</p>
+        <div
+          className="rounded-xl p-4 border text-center space-y-2.5"
+          style={{
+            background: 'color-mix(in srgb, #f43f5e 12%, var(--qp-card-bg, #0a0a0a))',
+            borderColor: 'color-mix(in srgb, #f43f5e 40%, transparent)',
+          }}
+        >
+          <p className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            {error}
+          </p>
           <button
-            className="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-rose-500/20 text-rose-200 border border-rose-500/30"
+            type="button"
+            className="qp-press inline-flex min-h-[44px] items-center justify-center px-4 py-2 rounded-xl text-xs font-semibold border cursor-pointer"
+            style={{
+              background: 'color-mix(in srgb, #f43f5e 16%, transparent)',
+              borderColor: 'color-mix(in srgb, #f43f5e 40%, transparent)',
+              color: 'var(--qp-text, #f4f4f5)',
+            }}
             onClick={fetchKhutbah}
           >
             Cuba Lagi
@@ -131,67 +176,93 @@ export function KhutbahView() {
       )}
 
       {!loading && !error && entries.length === 0 && (
-        <div className="rounded-xl p-8 bg-zinc-900/60 border border-white/5 text-center">
-          <p className="text-xs text-zinc-400">Tiada rekod khutbah tersedia buat masa ini.</p>
+        <div className="rounded-xl p-8 border text-center" style={CARD_SURFACE}>
+          <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+            Tiada rekod khutbah tersedia buat masa ini.
+          </p>
         </div>
       )}
 
-      {!loading && !error && entries.map((item, idx) => {
-        const typeMeta = TYPE_LABELS[item.type] || TYPE_LABELS.friday
-        const entryIsSample = Boolean(item.isFallback || item.id.startsWith('sample-') || /sample|offline/i.test(item.source || ''))
-        return (
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.04 }}
-            className="rounded-xl p-4 bg-[#111114] border border-white/10 space-y-2.5"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className="text-[9px] font-semibold px-2 py-0.5 rounded-full"
-                    style={{ background: `${typeMeta.color}1a`, color: typeMeta.color, border: `1px solid ${typeMeta.color}33` }}
-                  >
-                    {typeMeta.label}
-                  </span>
-                  {entryIsSample && (
-                    <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      Sampel
+      {!loading &&
+        !error &&
+        entries.map((item, idx) => {
+          const typeMeta = TYPE_LABELS[item.type] || TYPE_LABELS.friday
+          const entryIsSample = Boolean(
+            item.isFallback ||
+              item.id.startsWith('sample-') ||
+              /sample|offline/i.test(item.source || '')
+          )
+          return (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.04 }}
+              className="rounded-xl p-4 border space-y-2.5"
+              style={CARD_SURFACE}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className="text-xs font-semibold px-2 py-0.5 rounded-full"
+                      style={{
+                        background: `${typeMeta.color}1a`,
+                        color: typeMeta.color,
+                        border: `1px solid ${typeMeta.color}40`,
+                      }}
+                    >
+                      {typeMeta.label}
                     </span>
-                  )}
+                    {entryIsSample && (
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35">
+                        Sampel
+                      </span>
+                    )}
+                  </div>
+                  <h4
+                    className="text-sm font-semibold leading-snug"
+                    style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                  >
+                    {item.titleMs || item.title}
+                  </h4>
                 </div>
-                <h4 className="text-sm font-semibold text-white leading-snug">
-                  {item.titleMs || item.title}
-                </h4>
               </div>
-            </div>
 
-            {(item.summary || item.content) && (
-              <p className="text-xs text-zinc-300 leading-relaxed whitespace-pre-wrap">
-                {item.summary || item.content}
-              </p>
-            )}
-
-            <div className="flex items-center justify-between pt-2 border-t border-white/5 text-[10px] text-zinc-400">
-              <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3 w-3" /> {item.date}
-              </span>
-              {item.contentUrl && /^https?:\/\//i.test(item.contentUrl) && (
-                <a
-                  href={item.contentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[#d4af37] hover:underline"
+              {(item.summary || item.content) && (
+                <p
+                  className="text-xs leading-relaxed whitespace-pre-wrap"
+                  style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
                 >
-                  Baca di Portal <ExternalLink className="h-3 w-3" />
-                </a>
+                  {item.summary || item.content}
+                </p>
               )}
-            </div>
-          </motion.div>
-        )
-      })}
+
+              <div
+                className="flex items-center justify-between pt-2 border-t text-xs"
+                style={{
+                  borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+                  color: 'var(--qp-text-secondary, #a1a1aa)',
+                }}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5" /> {item.date}
+                </span>
+                {item.contentUrl && /^https?:\/\//i.test(item.contentUrl) && (
+                  <a
+                    href={item.contentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 px-2 font-semibold hover:underline"
+                    style={{ color: 'var(--qp-gold, #d4af37)' }}
+                  >
+                    Baca di Portal <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          )
+        })}
     </motion.div>
   )
 }

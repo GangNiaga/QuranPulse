@@ -30,9 +30,9 @@ interface IqraKelasMengajiViewProps {
 }
 
 const GRADE_STYLES: Record<TasmikGrade, string> = {
-  lancar: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
-  baik: 'border-[#d4af37]/40 bg-[#d4af37]/15 text-[#d4af37]',
-  ulang: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+  lancar: 'border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] text-[var(--qp-emerald-text)]',
+  baik: 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]',
+  ulang: 'border-[var(--qp-warn-border)] bg-[var(--qp-warn-bg)] text-[var(--qp-warn-text)]',
 }
 
 export function IqraKelasMengajiView({
@@ -146,16 +146,16 @@ export function IqraKelasMengajiView({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-10">
       {/* Header & Profile Mode Toggle (Kanak-kanak vs Dewasa) */}
-      <section className="rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a] p-4 space-y-3">
+      <section className="rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 shrink-0 text-[#d4af37]" />
-              <h3 className="truncate text-sm font-bold text-zinc-100">Mod Kelas Mengaji &amp; Tasmik</h3>
+              <Users className="h-4 w-4 shrink-0 text-[var(--qp-gold)]" />
+              <h3 className="truncate text-sm font-bold text-[var(--qp-text)]">Mod Kelas Mengaji &amp; Tasmik</h3>
             </div>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="mt-1 text-xs text-[var(--qp-text-secondary)]">
               Rekod halaman Iqra &amp; tasmik murid atau anak secara lokal di peranti, serta eksport laporan WhatsApp kepada ibu bapa atau ustaz.
             </p>
           </div>
@@ -167,8 +167,8 @@ export function IqraKelasMengajiView({
             onClick={() => handleSelectProfileMode('kids')}
             className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer ${
               learningMode === 'kids'
-                ? 'border-[#d4af37]/50 bg-[#d4af37]/15 text-[#d4af37]'
-                : 'border-white/10 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
             }`}
           >
             <Smile className="h-4 w-4" /> Profil Kanak-kanak
@@ -178,8 +178,8 @@ export function IqraKelasMengajiView({
             onClick={() => handleSelectProfileMode('adult')}
             className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer ${
               learningMode === 'adult'
-                ? 'border-[#d4af37]/50 bg-[#d4af37]/15 text-[#d4af37]'
-                : 'border-white/10 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
             }`}
           >
             <User className="h-4 w-4" /> Profil Dewasa
@@ -188,24 +188,24 @@ export function IqraKelasMengajiView({
       </section>
 
       {/* Student Selector + Add Student Trigger */}
-      <section className="rounded-2xl border border-white/10 bg-[#0a0a0a] p-4 space-y-3">
+      <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-zinc-200">
+          <span className="text-xs font-semibold text-[var(--qp-text)]">
             Senarai Murid / Profil ({state.students.length})
           </span>
           <button
             type="button"
             onClick={() => setShowAddForm((v) => !v)}
-            className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/20 cursor-pointer"
+            className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 text-xs font-semibold text-[var(--qp-gold)] hover:opacity-90 cursor-pointer"
           >
             <UserPlus className="h-4 w-4" /> {showAddForm ? 'Tutup' : 'Tambah Murid'}
           </button>
         </div>
 
         {showAddForm && (
-          <form onSubmit={handleCreateStudent} className="space-y-2.5 rounded-xl border border-white/10 bg-zinc-950 p-3">
+          <form onSubmit={handleCreateStudent} className="space-y-2.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-400">
+              <label className="mb-1 block text-xs font-medium text-[var(--qp-text-secondary)]">
                 Nama Murid / Anak
               </label>
               <input
@@ -213,41 +213,41 @@ export function IqraKelasMengajiView({
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
                 placeholder="Cth: Ahmad / Aisyah"
-                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-black px-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-[#d4af37]/50"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] px-3 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-400">Kategori</label>
+                <label className="mb-1 block text-xs font-medium text-[var(--qp-text-secondary)]">Kategori</label>
                 <select
                   value={studentProfile}
                   onChange={(e) => setStudentProfile(e.target.value === 'adult' ? 'adult' : 'kids')}
-                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-black px-2.5 text-xs text-zinc-100 outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] px-2.5 text-xs text-[var(--qp-text)] outline-none"
                 >
                   <option value="kids">Kanak-kanak</option>
                   <option value="adult">Dewasa</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-400">Ustaz / Penjaga (Opsyenal)</label>
+                <label className="mb-1 block text-xs font-medium text-[var(--qp-text-secondary)]">Ustaz / Penjaga (Opsyenal)</label>
                 <input
                   type="text"
                   value={guardianOrTeacher}
                   onChange={(e) => setGuardianOrTeacher(e.target.value)}
                   placeholder="Cth: Ustaz Haziq"
-                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-black px-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] px-3 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-400">Buku Iqra Mula</label>
+                <label className="mb-1 block text-xs font-medium text-[var(--qp-text-secondary)]">Buku Iqra Mula</label>
                 <select
                   value={initialBook}
                   onChange={(e) => setInitialBook(Number(e.target.value))}
-                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-black px-2.5 text-xs text-zinc-100 outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] px-2.5 text-xs text-[var(--qp-text)] outline-none"
                 >
                   {[1, 2, 3, 4, 5, 6].map((b) => (
                     <option key={b} value={b}>Iqra {b}</option>
@@ -255,21 +255,21 @@ export function IqraKelasMengajiView({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-400">Halaman Mula</label>
+                <label className="mb-1 block text-xs font-medium text-[var(--qp-text-secondary)]">Halaman Mula</label>
                 <input
                   type="number"
                   min={1}
                   max={60}
                   value={initialPage}
                   onChange={(e) => setInitialPage(Number(e.target.value) || 1)}
-                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-black px-3 text-xs text-zinc-100 outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] px-3 text-xs text-[var(--qp-text)] outline-none"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#d4af37] text-xs font-bold text-black hover:bg-[#e5c454] cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--qp-gold-bright)] text-xs font-bold text-[#141417] hover:opacity-90 cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" /> Simpan Profil Murid
             </button>
@@ -277,14 +277,14 @@ export function IqraKelasMengajiView({
         )}
 
         {state.students.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/15 bg-zinc-950 p-4 text-center space-y-2">
-            <p className="text-xs text-zinc-400">
+          <div className="rounded-xl border border-dashed border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-4 text-center space-y-2">
+            <p className="text-xs text-[var(--qp-text-secondary)]">
               Belum ada profil murid ditambah. Cipta profil anak atau murid untuk mula merekod halaman Iqra &amp; tasmik harian.
             </p>
             <button
               type="button"
               onClick={() => setShowAddForm(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#d4af37] px-4 text-xs font-bold text-black cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--qp-gold-bright)] px-4 text-xs font-bold text-[#141417] cursor-pointer"
             >
               <UserPlus className="h-4 w-4" /> Cipta Profil Pertama
             </button>
@@ -300,12 +300,12 @@ export function IqraKelasMengajiView({
                   onClick={() => handleSelectStudent(s.id)}
                   className={`flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
-                      : 'border-white/10 bg-zinc-950 text-zinc-300 hover:border-white/25'
+                      ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                      : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text)] hover:border-[var(--qp-accent-border)]'
                   }`}
                 >
                   <span className="text-xs font-semibold">{s.name}</span>
-                  <span className="rounded-md bg-black/40 px-1.5 py-0.5 text-xs text-zinc-400">
+                  <span className="rounded-md bg-[var(--qp-surface-subtle)] px-1.5 py-0.5 text-xs text-[var(--qp-text-secondary)]">
                     Iqra {s.currentIqraBook} · {s.currentIqraPage}
                   </span>
                 </button>
@@ -318,20 +318,20 @@ export function IqraKelasMengajiView({
       {/* Active Student Tasmik Tracker & WhatsApp Report Export */}
       {selectedStudent && (
         <>
-          <section className="rounded-2xl border border-white/10 bg-[#0a0a0a] p-4 space-y-3">
+          <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="truncate text-sm font-bold text-zinc-100">{selectedStudent.name}</h4>
-                  <span className="rounded-full border border-white/10 bg-zinc-900 px-2 py-0.5 text-xs text-zinc-300">
+                  <h4 className="truncate text-sm font-bold text-[var(--qp-text)]">{selectedStudent.name}</h4>
+                  <span className="rounded-full border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-2 py-0.5 text-xs text-[var(--qp-text-secondary)]">
                     {LEARNER_PROFILE_LABELS[selectedStudent.profile]}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#d4af37]">
+                <p className="mt-0.5 text-xs font-medium text-[var(--qp-gold)]">
                   Semasa: Iqra {selectedStudent.currentIqraBook} · Halaman {selectedStudent.currentIqraPage}
                 </p>
                 {selectedStudent.guardianOrTeacher && (
-                  <p className="text-xs text-zinc-500">Ustaz / Penjaga: {selectedStudent.guardianOrTeacher}</p>
+                  <p className="text-xs text-[var(--qp-text-muted)]">Ustaz / Penjaga: {selectedStudent.guardianOrTeacher}</p>
                 )}
               </div>
 
@@ -340,7 +340,7 @@ export function IqraKelasMengajiView({
                   <button
                     type="button"
                     onClick={() => onOpenIqraBook(selectedStudent.currentIqraBook, selectedStudent.currentIqraPage)}
-                    className="flex min-h-[44px] items-center gap-1 rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/10 px-2.5 text-xs font-semibold text-[#d4af37] cursor-pointer"
+                    className="flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2.5 text-xs font-semibold text-[var(--qp-gold)] cursor-pointer"
                   >
                     <BookOpen className="h-3.5 w-3.5" /> Buka
                   </button>
@@ -351,7 +351,7 @@ export function IqraKelasMengajiView({
                     setState((prev) => removeStudentProfile(prev, selectedStudent.id))
                     toast({ title: 'Profil murid dipadam' })
                   }}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-zinc-950 text-zinc-400 hover:border-red-500/40 hover:text-red-400 cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:border-rose-500/40 hover:text-rose-500 cursor-pointer"
                   aria-label={`Padam profil ${selectedStudent.name}`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -364,14 +364,14 @@ export function IqraKelasMengajiView({
               <button
                 type="button"
                 onClick={handleShareWhatsApp}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 text-xs font-bold text-black hover:bg-emerald-400 cursor-pointer"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 text-xs font-bold text-[#141417] hover:bg-emerald-400 cursor-pointer"
               >
                 <Share2 className="h-4 w-4" /> Laporan WhatsApp
               </button>
               <button
                 type="button"
                 onClick={() => void handleCopyReport()}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs font-semibold text-zinc-200 hover:border-[#d4af37]/40 cursor-pointer"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs font-semibold text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] cursor-pointer"
               >
                 <Copy className="h-4 w-4" /> Salin Teks
               </button>
@@ -379,19 +379,19 @@ export function IqraKelasMengajiView({
           </section>
 
           {/* Log New Tasmik Session */}
-          <form onSubmit={handleLogTasmik} className="rounded-2xl border border-white/10 bg-[#0a0a0a] p-4 space-y-3">
+          <form onSubmit={handleLogTasmik} className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-4 w-4 text-[#d4af37]" />
-              <h4 className="text-xs font-semibold text-zinc-100">Catat Sesi Tasmik Baharu</h4>
+              <ClipboardCheck className="h-4 w-4 text-[var(--qp-gold)]" />
+              <h4 className="text-xs font-semibold text-[var(--qp-text)]">Catat Sesi Tasmik Baharu</h4>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Buku Iqra</label>
+                <label className="mb-1 block text-xs text-[var(--qp-text-secondary)]">Buku Iqra</label>
                 <select
                   value={tasmikBook}
                   onChange={(e) => setTasmikBook(Number(e.target.value))}
-                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-zinc-950 px-2.5 text-xs text-zinc-100 outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-2.5 text-xs text-[var(--qp-text)] outline-none"
                 >
                   {[1, 2, 3, 4, 5, 6].map((b) => (
                     <option key={b} value={b}>Iqra {b}</option>
@@ -399,20 +399,20 @@ export function IqraKelasMengajiView({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Halaman</label>
+                <label className="mb-1 block text-xs text-[var(--qp-text-secondary)]">Halaman</label>
                 <input
                   type="number"
                   min={1}
                   max={60}
                   value={tasmikPage}
                   onChange={(e) => setTasmikPage(Number(e.target.value) || 1)}
-                  className="min-h-[44px] w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs text-zinc-100 outline-none"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-zinc-400">Penilaian Bacaan</label>
+              <label className="mb-1 block text-xs text-[var(--qp-text-secondary)]">Penilaian Bacaan</label>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['lancar', 'baik', 'ulang'] as TasmikGrade[]).map((g) => (
                   <button
@@ -422,7 +422,7 @@ export function IqraKelasMengajiView({
                     className={`min-h-[44px] rounded-xl border px-2 text-xs font-semibold transition-colors cursor-pointer ${
                       tasmikGrade === g
                         ? GRADE_STYLES[g]
-                        : 'border-white/10 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
+                        : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
                     }`}
                   >
                     {g === 'lancar' ? 'Lancar' : g === 'baik' ? 'Baik' : 'Perlu Ulang'}
@@ -437,35 +437,35 @@ export function IqraKelasMengajiView({
                 value={tasmikSurahRef}
                 onChange={(e) => setTasmikSurahRef(e.target.value)}
                 placeholder="Rujukan Surah / Ayat (opsyenal)"
-                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-[#d4af37]/50"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
               />
               <input
                 type="text"
                 value={tasmikNotes}
                 onChange={(e) => setTasmikNotes(e.target.value)}
                 placeholder="Catatan makhraj / mad (opsyenal)"
-                className="min-h-[44px] w-full rounded-xl border border-white/10 bg-zinc-950 px-3 text-xs text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-[#d4af37]/50"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
               />
             </div>
 
             <button
               type="submit"
-              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#d4af37] text-xs font-bold text-black hover:bg-[#e5c454] cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--qp-gold-bright)] text-xs font-bold text-[#141417] hover:opacity-90 cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" /> Simpan Rekod Tasmik
             </button>
           </form>
 
           {/* Recent Tasmik History */}
-          <section className="rounded-2xl border border-white/10 bg-[#0a0a0a] p-4 space-y-2.5">
+          <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-zinc-200">
+              <span className="text-xs font-semibold text-[var(--qp-text)]">
                 Sejarah Tasmik ({selectedStudent.records.length})
               </span>
             </div>
 
             {selectedStudent.records.length === 0 ? (
-              <p className="py-3 text-center text-xs text-zinc-500">
+              <p className="py-3 text-center text-xs text-[var(--qp-text-muted)]">
                 Belum ada rekod tasmik dicatat untuk {selectedStudent.name}.
               </p>
             ) : (
@@ -473,27 +473,27 @@ export function IqraKelasMengajiView({
                 {selectedStudent.records.slice(0, 15).map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-start justify-between gap-2 rounded-xl border border-white/8 bg-zinc-950 p-3"
+                    className="flex items-start justify-between gap-2 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-semibold text-zinc-100">
+                        <span className="text-xs font-semibold text-[var(--qp-text)]">
                           Iqra {r.iqraBook} · Hal. {r.iqraPage}
                         </span>
                         <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${GRADE_STYLES[r.grade]}`}>
                           {TASMIK_GRADE_LABELS[r.grade]}
                         </span>
                       </div>
-                      {r.surahRef && <p className="text-xs text-[#d4af37]">{r.surahRef}</p>}
-                      {r.notes && <p className="text-xs text-zinc-400">{r.notes}</p>}
-                      <div className="flex items-center gap-1 text-xs text-zinc-500">
+                      {r.surahRef && <p className="text-xs text-[var(--qp-gold)]">{r.surahRef}</p>}
+                      {r.notes && <p className="text-xs text-[var(--qp-text-secondary)]">{r.notes}</p>}
+                      <div className="flex items-center gap-1 text-xs text-[var(--qp-text-muted)]">
                         <Calendar className="h-3 w-3" /> {r.date}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setState((prev) => deleteTasmikSession(prev, selectedStudent.id, r.id))}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-zinc-500 hover:bg-white/5 hover:text-red-400 cursor-pointer"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--qp-text-muted)] hover:bg-[var(--qp-surface-subtle)] hover:text-rose-500 cursor-pointer"
                       aria-label="Padam rekod tasmik"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

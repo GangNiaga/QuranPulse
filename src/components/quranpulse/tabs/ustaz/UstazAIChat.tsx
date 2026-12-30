@@ -348,10 +348,16 @@ export function UstazAIChat({
           return (
             <button
               key={idx}
-              className="inline-flex items-center gap-1 mx-1 px-2 py-0.5 rounded-md text-[11px] font-bold align-baseline cursor-pointer bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#fef08a]"
+              type="button"
+              className="inline-flex items-center gap-1 mx-1 px-2 py-0.5 rounded-md text-[11px] font-bold align-baseline cursor-pointer border"
+              style={{
+                background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
+                color: 'var(--qp-accent, #d4af37)',
+              }}
               onClick={() => openCitationDetail(matched)}
             >
-              <ShieldCheck className="h-3 w-3 text-[#d4af37]" />
+              <ShieldCheck className="h-3 w-3" style={{ color: 'var(--qp-accent, #d4af37)' }} />
               <span>{part}</span>
             </button>
           )
@@ -364,25 +370,46 @@ export function UstazAIChat({
   const activePersonaData = PERSONAS.find(p => p.id === activePersona) || PERSONAS[0]
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden w-full h-full bg-[#060609]">
+    <div
+      className="flex flex-1 flex-col overflow-hidden w-full h-full"
+      style={{
+        background: 'var(--qp-bg-deep, #060609)',
+        color: 'var(--qp-text, #f4f4f5)',
+      }}
+    >
       {/* ─── HEADER ─── */}
-      <div className="px-4 pt-2.5 pb-2 border-b border-white/10">
+      <div
+        className="px-4 pt-2.5 pb-2"
+        style={{ borderBottom: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}
+      >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-9 w-9 rounded-xl flex items-center justify-center bg-[#d4af37]/15 border border-[#d4af37]/30 shrink-0">
-              <Bot className="h-5 w-5 text-[#d4af37]" />
+            <div
+              className="h-9 w-9 rounded-xl flex items-center justify-center border shrink-0"
+              style={{
+                background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
+                color: 'var(--qp-accent, #d4af37)',
+              }}
+            >
+              <Bot className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-white truncate">Ustaz AI</h3>
+                <h3 className="text-sm font-bold truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                  Ustaz AI
+                </h3>
                 <div className="flex items-center gap-1">
-                  <div className="h-1.5 w-1.5 rounded-full" style={{ background: '#d4af37' }} />
-                  <span className="text-[9px] font-medium text-zinc-400">
+                  <div
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ background: 'var(--qp-gold-bright, #d4af37)' }}
+                  />
+                  <span className="text-[10px] font-medium" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                     RUJUKAN ASWJ
                   </span>
                 </div>
               </div>
-              <p className="text-[10px] text-zinc-400 truncate">
+              <p className="text-[11px] truncate" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                 {activePersonaData.emoji} {activePersonaData.label} · {activePersonaData.desc}
               </p>
             </div>
@@ -391,7 +418,13 @@ export function UstazAIChat({
           <div className="flex items-center gap-1.5 shrink-0">
             {messages.length > 0 && (
               <button
-                className="p-2 rounded-lg bg-zinc-900 border border-white/10 text-zinc-400 hover:text-rose-400 transition-colors"
+                type="button"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border qp-press cursor-pointer"
+                style={{
+                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                  color: 'var(--qp-text-secondary, #a1a1aa)',
+                }}
                 onClick={clearChat}
                 title="Padam Sejarah"
                 aria-label="Padam sejarah perbualan"
@@ -400,7 +433,13 @@ export function UstazAIChat({
               </button>
             )}
             <button
-              className="p-2 rounded-lg bg-zinc-900 border border-white/10 text-zinc-300 hover:text-white transition-colors"
+              type="button"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border qp-press cursor-pointer"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                color: 'var(--qp-text, #f4f4f5)',
+              }}
               onClick={() => setToolsPanelOpen(!toolsPanelOpen)}
               aria-label="Buka panel tetapan"
             >
@@ -414,30 +453,51 @@ export function UstazAIChat({
           {PERSONAS.map(p => (
             <button
               key={p.id}
-              className="flex-1 py-1.5 px-2 rounded-xl text-center transition-all border"
+              type="button"
+              className="flex-1 min-h-[44px] py-1.5 px-2 rounded-xl text-center border qp-press cursor-pointer"
               style={{
-                background: activePersona === p.id ? 'rgba(212,175,55,0.14)' : 'rgba(24,24,27,0.7)',
-                borderColor: activePersona === p.id ? 'rgba(212,175,55,0.4)' : 'rgba(255,255,255,0.06)',
+                background:
+                  activePersona === p.id
+                    ? 'var(--qp-accent-soft, rgba(212,175,55,0.14))'
+                    : 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor:
+                  activePersona === p.id
+                    ? 'var(--qp-accent-border, rgba(212,175,55,0.4))'
+                    : 'var(--qp-border, rgba(255,255,255,0.08))',
               }}
               onClick={() => setActivePersona(p.id)}
             >
               <div className="text-sm mb-0.5">{p.emoji}</div>
-              <div className="text-[10px] font-bold text-white truncate">{p.label}</div>
-              <div className="text-[8px] text-zinc-400 truncate">{p.desc}</div>
+              <div className="text-[11px] font-bold truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {p.label}
+              </div>
+              <div className="text-[9px] truncate" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                {p.desc}
+              </div>
             </button>
           ))}
         </div>
 
         {/* 3-Tier Depth Selector */}
         <div className="flex items-center gap-1.5 mt-2">
-          <Layers className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
-          <div className="flex-1 flex gap-1 p-0.5 rounded-lg bg-zinc-900 border border-white/10">
+          <Layers className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
+          <div
+            className="flex-1 flex gap-1 p-0.5 rounded-xl border"
+            style={{
+              background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+            }}
+          >
             {DEPTH_OPTIONS.map(opt => (
               <button
                 key={opt.id}
-                className={`flex-1 py-1 px-2 rounded-md text-[10px] font-medium transition-all ${
-                  depth === opt.id ? 'bg-[#d4af37] text-black font-semibold' : 'text-zinc-400 hover:text-white'
-                }`}
+                type="button"
+                className="flex-1 min-h-[38px] py-1 px-2 rounded-lg text-[11px] font-medium qp-press cursor-pointer"
+                style={
+                  depth === opt.id
+                    ? { background: 'var(--qp-gold-bright, #d4af37)', color: '#000000', fontWeight: 600 }
+                    : { color: 'var(--qp-text-secondary, #a1a1aa)' }
+                }
                 onClick={() => setDepth(opt.id)}
                 title={opt.desc}
               >
@@ -455,26 +515,39 @@ export function UstazAIChat({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden bg-zinc-950 border-b border-white/10"
+            className="overflow-hidden"
+            style={{
+              background: 'var(--qp-bg-medium, #0a0a0a)',
+              borderBottom: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+            }}
           >
             <div className="px-4 py-3 space-y-3">
               {/* e-Fatwa RAG Toggle */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <BookMarked className="h-4 w-4 text-amber-400" />
-                  <span className="text-[11px] font-medium text-zinc-200">
+                  <BookMarked className="h-4 w-4" style={{ color: 'var(--qp-accent, #d4af37)' }} />
+                  <span className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                     Sertakan Konteks Rujukan Rasmi Tempatan (RAG)
                   </span>
                 </div>
                 <button
-                  className="relative h-5 w-9 rounded-full bg-zinc-800 border border-white/15"
+                  type="button"
+                  role="switch"
+                  aria-checked={fatwaDbEnabled}
+                  className="relative h-7 w-11 rounded-full border cursor-pointer"
+                  style={{
+                    background: fatwaDbEnabled
+                      ? 'var(--qp-accent-soft, rgba(212,175,55,0.22))'
+                      : 'var(--qp-surface-subtle, rgba(255,255,255,0.06))',
+                    borderColor: 'var(--qp-border, rgba(255,255,255,0.15))',
+                  }}
                   onClick={() => setFatwaDbEnabled(!fatwaDbEnabled)}
                   aria-label="Togol konteks fatwa"
                 >
                   <motion.div
-                    className="absolute top-0.5 h-4 w-4 rounded-full"
-                    style={{ background: fatwaDbEnabled ? '#d4af37' : '#71717a' }}
-                    animate={{ left: fatwaDbEnabled ? '18px' : '2px' }}
+                    className="absolute top-1 h-4.5 w-4.5 rounded-full"
+                    style={{ background: fatwaDbEnabled ? 'var(--qp-gold-bright, #d4af37)' : 'var(--qp-text-muted, #71717a)' }}
+                    animate={{ left: fatwaDbEnabled ? '20px' : '3px' }}
                   />
                 </button>
               </div>
@@ -485,13 +558,14 @@ export function UstazAIChat({
 
       {/* ─── VISIBLE ERROR BANNER ─── */}
       {error && (
-        <div className="mx-4 mt-2.5 rounded-xl px-3 py-2.5 bg-rose-950/50 border border-rose-500/40 flex items-start justify-between gap-2 text-xs text-rose-200">
+        <div className="mx-4 mt-2.5 rounded-xl px-3 py-2.5 bg-rose-500/10 border border-rose-500/35 flex items-start justify-between gap-2 text-xs text-rose-600 dark:text-rose-200">
           <div className="flex items-start gap-2 min-w-0">
-            <AlertCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+            <AlertCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <span className="leading-relaxed">{error}</span>
           </div>
           <button
-            className="text-rose-300 hover:text-white shrink-0"
+            type="button"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-rose-500 cursor-pointer"
             onClick={() => setError(null)}
             aria-label="Tutup ralat"
           >
@@ -501,24 +575,42 @@ export function UstazAIChat({
       )}
 
       {/* ─── MESSAGES CONTAINER ─── */}
-      <div className="flex-1 overflow-y-auto min-h-0 px-4 py-3 space-y-3 scroll-smooth qp-scroll">
+      <div className="flex-1 overflow-y-auto min-h-0 px-4 py-3 space-y-3 scroll-smooth qp-scroll overscroll-contain">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <div className="h-14 w-14 rounded-2xl flex items-center justify-center mb-3 bg-[#d4af37]/10 border border-[#d4af37]/25">
-              <Sparkles className="h-7 w-7 text-[#d4af37]" />
+            <div
+              className="h-14 w-14 rounded-2xl flex items-center justify-center mb-3 border"
+              style={{
+                background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.28))',
+                color: 'var(--qp-accent, #d4af37)',
+              }}
+            >
+              <Sparkles className="h-7 w-7" />
             </div>
-            <h4 className="text-base font-bold text-white mb-1">
+            <h4 className="text-base font-bold mb-1" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
               Tanya Ustaz/Ustazah AI
             </h4>
-            <p className="text-[11px] text-zinc-400 max-w-[300px] mb-3 leading-relaxed">
-              Pilih tahap jawapan (<strong className="text-zinc-200">Ringkas</strong>, <strong className="text-zinc-200">Konteks &amp; Asbab</strong>, atau <strong className="text-zinc-200">Mendalam</strong>). Lencana rujukan hanya dipaparkan apabila API memulangkan petikan yang dipadankan.
+            <p
+              className="text-xs max-w-[300px] mb-3 leading-relaxed"
+              style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+            >
+              Pilih tahap jawapan (<strong style={{ color: 'var(--qp-text, #f4f4f5)' }}>Ringkas</strong>,{' '}
+              <strong style={{ color: 'var(--qp-text, #f4f4f5)' }}>Konteks &amp; Asbab</strong>, atau{' '}
+              <strong style={{ color: 'var(--qp-text, #f4f4f5)' }}>Mendalam</strong>). Lencana rujukan hanya dipaparkan apabila API memulangkan petikan yang dipadankan.
             </p>
 
             <div className="flex flex-wrap gap-1.5 justify-center max-w-md">
               {SUGGESTION_CHIPS.map(chip => (
                 <button
                   key={chip.text}
-                  className="px-3 py-1.5 rounded-full text-[10px] bg-zinc-900 border border-white/10 text-zinc-300 hover:border-[#d4af37]/40 flex items-center gap-1 transition-all"
+                  type="button"
+                  className="min-h-[40px] px-3 py-1.5 rounded-full text-xs border flex items-center gap-1 qp-press cursor-pointer"
+                  style={{
+                    background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                    borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                    color: 'var(--qp-text, #f4f4f5)',
+                  }}
                   onClick={() => { setInput(chip.text); inputRef.current?.focus() }}
                 >
                   <span>{chip.icon}</span> {chip.text}
@@ -537,10 +629,22 @@ export function UstazAIChat({
               animate={{ opacity: 1, y: 0 }}
             >
               {msg.role === 'assistant' && (
-                <div className={`flex-shrink-0 h-7 w-7 rounded-lg flex items-center justify-center mt-1 border ${
-                  msg.isError ? 'bg-rose-950/50 border-rose-500/30' : 'bg-zinc-900 border-white/10'
-                }`}>
-                  {msg.isError ? <AlertCircle className="h-4 w-4 text-rose-400" /> : <Bot className="h-4 w-4 text-[#d4af37]" />}
+                <div
+                  className="flex-shrink-0 h-7 w-7 rounded-lg flex items-center justify-center mt-1 border"
+                  style={
+                    msg.isError
+                      ? { background: 'rgba(244,63,94,0.12)', borderColor: 'rgba(244,63,94,0.35)' }
+                      : {
+                          background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                          borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                        }
+                  }
+                >
+                  {msg.isError ? (
+                    <AlertCircle className="h-4 w-4 text-rose-500" />
+                  ) : (
+                    <Bot className="h-4 w-4" style={{ color: 'var(--qp-accent, #d4af37)' }} />
+                  )}
                 </div>
               )}
 
@@ -548,32 +652,46 @@ export function UstazAIChat({
                 <div
                   className="rounded-2xl p-3.5 border"
                   style={{
-                    background: msg.role === 'user'
-                      ? 'rgba(212,175,55,0.16)'
-                      : msg.isError
-                        ? 'rgba(136,19,55,0.22)'
-                        : 'rgba(17,17,20,0.95)',
-                    borderColor: msg.role === 'user'
-                      ? 'rgba(212,175,55,0.35)'
-                      : msg.isError
-                        ? 'rgba(244,63,94,0.35)'
-                        : 'rgba(255,255,255,0.08)',
+                    background:
+                      msg.role === 'user'
+                        ? 'var(--qp-accent-soft, rgba(212,175,55,0.16))'
+                        : msg.isError
+                          ? 'rgba(244, 63, 94, 0.10)'
+                          : 'var(--qp-card-bg, rgba(17,17,20,0.95))',
+                    borderColor:
+                      msg.role === 'user'
+                        ? 'var(--qp-accent-border, rgba(212,175,55,0.35))'
+                        : msg.isError
+                          ? 'rgba(244,63,94,0.35)'
+                          : 'var(--qp-border, rgba(255,255,255,0.08))',
                   }}
                 >
-                  <div className="text-sm leading-relaxed whitespace-pre-wrap text-white">
+                  <div
+                    className="text-sm leading-relaxed whitespace-pre-wrap"
+                    style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                  >
                     {msg.role === 'assistant' ? renderMessageContent(msg) : msg.content}
                   </div>
 
                   {/* Verified citations returned by API only */}
                   {msg.citations && msg.citations.length > 0 && (
-                    <div className="mt-2.5 pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
+                    <div
+                      className="mt-2.5 pt-2 flex flex-wrap gap-1.5"
+                      style={{ borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}
+                    >
                       {msg.citations.map(cit => (
                         <button
                           key={cit.id}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#d4af37]/15 border border-[#d4af37]/35 text-[#fef08a]"
+                          type="button"
+                          className="inline-flex min-h-[36px] items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border cursor-pointer"
+                          style={{
+                            background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                            color: 'var(--qp-accent, #d4af37)',
+                          }}
                           onClick={() => openCitationDetail(cit)}
                         >
-                          <ShieldCheck className="h-3 w-3 text-[#d4af37]" />
+                          <ShieldCheck className="h-3 w-3" />
                           {cit.citation_badge}
                         </button>
                       ))}
@@ -582,15 +700,27 @@ export function UstazAIChat({
 
                   {/* Unverified local refs returned alongside error/503 */}
                   {msg.matchedReferences && msg.matchedReferences.length > 0 && (
-                    <div className="mt-2.5 pt-2 border-t border-amber-500/20 space-y-1">
-                      <span className="text-[9px] text-amber-300 font-semibold block">
+                    <div
+                      className="mt-2.5 pt-2 space-y-1"
+                      style={{ borderTop: '1px solid var(--qp-warn-border, rgba(245,158,11,0.25))' }}
+                    >
+                      <span
+                        className="text-[10px] font-semibold block"
+                        style={{ color: 'var(--qp-warn-text, #fde68a)' }}
+                      >
                         Rujukan Tempatan (Belum Disahkan AI):
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {msg.matchedReferences.map(ref => (
                           <button
                             key={ref.id}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] bg-amber-500/10 border border-amber-500/30 text-amber-200"
+                            type="button"
+                            className="inline-flex min-h-[36px] items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] border cursor-pointer"
+                            style={{
+                              background: 'var(--qp-warn-bg, rgba(245,158,11,0.1))',
+                              borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.3))',
+                              color: 'var(--qp-warn-text, #fde68a)',
+                            }}
                             onClick={() => openCitationDetail(ref)}
                           >
                             <BookMarked className="h-3 w-3" />
@@ -602,12 +732,21 @@ export function UstazAIChat({
                   )}
 
                   {msg.imageUrl && (
-                    <div className="mt-2.5 rounded-xl overflow-hidden border border-white/10">
+                    <div
+                      className="mt-2.5 rounded-xl overflow-hidden border"
+                      style={{ borderColor: 'var(--qp-border, rgba(255,255,255,0.1))' }}
+                    >
                       <img src={msg.imageUrl} alt="Islamic Art" className="w-full max-h-48 object-cover" />
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-white/5 text-[9px] text-zinc-400">
+                  <div
+                    className="flex items-center justify-between mt-2 pt-1.5 text-[10px]"
+                    style={{
+                      borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.06))',
+                      color: 'var(--qp-text-muted, #71717a)',
+                    }}
+                  >
                     <span>
                       {msg.timestamp instanceof Date
                         ? msg.timestamp.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' })
@@ -616,20 +755,30 @@ export function UstazAIChat({
                     </span>
 
                     {msg.role === 'assistant' && !msg.isError && (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1">
                         <button
-                          className="p-1 rounded hover:bg-white/10 text-zinc-300"
+                          type="button"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg qp-press cursor-pointer"
+                          style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
                           onClick={() => playTTS(msg.id, msg.content)}
                           title="Dengar jawapan"
+                          aria-label="Dengar jawapan"
                         >
-                          {playingAudioId === msg.id ? <VolumeX className="h-3 w-3 text-[#d4af37]" /> : <Volume2 className="h-3 w-3" />}
+                          {playingAudioId === msg.id ? (
+                            <VolumeX className="h-3.5 w-3.5" style={{ color: 'var(--qp-accent, #d4af37)' }} />
+                          ) : (
+                            <Volume2 className="h-3.5 w-3.5" />
+                          )}
                         </button>
                         <button
-                          className="p-1 rounded hover:bg-white/10 text-zinc-300"
+                          type="button"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg qp-press cursor-pointer"
+                          style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
                           onClick={() => copyMessage(msg.content)}
                           title="Salin"
+                          aria-label="Salin jawapan"
                         >
-                          <Copy className="h-3 w-3" />
+                          <Copy className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     )}
@@ -638,8 +787,15 @@ export function UstazAIChat({
               </div>
 
               {msg.role === 'user' && (
-                <div className="flex-shrink-0 h-7 w-7 rounded-lg bg-[#d4af37]/15 flex items-center justify-center mt-1 border border-[#d4af37]/30">
-                  <User className="h-4 w-4 text-[#d4af37]" />
+                <div
+                  className="flex-shrink-0 h-7 w-7 rounded-lg flex items-center justify-center mt-1 border"
+                  style={{
+                    background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                    borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
+                    color: 'var(--qp-accent, #d4af37)',
+                  }}
+                >
+                  <User className="h-4 w-4" />
                 </div>
               )}
             </motion.div>
@@ -647,7 +803,14 @@ export function UstazAIChat({
         </AnimatePresence>
 
         {isLoading && (
-          <div className="flex gap-2 items-center text-[#d4af37] text-xs py-2 px-3 bg-zinc-900 rounded-xl w-fit border border-white/10">
+          <div
+            className="flex gap-2 items-center text-xs py-2 px-3 rounded-xl w-fit border"
+            style={{
+              background: 'var(--qp-card-bg, #0a0a0a)',
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              color: 'var(--qp-accent, #d4af37)',
+            }}
+          >
             <Bot className="h-4 w-4 animate-spin" />
             <span>Memproses jawapan ({depth})...</span>
           </div>
@@ -656,15 +819,35 @@ export function UstazAIChat({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* ─── INPUT BAR ─── */}
-      <div className="p-3 border-t border-white/10 bg-[#09090d]">
+      {/* ─── INPUT BAR (Safe-area padded, zero dock overlap) ─── */}
+      <div
+        className="px-3 pt-3"
+        style={{
+          borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+          background: 'var(--qp-bg-medium, #09090d)',
+          paddingBottom: 'max(14px, env(safe-area-inset-bottom, 0px))',
+        }}
+      >
         <div className="flex items-center gap-2">
           <button
-            className={`h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 border ${
-              isRecording ? 'bg-rose-500/20 text-rose-400 border-rose-500/40' : 'bg-zinc-900 text-zinc-300 border-white/10'
-            }`}
+            type="button"
+            className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 border qp-press cursor-pointer"
+            style={
+              isRecording
+                ? {
+                    background: 'rgba(244,63,94,0.18)',
+                    color: '#f43f5e',
+                    borderColor: 'rgba(244,63,94,0.45)',
+                  }
+                : {
+                    background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                    color: 'var(--qp-text-secondary, #a1a1aa)',
+                    borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                  }
+            }
             onClick={toggleVoiceInput}
             title="Input suara (ASR)"
+            aria-label="Input suara"
           >
             {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           </button>
@@ -676,15 +859,23 @@ export function UstazAIChat({
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && sendMessage()}
-            className="flex-1 bg-zinc-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+            className="min-h-[44px] flex-1 border rounded-xl px-4 py-2.5 text-sm outline-none"
+            style={{
+              background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              color: 'var(--qp-text, #f4f4f5)',
+            }}
             disabled={isLoading}
           />
 
           <button
-            className="h-10 w-10 rounded-xl bg-[#d4af37] text-black flex items-center justify-center flex-shrink-0 disabled:opacity-40"
+            type="button"
+            className="h-11 w-11 rounded-xl flex items-center justify-center flex-shrink-0 qp-press disabled:opacity-40 cursor-pointer"
+            style={{ background: 'var(--qp-gold-bright, #d4af37)', color: '#000000' }}
             onClick={sendMessage}
             disabled={!input.trim() || isLoading}
             title="Hantar"
+            aria-label="Hantar soalan"
           >
             <Send className="h-4 w-4" />
           </button>
@@ -698,27 +889,44 @@ export function UstazAIChat({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overscroll-contain"
             onClick={() => setSelectedFatwaModal(null)}
           >
             <motion.div
               initial={{ scale: 0.94, y: 16 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94, y: 16 }}
-              className="bg-[#111115] border border-[#d4af37]/35 rounded-2xl max-w-lg w-full p-5 shadow-2xl text-left"
+              className="border rounded-2xl max-w-lg w-full p-5 shadow-2xl text-left glass-v7"
+              style={{
+                background: 'var(--qp-bg-medium, #111115)',
+                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                color: 'var(--qp-text, #f4f4f5)',
+              }}
               onClick={e => e.stopPropagation()}
             >
-              <div className="flex items-start justify-between mb-3 border-b border-white/10 pb-3">
+              <div
+                className="flex items-start justify-between mb-3 pb-3"
+                style={{ borderBottom: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}
+              >
                 <div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30">
+                  <span
+                    className="text-[10px] font-bold px-2 py-0.5 rounded border"
+                    style={{
+                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                      color: 'var(--qp-accent, #d4af37)',
+                      borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
+                    }}
+                  >
                     {selectedFatwaModal.citation_badge}
                   </span>
-                  <h3 className="text-base font-bold text-white mt-1.5">
+                  <h3 className="text-base font-bold mt-1.5" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                     {selectedFatwaModal.title}
                   </h3>
                 </div>
                 <button
-                  className="text-zinc-400 hover:text-white p-1"
+                  type="button"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg qp-press cursor-pointer"
+                  style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
                   onClick={() => setSelectedFatwaModal(null)}
                   aria-label="Tutup modal fatwa"
                 >
@@ -726,21 +934,44 @@ export function UstazAIChat({
                 </button>
               </div>
 
-              <div className="space-y-2.5 text-xs text-zinc-300">
-                <div className="grid grid-cols-2 gap-2 bg-zinc-950 p-2.5 rounded-xl border border-white/10">
+              <div className="space-y-2.5 text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                <div
+                  className="grid grid-cols-2 gap-2 p-2.5 rounded-xl border"
+                  style={{
+                    background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                    borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                  }}
+                >
                   <div>
-                    <span className="text-zinc-500 text-[10px]">Pihak Berkuasa:</span>
-                    <p className="font-semibold text-[#d4af37]">{selectedFatwaModal.authority}</p>
+                    <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                      Pihak Berkuasa:
+                    </span>
+                    <p className="font-semibold" style={{ color: 'var(--qp-accent, #d4af37)' }}>
+                      {selectedFatwaModal.authority}
+                    </p>
                   </div>
                   <div>
-                    <span className="text-zinc-500 text-[10px]">Tahun &amp; Status:</span>
-                    <p className="font-semibold text-zinc-200">{selectedFatwaModal.year} · {selectedFatwaModal.status}</p>
+                    <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                      Tahun &amp; Status:
+                    </span>
+                    <p className="font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                      {selectedFatwaModal.year} · {selectedFatwaModal.status}
+                    </p>
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-zinc-400 font-semibold block mb-1">Ringkasan Keputusan:</span>
-                  <p className="bg-zinc-950 p-3 rounded-xl border border-white/10 leading-relaxed text-zinc-200">
+                  <span className="font-semibold block mb-1" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                    Ringkasan Keputusan:
+                  </span>
+                  <p
+                    className="p-3 rounded-xl border leading-relaxed"
+                    style={{
+                      background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                      borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                      color: 'var(--qp-text, #f4f4f5)',
+                    }}
+                  >
                     {selectedFatwaModal.summary}
                   </p>
                 </div>
@@ -750,7 +981,12 @@ export function UstazAIChat({
                     href={selectedFatwaModal.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-3 text-xs font-semibold text-[#d4af37] hover:bg-[#d4af37]/20"
+                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold qp-press"
+                    style={{
+                      borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                      color: 'var(--qp-accent, #d4af37)',
+                    }}
                   >
                     <Globe className="h-3.5 w-3.5" /> Buka Sumber Rasmi (.gov.my)
                   </a>
@@ -759,7 +995,9 @@ export function UstazAIChat({
 
               <div className="mt-4 flex justify-end">
                 <button
-                  className="px-4 py-2 bg-[#d4af37] text-black font-semibold rounded-xl text-xs"
+                  type="button"
+                  className="min-h-[42px] px-4 py-2 font-semibold rounded-xl text-xs qp-press cursor-pointer"
+                  style={{ background: 'var(--qp-gold-bright, #d4af37)', color: '#000000' }}
                   onClick={() => setSelectedFatwaModal(null)}
                 >
                   Tutup

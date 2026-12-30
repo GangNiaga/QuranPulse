@@ -26,6 +26,23 @@ interface QuranAudioSettingsModalProps {
 
 const REPEAT_PRESETS = [1, 2, 3, 5, 10, 15, 20]
 
+const PANEL_STYLE = {
+  background: 'var(--qp-bg-medium, #0e0e11)',
+  border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+}
+
+const CHIP_IDLE = {
+  background: 'var(--qp-bg-light, #141417)',
+  border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+  color: 'var(--qp-text, #f4f4f5)',
+}
+
+const CHIP_GOLD = {
+  background: 'rgba(212, 175, 55, 0.18)',
+  border: '1px solid rgba(212, 175, 55, 0.45)',
+  color: 'var(--qp-gold, #d4af37)',
+}
+
 export function QuranAudioSettingsModal({
   open,
   onClose,
@@ -56,24 +73,33 @@ export function QuranAudioSettingsModal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end justify-center"
+          className="fixed inset-0 z-[60] flex items-end justify-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <div className="absolute inset-0 bg-black/75" onClick={onClose} />
+          <div className="absolute inset-0 bg-black/70" onClick={onClose} />
           <motion.div
-            className="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl max-h-[85vh] overflow-y-auto rounded-t-2xl p-5 bg-[#0a0a0a] border-t border-x border-zinc-800 space-y-4"
+            className="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl max-h-[85vh] overflow-y-auto rounded-t-2xl p-5 pb-8 space-y-4"
+            style={{
+              background: 'var(--qp-card-bg, #0a0a0a)',
+              borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+              borderLeft: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+              borderRight: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+            }}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
           >
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-white">Tetapan Audio, Mu&apos;allim &amp; Ulangan</h4>
+              <h4 className="text-sm font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                Tetapan Audio, Mu&apos;allim &amp; Ulangan
+              </h4>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 text-zinc-300 cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-xl cursor-pointer"
+                style={CHIP_IDLE}
                 aria-label="Tutup tetapan audio"
               >
                 <X className="h-4 w-4" />
@@ -81,13 +107,15 @@ export function QuranAudioSettingsModal({
             </div>
 
             {/* Mod Mu'allim */}
-            <div className="rounded-xl p-3 bg-zinc-950 border border-zinc-800 space-y-2.5">
+            <div className="rounded-xl p-3 space-y-2.5" style={PANEL_STYLE}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <GraduationCap className="h-4 w-4 shrink-0 text-[#d4af37]" />
+                  <GraduationCap className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-zinc-100">Mod Mu&apos;allim (Ikut Qari)</div>
-                    <p className="text-xs text-zinc-400">
+                    <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                      Mod Mu&apos;allim (Ikut Qari)
+                    </div>
+                    <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                       Main 1 ayat → jeda automatik untuk anda ulang bacaan.
                     </p>
                   </div>
@@ -97,11 +125,16 @@ export function QuranAudioSettingsModal({
                   role="switch"
                   aria-checked={muallimEnabled}
                   onClick={() => setMuallimEnabled(!muallimEnabled)}
-                  className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold cursor-pointer ${
+                  className="min-h-[44px] px-3 rounded-xl text-xs font-semibold cursor-pointer"
+                  style={
                     muallimEnabled
-                      ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-300'
-                      : 'border-zinc-700 bg-zinc-900 text-zinc-300'
-                  }`}
+                      ? {
+                          background: 'rgba(27, 107, 90, 0.18)',
+                          border: '1px solid rgba(27, 107, 90, 0.45)',
+                          color: 'var(--qp-accent, #10b981)',
+                        }
+                      : CHIP_IDLE
+                  }
                 >
                   {muallimEnabled ? 'Aktif' : 'Mati'}
                 </button>
@@ -113,11 +146,8 @@ export function QuranAudioSettingsModal({
                       key={mult}
                       type="button"
                       onClick={() => setMuallimPauseMultiplier(mult)}
-                      className={`min-h-[44px] rounded-xl border text-xs font-semibold cursor-pointer ${
-                        muallimPauseMultiplier === mult
-                          ? 'border-[#d4af37]/50 bg-[#d4af37]/20 text-[#d4af37]'
-                          : 'border-zinc-800 bg-zinc-900 text-zinc-400'
-                      }`}
+                      className="min-h-[44px] rounded-xl text-xs font-semibold cursor-pointer"
+                      style={muallimPauseMultiplier === mult ? CHIP_GOLD : CHIP_IDLE}
                     >
                       Jeda {mult}x tempoh ayat
                     </button>
@@ -127,12 +157,12 @@ export function QuranAudioSettingsModal({
             </div>
 
             {/* Revision Repeat per ayah up to 20x */}
-            <div className="rounded-xl p-3 bg-zinc-950 border border-zinc-800 space-y-2">
+            <div className="rounded-xl p-3 space-y-2" style={PANEL_STYLE}>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#d4af37]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                   <Repeat className="h-4 w-4" /> Ulangan Hafazan Per Ayat (1x–20x)
                 </span>
-                <span className="text-xs font-bold text-zinc-100">{ayahRepeatCount}x</span>
+                <span className="text-xs font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{ayahRepeatCount}x</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {REPEAT_PRESETS.map((n) => (
@@ -140,11 +170,8 @@ export function QuranAudioSettingsModal({
                     key={n}
                     type="button"
                     onClick={() => setAyahRepeatCount(n)}
-                    className={`min-h-[44px] min-w-[44px] rounded-xl border px-2.5 text-xs font-semibold cursor-pointer ${
-                      ayahRepeatCount === n
-                        ? 'border-[#d4af37]/50 bg-[#d4af37]/20 text-[#d4af37]'
-                        : 'border-zinc-800 bg-zinc-900 text-zinc-300'
-                    }`}
+                    className="min-h-[44px] min-w-[44px] rounded-xl px-2.5 text-xs font-semibold cursor-pointer"
+                    style={ayahRepeatCount === n ? CHIP_GOLD : CHIP_IDLE}
                   >
                     {n}x
                   </button>
@@ -163,21 +190,20 @@ export function QuranAudioSettingsModal({
 
             {/* Qari */}
             <div>
-              <div className="text-xs mb-1.5 text-zinc-400">Qari</div>
+              <div className="text-xs mb-1.5" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Qari</div>
               <div className="grid grid-cols-2 gap-2">
                 {RECITERS.map((r) => (
                   <button
                     key={r.id}
                     type="button"
-                    className={`min-h-[48px] py-2 px-3 rounded-xl text-xs text-left flex items-center gap-2 border cursor-pointer ${
-                      reciter === r.id
-                        ? 'bg-[#d4af37]/15 text-[#d4af37] border-[#d4af37]/40'
-                        : 'bg-zinc-950 text-zinc-300 border-zinc-800'
-                    }`}
+                    className="min-h-[48px] py-2 px-3 rounded-xl text-xs text-left flex items-center gap-2 cursor-pointer"
+                    style={reciter === r.id ? CHIP_GOLD : PANEL_STYLE}
                     onClick={() => setReciter(r.id)}
                   >
                     <Volume2 className="h-4 w-4 shrink-0" />
-                    <span className="font-medium truncate">{r.nameMs}</span>
+                    <span className="font-medium truncate" style={reciter === r.id ? undefined : { color: 'var(--qp-text, #f4f4f5)' }}>
+                      {r.nameMs}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -185,7 +211,9 @@ export function QuranAudioSettingsModal({
 
             {/* Playback Speed */}
             <div>
-              <div className="text-xs mb-1.5 text-zinc-400">Kelajuan: {playbackSpeed}x</div>
+              <div className="text-xs mb-1.5" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                Kelajuan: {playbackSpeed}x
+              </div>
               <input
                 type="range"
                 min={0}
@@ -200,17 +228,14 @@ export function QuranAudioSettingsModal({
 
             {/* Repeat Mode */}
             <div>
-              <div className="text-xs mb-1.5 text-zinc-400">Mod Aliran Surah</div>
+              <div className="text-xs mb-1.5" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Mod Aliran Surah</div>
               <div className="grid grid-cols-4 gap-1.5">
                 {(['none', 'single', 'surah', 'continuous'] as RepeatMode[]).map((mode) => (
                   <button
                     key={mode}
                     type="button"
-                    className={`min-h-[44px] rounded-xl text-xs border cursor-pointer ${
-                      repeatMode === mode
-                        ? 'bg-[#d4af37]/15 text-[#d4af37] border-[#d4af37]/40'
-                        : 'bg-zinc-950 text-zinc-300 border-zinc-800'
-                    }`}
+                    className="min-h-[44px] rounded-xl text-xs cursor-pointer"
+                    style={repeatMode === mode ? CHIP_GOLD : { ...PANEL_STYLE, color: 'var(--qp-text, #f4f4f5)' }}
                     onClick={() => setRepeatMode(mode)}
                   >
                     {mode === 'none' ? 'Tiada' : mode === 'single' ? 'Satu' : mode === 'surah' ? 'Surah' : 'Terus'}
@@ -220,17 +245,19 @@ export function QuranAudioSettingsModal({
             </div>
 
             {/* A-B Loop */}
-            <div className="rounded-xl p-3 bg-zinc-950 border border-zinc-800 space-y-2">
+            <div className="rounded-xl p-3 space-y-2" style={PANEL_STYLE}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#d4af37]">Ulangan Gelung Ayat A–B</span>
+                <span className="text-xs font-medium" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+                  Ulangan Gelung Ayat A–B
+                </span>
                 {repeatMode === 'ab-repeat' && abRepeatStart !== null && abRepeatEnd !== null && (
-                  <button type="button" onClick={clearAbRepeat} className="text-xs text-red-400 underline cursor-pointer">
+                  <button type="button" onClick={clearAbRepeat} className="text-xs text-red-500 underline cursor-pointer">
                     Padam Gelung
                   </button>
                 )}
               </div>
               <div className="flex items-end gap-2">
-                <label className="flex-1 text-xs text-zinc-400">
+                <label className="flex-1 text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                   Mula (A)
                   <input
                     type="number"
@@ -238,10 +265,11 @@ export function QuranAudioSettingsModal({
                     max={surahInfo?.versesCount || 286}
                     value={abStartDraft}
                     onChange={(e) => setAbStartDraft(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                    className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-800 bg-black px-2.5 text-xs text-white"
+                    className="mt-1 min-h-[44px] w-full rounded-xl px-2.5 text-xs"
+                    style={CHIP_IDLE}
                   />
                 </label>
-                <label className="flex-1 text-xs text-zinc-400">
+                <label className="flex-1 text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                   Tamat (B)
                   <input
                     type="number"
@@ -249,7 +277,8 @@ export function QuranAudioSettingsModal({
                     max={surahInfo?.versesCount || 286}
                     value={abEndDraft}
                     onChange={(e) => setAbEndDraft(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                    className="mt-1 min-h-[44px] w-full rounded-xl border border-zinc-800 bg-black px-2.5 text-xs text-white"
+                    className="mt-1 min-h-[44px] w-full rounded-xl px-2.5 text-xs"
+                    style={CHIP_IDLE}
                   />
                 </label>
                 <button
@@ -261,7 +290,8 @@ export function QuranAudioSettingsModal({
                     setAbRepeatRange(Math.min(s, e), Math.max(s, e))
                     showToast(`Gelung A–B aktif: Ayat ${Math.min(s, e)}–${Math.max(s, e)}`)
                   }}
-                  className="min-h-[44px] px-3 rounded-xl bg-[#d4af37]/20 border border-[#d4af37]/40 text-xs font-semibold text-[#d4af37] cursor-pointer"
+                  className="min-h-[44px] px-3 rounded-xl text-xs font-semibold cursor-pointer"
+                  style={CHIP_GOLD}
                 >
                   Aktifkan
                 </button>

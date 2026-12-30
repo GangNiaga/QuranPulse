@@ -34,15 +34,13 @@ interface QuranHafazanViewProps {
   setHafazanPhase: (p: HafazanPhase) => void
 }
 
+const CARD_STYLE = { background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }
+const GOLD_CHIP = { background: 'rgba(212, 175, 55, 0.16)', border: '1px solid rgba(212, 175, 55, 0.4)', color: 'var(--qp-gold, #d4af37)' }
+const TEXT_SEC = { color: 'var(--qp-text-secondary, #a1a1aa)' }
+const TEXT_GOLD = { color: 'var(--qp-gold, #d4af37)' }
+
 export function QuranHafazanView({
-  view,
-  setView,
-  selectedSurah,
-  setSelectedSurah,
-  surahInfo,
-  verses,
-  hafazanPhase,
-  setHafazanPhase,
+  view, setView, selectedSurah, setSelectedSurah, surahInfo, verses, hafazanPhase, setHafazanPhase,
 }: QuranHafazanViewProps) {
   const store = useQuranPulseStore()
   const hafazanGoals = useQuranReaderStore((s) => s.hafazanGoals)
@@ -67,11 +65,12 @@ export function QuranHafazanView({
     const activeGoal = hafazanGoals.find((g) => g.id === activeHafazanGoalId)
 
     return (
-      <div>
+      <div className="pb-10">
         <div className="flex items-center justify-between mb-3">
           <button
             type="button"
-            className="flex min-h-[44px] items-center gap-1 text-sm text-[#d4af37] cursor-pointer"
+            className="flex min-h-[44px] items-center gap-1 text-sm cursor-pointer"
+            style={{ color: 'var(--qp-gold, #d4af37)' }}
             onClick={() => {
               if (activeGoal && currentVerse) {
                 updateHafazanGoalProgress(activeGoal.id, selectedSurah, currentVerse.verseNumber, false)
@@ -82,14 +81,14 @@ export function QuranHafazanView({
           >
             <ChevronLeft className="h-5 w-5" /> Hafazan
           </button>
-          <div className="text-xs font-semibold text-[#d4af37]">
+          <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
             Ayat {revealLevel + 1}/{verses.length}
           </div>
           <div className="w-12" />
         </div>
 
-        <div className="rounded-xl p-5 text-center mb-3 bg-[#0a0a0a] border border-zinc-800">
-          <div className="text-xs mb-2 text-zinc-400">
+        <div className="rounded-xl p-5 text-center mb-3" style={CARD_STYLE}>
+          <div className="text-xs mb-2" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             {surahInfo?.nameMs} : {currentVerse?.verseNumber}
           </div>
           {currentVerse && (
@@ -103,9 +102,9 @@ export function QuranHafazanView({
                       type="button"
                       className="inline-block mx-1 cursor-pointer transition-all duration-300"
                       style={{
-                        color: isHidden ? 'transparent' : '#ffffff',
-                        textShadow: isHidden ? '0 0 15px rgba(255,255,255,0.3)' : 'none',
-                        borderBottom: isHidden ? '1px dashed rgba(212,175,55,0.4)' : 'none',
+                        color: isHidden ? 'transparent' : 'var(--qp-text, #f4f4f5)',
+                        textShadow: isHidden ? '0 0 15px var(--qp-text-muted, rgba(161,161,170,0.45))' : 'none',
+                        borderBottom: isHidden ? '1px dashed rgba(212,175,55,0.45)' : 'none',
                         filter: isHidden ? 'blur(4px)' : 'none',
                       }}
                       onClick={() => {
@@ -118,7 +117,7 @@ export function QuranHafazanView({
                 })}
               </div>
               {hiddenSet.has(revealLevel) && (
-                <p className="text-xs mt-4 flex items-center justify-center gap-1.5 text-[#d4af37]">
+                <p className="text-xs mt-4 flex items-center justify-center gap-1.5" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                   <EyeOff className="h-3.5 w-3.5" /> Ketik perkataan kabur untuk dedahkan
                 </p>
               )}
@@ -129,11 +128,12 @@ export function QuranHafazanView({
         <div className="flex gap-2">
           <button
             type="button"
-            className={`min-h-[44px] flex-1 py-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 border cursor-pointer ${
+            className="min-h-[44px] flex-1 py-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+            style={
               hiddenSet.has(revealLevel)
-                ? 'bg-[#d4af37]/15 text-[#d4af37] border-[#d4af37]/40'
-                : 'bg-zinc-900 text-zinc-200 border-zinc-800'
-            }`}
+                ? GOLD_CHIP
+                : { ...CARD_STYLE, color: 'var(--qp-text, #f4f4f5)' }
+            }
             onClick={() => {
               setHiddenSet((prev) => {
                 const next = new Set(prev)
@@ -154,7 +154,8 @@ export function QuranHafazanView({
           </button>
           <button
             type="button"
-            className="min-h-[44px] flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40 cursor-pointer"
+            className="min-h-[44px] flex-1 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+            style={GOLD_CHIP}
             onClick={() => {
               if (activeGoal && currentVerse) {
                 updateHafazanGoalProgress(activeGoal.id, selectedSurah, currentVerse.verseNumber, true)
@@ -173,7 +174,9 @@ export function QuranHafazanView({
         </div>
 
         <div className="mt-4">
-          <div className="text-xs font-medium mb-2 text-zinc-400">Kemajuan Ayat</div>
+          <div className="text-xs font-medium mb-2" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+            Kemajuan Ayat
+          </div>
           <div className="flex flex-wrap gap-1.5">
             {verses.map((v, i) => {
               const hProgress = store.getHafazanVerse(selectedSurah, v.verseNumber)
@@ -183,11 +186,11 @@ export function QuranHafazanView({
                 <button
                   key={v.verseNumber}
                   type="button"
-                  className="h-9 w-9 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer"
+                  className="h-10 w-10 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer"
                   style={{
                     background: isCurrent ? 'rgba(212,175,55,0.2)' : `${HAFAZAN_LEVEL_COLORS[level]}20`,
                     border: `1px solid ${isCurrent ? '#d4af37' : `${HAFAZAN_LEVEL_COLORS[level]}40`}`,
-                    color: isCurrent ? '#d4af37' : HAFAZAN_LEVEL_COLORS[level],
+                    color: isCurrent ? 'var(--qp-gold, #d4af37)' : HAFAZAN_LEVEL_COLORS[level],
                   }}
                   onClick={() => { setRevealLevel(i); setRevealedWords(new Set()) }}
                 >
@@ -203,14 +206,17 @@ export function QuranHafazanView({
 
   if (hafazanPhase === 'complete') {
     return (
-      <motion.div className="text-center py-8" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
-        <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-emerald-400" />
-        <h3 className="text-lg font-bold text-[#d4af37]">Masya Allah!</h3>
-        <p className="text-sm mt-2 text-zinc-200">Anda telah selesai sesi hafazan {surahInfo?.nameMs}</p>
-        <p className="text-xs mt-1 text-zinc-400">+50 XP</p>
+      <motion.div className="text-center py-8 pb-10" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>
+        <CheckCircle2 className="h-12 w-12 mx-auto mb-3" style={{ color: 'var(--qp-accent, #10b981)' }} />
+        <h3 className="text-lg font-bold" style={{ color: 'var(--qp-gold, #d4af37)' }}>Masya Allah!</h3>
+        <p className="text-sm mt-2" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+          Anda telah selesai sesi hafazan {surahInfo?.nameMs}
+        </p>
+        <p className="text-xs mt-1" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>+50 XP</p>
         <button
           type="button"
-          className="mt-4 min-h-[44px] px-6 py-2 rounded-xl text-sm font-medium bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30 cursor-pointer"
+          className="mt-4 min-h-[44px] px-6 py-2 rounded-xl text-sm font-medium cursor-pointer"
+          style={GOLD_CHIP}
           onClick={() => { setHafazanPhase('select'); setView('list') }}
         >
           Kembali
@@ -228,8 +234,8 @@ export function QuranHafazanView({
   const reviewCount = store.hafazanProgress.filter((p) => p.level === 'review').length
 
   return (
-    <div className="space-y-4">
-      <div className="flex gap-1.5 bg-[#0a0a0a] p-1 rounded-xl border border-zinc-800">
+    <div className="space-y-4 pb-10">
+      <div className="flex gap-1.5 p-1 rounded-xl" style={CARD_STYLE}>
         {([
           { id: 'overview', label: 'SRS & Hafazan', icon: <Brain className="h-3.5 w-3.5" /> },
           { id: 'analytics', label: 'Analitik', icon: <BarChart2 className="h-3.5 w-3.5" /> },
@@ -239,11 +245,12 @@ export function QuranHafazanView({
             key={tab.id}
             type="button"
             onClick={() => setSubTab(tab.id)}
-            className={`min-h-[44px] flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+            className="min-h-[44px] flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            style={
               subTab === tab.id
-                ? 'bg-[#d4af37]/15 text-[#d4af37] border border-[#d4af37]/30'
-                : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
-            }`}
+                ? GOLD_CHIP
+                : { border: '1px solid transparent', color: 'var(--qp-text-secondary, #a1a1aa)' }
+            }
           >
             {tab.icon} {tab.label}
           </button>
@@ -259,14 +266,14 @@ export function QuranHafazanView({
 
           <div className="grid grid-cols-4 gap-2">
             {[
-              { label: 'Baru', count: Math.max(0, totalProgress - masteredCount - learningCount - reviewCount), color: '#71717a' },
-              { label: 'Belajar', count: learningCount, color: '#d4af37' },
-              { label: 'Ulang', count: reviewCount, color: '#60a5fa' },
-              { label: 'Kuasai', count: masteredCount, color: '#4ade80' },
+              { label: 'Baru', count: Math.max(0, totalProgress - masteredCount - learningCount - reviewCount), color: 'var(--qp-text-muted, #71717a)' },
+              { label: 'Belajar', count: learningCount, color: 'var(--qp-gold, #d4af37)' },
+              { label: 'Ulang', count: reviewCount, color: '#3b82f6' },
+              { label: 'Kuasai', count: masteredCount, color: 'var(--qp-accent, #10b981)' },
             ].map((stat) => (
-              <div key={stat.label} className="rounded-xl p-2.5 text-center bg-[#0a0a0a] border border-zinc-800">
+              <div key={stat.label} className="rounded-xl p-2.5 text-center" style={CARD_STYLE}>
                 <div className="text-lg font-bold" style={{ color: stat.color }}>{stat.count}</div>
-                <div className="text-xs text-zinc-400">{stat.label}</div>
+                <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>{stat.label}</div>
               </div>
             ))}
           </div>
@@ -274,10 +281,13 @@ export function QuranHafazanView({
           <SrsReviewPanel onPracticeVerse={startPractice} />
 
           {dailyReview.length > 0 && (
-            <div className="rounded-xl p-3 bg-emerald-500/5 border border-emerald-500/20">
+            <div
+              className="rounded-xl p-3"
+              style={{ background: 'rgba(27, 107, 90, 0.08)', border: '1px solid rgba(27, 107, 90, 0.3)' }}
+            >
               <div className="flex items-center gap-2 mb-2">
-                <RefreshCw className="h-4 w-4 text-emerald-400" />
-                <span className="text-xs font-semibold text-emerald-400">
+                <RefreshCw className="h-4 w-4" style={{ color: 'var(--qp-accent, #10b981)' }} />
+                <span className="text-xs font-semibold" style={{ color: 'var(--qp-accent, #10b981)' }}>
                   Cadangan Ulang Hari Ini ({dailyReview.length})
                 </span>
               </div>
@@ -288,7 +298,8 @@ export function QuranHafazanView({
                     <button
                       key={`${v.surahId}-${v.verseNumber}`}
                       type="button"
-                      className="min-h-[36px] px-2.5 py-1 rounded-lg text-xs bg-emerald-500/10 text-emerald-300 cursor-pointer"
+                      className="min-h-[40px] px-2.5 py-1 rounded-lg text-xs cursor-pointer"
+                      style={{ background: 'rgba(27, 107, 90, 0.14)', color: 'var(--qp-accent, #10b981)' }}
                       onClick={() => startPractice(v.surahId, v.verseNumber)}
                     >
                       {surah?.nameMs}:{v.verseNumber}
@@ -300,10 +311,13 @@ export function QuranHafazanView({
           )}
 
           {weakVerses.length > 0 && (
-            <div className="rounded-xl p-3 bg-amber-500/5 border border-amber-500/20">
+            <div
+              className="rounded-xl p-3"
+              style={{ background: 'rgba(212, 175, 55, 0.08)', border: '1px solid rgba(212, 175, 55, 0.3)' }}
+            >
               <div className="flex items-center gap-2 mb-2">
-                <Target className="h-4 w-4 text-[#d4af37]" />
-                <span className="text-xs font-semibold text-[#d4af37]">
+                <Target className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+                <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                   Ayat Lemah ({weakVerses.length})
                 </span>
               </div>
@@ -314,7 +328,8 @@ export function QuranHafazanView({
                     <button
                       key={`${v.surahId}-${v.verseNumber}`}
                       type="button"
-                      className="min-h-[36px] px-2.5 py-1 rounded-lg text-xs bg-[#d4af37]/10 text-[#d4af37] cursor-pointer"
+                      className="min-h-[40px] px-2.5 py-1 rounded-lg text-xs cursor-pointer"
+                      style={{ background: 'rgba(212, 175, 55, 0.14)', color: 'var(--qp-gold, #d4af37)' }}
                       onClick={() => startPractice(v.surahId, v.verseNumber)}
                     >
                       {surah?.nameMs}:{v.verseNumber}
@@ -326,7 +341,7 @@ export function QuranHafazanView({
           )}
 
           <div>
-            <h3 className="text-xs font-semibold mb-2 text-[#d4af37]">Surah Pendek untuk Hafazan</h3>
+            <h3 className="text-xs font-semibold mb-2" style={TEXT_GOLD}>Surah Pendek untuk Hafazan</h3>
             <div className="space-y-1.5">
               {hafazanSurahs.map((surah) => {
                 const surahProgress = store.hafazanProgress.filter((p) => p.surahId === surah.id)
@@ -336,28 +351,24 @@ export function QuranHafazanView({
                   <button
                     key={surah.id}
                     type="button"
-                    className="flex min-h-[56px] w-full items-center justify-between rounded-xl p-3 text-left cursor-pointer active:scale-[0.98] transition-transform bg-[#0a0a0a] border border-zinc-800 hover:border-[#d4af37]/40"
+                    className="flex min-h-[56px] w-full items-center justify-between rounded-xl p-3 text-left cursor-pointer active:scale-[0.98] transition-transform"
+                    style={CARD_STYLE}
                     onClick={() => startPractice(surah.id, 1)}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg text-xs font-bold bg-[#d4af37]/15 text-[#d4af37]">
+                      <div className="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg text-xs font-bold" style={{ background: 'rgba(212, 175, 55, 0.16)', ...TEXT_GOLD }}>
                         {surah.id}
                       </div>
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium text-white">{surah.nameMs}</div>
-                        <div className="text-xs text-zinc-400">
-                          {surah.versesCount} ayat · {mastered}/{surah.versesCount} kuasai
-                        </div>
+                        <div className="truncate text-sm font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{surah.nameMs}</div>
+                        <div className="text-xs" style={TEXT_SEC}>{surah.versesCount} ayat · {mastered}/{surah.versesCount} kuasai</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <div className="w-12 h-1.5 rounded-full overflow-hidden bg-zinc-900">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#b89428] to-emerald-400"
-                          style={{ width: `${progressPct}%` }}
-                        />
+                      <div className="w-12 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--qp-surface-subtle, rgba(255,255,255,0.08))' }}>
+                        <div className="h-full rounded-full" style={{ width: `${progressPct}%`, background: 'linear-gradient(90deg, #b89428, var(--qp-accent, #10b981))' }} />
                       </div>
-                      <span className="text-lg font-arabic text-zinc-300">{surah.name}</span>
+                      <span className="text-lg font-arabic" style={TEXT_SEC}>{surah.name}</span>
                     </div>
                   </button>
                 )

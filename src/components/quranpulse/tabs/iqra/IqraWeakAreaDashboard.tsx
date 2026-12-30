@@ -38,7 +38,7 @@ function CircularProgress({ value, size = 80, strokeWidth = 6, color = '#d4af37'
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="rgba(255,255,255,0.08)"
+        stroke="var(--qp-border)"
         strokeWidth={strokeWidth}
       />
       <motion.circle
@@ -182,15 +182,15 @@ export function IqraWeakAreaDashboard({
 
   if (!hasAnyProgress) {
     return (
-      <div className="rounded-2xl p-6 text-center bg-zinc-900/70 border border-white/10 space-y-3">
-        <div className="mx-auto h-12 w-12 rounded-2xl bg-[#d4af37]/10 border border-[#d4af37]/25 flex items-center justify-center">
-          <BarChart3 className="h-6 w-6 text-[#d4af37]" />
+      <div className="rounded-2xl p-6 text-center bg-[var(--qp-card-bg)] border border-[var(--qp-border)] space-y-3 mb-10">
+        <div className="mx-auto h-12 w-12 rounded-2xl bg-[var(--qp-accent-soft)] border border-[var(--qp-accent-border)] flex items-center justify-center">
+          <BarChart3 className="h-6 w-6 text-[var(--qp-gold)]" />
         </div>
-        <h3 className="text-sm font-bold text-white">Tiada Data Kemajuan Lagi</h3>
-        <p className="text-xs text-zinc-400 leading-relaxed max-w-sm mx-auto">
-          Analisis ini dikira terus daripada rekod sebenar anda (halaman Iqra siap, hukum tajwid ditanda, dan hafazan yang direkod). Mulakan di tab <strong className="text-zinc-200">Belajar</strong> atau <strong className="text-zinc-200">Hukum</strong> untuk melihat statistik sebenar.
+        <h3 className="text-sm font-bold text-[var(--qp-text)]">Tiada Data Kemajuan Lagi</h3>
+        <p className="text-xs text-[var(--qp-text-secondary)] leading-relaxed max-w-sm mx-auto">
+          Analisis ini dikira terus daripada rekod sebenar anda (halaman Iqra siap, hukum tajwid ditanda, dan hafazan yang direkod). Mulakan di tab <strong className="text-[var(--qp-text)]">Belajar</strong> atau <strong className="text-[var(--qp-text)]">Hukum</strong> untuk melihat statistik sebenar.
         </p>
-        <div className="flex items-center justify-center gap-4 pt-2 text-xs text-zinc-500">
+        <div className="flex items-center justify-center gap-4 pt-2 text-xs text-[var(--qp-text-muted)]">
           <span>XP: {xp}</span>
           <span>·</span>
           <span>Streak: {streak} hari</span>
@@ -200,54 +200,57 @@ export function IqraWeakAreaDashboard({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 pb-10">
       {/* Overall Score Card */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-xl p-5 text-center bg-zinc-900/80 border border-white/10"
+        className="rounded-xl p-5 text-center bg-[var(--qp-card-bg)] border border-[var(--qp-border)]"
       >
         <div className="flex items-center justify-center mb-3">
           <div className="relative">
             <CircularProgress value={overallScore} size={100} strokeWidth={8} color={level.color} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold text-white tabular-nums">{overallScore}%</span>
-              <span className="text-xs" style={{ color: level.color }}>{level.label}</span>
+              <span className="text-2xl font-bold text-[var(--qp-text)] tabular-nums">{overallScore}%</span>
+              <span className="text-xs font-medium" style={{ color: level.color }}>{level.label}</span>
             </div>
           </div>
         </div>
-        <div className="text-xs font-semibold text-white">Skor Keseluruhan (Data Sebenar)</div>
-        <div className="text-xs mt-1 text-zinc-400">
+        <div className="text-xs font-semibold text-[var(--qp-text)]">Skor Keseluruhan (Data Sebenar)</div>
+        <div className="text-xs mt-1 text-[var(--qp-text-secondary)]">
           {completedPages.size} halaman · {tajwidMastered.size}/{totalTajwidRules} tajwid · {hafazanVersesDone}/{totalHafazanVerses} ayat hafazan
         </div>
         <div className="flex items-center justify-center gap-3 mt-3 text-xs">
-          <span className="font-bold text-[#d4af37] inline-flex items-center gap-1">
+          <span className="font-bold text-[var(--qp-gold)] inline-flex items-center gap-1">
             <Zap className="h-3 w-3" /> {xp} XP
           </span>
-          <span className="text-zinc-400">Streak: {streak} hari</span>
+          <span className="text-[var(--qp-text-secondary)]">Streak: {streak} hari</span>
         </div>
       </motion.div>
 
       {/* Per-Area Breakdown (no fake trend arrows) */}
       <div className="space-y-2">
         <div className="flex items-center gap-1.5">
-          <BarChart3 className="h-3.5 w-3.5 text-[#d4af37]" />
-          <span className="text-xs font-semibold text-[#d4af37]">Skor Mengikut Kawasan</span>
+          <BarChart3 className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
+          <span className="text-xs font-semibold text-[var(--qp-gold)]">Skor Mengikut Kawasan</span>
         </div>
         {areaScores.map(area => (
-          <div key={area.id} className="rounded-xl p-3 bg-zinc-900/70 border border-white/10">
+          <div key={area.id} className="rounded-xl p-3 bg-[var(--qp-card-bg)] border border-[var(--qp-border)]">
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-2">
                 {area.icon}
-                <span className="text-xs font-semibold text-white">{area.name}</span>
+                <span className="text-xs font-semibold text-[var(--qp-text)]">{area.name}</span>
               </div>
               <div className="text-right">
-                <span className="text-xs font-bold tabular-nums" style={{ color: area.hasData ? area.color : '#71717a' }}>
+                <span
+                  className="text-xs font-bold tabular-nums"
+                  style={{ color: area.hasData ? area.color : 'var(--qp-text-muted)' }}
+                >
                   {area.hasData ? `${area.score}%` : 'Belum mula'}
                 </span>
               </div>
             </div>
-            <div className="h-1.5 rounded-full overflow-hidden bg-white/10">
+            <div className="h-1.5 rounded-full overflow-hidden bg-[var(--qp-surface-subtle)]">
               <motion.div
                 className="h-full rounded-full"
                 style={{ background: area.color }}
@@ -256,7 +259,7 @@ export function IqraWeakAreaDashboard({
                 transition={{ duration: 0.6 }}
               />
             </div>
-            <div className="text-xs text-zinc-400 mt-1">{area.detail}</div>
+            <div className="text-xs text-[var(--qp-text-secondary)] mt-1">{area.detail}</div>
           </div>
         ))}
       </div>
@@ -265,16 +268,16 @@ export function IqraWeakAreaDashboard({
       {weakAreas.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center gap-1.5">
-            <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
-            <span className="text-xs font-semibold text-amber-400">Keutamaan Latihan</span>
+            <AlertTriangle className="h-3.5 w-3.5 text-[var(--qp-warn-text)]" />
+            <span className="text-xs font-semibold text-[var(--qp-warn-text)]">Keutamaan Latihan</span>
           </div>
           {weakAreas.map(area => (
-            <div key={area.id} className="rounded-xl p-3 bg-amber-500/5 border border-amber-500/20 flex items-center justify-between">
+            <div key={area.id} className="rounded-xl p-3 bg-[var(--qp-warn-bg)] border border-[var(--qp-warn-border)] flex items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-semibold text-white">{area.name}</div>
-                <div className="text-xs text-zinc-400">{area.detail}</div>
+                <div className="text-xs font-semibold text-[var(--qp-text)]">{area.name}</div>
+                <div className="text-xs text-[var(--qp-text-secondary)]">{area.detail}</div>
               </div>
-              <span className="text-xs font-bold text-amber-400 tabular-nums">{60 - area.score}% ke tahap lancar</span>
+              <span className="text-xs font-bold text-[var(--qp-warn-text)] tabular-nums shrink-0">{60 - area.score}% ke tahap lancar</span>
             </div>
           ))}
         </div>
@@ -283,25 +286,28 @@ export function IqraWeakAreaDashboard({
       {/* Book-by-Book Progress */}
       <div className="space-y-2">
         <div className="flex items-center gap-1.5">
-          <BookOpen className="h-3.5 w-3.5 text-zinc-300" />
-          <span className="text-xs font-semibold text-zinc-200">Progres Mengikut Buku</span>
+          <BookOpen className="h-3.5 w-3.5 text-[var(--qp-text-secondary)]" />
+          <span className="text-xs font-semibold text-[var(--qp-text)]">Progres Mengikut Buku</span>
         </div>
         {IQRA_BOOKS.map(book => {
           const progress = bookProgress(book.id)
           return (
-            <div key={book.id} className="rounded-xl p-3 bg-zinc-900/70 border border-white/10">
+            <div key={book.id} className="rounded-xl p-3 bg-[var(--qp-card-bg)] border border-[var(--qp-border)]">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-semibold text-white">
-                  {book.icon} {book.title}
+                <span className="text-xs font-semibold text-[var(--qp-text)]">
+                  {book.title}
                 </span>
-                <span className="text-xs font-bold tabular-nums" style={{ color: progress >= 100 ? '#22c55e' : '#d4af37' }}>
+                <span
+                  className="text-xs font-bold tabular-nums"
+                  style={{ color: progress >= 100 ? 'var(--qp-emerald-text)' : 'var(--qp-gold)' }}
+                >
                   {progress}%
                 </span>
               </div>
-              <div className="h-1.5 rounded-full overflow-hidden bg-white/10">
+              <div className="h-1.5 rounded-full overflow-hidden bg-[var(--qp-surface-subtle)]">
                 <div
                   className="h-full rounded-full transition-all"
-                  style={{ width: `${progress}%`, background: progress >= 100 ? '#22c55e' : '#d4af37' }}
+                  style={{ width: `${progress}%`, background: progress >= 100 ? 'var(--qp-emerald-text)' : 'var(--qp-gold)' }}
                 />
               </div>
             </div>
@@ -313,13 +319,13 @@ export function IqraWeakAreaDashboard({
       {recommendations.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center gap-1.5">
-            <Zap className="h-3.5 w-3.5 text-emerald-400" />
-            <span className="text-xs font-semibold text-emerald-400">Cadangan Seterusnya</span>
+            <Zap className="h-3.5 w-3.5 text-[var(--qp-emerald-text)]" />
+            <span className="text-xs font-semibold text-[var(--qp-emerald-text)]">Cadangan Seterusnya</span>
           </div>
           {recommendations.map((rec, i) => (
-            <div key={i} className="rounded-xl p-3 bg-emerald-500/5 border border-emerald-500/20 flex items-center justify-between gap-2">
-              <p className="text-xs text-zinc-200 leading-relaxed">{rec.text}</p>
-              <span className="shrink-0 text-xs font-medium text-[#d4af37]">{rec.xpLabel}</span>
+            <div key={i} className="rounded-xl p-3 bg-[var(--qp-emerald-soft)] border border-[var(--qp-emerald-border)] flex items-center justify-between gap-2">
+              <p className="text-xs text-[var(--qp-text)] leading-relaxed">{rec.text}</p>
+              <span className="shrink-0 text-xs font-medium text-[var(--qp-gold)]">{rec.xpLabel}</span>
             </div>
           ))}
         </div>

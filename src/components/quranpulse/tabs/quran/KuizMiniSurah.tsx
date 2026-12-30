@@ -94,36 +94,60 @@ export function KuizMiniSurah({
   return (
     <section
       aria-label={`Kuiz Mini Surah ${surahMeta.nameMs}`}
-      className={`rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a] ${compact ? 'p-3.5' : 'p-4'} space-y-3`}
+      className={`rounded-2xl ${compact ? 'p-3.5' : 'p-4'} space-y-3`}
+      style={{
+        background: 'var(--qp-card-bg, #0a0a0a)',
+        border: '1px solid rgba(212, 175, 55, 0.35)',
+      }}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/15 text-[#d4af37]">
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+            style={{
+              background: 'rgba(212, 175, 55, 0.16)',
+              border: '1px solid rgba(212, 175, 55, 0.35)',
+              color: 'var(--qp-gold, #d4af37)',
+            }}
+          >
             <Award className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-wide text-[#d4af37]">
+            <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--qp-gold, #d4af37)' }}>
               {mode === 'daily-revision' ? 'Ulangan Harian Surah' : 'Kuiz Mini Surah'}
             </div>
-            <h3 className="truncate text-sm font-bold text-zinc-100">
+            <h3 className="truncate text-sm font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
               {surahMeta.nameMs} ({surahMeta.id})
             </h3>
           </div>
         </div>
         {todayDone && !finished && (
-          <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
+          <span
+            className="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium"
+            style={{
+              background: 'rgba(27, 107, 90, 0.14)',
+              border: '1px solid rgba(27, 107, 90, 0.35)',
+              color: 'var(--qp-accent, #10b981)',
+            }}
+          >
             Selesai Hari Ini
           </span>
         )}
       </div>
 
       {finished ? (
-        <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-center">
-          <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-400" />
-          <div className="text-base font-bold text-zinc-100">
+        <div
+          className="space-y-3 rounded-xl p-4 text-center"
+          style={{
+            background: 'var(--qp-bg-medium, #0e0e11)',
+            border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+          }}
+        >
+          <CheckCircle2 className="mx-auto h-10 w-10" style={{ color: 'var(--qp-accent, #10b981)' }} />
+          <div className="text-base font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
             Skor Anda: {score} / {questions.length}
           </div>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             {score === questions.length
               ? 'Masya Allah! Kefahaman yang sangat mantap terhadap inti pati surah ini.'
               : 'Tahniah kerana melengkapkan ulangan kefahaman. Teruskan tadabbur ayat Al-Quran.'}
@@ -132,7 +156,12 @@ export function KuizMiniSurah({
             <button
               type="button"
               onClick={handleReset}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-4 text-xs font-semibold text-[#d4af37] cursor-pointer"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold cursor-pointer"
+              style={{
+                background: 'rgba(212, 175, 55, 0.16)',
+                border: '1px solid rgba(212, 175, 55, 0.42)',
+                color: 'var(--qp-gold, #d4af37)',
+              }}
             >
               <RotateCcw className="h-4 w-4" />
               Ulang Kuiz
@@ -141,9 +170,14 @@ export function KuizMiniSurah({
               <button
                 type="button"
                 onClick={() => onOpenSurah(resolvedSurahId)}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-4 text-xs font-medium text-zinc-200 cursor-pointer"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-medium cursor-pointer"
+                style={{
+                  background: 'var(--qp-bg-light, #141417)',
+                  border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                  color: 'var(--qp-text, #f4f4f5)',
+                }}
               >
-                <BookOpen className="h-4 w-4 text-[#d4af37]" />
+                <BookOpen className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
                 Baca Surah
               </button>
             )}
@@ -151,14 +185,14 @@ export function KuizMiniSurah({
         </div>
       ) : currentQuestion ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="flex items-center justify-between text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             <span>
               Soalan {currentIdx + 1} daripada {questions.length}
             </span>
-            <span className="font-semibold text-[#d4af37]">Skor: {score}</span>
+            <span className="font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>Skor: {score}</span>
           </div>
 
-          <p className="text-sm font-medium leading-relaxed text-zinc-100">
+          <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
             {currentQuestion.questionMs}
           </p>
 
@@ -166,15 +200,30 @@ export function KuizMiniSurah({
             {currentQuestion.options.map((opt, idx) => {
               const isChosen = selectedOption === idx
               const isCorrect = idx === currentQuestion.correctIndex
-              let stateCls =
-                'border-zinc-800 bg-zinc-950 text-zinc-200 hover:border-[#d4af37]/40'
+              let optionStyle: React.CSSProperties = {
+                background: 'var(--qp-bg-medium, #0e0e11)',
+                border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                color: 'var(--qp-text, #f4f4f5)',
+              }
               if (selectedOption !== null) {
                 if (isCorrect) {
-                  stateCls = 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
+                  optionStyle = {
+                    background: 'rgba(27, 107, 90, 0.16)',
+                    border: '1px solid rgba(27, 107, 90, 0.5)',
+                    color: 'var(--qp-accent, #10b981)',
+                  }
                 } else if (isChosen) {
-                  stateCls = 'border-red-500/50 bg-red-500/15 text-red-200'
+                  optionStyle = {
+                    background: 'rgba(239, 68, 68, 0.14)',
+                    border: '1px solid rgba(239, 68, 68, 0.5)',
+                    color: '#ef4444',
+                  }
                 } else {
-                  stateCls = 'border-zinc-800/60 bg-zinc-950/60 text-zinc-500'
+                  optionStyle = {
+                    background: 'var(--qp-bg-medium, #0e0e11)',
+                    border: '1px solid var(--qp-border, rgba(255,255,255,0.06))',
+                    color: 'var(--qp-text-muted, #71717a)',
+                  }
                 }
               }
 
@@ -184,14 +233,15 @@ export function KuizMiniSurah({
                   type="button"
                   disabled={selectedOption !== null}
                   onClick={() => handleSelectOption(idx)}
-                  className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer disabled:cursor-default ${stateCls}`}
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer disabled:cursor-default"
+                  style={optionStyle}
                 >
                   <span className="leading-snug">{opt}</span>
                   {selectedOption !== null && isCorrect && (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-accent, #10b981)' }} />
                   )}
                   {selectedOption !== null && isChosen && !isCorrect && (
-                    <XCircle className="h-4 w-4 shrink-0 text-red-400" />
+                    <XCircle className="h-4 w-4 shrink-0 text-red-500" />
                   )}
                 </button>
               )
@@ -200,13 +250,25 @@ export function KuizMiniSurah({
 
           {selectedOption !== null && (
             <div className="space-y-2.5">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-xs leading-relaxed text-zinc-300">
+              <div
+                className="rounded-xl p-3 text-xs leading-relaxed"
+                style={{
+                  background: 'var(--qp-bg-medium, #0e0e11)',
+                  border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+                  color: 'var(--qp-text-secondary, #a1a1aa)',
+                }}
+              >
                 {currentQuestion.explanationMs}
               </div>
               <button
                 type="button"
                 onClick={handleNext}
-                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/45 bg-[#d4af37]/20 px-4 text-xs font-semibold text-[#d4af37] cursor-pointer"
+                className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold cursor-pointer"
+                style={{
+                  background: 'rgba(212, 175, 55, 0.2)',
+                  border: '1px solid rgba(212, 175, 55, 0.45)',
+                  color: 'var(--qp-gold, #d4af37)',
+                }}
               >
                 <span>{currentIdx + 1 < questions.length ? 'Soalan Seterusnya' : 'Lihat Keputusan'}</span>
                 <ChevronRight className="h-4 w-4" />

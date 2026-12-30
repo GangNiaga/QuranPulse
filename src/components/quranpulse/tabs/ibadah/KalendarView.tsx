@@ -8,6 +8,16 @@ import type { IslamicCalendarEntry, HijriDate } from './types'
 import { jakimService } from '@/lib/jakim-service'
 import { getMalaysiaDateParts, getMalaysiaWallDate } from '@/components/quranpulse/malaysia-time'
 
+const CARD_SURFACE = {
+  background: 'var(--qp-card-bg, #0a0a0a)',
+  borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+} as const
+
+const SUB_SURFACE = {
+  background: 'var(--qp-surface-subtle, var(--qp-bg-medium, #141417))',
+  borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+} as const
+
 export function KalendarView() {
   const [hijriDate, setHijriDate] = useState<HijriDate | null>(null)
   const [calendarData, setCalendarData] = useState<IslamicCalendarEntry[]>([])
@@ -51,7 +61,8 @@ export function KalendarView() {
 
   return (
     <motion.div
-      className="qp-scroll flex-1 overflow-y-auto px-4 pb-6"
+      className="qp-scroll flex-1 overflow-y-auto px-4 pt-3 pb-12"
+      style={{ color: 'var(--qp-text, #f4f4f5)' }}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
@@ -59,17 +70,21 @@ export function KalendarView() {
       {/* Current Hijri Date (Takwim Malaysia, zero umalqura) */}
       {hijriDate && (
         <motion.div
-          className="rounded-2xl p-4 mb-4 border border-[#d4af37]/30 bg-[#0a0a0a]"
+          className="glass-v7 rounded-2xl p-4 mb-4 border"
+          style={{
+            background: 'var(--qp-card-bg, #0a0a0a)',
+            borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 35%, transparent)',
+          }}
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
         >
-          <div className="text-xs font-medium mb-1 text-[#d4af37]">
+          <div className="text-xs font-semibold mb-1" style={{ color: 'var(--qp-gold, #d4af37)' }}>
             Tarikh Hijriah Malaysia (MYT)
           </div>
-          <div className="text-2xl font-bold text-zinc-100">
+          <div className="text-2xl font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
             {hijriDate.day} {hijriDate.monthNameMs} {hijriDate.year}H
           </div>
-          <div className="text-xs mt-1 text-zinc-400">
+          <div className="text-xs mt-1" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             {gregorianTodayFull}
           </div>
         </motion.div>
@@ -79,7 +94,8 @@ export function KalendarView() {
       <div className="flex items-center justify-between mb-3">
         <button
           type="button"
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a] text-[#d4af37] disabled:opacity-30 cursor-pointer"
+          className="qp-press flex h-11 w-11 items-center justify-center rounded-xl border disabled:opacity-30 cursor-pointer"
+          style={{ ...CARD_SURFACE, color: 'var(--qp-gold, #d4af37)' }}
           onClick={() => setSelectedMonth(Math.max(0, selectedMonth - 1))}
           disabled={selectedMonth === 0}
           aria-label="Bulan sebelumnya"
@@ -87,16 +103,17 @@ export function KalendarView() {
           <ChevronRight className="h-4 w-4 rotate-180" />
         </button>
         <div className="text-center">
-          <div className="text-sm font-semibold text-zinc-100">
+          <div className="text-sm font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
             {currentMonth?.hijriMonthNameMs || '...'}
           </div>
-          <div className="text-[11px] text-zinc-500">
+          <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             {currentMonth?.hijriYear || ''}H
           </div>
         </div>
         <button
           type="button"
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a] text-[#d4af37] disabled:opacity-30 cursor-pointer"
+          className="qp-press flex h-11 w-11 items-center justify-center rounded-xl border disabled:opacity-30 cursor-pointer"
+          style={{ ...CARD_SURFACE, color: 'var(--qp-gold, #d4af37)' }}
           onClick={() => setSelectedMonth(Math.min(11, selectedMonth + 1))}
           disabled={selectedMonth === 11}
           aria-label="Bulan seterusnya"
@@ -106,10 +123,14 @@ export function KalendarView() {
       </div>
 
       {/* Calendar Grid */}
-      <div className="rounded-2xl p-3 bg-[#0a0a0a] border border-white/10">
+      <div className="rounded-2xl p-3 border" style={CARD_SURFACE}>
         <div className="grid grid-cols-7 gap-1 mb-2">
           {dayNames.map((day) => (
-            <div key={day} className="text-center text-[10px] font-medium py-1 text-zinc-500">
+            <div
+              key={day}
+              className="text-center text-xs font-semibold py-1"
+              style={{ color: 'var(--qp-text-muted, #71717a)' }}
+            >
               {day}
             </div>
           ))}
@@ -117,13 +138,17 @@ export function KalendarView() {
 
         <div className="grid grid-cols-7 gap-1">
           {loading ? (
-            <div className="col-span-7 text-center py-8 text-xs text-zinc-500">
+            <div
+              className="col-span-7 text-center py-8 text-xs"
+              style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+            >
               Memuatkan kalendar...
             </div>
           ) : (
             Array.from({ length: 30 }).map((_, i) => {
               const day = i + 1
-              const isToday = hijriDate && day === hijriDate.day && selectedMonth === hijriDate.month - 1
+              const isToday =
+                hijriDate && day === hijriDate.day && selectedMonth === hijriDate.month - 1
               const isNotable = notableDays.some((d) => d.day === day)
 
               return (
@@ -132,28 +157,34 @@ export function KalendarView() {
                   className="flex flex-col items-center justify-center py-2 rounded-lg relative"
                   style={{
                     background: isToday
-                      ? 'rgba(212,175,55,0.2)'
+                      ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 22%, transparent)'
                       : isNotable
-                        ? 'rgba(212,175,55,0.08)'
+                        ? 'color-mix(in srgb, var(--qp-gold, #d4af37) 10%, transparent)'
                         : 'transparent',
                     border: isToday
-                      ? '1px solid rgba(212,175,55,0.6)'
+                      ? '1px solid color-mix(in srgb, var(--qp-gold, #d4af37) 65%, transparent)'
                       : isNotable
-                        ? '1px solid rgba(212,175,55,0.2)'
+                        ? '1px solid color-mix(in srgb, var(--qp-gold, #d4af37) 30%, transparent)'
                         : '1px solid transparent',
                   }}
                 >
                   <span
-                    className="text-xs"
+                    className="text-xs tabular-nums"
                     style={{
-                      color: isToday || isNotable ? '#d4af37' : '#d4d4d8',
+                      color:
+                        isToday || isNotable
+                          ? 'var(--qp-gold, #d4af37)'
+                          : 'var(--qp-text, #f4f4f5)',
                       fontWeight: isToday || isNotable ? 700 : 400,
                     }}
                   >
                     {day}
                   </span>
                   {isNotable && (
-                    <div className="absolute bottom-0.5 w-1 h-1 rounded-full bg-[#d4af37]" />
+                    <div
+                      className="absolute bottom-0.5 w-1 h-1 rounded-full"
+                      style={{ background: 'var(--qp-gold, #d4af37)' }}
+                    />
                   )}
                 </div>
               )
@@ -165,21 +196,36 @@ export function KalendarView() {
       {/* Notable Days */}
       {notableDays.length > 0 && (
         <div className="mt-4">
-          <div className="text-xs font-semibold mb-2 text-[#d4af37]">
+          <div className="text-xs font-bold mb-2" style={{ color: 'var(--qp-gold, #d4af37)' }}>
             Hari-hari Penting
           </div>
           <div className="space-y-2">
             {notableDays.map((day) => (
               <div
                 key={day.day}
-                className="flex items-center gap-3 rounded-xl p-3 bg-[#0a0a0a] border border-[#d4af37]/20"
+                className="flex items-center gap-3 rounded-xl p-3 border"
+                style={{
+                  background: 'var(--qp-card-bg, #0a0a0a)',
+                  borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 28%, transparent)',
+                }}
               >
-                <div className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0 bg-[#d4af37]/15">
-                  <span className="text-xs font-bold text-[#d4af37]">{day.day}</span>
+                <div
+                  className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
+                  style={{
+                    background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, transparent)',
+                  }}
+                >
+                  <span className="text-xs font-bold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+                    {day.day}
+                  </span>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-medium text-zinc-100">{day.nameMs}</div>
-                  <div className="text-[10px] text-zinc-400">{day.name}</div>
+                  <div className="text-xs font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                    {day.nameMs}
+                  </div>
+                  <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                    {day.name}
+                  </div>
                 </div>
               </div>
             ))}
@@ -188,57 +234,93 @@ export function KalendarView() {
       )}
 
       {/* Islamic Date Converter */}
-      <div className="mt-4 rounded-2xl p-4 bg-[#0a0a0a] border border-white/10">
+      <div className="mt-4 rounded-2xl p-4 border" style={CARD_SURFACE}>
         <div className="flex items-center gap-1.5 mb-2">
-          <ArrowLeftRight className="h-3.5 w-3.5 text-[#d4af37]" />
-          <span className="text-xs font-semibold text-[#d4af37]">Penukar Tarikh Islam</span>
+          <ArrowLeftRight className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+            Penukar Tarikh Islam
+          </span>
         </div>
         {hijriDate && (
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl p-2.5 text-center bg-zinc-950 border border-white/8">
-              <div className="text-[10px] text-zinc-500">Masihi (MYT)</div>
-              <div className="text-xs font-semibold text-zinc-100">{gregorianTodayShort}</div>
+            <div className="rounded-xl p-2.5 text-center border" style={SUB_SURFACE}>
+              <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                Masihi (MYT)
+              </div>
+              <div className="text-xs font-semibold mt-0.5" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {gregorianTodayShort}
+              </div>
             </div>
-            <div className="rounded-xl p-2.5 text-center bg-zinc-950 border border-[#d4af37]/25">
-              <div className="text-[10px] text-zinc-500">Hijriah</div>
-              <div className="text-xs font-semibold text-[#d4af37]">
+            <div
+              className="rounded-xl p-2.5 text-center border"
+              style={{
+                background: 'var(--qp-surface-subtle, var(--qp-bg-medium, #141417))',
+                borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 35%, transparent)',
+              }}
+            >
+              <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                Hijriah
+              </div>
+              <div className="text-xs font-semibold mt-0.5" style={{ color: 'var(--qp-gold, #d4af37)' }}>
                 {hijriDate.day} {hijriDate.monthNameMs} {hijriDate.year}H
               </div>
             </div>
           </div>
         )}
-        <p className="text-[10px] mt-2 text-center text-zinc-500">
+        <p className="text-xs mt-2 text-center" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
           Berpandukan takwim rasmi Malaysia. Rujuk e-Solat JAKIM untuk pengesahan anak bulan.
         </p>
       </div>
 
       {/* Month Quick Select */}
       <div className="mt-4">
-        <div className="text-xs font-semibold mb-2 text-zinc-400">
+        <div className="text-xs font-semibold mb-2" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
           Pilih Bulan Hijriah
         </div>
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
           {(calendarData.length > 0
             ? calendarData.map((m) => m.hijriMonthNameMs)
             : [
-                'Muharram', 'Safar', 'Rabiulawal', 'Rabiulakhir',
-                'Jamadilawal', 'Jamadilakhir', 'Rejab', 'Syaaban',
-                'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah',
+                'Muharram',
+                'Safar',
+                'Rabiulawal',
+                'Rabiulakhir',
+                'Jamadilawal',
+                'Jamadilakhir',
+                'Rejab',
+                'Syaaban',
+                'Ramadan',
+                'Syawal',
+                'Zulkaedah',
+                'Zulhijjah',
               ]
-          ).map((monthName, i) => (
-            <button
-              key={i}
-              type="button"
-              className={`min-h-[40px] rounded-xl px-2 text-xs transition-colors cursor-pointer ${
-                selectedMonth === i
-                  ? 'border border-[#d4af37]/45 bg-[#d4af37]/15 font-semibold text-[#d4af37]'
-                  : 'border border-white/10 bg-[#0a0a0a] text-zinc-400 hover:text-zinc-200'
-              }`}
-              onClick={() => setSelectedMonth(i)}
-            >
-              {monthName}
-            </button>
-          ))}
+          ).map((monthName, i) => {
+            const active = selectedMonth === i
+            return (
+              <button
+                key={i}
+                type="button"
+                className="qp-press min-h-[44px] rounded-xl border px-2 text-xs transition-colors cursor-pointer"
+                style={
+                  active
+                    ? {
+                        background:
+                          'color-mix(in srgb, var(--qp-gold, #d4af37) 16%, var(--qp-card-bg, #0a0a0a))',
+                        borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 50%, transparent)',
+                        color: 'var(--qp-gold, #d4af37)',
+                        fontWeight: 600,
+                      }
+                    : {
+                        ...CARD_SURFACE,
+                        color: 'var(--qp-text-secondary, #a1a1aa)',
+                      }
+                }
+                onClick={() => setSelectedMonth(i)}
+              >
+                {monthName}
+              </button>
+            )
+          })}
         </div>
       </div>
     </motion.div>

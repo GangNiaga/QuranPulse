@@ -127,33 +127,33 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
   const overallProgress = (currentStroke + revealProgress) / totalStrokes
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-10">
       {/* Letter Display Area */}
       <motion.div
         className="rounded-xl p-6 flex flex-col items-center justify-center min-h-[280px] relative overflow-hidden"
         style={{
-          background: 'linear-gradient(135deg, rgba(26,26,74,0.6), rgba(42,42,106,0.3))',
-          border: '1px solid rgba(74,74,166,0.15)',
+          background: 'var(--qp-card-bg)',
+          border: '1px solid var(--qp-border)',
         }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         key={writingLetter}
       >
         {/* Decorative grid lines */}
-        <div className="absolute inset-0 opacity-5" style={{
-          backgroundImage: 'linear-gradient(rgba(212,175,55,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(212,175,55,0.3) 1px, transparent 1px)',
+        <div className="absolute inset-0 opacity-10" style={{
+          backgroundImage: 'linear-gradient(var(--qp-border) 1px, transparent 1px), linear-gradient(90deg, var(--qp-border) 1px, transparent 1px)',
           backgroundSize: '40px 40px',
         }} />
 
         {/* Writing baseline */}
-        <div className="absolute left-4 right-4 opacity-20" style={{ top: '65%', height: '2px', background: 'linear-gradient(90deg, transparent, #d4af37, transparent)' }} />
+        <div className="absolute left-4 right-4 opacity-25" style={{ top: '65%', height: '2px', background: 'linear-gradient(90deg, transparent, var(--qp-gold), transparent)' }} />
 
         {/* Large Arabic Letter with reveal animation */}
         <div className="relative mb-4">
           {/* Shadow letter (full opacity, behind) */}
           <div
-            className="text-[120px] leading-none font-arabic select-none"
-            style={{ color: 'rgba(255,255,255,0.06)', direction: 'rtl' as const }}
+            className="text-[120px] leading-none font-arabic select-none opacity-15"
+            style={{ color: 'var(--qp-text)', direction: 'rtl' as const }}
           >
             {letter.letter}
           </div>
@@ -168,7 +168,7 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
             <span
               className="text-[120px] leading-none font-arabic select-none"
               style={{
-                color: '#d4af37',
+                color: 'var(--qp-gold)',
                 direction: 'rtl' as const,
                 textShadow: isPlaying ? '0 0 30px rgba(212,175,55,0.4)' : 'none',
               }}
@@ -184,8 +184,8 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
                 key={i}
                 className="flex items-center gap-1 px-1.5 py-0.5 rounded-md"
                 style={{
-                  background: i === currentStroke ? 'rgba(212,175,55,0.2)' : 'rgba(74,74,166,0.1)',
-                  border: `1px solid ${i === currentStroke ? 'rgba(212,175,55,0.4)' : 'rgba(74,74,166,0.15)'}`,
+                  background: i === currentStroke ? 'var(--qp-accent-soft)' : 'var(--qp-bg-medium)',
+                  border: `1px solid ${i === currentStroke ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
                 }}
                 animate={{
                   scale: i === currentStroke && isPlaying ? [1, 1.1, 1] : 1,
@@ -193,10 +193,10 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
                 }}
                 transition={{ duration: 0.5, repeat: i === currentStroke && isPlaying ? Infinity : 0 }}
               >
-                <span className="text-xs font-bold" style={{ color: i === currentStroke ? '#d4af37' : 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+                <span className="text-xs font-bold" style={{ color: i === currentStroke ? 'var(--qp-gold)' : 'var(--qp-text-secondary)' }}>
                   {i + 1}
                 </span>
-                <span className="text-xs" style={{ color: i === currentStroke ? 'var(--qp-text, #ffffff)' : 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>
+                <span className="text-xs" style={{ color: i === currentStroke ? 'var(--qp-text)' : 'var(--qp-text-muted)' }}>
                   {strokeInfo.arrows[i]}
                 </span>
               </motion.div>
@@ -215,18 +215,18 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
               animate={{ y: [0, -3, 0] }}
               transition={{ duration: 0.3, repeat: Infinity }}
             >
-              <Pen className="h-5 w-5" style={{ color: '#d4af37' }} />
+              <Pen className="h-5 w-5" style={{ color: 'var(--qp-gold)' }} />
             </motion.div>
           )}
         </div>
 
         {/* Stroke order info */}
         <div className="text-center mt-2">
-          <div className="text-lg font-bold font-arabic" style={{ color: 'var(--qp-text, #ffffff)', direction: 'rtl' as const }}>
+          <div className="text-lg font-bold font-arabic" style={{ color: 'var(--qp-text)', direction: 'rtl' as const }}>
             {letter.letter}
           </div>
-          <div className="text-xs font-medium" style={{ color: '#d4af37' }}>{letter.name}</div>
-          <div className="text-xs mt-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
+          <div className="text-xs font-medium" style={{ color: 'var(--qp-gold)' }}>{letter.name}</div>
+          <div className="text-xs mt-1" style={{ color: 'var(--qp-text-secondary)' }}>
             {letter.writingTip}
           </div>
         </div>
@@ -238,23 +238,23 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
               <motion.div
                 className="h-2 w-2 rounded-full"
                 style={{
-                  background: i < currentStroke ? '#d4af37' : i === currentStroke ? '#d4af37' : 'rgba(74,74,166,0.3)',
+                  background: i <= currentStroke ? 'var(--qp-gold)' : 'var(--qp-border)',
                 }}
                 animate={i === currentStroke && isPlaying ? { scale: [1, 1.5, 1] } : {}}
                 transition={{ duration: 0.5, repeat: Infinity }}
               />
               {i < totalStrokes - 1 && (
-                <div className="h-px w-4" style={{ background: i < currentStroke ? 'rgba(212,175,55,0.5)' : 'rgba(74,74,166,0.15)' }} />
+                <div className="h-px w-4" style={{ background: i < currentStroke ? 'var(--qp-accent-border)' : 'var(--qp-border)' }} />
               )}
             </div>
           ))}
         </div>
 
         {/* Progress bar */}
-        <div className="w-full h-1 rounded-full mt-2 overflow-hidden" style={{ background: 'rgba(74,74,166,0.1)' }}>
+        <div className="w-full h-1.5 rounded-full mt-2 overflow-hidden" style={{ background: 'var(--qp-surface-subtle)' }}>
           <motion.div
             className="h-full rounded-full"
-            style={{ background: '#d4af37' }}
+            style={{ background: 'var(--qp-gold)' }}
             animate={{ width: `${overallProgress * 100}%` }}
             transition={{ duration: 0.1 }}
           />
@@ -265,13 +265,15 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
       <div className="flex items-center justify-between gap-2">
         {/* Previous */}
         <button
-          className="h-10 w-10 rounded-xl flex items-center justify-center"
+          type="button"
+          className="h-11 w-11 rounded-xl flex items-center justify-center cursor-pointer disabled:opacity-40"
           style={{
-            background: writingLetter > 0 ? 'rgba(74,74,166,0.15)' : 'rgba(42,42,106,0.2)',
-            border: '1px solid rgba(74,74,166,0.1)',
-            color: writingLetter > 0 ? '#4a4aa6' : 'var(--qp-text-muted, rgba(204,204,204,0.2))',
+            background: writingLetter > 0 ? 'var(--qp-accent-soft)' : 'var(--qp-bg-medium)',
+            border: '1px solid var(--qp-border)',
+            color: writingLetter > 0 ? 'var(--qp-gold)' : 'var(--qp-text-muted)',
           }}
           disabled={writingLetter <= 0}
+          aria-label="Huruf sebelum"
           onClick={handlePrev}
         >
           <ChevronLeft className="h-5 w-5" />
@@ -280,49 +282,55 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
         {/* Play / Reset */}
         <div className="flex items-center gap-2">
           <button
-            className="h-10 w-10 rounded-xl flex items-center justify-center"
+            type="button"
+            className="h-11 w-11 rounded-xl flex items-center justify-center cursor-pointer"
             style={{
-              background: 'rgba(42,42,106,0.3)',
-              border: '1px solid rgba(74,74,166,0.1)',
-              color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))',
+              background: 'var(--qp-bg-medium)',
+              border: '1px solid var(--qp-border)',
+              color: 'var(--qp-text-secondary)',
             }}
+            aria-label="Set semula animasi strok"
             onClick={handleReset}
           >
             <RotateCcw className="h-4 w-4" />
           </button>
 
           <motion.button
-            className="h-12 w-12 rounded-full flex items-center justify-center"
+            type="button"
+            className="h-12 w-12 rounded-full flex items-center justify-center cursor-pointer"
             style={{
-              background: isPlaying ? 'rgba(212,175,55,0.2)' : 'linear-gradient(135deg, #d4af37, #b8941f)',
+              background: isPlaying ? 'var(--qp-accent-soft)' : 'var(--qp-gold-bright)',
               boxShadow: isPlaying ? 'none' : '0 4px 15px rgba(212,175,55,0.3)',
-              border: isPlaying ? '2px solid #d4af37' : 'none',
+              border: isPlaying ? '2px solid var(--qp-gold)' : 'none',
+              color: '#141417',
             }}
+            aria-label={isPlaying ? 'Jeda animasi strok' : 'Main animasi strok'}
             whileTap={{ scale: 0.9 }}
             onClick={handlePlay}
           >
             {isPlaying ? (
               <motion.div
                 className="h-4 w-4 rounded-sm"
-                style={{ background: '#d4af37' }}
+                style={{ background: 'var(--qp-gold)' }}
                 animate={{ opacity: [1, 0.5, 1] }}
                 transition={{ duration: 0.8, repeat: Infinity }}
               />
             ) : (
-              <Play className="h-5 w-5 text-white ml-0.5" />
+              <Play className="h-5 w-5 ml-0.5" />
             )}
           </motion.button>
 
           {/* Speed Control */}
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'rgba(42,42,106,0.3)' }}>
+          <div className="flex items-center gap-1 px-2 py-1 rounded-lg" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
             {[0.5, 1.0, 1.5, 2.0].map(speed => (
               <button
                 key={speed}
-                className="px-1.5 py-0.5 rounded text-xs font-medium"
+                type="button"
+                className="min-h-[36px] px-2 py-1 rounded text-xs font-medium cursor-pointer"
                 style={{
-                  background: Math.abs(animationSpeed - speed) < 0.01 ? 'rgba(212,175,55,0.15)' : 'transparent',
-                  color: Math.abs(animationSpeed - speed) < 0.01 ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
-                  border: Math.abs(animationSpeed - speed) < 0.01 ? '1px solid rgba(212,175,55,0.3)' : '1px solid transparent',
+                  background: Math.abs(animationSpeed - speed) < 0.01 ? 'var(--qp-accent-soft)' : 'transparent',
+                  color: Math.abs(animationSpeed - speed) < 0.01 ? 'var(--qp-gold)' : 'var(--qp-text-secondary)',
+                  border: Math.abs(animationSpeed - speed) < 0.01 ? '1px solid var(--qp-accent-border)' : '1px solid transparent',
                 }}
                 onClick={() => setAnimationSpeed(speed)}
               >
@@ -334,13 +342,15 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
 
         {/* Next */}
         <button
-          className="h-10 w-10 rounded-xl flex items-center justify-center"
+          type="button"
+          className="h-11 w-11 rounded-xl flex items-center justify-center cursor-pointer disabled:opacity-40"
           style={{
-            background: writingLetter < ENHANCED_LETTERS.length - 1 ? 'rgba(74,74,166,0.15)' : 'rgba(42,42,106,0.2)',
-            border: '1px solid rgba(74,74,166,0.1)',
-            color: writingLetter < ENHANCED_LETTERS.length - 1 ? '#4a4aa6' : 'var(--qp-text-muted, rgba(204,204,204,0.2))',
+            background: writingLetter < ENHANCED_LETTERS.length - 1 ? 'var(--qp-accent-soft)' : 'var(--qp-bg-medium)',
+            border: '1px solid var(--qp-border)',
+            color: writingLetter < ENHANCED_LETTERS.length - 1 ? 'var(--qp-gold)' : 'var(--qp-text-muted)',
           }}
           disabled={writingLetter >= ENHANCED_LETTERS.length - 1}
+          aria-label="Huruf seterusnya"
           onClick={handleNext}
         >
           <ChevronRight className="h-5 w-5" />
@@ -348,21 +358,22 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
       </div>
 
       {/* Letter Navigation Strip */}
-      <div className="flex gap-1 overflow-x-auto pb-1 qp-scroll">
+      <div className="flex gap-1.5 overflow-x-auto pb-1 qp-scroll">
         {ENHANCED_LETTERS.map((l, i) => (
           <motion.button
             key={l.id}
-            className="h-9 w-9 rounded-lg flex items-center justify-center shrink-0"
+            type="button"
+            className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0 cursor-pointer"
             style={{
-              background: i === writingLetter ? 'rgba(212,175,55,0.15)' : 'rgba(42,42,106,0.3)',
-              border: i === writingLetter ? '1px solid rgba(212,175,55,0.4)' : '1px solid rgba(74,74,166,0.08)',
+              background: i === writingLetter ? 'var(--qp-accent-soft)' : 'var(--qp-card-bg)',
+              border: i === writingLetter ? '1px solid var(--qp-accent-border)' : '1px solid var(--qp-border)',
             }}
             whileTap={{ scale: 0.9 }}
             onClick={() => setWritingLetter(i)}
           >
             <span
               className="text-base font-arabic"
-              style={{ color: i === writingLetter ? '#d4af37' : 'rgba(255,255,255,0.5)' }}
+              style={{ color: i === writingLetter ? 'var(--qp-gold)' : 'var(--qp-text-secondary)' }}
             >
               {l.letter}
             </span>
@@ -376,16 +387,16 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
           key={writingLetter}
           className="rounded-xl p-4 space-y-2"
           style={{
-            background: 'rgba(42,42,106,0.3)',
-            border: '1px solid rgba(74,74,166,0.1)',
+            background: 'var(--qp-card-bg)',
+            border: '1px solid var(--qp-border)',
           }}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
         >
           <div className="flex items-center gap-2 mb-2">
-            <Pen className="h-3.5 w-3.5" style={{ color: '#d4af37' }} />
-            <span className="text-xs font-semibold" style={{ color: '#d4af37' }}>
+            <Pen className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold)' }} />
+            <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
               Panduan Menulis — {letter.name} ({letter.nameEn})
             </span>
           </div>
@@ -395,35 +406,36 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
               key={i}
               className="flex items-center gap-3 px-3 py-2 rounded-lg"
               style={{
-                background: i === currentStroke ? 'rgba(212,175,55,0.08)' : 'rgba(26,26,74,0.3)',
-                border: `1px solid ${i === currentStroke ? 'rgba(212,175,55,0.2)' : 'rgba(74,74,166,0.05)'}`,
+                background: i === currentStroke ? 'var(--qp-accent-soft)' : 'var(--qp-bg-medium)',
+                border: `1px solid ${i === currentStroke ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
               }}
               animate={i === currentStroke && isPlaying ? { x: [0, 4, 0] } : {}}
               transition={{ duration: 0.5, repeat: i === currentStroke && isPlaying ? Infinity : 0 }}
             >
-              <div className="h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+              <div
+                className="h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
                 style={{
-                  background: i < currentStroke ? '#d4af37' : i === currentStroke ? 'rgba(212,175,55,0.2)' : 'rgba(74,74,166,0.15)',
-                  color: i < currentStroke ? '#1a1a4a' : i === currentStroke ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.4))',
+                  background: i < currentStroke ? 'var(--qp-gold)' : i === currentStroke ? 'var(--qp-accent-soft)' : 'var(--qp-surface-subtle)',
+                  color: i < currentStroke ? '#141417' : i === currentStroke ? 'var(--qp-gold)' : 'var(--qp-text-muted)',
                 }}
               >
-                {i < currentStroke ? '' : i + 1}
+                {i + 1}
               </div>
               <div className="flex-1">
-                <div className="text-xs font-medium" style={{ color: i <= currentStroke ? 'var(--qp-text, #ffffff)' : 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+                <div className="text-xs font-medium" style={{ color: i <= currentStroke ? 'var(--qp-text)' : 'var(--qp-text-muted)' }}>
                   Langkah {i + 1}: {dir}
                 </div>
               </div>
-              <span className="text-lg" style={{ color: i <= currentStroke ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.2))' }}>
+              <span className="text-lg" style={{ color: i <= currentStroke ? 'var(--qp-gold)' : 'var(--qp-text-muted)' }}>
                 {strokeInfo.arrows[i]}
               </span>
             </motion.div>
           ))}
 
           {/* Writing tip */}
-          <div className="mt-2 px-3 py-2 rounded-lg" style={{ background: 'rgba(26,26,74,0.4)' }}>
-            <div className="text-xs uppercase tracking-wide mb-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>Petua Menulis</div>
-            <div className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+          <div className="mt-2 px-3 py-2 rounded-lg" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
+            <div className="text-xs uppercase tracking-wide mb-1" style={{ color: 'var(--qp-text-muted)' }}>Petua Menulis</div>
+            <div className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary)' }}>
               {letter.writingTip}
             </div>
           </div>
@@ -431,9 +443,9 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
           {/* Connected Forms */}
           <div className="mt-2 grid grid-cols-4 gap-2">
             {Object.entries(letter.forms).map(([form, char]) => (
-              <div key={form} className="text-center rounded-lg p-2" style={{ background: 'rgba(26,26,74,0.4)' }}>
-                <div className="text-xs uppercase tracking-wide mb-1" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>{form}</div>
-                <div className="text-xl font-arabic" style={{ color: '#d4af37', direction: 'rtl' as const }}>{char}</div>
+              <div key={form} className="text-center rounded-lg p-2" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
+                <div className="text-xs uppercase tracking-wide mb-1" style={{ color: 'var(--qp-text-muted)' }}>{form}</div>
+                <div className="text-xl font-arabic" style={{ color: 'var(--qp-gold)', direction: 'rtl' as const }}>{char}</div>
               </div>
             ))}
           </div>
@@ -441,9 +453,9 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
           {/* Harakat examples */}
           <div className="mt-2 grid grid-cols-5 gap-1.5">
             {Object.entries(letter.harakat).map(([h, char]) => (
-              <div key={h} className="text-center rounded-lg p-1.5" style={{ background: 'rgba(26,26,74,0.4)' }}>
-                <div className="text-xs capitalize" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.3))' }}>{h}</div>
-                <div className="text-lg font-arabic" style={{ color: 'var(--qp-text, #ffffff)', direction: 'rtl' as const }}>{char}</div>
+              <div key={h} className="text-center rounded-lg p-1.5" style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}>
+                <div className="text-xs capitalize" style={{ color: 'var(--qp-text-muted)' }}>{h}</div>
+                <div className="text-lg font-arabic" style={{ color: 'var(--qp-text)', direction: 'rtl' as const }}>{char}</div>
               </div>
             ))}
           </div>

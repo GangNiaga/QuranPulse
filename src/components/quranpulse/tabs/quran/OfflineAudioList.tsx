@@ -31,6 +31,28 @@ interface OfflineAudioListProps {
   onDeleteJuz: (juzNumber: number) => void
 }
 
+const ROW_STYLE = {
+  background: 'var(--qp-bg-medium, #0e0e11)',
+  border: '1px solid var(--qp-border, rgba(255,255,255,0.08))',
+}
+
+const BADGE_STYLE = {
+  background: 'var(--qp-bg-light, #141417)',
+  color: 'var(--qp-text-secondary, #a1a1aa)',
+}
+
+const DL_BTN_STYLE = {
+  background: 'var(--qp-bg-light, #141417)',
+  border: '1px solid var(--qp-border, rgba(255,255,255,0.12))',
+  color: 'var(--qp-text, #f4f4f5)',
+}
+
+const DEL_BTN_STYLE = {
+  background: 'rgba(27, 107, 90, 0.14)',
+  border: '1px solid rgba(27, 107, 90, 0.35)',
+  color: 'var(--qp-accent, #10b981)',
+}
+
 export function OfflineAudioList({
   mode,
   compact,
@@ -56,7 +78,8 @@ export function OfflineAudioList({
             return (
               <div
                 key={surah.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/50 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg px-3 py-2"
+                style={ROW_STYLE}
               >
                 <button
                   type="button"
@@ -64,14 +87,17 @@ export function OfflineAudioList({
                   className="min-h-[44px] min-w-0 flex-1 text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-xs font-mono text-zinc-300">
+                    <span
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-mono"
+                      style={BADGE_STYLE}
+                    >
                       {surah.id}
                     </span>
-                    <span className="text-xs font-medium text-zinc-100 truncate">
+                    <span className="text-xs font-medium truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                       {surah.nameMs}
                     </span>
                   </div>
-                  <div className="mt-0.5 pl-8 text-xs text-zinc-400">
+                  <div className="mt-0.5 pl-8 text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                     {surah.versesCount} ayat ·{' '}
                     {status?.complete ? `Tersimpan (${estLabel})` : `Anggaran ${estLabel}`}
                   </div>
@@ -82,7 +108,8 @@ export function OfflineAudioList({
                     type="button"
                     onClick={() => onDeleteSurah(surah.id)}
                     disabled={Boolean(activeProgress)}
-                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-xs font-medium text-emerald-300 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors cursor-pointer"
+                    style={DEL_BTN_STYLE}
                     aria-label={`Padam audio Surah ${surah.nameMs}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -93,7 +120,8 @@ export function OfflineAudioList({
                     type="button"
                     onClick={() => onDownloadSurah(surah.id)}
                     disabled={Boolean(activeProgress)}
-                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-lg border border-zinc-700 bg-zinc-800/90 px-2.5 text-xs font-medium text-zinc-100 hover:border-[#d4af37]/50 hover:bg-[#d4af37]/10 hover:text-[#d4af37] transition-colors disabled:opacity-50 cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                    style={DL_BTN_STYLE}
                     aria-label={`Muat turun audio Surah ${surah.nameMs}`}
                   >
                     {isDownloadingThis ? (
@@ -118,18 +146,22 @@ export function OfflineAudioList({
             return (
               <div
                 key={juz.number}
-                className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/50 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg px-3 py-2"
+                style={ROW_STYLE}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-6 px-1.5 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-xs font-mono text-zinc-300">
+                    <span
+                      className="inline-flex h-6 px-1.5 shrink-0 items-center justify-center rounded-md text-xs font-mono"
+                      style={BADGE_STYLE}
+                    >
                       J{juz.number}
                     </span>
-                    <span className="text-xs font-medium text-zinc-100 truncate">
+                    <span className="text-xs font-medium truncate" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                       Juzuk {juz.number}
                     </span>
                   </div>
-                  <div className="mt-0.5 text-xs text-zinc-400 truncate">
+                  <div className="mt-0.5 text-xs truncate" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                     {startSurah} {juz.startAyah} – {endSurah} {juz.endAyah} ·{' '}
                     {status?.complete ? `Tersimpan (${estLabel})` : `Anggaran ${estLabel}`}
                   </div>
@@ -140,7 +172,8 @@ export function OfflineAudioList({
                     type="button"
                     onClick={() => onDeleteJuz(juz.number)}
                     disabled={Boolean(activeProgress)}
-                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 text-xs font-medium text-emerald-300 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors cursor-pointer"
+                    style={DEL_BTN_STYLE}
                     aria-label={`Padam audio Juzuk ${juz.number}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -151,7 +184,8 @@ export function OfflineAudioList({
                     type="button"
                     onClick={() => onDownloadJuz(juz.number)}
                     disabled={Boolean(activeProgress)}
-                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-lg border border-zinc-700 bg-zinc-800/90 px-2.5 text-xs font-medium text-zinc-100 hover:border-[#d4af37]/50 hover:bg-[#d4af37]/10 hover:text-[#d4af37] transition-colors disabled:opacity-50 cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                    style={DL_BTN_STYLE}
                     aria-label={`Muat turun audio Juzuk ${juz.number}`}
                   >
                     {isDownloadingThis ? (

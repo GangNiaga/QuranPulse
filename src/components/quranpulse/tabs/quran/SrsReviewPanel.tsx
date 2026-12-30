@@ -53,26 +53,26 @@ const CATEGORY_META: Record<SrsCategory, { label: string; desc: string; badgeCla
   sabaq: {
     label: 'Sabaq (Baru)',
     desc: 'Hafazan baharu / perlu ulangan harian',
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
   },
   sabqi: {
     label: 'Sabqi (Dekat)',
     desc: 'Ulangan sederhana (selang 2–7 hari)',
-    badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+    badgeClass: 'bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/30',
   },
   manzil: {
     label: 'Manzil (Jauh)',
     desc: 'Hafazan kukuh (selang >7 hari)',
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
   },
 }
 
 const QUALITY_OPTIONS = [
-  { score: 1, label: 'Lupa', color: 'border-red-500/40 text-red-400 hover:bg-red-500/10' },
-  { score: 2, label: 'Salah', color: 'border-orange-500/40 text-orange-400 hover:bg-orange-500/10' },
-  { score: 3, label: 'Sukar', color: 'border-amber-500/40 text-amber-300 hover:bg-amber-500/10' },
-  { score: 4, label: 'Baik', color: 'border-blue-500/40 text-blue-300 hover:bg-blue-500/10' },
-  { score: 5, label: 'Lancar', color: 'border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10' },
+  { score: 1, label: 'Lupa', color: 'border-red-500/40 text-red-600 dark:text-red-400 hover:bg-red-500/10' },
+  { score: 2, label: 'Salah', color: 'border-orange-500/40 text-orange-600 dark:text-orange-400 hover:bg-orange-500/10' },
+  { score: 3, label: 'Sukar', color: 'border-amber-500/40 text-amber-600 dark:text-amber-300 hover:bg-amber-500/10' },
+  { score: 4, label: 'Baik', color: 'border-blue-500/40 text-blue-600 dark:text-blue-300 hover:bg-blue-500/10' },
+  { score: 5, label: 'Lancar', color: 'border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10' },
 ]
 
 interface SrsReviewPanelProps {
@@ -154,13 +154,29 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
   }, [items, activeCat])
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-[#0a0a0a] p-4 space-y-4">
+    <div
+      className="rounded-xl border p-4 space-y-4"
+      style={{
+        background: 'var(--qp-card-bg, #0a0a0a)',
+        borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+        color: 'var(--qp-text, #f4f4f5)',
+      }}
+    >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Brain className="h-4 w-4 text-amber-400" />
-          <h3 className="text-sm font-semibold text-white">Ulangan SRS (Sabaq · Sabqi · Manzil)</h3>
+          <Brain className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          <h3 className="text-sm font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            Ulangan SRS (Sabaq · Sabqi · Manzil)
+          </h3>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded-full border border-zinc-800 bg-zinc-900 text-zinc-300">
+        <span
+          className="text-[10px] px-2 py-0.5 rounded-full border"
+          style={{
+            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+            color: 'var(--qp-text-secondary, #a1a1aa)',
+          }}
+        >
           {counts.due} perlu ulang
         </span>
       </div>
@@ -170,13 +186,13 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
         <button
           type="button"
           onClick={() => setActiveCat('all')}
-          className={`rounded-lg py-1.5 px-2 text-center border transition-colors ${
+          className={`min-h-[44px] rounded-lg py-1.5 px-2 text-center border transition-colors cursor-pointer ${
             activeCat === 'all'
-              ? 'bg-zinc-800 border-amber-500/40 text-amber-300'
-              : 'bg-zinc-950 border-zinc-800 text-zinc-400'
+              ? 'border-[var(--qp-gold)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+              : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
           }`}
         >
-          <div className="text-sm font-bold text-white">{items.length}</div>
+          <div className="text-sm font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{items.length}</div>
           <div className="text-[10px]">Semua</div>
         </button>
         {(['sabaq', 'sabqi', 'manzil'] as SrsCategory[]).map(cat => (
@@ -184,13 +200,13 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
             key={cat}
             type="button"
             onClick={() => setActiveCat(cat)}
-            className={`rounded-lg py-1.5 px-2 text-center border transition-colors ${
+            className={`min-h-[44px] rounded-lg py-1.5 px-2 text-center border transition-colors cursor-pointer ${
               activeCat === cat
                 ? CATEGORY_META[cat].badgeClass
-                : 'bg-zinc-950 border-zinc-800 text-zinc-400'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
             }`}
           >
-            <div className="text-sm font-bold text-white">{counts[cat]}</div>
+            <div className="text-sm font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{counts[cat]}</div>
             <div className="text-[10px] capitalize">{cat}</div>
           </button>
         ))}
@@ -204,7 +220,12 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
             setAddSurah(parseInt(e.target.value, 10))
             setAddAyah(1)
           }}
-          className="flex-1 min-w-[140px] rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-200 outline-none focus:border-amber-500/50"
+          className="flex-1 min-w-[140px] min-h-[40px] rounded-lg border px-2.5 py-1.5 text-xs outline-none focus:border-amber-500/50"
+          style={{
+            background: 'var(--qp-bg-light, #141417)',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
           aria-label="Pilih surah untuk SRS"
         >
           {SURAH_LIST.map(s => (
@@ -219,13 +240,18 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
           max={selectedSurahMeta.versesCount}
           value={addAyah}
           onChange={e => setAddAyah(parseInt(e.target.value, 10) || 1)}
-          className="w-16 rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1.5 text-xs text-zinc-200 text-center outline-none focus:border-amber-500/50"
+          className="w-16 min-h-[40px] rounded-lg border px-2 py-1.5 text-xs text-center outline-none focus:border-amber-500/50"
+          style={{
+            background: 'var(--qp-bg-light, #141417)',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
           aria-label="Nombor ayat"
         />
         <button
           type="button"
           onClick={handleAddVerse}
-          className="flex items-center gap-1 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-500/25 transition-colors"
+          className="min-h-[40px] flex items-center gap-1 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" /> Tambah
         </button>
@@ -233,9 +259,15 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
 
       {/* Queue List */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-950/50 py-6 px-4 text-center">
-          <RefreshCw className="h-6 w-6 text-zinc-600 mx-auto mb-2" />
-          <p className="text-xs text-zinc-400">
+        <div
+          className="rounded-xl border border-dashed py-6 px-4 text-center"
+          style={{
+            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.03))',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.12))',
+          }}
+        >
+          <RefreshCw className="h-6 w-6 mx-auto mb-2" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
+          <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             Tiada ayat dalam kategori ini. Tambah surah &amp; ayat di atas untuk mula penjadualan SM-2.
           </p>
         </div>
@@ -249,7 +281,11 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
             return (
               <div
                 key={`${item.surahId}-${item.verseNumber}`}
-                className="rounded-xl border border-zinc-800 bg-zinc-950 p-3 space-y-2"
+                className="rounded-xl border p-3 space-y-2"
+                style={{
+                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.03))',
+                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -259,21 +295,26 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
                     <button
                       type="button"
                       onClick={() => onPracticeVerse?.(item.surahId, item.verseNumber)}
-                      className="text-xs font-semibold text-white hover:text-amber-300 flex items-center gap-1 truncate"
+                      className="text-xs font-semibold hover:opacity-80 flex items-center gap-1 truncate cursor-pointer"
+                      style={{ color: 'var(--qp-text, #f4f4f5)' }}
                     >
-                      <BookOpen className="h-3 w-3 shrink-0 text-zinc-500" />
+                      <BookOpen className="h-3 w-3 shrink-0" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
                       {surah?.nameMs || `Surah ${item.surahId}`} : {item.verseNumber}
                     </button>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`text-[10px] flex items-center gap-1 ${isDue ? 'text-amber-300' : 'text-zinc-500'}`}>
+                    <span
+                      className="text-[10px] flex items-center gap-1"
+                      style={{ color: isDue ? 'var(--qp-gold, #d4af37)' : 'var(--qp-text-muted, #71717a)' }}
+                    >
                       <Calendar className="h-3 w-3" />
                       {isDue ? 'Perlu ulang' : new Date(item.nextReviewDate).toLocaleDateString('ms-MY')}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleRemove(item.surahId, item.verseNumber)}
-                      className="text-zinc-600 hover:text-red-400"
+                      className="min-h-[36px] min-w-[36px] flex items-center justify-center hover:text-red-500 cursor-pointer"
+                      style={{ color: 'var(--qp-text-muted, #71717a)' }}
                       aria-label="Buang daripada senarai SRS"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -281,7 +322,7 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
                   </div>
                 </div>
 
-                <div className="text-[10px] text-zinc-500 flex gap-3">
+                <div className="text-[10px] flex gap-3" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
                   <span>Ulangan: {item.repetition}</span>
                   <span>Selang: {item.interval} hari</span>
                   <span>EF: {item.easinessFactor.toFixed(2)}</span>
@@ -293,7 +334,7 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
                       key={opt.score}
                       type="button"
                       onClick={() => handleRate(item.surahId, item.verseNumber, opt.score)}
-                      className={`flex-1 rounded-md border py-1 text-[10px] font-medium transition-colors ${opt.color}`}
+                      className={`flex-1 min-h-[36px] rounded-md border py-1 text-[10px] font-medium transition-colors cursor-pointer ${opt.color}`}
                       title={`Skor SM-2: ${opt.score}/5`}
                     >
                       {opt.label}

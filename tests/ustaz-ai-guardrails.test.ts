@@ -5,6 +5,14 @@ import { NextRequest } from 'next/server'
 import { POST as ustazPost } from '../src/app/api/ustaz-ai/route'
 import { POST as ttsPost } from '../src/app/api/tts/route'
 import { POST as asrPost } from '../src/app/api/asr/route'
+import { GET as sbBookmarksGet } from '../src/app/api/supabase/bookmarks/route'
+import { GET as sbChatGet } from '../src/app/api/supabase/chat/route'
+import { GET as sbIqraGet } from '../src/app/api/supabase/iqra/route'
+import { GET as sbProfileGet } from '../src/app/api/supabase/profile/route'
+import { GET as sbReadingGet } from '../src/app/api/supabase/reading/route'
+import { GET as sbTasbihGet } from '../src/app/api/supabase/tasbih/route'
+import { POST as sbXpPost } from '../src/app/api/supabase/xp/route'
+import { SUPABASE_UNCONFIGURED_MESSAGE_MS } from '../src/lib/supabase/auth'
 import { JAKIM_2024_SYSTEM_GUARDRAILS } from '../src/lib/jakim-content-policy'
 import { resetRateLimitStore } from '../src/lib/rate-limit'
 
@@ -131,5 +139,159 @@ describe('Fasa 1.3 — Ustaz AI 503 sanitization, ASWJ guardrails, SW & Privacy'
     expect(privacySrc).toContain('https://muftiwp.gov.my')
     expect(privacySrc).toContain('https://e-smaf.islam.gov.my')
     expect(privacySrc).toContain('https://www.islam.gov.my/ms/e-khutbah')
+  })
+
+  test('public/sw.js bumps CACHE_VERSION to v1.4.0 and uses Stale-While-Revalidate for /quran/*.json', () => {
+    const sw = readFileSync(join(process.cwd(), 'public/sw.js'), 'utf8')
+    expect(sw).toContain("const CACHE_VERSION = 'v1.4.0'")
+    expect(sw).toContain('Stale-While-Revalidate')
+    expect(sw).toContain('event.waitUntil(networkPromise)')
+  })
+
+  test('next.config.ts sets Content-Security-Policy header covering required Quran/JAKIM/Supabase/Font origins', () => {
+    const cfg = readFileSync(join(process.cwd(), 'next.config.ts'), 'utf8')
+    expect(cfg).toContain("key: 'Content-Security-Policy'")
+    expect(cfg).toContain('cdn.islamic.network')
+    expect(cfg).toContain('everyayah.com')
+    expect(cfg).toContain('verses.quran.com')
+    expect(cfg).toContain('audio.qurancdn.com')
+    expect(cfg).toContain('api.alquran.cloud')
+    expect(cfg).toContain('api.waktusolat.app')
+    expect(cfg).toContain('www.e-solat.gov.my')
+    expect(cfg).toContain('https://*.supabase.co')
+    expect(cfg).toContain('fonts.googleapis.com')
+    expect(cfg).toContain('fonts.gstatic.com')
+  })
+
+  test('all 7 /api/supabase/* routes return sanitized 503 without leaking NEXT_PUBLIC_SUPABASE_* env names', async () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const prevKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL
+    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+    try {
+      const checks: Array<{ name: string; res: Response }> = [
+        {
+          name: 'bookmarks',
+          res: await sbBookmarksGet(
+            new NextRequest('http://localhost:3001/api/supabase/bookmarks', {
+              headers: { 'x-forwarded-for': '10.99.0.1' },
+            })
+          ),
+        },
+        {
+          name: 'chat',
+          res: await sbChatGet(
+            new NextRequest('http://localhost:3001/api/supabase/chat', {
+              headers: { 'x-forwarded-for': '10.99.0.2' },
+            })
+          ),
+        },
+        {
+          name: 'iqra',
+          res: await sbIqraGet(
+            new NextRequest('http://localhost:3001/api/supabase/iqra', {
+              headers: { 'x-forwarded-for': '10.99.0.3' },
+            })
+          ),
+        },
+        {
+          name: 'profile',
+          res: await sbProfileGet(
+            new NextRequest('http://localhost:3001/api/supabase/profile', {
+              headers: { 'x-forwarded-for': '10.99.0.4' },
+            })
+          ),
+        },
+        {
+          name: 'reading',
+          res: await sbReadingGet(
+            new NextRequest('http://localhost:3001/api/supabase/reading', {
+              headers: { 'x-forwarded-for': '10.99.0.5' },
+            })
+          ),
+        },
+        {
+          name: 'tasbih',
+          res: await sbTasbihGet(
+            new NextRequest('http://localhost:3001/api/supabase/tasbih', {
+              headers: { 'x-forwarded-for': '10.99.0.6' },
+            })
+          ),
+        },
+        {
+          name: 'xp',
+          res: await sbXpPost(
+            makeJsonRequest('http://localhost:3001/api/supabase/xp', { amount: 10, source: 'test' }, '10.99.0.7')
+          ),
+        },
+      ]
+
+      for (const item of checks) {
+        expect(item.res.status).toBe(503)
+        const json = await item.res.json()
+        expect(json.success).toBe(false)
+        expect(json.error).toBe(SUPABASE_UNCONFIGURED_MESSAGE_MS)
+        const serialized = JSON.stringify(json)
+        expect(serialized).not.toContain('NEXT_PUBLIC_SUPABASE_URL')
+        expect(serialized).not.toContain('NEXT_PUBLIC_SUPABASE_ANON_KEY')
+      }
+    } finally {
+      if (prevUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl
+      if (prevKey !== undefined) process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevKey
+    }
+  })
+
+  test('/api/ustaz-ai falls back cleanly to fatwa-db.json (200) or clean 503 when upstream LLM returns empty content', async () => {
+    const prevGroq = process.env.GROQ_API_KEY
+    const prevOpenAI = process.env.OPENAI_API_KEY
+    const originalFetch = globalThis.fetch
+    delete process.env.OPENAI_API_KEY
+    process.env.GROQ_API_KEY = 'test-dummy-key'
+
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: '' } }] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as unknown as typeof fetch
+
+    try {
+      // Case 1: matched fatwa-db.json entry -> returns helpful 200 local fallback with official sourceUrl
+      const matchedRes = await ustazPost(
+        makeJsonRequest(
+          'http://localhost:3001/api/ustaz-ai',
+          { message: 'Apakah hukum wakaf harta intelek digital?' },
+          '10.99.1.1'
+        )
+      )
+      expect(matchedRes.status).toBe(200)
+      const matchedJson = await matchedRes.json()
+      expect(matchedJson.success).toBe(true)
+      expect(matchedJson.isFallback).toBe(true)
+      expect(matchedJson.provider).toBe('local-fatwa-db')
+      expect(matchedJson.response).toContain('https://www.muftiwp.gov.my/')
+
+      // Case 2: unmatched topic -> returns clean 503 (never raw 502) with official links and zero env leak
+      const unmatchedRes = await ustazPost(
+        makeJsonRequest(
+          'http://localhost:3001/api/ustaz-ai',
+          { message: 'Apakah hukum solat jamak musafir?' },
+          '10.99.1.2'
+        )
+      )
+      expect(unmatchedRes.status).toBe(503)
+      const unmatchedJson = await unmatchedRes.json()
+      expect(unmatchedJson.success).toBe(false)
+      expect(unmatchedJson.error).toBe(
+        'Pembantu rujukan buat sementara waktu tidak tersedia. Sila semak pautan rasmi JAKIM atau Pejabat Mufti di bawah.'
+      )
+      expect(JSON.stringify(unmatchedJson)).not.toContain('GROQ_API_KEY')
+      expect(JSON.stringify(unmatchedJson)).not.toContain('OPENAI_API_KEY')
+    } finally {
+      globalThis.fetch = originalFetch
+      if (prevGroq !== undefined) process.env.GROQ_API_KEY = prevGroq
+      else delete process.env.GROQ_API_KEY
+      if (prevOpenAI !== undefined) process.env.OPENAI_API_KEY = prevOpenAI
+    }
   })
 })

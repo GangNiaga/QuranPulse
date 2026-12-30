@@ -117,15 +117,14 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
         exit={{ scale: 0.85, opacity: 0, y: 30 }}
         transition={{ type: 'spring', damping: 25, stiffness: 300 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-2xl overflow-hidden"
+        className="w-full max-w-md rounded-2xl overflow-hidden shadow-2xl"
         style={{
-          background: 'linear-gradient(135deg, #1a1a4a 0%, #2a2a6a 100%)',
-          border: '1px solid rgba(74,74,166,0.3)',
-          boxShadow: `0 0 40px rgba(74,74,166,0.2), 0 0 80px ${groupColor}22`,
+          background: 'var(--qp-card-bg)',
+          border: '1px solid var(--qp-border)',
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid rgba(74,74,166,0.2)' }}>
+        <div className="flex items-center justify-between p-4" style={{ borderBottom: '1px solid var(--qp-border)' }}>
           <div className="flex items-center gap-3">
             <motion.div
               initial={{ scale: 0 }}
@@ -133,16 +132,16 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
               transition={{ delay: 0.2, type: 'spring', stiffness: 400 }}
               className="w-14 h-14 rounded-xl flex items-center justify-center"
               style={{
-                background: 'rgba(212,175,55,0.15)',
-                border: '2px solid rgba(212,175,55,0.4)',
+                background: 'var(--qp-accent-soft)',
+                border: '2px solid var(--qp-accent-border)',
               }}
             >
-              <span className="text-3xl font-bold" style={{ color: '#d4af37', fontFamily: "'Amiri', serif" }}>
+              <span className="text-3xl font-bold" style={{ color: 'var(--qp-gold)', fontFamily: "'Amiri', serif" }}>
                 {letter}
               </span>
             </motion.div>
             <div>
-              <h2 className="text-lg font-bold text-[var(--qp-text,#ffffff)]">{makhrajEntry.name}</h2>
+              <h2 className="text-lg font-bold text-[var(--qp-text)]">{makhrajEntry.name}</h2>
               <span
                 className="text-xs px-2 py-0.5 rounded-full font-medium"
                 style={{ background: `${groupColor}22`, color: groupColor, border: `1px solid ${groupColor}44` }}
@@ -152,13 +151,13 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-            style={{ background: 'rgba(255,255,255,0.1)' }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')}
+            aria-label="Tutup diagram makhraj"
+            className="w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer"
+            style={{ background: 'var(--qp-surface-subtle)', color: 'var(--qp-text)' }}
           >
-            <X className="w-4 h-4 text-white" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
@@ -587,16 +586,16 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             {/* Makhraj Name */}
             <div
               className="p-3 rounded-xl"
-              style={{ background: 'var(--qp-bg-medium, rgba(42,42,106,0.3))', border: '1px solid rgba(74,74,166,0.2)' }}
+              style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}
             >
               <div className="flex items-center gap-1.5 mb-1">
                 <MapPin className="w-3 h-3" style={{ color: groupColor }} />
-                <span className="text-xs uppercase tracking-wider" style={{ color: '#8a8ac6' }}>
+                <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--qp-text-secondary)' }}>
                   Makhraj
                 </span>
               </div>
-              <p className="text-sm text-[var(--qp-text,#ffffff)] font-medium leading-tight">{makhrajEntry.makhraj}</p>
-              <p className="text-xs mt-0.5" style={{ color: '#d4af37', fontFamily: "'Amiri', serif" }}>
+              <p className="text-sm text-[var(--qp-text)] font-medium leading-tight">{makhrajEntry.makhraj}</p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--qp-gold)', fontFamily: "'Amiri', serif" }}>
                 {makhrajEntry.makhrajAr}
               </p>
             </div>
@@ -604,15 +603,15 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             {/* Group */}
             <div
               className="p-3 rounded-xl"
-              style={{ background: 'var(--qp-bg-medium, rgba(42,42,106,0.3))', border: '1px solid rgba(74,74,166,0.2)' }}
+              style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}
             >
               <div className="flex items-center gap-1.5 mb-1">
                 <Tag className="w-3 h-3" style={{ color: groupColor }} />
-                <span className="text-xs uppercase tracking-wider" style={{ color: '#8a8ac6' }}>
+                <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--qp-text-secondary)' }}>
                   Kumpulan
                 </span>
               </div>
-              <p className="text-sm text-[var(--qp-text,#ffffff)] font-medium">{makhrajEntry.group}</p>
+              <p className="text-sm text-[var(--qp-text)] font-medium">{makhrajEntry.group}</p>
               <span
                 className="text-xs px-1.5 py-0.5 rounded-full mt-0.5 inline-block"
                 style={{ background: `${groupColor}22`, color: groupColor }}
@@ -628,9 +627,9 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.35 }}
             className="p-3 rounded-xl"
-            style={{ background: 'var(--qp-bg-medium, rgba(42,42,106,0.3))', border: '1px solid rgba(74,74,166,0.2)' }}
+            style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}
           >
-            <p className="text-xs uppercase tracking-wider mb-1" style={{ color: '#8a8ac6' }}>
+            <p className="text-xs uppercase tracking-wider mb-1" style={{ color: 'var(--qp-text-secondary)' }}>
               Titik Sebutan
             </p>
             <div className="flex items-center gap-2">
@@ -638,7 +637,7 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
                 className="w-2.5 h-2.5 rounded-full"
                 style={{ background: '#ef4444', boxShadow: '0 0 8px rgba(239,68,68,0.6)' }}
               />
-              <p className="text-sm text-[var(--qp-text,#ffffff)]">{articulationPoint.description}</p>
+              <p className="text-sm text-[var(--qp-text)]">{articulationPoint.description}</p>
             </div>
           </motion.div>
 
@@ -648,22 +647,23 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
             className="p-3 rounded-xl"
-            style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.2)' }}
+            style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}
           >
-            <p className="text-xs uppercase tracking-wider mb-2" style={{ color: '#8a8ac6' }}>
+            <p className="text-xs uppercase tracking-wider mb-2" style={{ color: 'var(--qp-text-secondary)' }}>
               Huruf {makhrajEntry.group} Lain
             </p>
             <div className="flex flex-wrap gap-1.5">
               {MAKHRAJ_DATA.filter(m => m.group === makhrajEntry.group).map(m => (
                 <button
                   key={m.letter}
+                  type="button"
                   onClick={() => playAudio(m.letter, `makhraj-${m.letter}`)}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center transition-all"
+                  className="w-10 h-10 rounded-lg flex items-center justify-center transition-all cursor-pointer"
                   style={{
-                    background: m.letter === letter ? `${groupColor}33` : 'rgba(74,74,166,0.15)',
-                    border: m.letter === letter ? `1.5px solid ${groupColor}` : '1px solid rgba(74,74,166,0.2)',
+                    background: m.letter === letter ? `${groupColor}28` : 'var(--qp-card-bg)',
+                    border: m.letter === letter ? `1.5px solid ${groupColor}` : '1px solid var(--qp-border)',
                     fontFamily: "'Amiri', serif",
-                    color: m.letter === letter ? groupColor : '#ccccee',
+                    color: m.letter === letter ? groupColor : 'var(--qp-text)',
                   }}
                 >
                   <span className="text-base">{m.letter}</span>
@@ -676,18 +676,17 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
         {/* Bottom Action Bar */}
         <div
           className="p-4 flex gap-3"
-          style={{ borderTop: '1px solid rgba(74,74,166,0.2)' }}
+          style={{ borderTop: '1px solid var(--qp-border)' }}
         >
           <motion.button
+            type="button"
             whileTap={{ scale: 0.95 }}
             onClick={() => playAudio(makhrajEntry.letter, audioId)}
-            className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-medium text-sm transition-all"
+            className="flex-1 min-h-[44px] flex items-center justify-center gap-2 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer"
             style={{
-              background: isPlaying
-                ? 'linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.15))'
-                : 'linear-gradient(135deg, rgba(212,175,55,0.2), rgba(212,175,55,0.1))',
-              border: '1px solid rgba(212,175,55,0.4)',
-              color: '#d4af37',
+              background: 'var(--qp-accent-soft)',
+              border: '1px solid var(--qp-accent-border)',
+              color: 'var(--qp-gold)',
             }}
           >
             <Volume2 className={`w-4 h-4 ${isPlaying ? 'animate-pulse' : ''}`} />
@@ -695,12 +694,13 @@ export default function IqraMakhrajDiagram({ letter, onClose, playAudio, playing
           </motion.button>
 
           <motion.button
+            type="button"
             whileTap={{ scale: 0.95 }}
             onClick={onClose}
-            className="px-6 py-3 rounded-xl font-medium text-sm text-[var(--qp-text,#ffffff)] transition-all"
+            className="min-h-[44px] px-6 py-3 rounded-xl font-medium text-sm text-[var(--qp-text)] transition-all cursor-pointer"
             style={{
-              background: 'rgba(74,74,166,0.2)',
-              border: '1px solid rgba(74,74,166,0.3)',
+              background: 'var(--qp-bg-medium)',
+              border: '1px solid var(--qp-border)',
             }}
           >
             Tutup

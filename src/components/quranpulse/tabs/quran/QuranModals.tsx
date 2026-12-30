@@ -46,22 +46,35 @@ export function QuranModals({
           >
             <div className="absolute inset-0" onClick={() => setShowOfflineManager(false)} />
             <motion.div
-              className="relative z-10 flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#0a0a0a] sm:rounded-3xl"
+              className="relative z-10 flex max-h-[88dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border sm:rounded-3xl"
+              style={{
+                background: 'var(--qp-bg-medium, #0a0a0a)',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                color: 'var(--qp-text, #f4f4f5)',
+              }}
               initial={{ y: 32, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 32, opacity: 0 }}
             >
-              <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <div
+                className="flex items-center justify-between border-b px-4 py-3"
+                style={{ borderColor: 'var(--qp-border, rgba(255,255,255,0.1))' }}
+              >
                 <div className="flex items-center gap-2 min-w-0">
-                  <HardDrive className="h-4 w-4 shrink-0 text-[#d4af37]" />
-                  <h3 className="truncate text-sm font-bold text-zinc-100">
+                  <HardDrive className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+                  <h3 className="truncate text-sm font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                     Storan Luar Talian &amp; Audio
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowOfflineManager(false)}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-zinc-300 hover:text-white cursor-pointer"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border cursor-pointer"
+                  style={{
+                    background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
+                    borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                    color: 'var(--qp-text-secondary, #a1a1aa)',
+                  }}
                   aria-label="Tutup pengurus luar talian"
                 >
                   <X className="h-4 w-4" />

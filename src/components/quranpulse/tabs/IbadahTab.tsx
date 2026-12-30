@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronRight, Loader2 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { IbadahHeader, IBADAH_VIEW_LABELS } from './ibadah/IbadahHeader'
-import { PrayerTimesView } from './ibadah/PrayerTimesView'
 import {
   IBADAH_GROUPS,
   SUB_TABS,
@@ -28,6 +27,14 @@ function SubViewLoader() {
     </div>
   )
 }
+
+const PrayerTimesView = dynamic(
+  () => import('./ibadah/PrayerTimesView').then((m) => m.PrayerTimesView),
+  {
+    ssr: false,
+    loading: () => <SubViewLoader />,
+  }
+)
 
 const QiblaView = dynamic(() => import('./ibadah/QiblaView').then((m) => m.QiblaView), {
   ssr: false,
@@ -161,7 +168,7 @@ export function IbadahTab() {
   if (displayMode === 'hub') {
     return (
       <div
-        className="qp-scroll flex flex-1 flex-col overflow-y-auto px-4 pt-3 pb-6 space-y-4"
+        className="qp-scroll flex flex-1 flex-col overflow-y-auto px-4 pt-3 pb-12 space-y-4"
         style={{ color: 'var(--qp-text, #f4f4f5)' }}
       >
         <div>
@@ -202,46 +209,51 @@ export function IbadahTab() {
                     borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
                   }}
                 >
-                  {items.map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => handleOpenModule(tab.key)}
-                      className="qp-press flex min-h-[52px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left cursor-pointer"
-                      style={{
-                        borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
-                        color: 'var(--qp-text, #f4f4f5)',
-                      }}
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                          style={{
-                            background:
-                              'color-mix(in srgb, var(--qp-gold, #d4af37) 14%, transparent)',
-                            color: 'var(--qp-gold, #d4af37)',
-                          }}
-                        >
-                          {tab.icon}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold leading-tight">
-                            {IBADAH_VIEW_LABELS[tab.key] || tab.label}
-                          </div>
-                          <div
-                            className="truncate text-xs leading-snug"
-                            style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                  {items.map((tab) => {
+                    const label = IBADAH_VIEW_LABELS[tab.key] || tab.label
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        data-ibadah-module={tab.key}
+                        aria-label={label}
+                        onClick={() => handleOpenModule(tab.key)}
+                        className="qp-press flex min-h-[52px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left cursor-pointer"
+                        style={{
+                          borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+                          color: 'var(--qp-text, #f4f4f5)',
+                        }}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                            style={{
+                              background:
+                                'color-mix(in srgb, var(--qp-gold, #d4af37) 14%, transparent)',
+                              color: 'var(--qp-gold, #d4af37)',
+                            }}
                           >
-                            {HUB_MODULE_HINTS[tab.key]}
+                            {tab.icon}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold leading-tight">
+                              {label}
+                            </div>
+                            <div
+                              className="truncate text-xs leading-snug"
+                              style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                            >
+                              {HUB_MODULE_HINTS[tab.key]}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <ChevronRight
-                        className="h-4 w-4 shrink-0"
-                        style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
-                      />
-                    </button>
-                  ))}
+                        <ChevronRight
+                          className="h-4 w-4 shrink-0"
+                          style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                        />
+                      </button>
+                    )
+                  })}
                 </div>
               </section>
             )

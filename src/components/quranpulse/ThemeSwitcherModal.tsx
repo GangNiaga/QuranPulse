@@ -312,12 +312,20 @@ export function ThemeSwitcherModal({ isOpen, onClose }: ThemeSwitcherModalProps)
           </div>
 
           {/* Footer */}
-          <div className="mt-6 pt-4 border-t border-white/10 flex justify-end">
+          <div
+            className="mt-6 pt-4 flex justify-end"
+            style={{ borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}
+          >
             <button
+              type="button"
               onClick={onClose}
-              className="w-full py-3 rounded-2xl bg-amber-400 font-bold text-black text-sm hover:bg-amber-300 transition-colors shadow-lg shadow-amber-400/20"
+              className="w-full min-h-[44px] py-3 rounded-2xl font-bold text-sm transition-opacity hover:opacity-90 cursor-pointer"
+              style={{
+                background: 'var(--qp-gold, #d4af37)',
+                color: '#000000',
+              }}
             >
-              Simpan & Gunakan Tema
+              Simpan &amp; Gunakan Tema
             </button>
           </div>
         </motion.div>

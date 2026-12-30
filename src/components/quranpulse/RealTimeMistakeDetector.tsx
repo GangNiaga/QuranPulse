@@ -217,15 +217,25 @@ export default function RealTimeMistakeDetector({
   const expectedWords = activeTargetText.trim().split(/\s+/).filter(Boolean)
 
   return (
-    <div className="flex flex-col w-full bg-black text-zinc-300 p-4 rounded-2xl border border-zinc-800 font-sans space-y-4">
+    <div
+      className="flex flex-col w-full p-4 rounded-2xl border font-sans space-y-4 glass-v7"
+      style={{
+        background: 'var(--qp-card-bg, #0a0a0a)',
+        borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+        color: 'var(--qp-text, #f4f4f5)',
+      }}
+    >
       {/* Header */}
-      <div className="flex justify-between items-center gap-2 flex-wrap border-b border-zinc-800 pb-3">
+      <div
+        className="flex justify-between items-center gap-2 flex-wrap pb-3"
+        style={{ borderBottom: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}
+      >
         <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Mic className="w-4 h-4 text-amber-400" />
+          <h2 className="text-base font-bold flex items-center gap-2" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+            <Mic className="w-4 h-4" style={{ color: 'var(--qp-accent, #d4af37)' }} />
             Semakan Padanan Teks Bacaan
           </h2>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-xs mt-0.5" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik) · Web Speech API (ar-SA)
           </p>
         </div>
@@ -233,11 +243,20 @@ export default function RealTimeMistakeDetector({
           type="button"
           onClick={handleToggle}
           disabled={!activeTargetText || isLoadingSurah}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-all border ${
+          className="flex min-h-[42px] items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium qp-press border disabled:opacity-40 cursor-pointer"
+          style={
             isListening
-              ? 'bg-red-500/15 text-red-400 border-red-500/40'
-              : 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
-          } disabled:opacity-40`}
+              ? {
+                  background: 'rgba(244, 63, 94, 0.15)',
+                  color: '#f43f5e',
+                  borderColor: 'rgba(244, 63, 94, 0.4)',
+                }
+              : {
+                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                  color: 'var(--qp-accent, #d4af37)',
+                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                }
+          }
         >
           {isListening ? (
             <>
@@ -252,8 +271,15 @@ export default function RealTimeMistakeDetector({
       </div>
 
       {/* Honest ASR / Talaqqi Guidance Banner */}
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200 leading-relaxed">
-        <strong className="text-amber-300">Nota Ketelusan:</strong> Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik) ini hanya membandingkan teks transkripsi perkataan. Untuk pengesahan makhraj, sifat huruf, mad, dan hukum tajwid yang tepat, sila bertalaqqi bersama guru bertauliah.
+      <div
+        className="rounded-xl border px-3 py-2.5 text-xs leading-relaxed"
+        style={{
+          borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.3))',
+          background: 'var(--qp-warn-bg, rgba(245,158,11,0.1))',
+          color: 'var(--qp-warn-text, #fde68a)',
+        }}
+      >
+        <strong style={{ color: 'var(--qp-gold, #d4af37)' }}>Nota Ketelusan:</strong> Semakan Padanan Teks Bacaan (Bukan Penilaian Tajwid Akustik) ini hanya membandingkan teks transkripsi perkataan. Untuk pengesahan makhraj, sifat huruf, mad, dan hukum tajwid yang tepat, sila bertalaqqi bersama guru bertauliah.
       </div>
 
       {/* Surah/Ayah Selector (when no propTargetText passed) */}
@@ -268,7 +294,12 @@ export default function RealTimeMistakeDetector({
               setComparison(null)
               setTranscript('')
             }}
-            className="flex-1 min-w-[150px] rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-200 outline-none focus:border-amber-500/40"
+            className="min-h-[42px] flex-1 min-w-[150px] rounded-lg border px-2.5 py-1.5 text-xs outline-none"
+            style={{
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              color: 'var(--qp-text, #f4f4f5)',
+            }}
             aria-label="Pilih surah"
           >
             {SURAH_LIST.map(s => (
@@ -288,21 +319,33 @@ export default function RealTimeMistakeDetector({
               setComparison(null)
               setTranscript('')
             }}
-            className="w-20 rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1.5 text-xs text-center text-zinc-200 outline-none focus:border-amber-500/40"
+            className="min-h-[42px] w-20 rounded-lg border px-2 py-1.5 text-xs text-center outline-none"
+            style={{
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              color: 'var(--qp-text, #f4f4f5)',
+            }}
             aria-label="Nombor ayat"
           />
         </div>
       )}
 
       {loadError && (
-        <div className="flex items-center gap-2 text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-rose-500 dark:text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{loadError}</span>
         </div>
       )}
 
       {speechError && (
-        <div className="flex items-center gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+        <div
+          className="flex items-center gap-2 text-xs border rounded-lg px-3 py-2"
+          style={{
+            color: 'var(--qp-warn-text, #fde68a)',
+            background: 'var(--qp-warn-bg, rgba(245,158,11,0.1))',
+            borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.3))',
+          }}
+        >
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{speechError}</span>
         </div>
@@ -310,15 +353,29 @@ export default function RealTimeMistakeDetector({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {/* Expected Text */}
-        <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4 flex flex-col gap-3">
+        <div
+          className="border rounded-xl p-4 flex flex-col gap-3"
+          style={{
+            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+          }}
+        >
           <div className="flex items-center justify-between">
-            <h3 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest">
+            <h3 className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
               Teks Rujukan {!propTargetText ? `(${selectedSurahMeta?.nameMs || selectedSurahId} : ${selectedAyahNum})` : ''}
             </h3>
             {comparison && (
-              <span className={`text-xs font-bold ${
-                comparison.accuracy >= 80 ? 'text-emerald-400' : comparison.accuracy >= 50 ? 'text-amber-300' : 'text-red-400'
-              }`}>
+              <span
+                className="text-xs font-bold"
+                style={{
+                  color:
+                    comparison.accuracy >= 80
+                      ? 'var(--qp-emerald-text, #34d399)'
+                      : comparison.accuracy >= 50
+                        ? 'var(--qp-gold, #d4af37)'
+                        : '#f43f5e',
+                }}
+              >
                 {comparison.accuracy}%
               </span>
             )}
@@ -326,27 +383,27 @@ export default function RealTimeMistakeDetector({
 
           {isLoadingSurah ? (
             <div className="py-8 flex items-center justify-center">
-              <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
+              <Loader2 className="w-5 h-5 animate-spin" style={{ color: 'var(--qp-accent, #d4af37)' }} />
             </div>
           ) : (
             <div dir="rtl" className="min-h-[80px]">
-              <p className="text-2xl leading-[2.4] font-arabic text-zinc-300">
+              <p className="text-2xl leading-[2.4] font-arabic" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                 {expectedWords.map((word, index) => {
                   const status = comparison?.words[index]?.status
                   const styleClass =
                     status === 'correct'
-                      ? 'bg-emerald-500/15 text-emerald-300 border-b-2 border-emerald-500'
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-b-2 border-emerald-500'
                       : status === 'partial'
-                        ? 'bg-amber-500/15 text-amber-300 border-b-2 border-amber-400'
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-b-2 border-amber-400'
                         : status === 'wrong'
-                          ? 'bg-red-500/15 text-red-400 border-b-2 border-red-500'
+                          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-b-2 border-rose-500'
                           : status === 'skipped'
-                            ? 'bg-zinc-800/80 text-zinc-400 border-b-2 border-zinc-600'
-                            : 'text-zinc-200'
+                            ? 'opacity-55 border-b-2 border-current'
+                            : ''
 
                   return (
-                    <span key={index} className={`inline-block mx-0.5 px-1 rounded ${styleClass}`}>
-                      {word}
+                    <span key={index} className={`inline px-0.5 rounded ${styleClass}`}>
+                      {word}{' '}
                     </span>
                   )
                 })}
@@ -355,16 +412,19 @@ export default function RealTimeMistakeDetector({
           )}
 
           {/* Status Summary */}
-          <div className="flex items-center justify-between flex-wrap gap-2 border-t border-zinc-900 pt-2.5 text-[10px] font-mono">
+          <div
+            className="flex items-center justify-between flex-wrap gap-2 pt-2.5 text-[10px] font-mono"
+            style={{ borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.08))' }}
+          >
             {comparison ? (
               <>
-                <span className="text-emerald-400">Betul: {comparison.correctCount}</span>
-                <span className="text-amber-300">Separa: {comparison.partialCount}</span>
-                <span className="text-red-400">Salah: {comparison.wrongCount}</span>
-                <span className="text-zinc-400">Tertinggal: {comparison.skippedCount}</span>
+                <span style={{ color: 'var(--qp-emerald-text, #34d399)' }}>Betul: {comparison.correctCount}</span>
+                <span style={{ color: 'var(--qp-gold, #d4af37)' }}>Separa: {comparison.partialCount}</span>
+                <span className="text-rose-500">Salah: {comparison.wrongCount}</span>
+                <span style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>Tertinggal: {comparison.skippedCount}</span>
               </>
             ) : (
-              <span className="text-zinc-500 flex items-center gap-1">
+              <span className="flex items-center gap-1" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
                 <CheckCircle2 className="w-3 h-3" /> Sedia menyemak bacaan
               </span>
             )}
@@ -372,15 +432,34 @@ export default function RealTimeMistakeDetector({
         </div>
 
         {/* Live Transcript */}
-        <div className="bg-[#0a0a0a] border border-zinc-800 rounded-xl p-4 flex flex-col">
-          <h3 className="text-[10px] font-semibold text-zinc-500 mb-3 uppercase tracking-widest">
+        <div
+          className="border rounded-xl p-4 flex flex-col"
+          style={{
+            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+          }}
+        >
+          <h3 className="text-[10px] font-semibold mb-3 uppercase tracking-widest" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
             Transkripsi Langsung
           </h3>
-          <div className="flex-1 min-h-[80px] bg-black rounded-lg p-3 border border-zinc-900" dir="rtl">
+          <div
+            className="flex-1 min-h-[80px] rounded-lg p-3 border"
+            style={{
+              background: 'var(--qp-bg-medium, #0a0a0a)',
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.08))',
+            }}
+            dir="rtl"
+          >
             {transcript ? (
-              <p className="text-xl leading-relaxed text-zinc-200 font-arabic">{transcript}</p>
+              <p className="text-xl leading-relaxed font-arabic" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {transcript}
+              </p>
             ) : (
-              <div className="h-full flex items-center justify-center text-zinc-600 font-mono text-xs" dir="ltr">
+              <div
+                className="h-full flex items-center justify-center font-mono text-xs"
+                style={{ color: 'var(--qp-text-muted, #71717a)' }}
+                dir="ltr"
+              >
                 {isListening ? 'Menunggu suara anda...' : 'Tekan "Mula Semak" untuk bermula.'}
               </div>
             )}

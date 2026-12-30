@@ -1,6 +1,6 @@
 /* QuranPulse PWA Service Worker - Offline-First Engine (114-Surah Corpus & Audio Ready) */
 
-const CACHE_VERSION = 'v1.3.1';
+const CACHE_VERSION = 'v1.4.0';
 const AUDIO_CACHE = `quran-audio-${CACHE_VERSION}`;
 // Persistent user-downloaded audio cache managed by audio-download-manager.ts (never auto-purged on SW update)
 const USER_OFFLINE_AUDIO_CACHE = 'quran-audio-offline-v1';
@@ -185,28 +185,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 0B. Offline 114-Surah Quran Corpus (Cache-First for instant offline reading from first launch)
+  // 0B. Offline 114-Surah Quran Corpus (Stale-While-Revalidate so corpus updates arrive immediately while keeping offline fallback)
   if (isQuranCorpusRequest(url)) {
     event.respondWith(
       caches.open(QURAN_CORPUS_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
-        if (cached) return cached;
-        try {
-          const networkResponse = await fetch(request);
-          if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
-            cache.put(request, networkResponse.clone());
-          }
-          return networkResponse;
-        } catch {
-          return new Response(
-            JSON.stringify({ error: 'Korpus Al-Quran luar talian belum dicache.' }),
-            {
-              status: 503,
-              statusText: 'Service Unavailable',
-              headers: { 'Content-Type': 'application/json; charset=utf-8' }
+        const networkPromise = fetch(request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
+              cache.put(request, networkResponse.clone());
             }
-          );
+            return networkResponse;
+          })
+          .catch(() => null);
+
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
         }
+
+        const networkResponse = await networkPromise;
+        if (networkResponse) return networkResponse;
+
+        return new Response(
+          JSON.stringify({ error: 'Korpus Al-Quran luar talian belum dicache.' }),
+          {
+            status: 503,
+            statusText: 'Service Unavailable',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+          }
+        );
       })
     );
     return;

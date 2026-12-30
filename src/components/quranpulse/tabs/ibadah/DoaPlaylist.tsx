@@ -280,16 +280,16 @@ export function DoaPlaylist() {
   return (
     <section
       aria-label="Mod Main Berterusan Zikir & Doa Harian"
-      className="w-full rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a] p-4 space-y-3"
+      className="w-full rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-4 space-y-3"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <ListMusic className="h-4 w-4 shrink-0 text-[#d4af37]" />
+          <ListMusic className="h-4 w-4 shrink-0 text-[var(--qp-gold)]" />
           <div className="min-w-0">
-            <h4 className="truncate text-xs font-bold text-zinc-100">
+            <h4 className="truncate text-xs font-bold text-[var(--qp-text)]">
               Mod Main Berterusan (Zikir &amp; Doa)
             </h4>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-[var(--qp-text-secondary)]">
               Main automatik berturut-turut tanpa perlu tekan satu persatu
             </p>
           </div>
@@ -299,8 +299,8 @@ export function DoaPlaylist() {
           onClick={() => setLoopEnabled((v) => !v)}
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
             loopEnabled
-              ? 'border-[#d4af37]/50 bg-[#d4af37]/15 text-[#d4af37]'
-              : 'border-white/10 bg-zinc-950 text-zinc-400'
+              ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+              : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)]'
           }`}
           title={loopEnabled ? 'Ulang senarai aktif' : 'Ulang senarai mati'}
           aria-label="Togol ulang senarai doa"
@@ -323,8 +323,8 @@ export function DoaPlaylist() {
             onClick={() => handleCategoryChange(cat.id)}
             className={`min-h-[40px] rounded-xl border px-2 text-xs font-medium transition-colors cursor-pointer ${
               category === cat.id
-                ? 'border-[#d4af37]/50 bg-[#d4af37]/15 text-[#d4af37]'
-                : 'border-white/10 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
             }`}
           >
             {cat.label}
@@ -334,23 +334,23 @@ export function DoaPlaylist() {
 
       {/* Active Track Display */}
       {activeTrack && (
-        <div className="rounded-xl border border-white/10 bg-zinc-950 p-3.5 space-y-2">
+        <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3.5 space-y-2">
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-[#d4af37] truncate">{activeTrack.title}</span>
-            <span className="shrink-0 font-mono text-[11px] text-zinc-500">
+            <span className="font-semibold text-[var(--qp-gold)] truncate">{activeTrack.title}</span>
+            <span className="shrink-0 font-mono text-[11px] text-[var(--qp-text-muted)]">
               {safeIdx + 1}/{tracks.length}
             </span>
           </div>
-          <p className="font-arabic text-right text-xl leading-[2.25] text-zinc-100" dir="rtl">
+          <p className="font-arabic text-right text-xl leading-[2.25] text-[var(--qp-text)]" dir="rtl">
             {activeTrack.arabic}
           </p>
-          <p className="text-xs leading-relaxed text-zinc-400">{activeTrack.meaningMs}</p>
+          <p className="text-xs leading-relaxed text-[var(--qp-text-secondary)]">{activeTrack.meaningMs}</p>
         </div>
       )}
 
       {playbackNote && (
-        <div className="flex items-center gap-1.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+        <div className="flex items-center gap-1.5 rounded-xl border border-[var(--qp-warn-border)] bg-[var(--qp-warn-bg)] px-3 py-2 text-[11px] text-[var(--qp-warn-text)]">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--qp-warn-text)]" />
           <span>{playbackNote}</span>
         </div>
       )}
@@ -360,7 +360,7 @@ export function DoaPlaylist() {
         <button
           type="button"
           onClick={handlePrev}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-zinc-950 text-zinc-200 hover:border-[#d4af37]/40 cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] cursor-pointer"
           aria-label="Doa sebelumnya"
         >
           <SkipBack className="h-4 w-4" />
@@ -369,7 +369,7 @@ export function DoaPlaylist() {
         <button
           type="button"
           onClick={handleTogglePlay}
-          className="flex min-h-[48px] min-w-[140px] items-center justify-center gap-2 rounded-xl bg-[#d4af37] px-5 text-xs font-bold text-black hover:bg-[#e5c454] cursor-pointer"
+          className="flex min-h-[48px] min-w-[140px] items-center justify-center gap-2 rounded-xl bg-[var(--qp-gold-bright)] px-5 text-xs font-bold text-[#111111] hover:brightness-105 cursor-pointer"
           aria-label={isPlaying ? 'Jeda senarai doa' : 'Main berterusan'}
         >
           {isLoadingAudio ? (
@@ -385,7 +385,7 @@ export function DoaPlaylist() {
         <button
           type="button"
           onClick={handleNext}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-zinc-950 text-zinc-200 hover:border-[#d4af37]/40 cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] cursor-pointer"
           aria-label="Doa seterusnya"
         >
           <SkipForward className="h-4 w-4" />
@@ -403,14 +403,14 @@ export function DoaPlaylist() {
               onClick={() => void playTrackAt(idx, tracks, loopEnabled)}
               className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
                 isCurrent
-                  ? 'border-[#d4af37]/45 bg-[#d4af37]/12 text-[#d4af37]'
-                  : 'border-white/5 bg-zinc-950 text-zinc-300 hover:border-white/15'
+                  ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:border-[var(--qp-accent-border)] hover:text-[var(--qp-text)]'
               }`}
             >
               <span className="truncate font-medium">
                 {idx + 1}. {track.title}
               </span>
-              <Volume2 className={`h-3.5 w-3.5 shrink-0 ${isCurrent ? 'text-[#d4af37]' : 'text-zinc-600'}`} />
+              <Volume2 className={`h-3.5 w-3.5 shrink-0 ${isCurrent ? 'text-[var(--qp-gold)]' : 'text-[var(--qp-text-muted)]'}`} />
             </button>
           )
         })}

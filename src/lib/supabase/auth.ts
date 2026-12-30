@@ -1,6 +1,12 @@
 import { type NextRequest } from 'next/server'
 import { createServerSupabaseClient } from './server'
 
+export const SUPABASE_UNCONFIGURED_MESSAGE_MS =
+  'Penyegerakan awan tidak diaktifkan. Data anda disimpan secara tempatan pada peranti ini.' as const
+
+export const SUPABASE_AUTH_REQUIRED_MESSAGE_MS =
+  'Pengesahan akaun diperlukan. Sila log masuk terlebih dahulu.' as const
+
 interface AuthResult {
   user: NonNullable<Awaited<ReturnType<Awaited<ReturnType<typeof createServerSupabaseClient>>['auth']['getUser']>>['data']['user']>
   supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>
@@ -23,7 +29,7 @@ type AuthResponse = AuthResult | AuthError
 export async function getAuthenticatedUser(
   _request?: NextRequest
 ): Promise<AuthResponse> {
-  // Check that Supabase credentials are configured
+  // Check that Supabase credentials are configured (never leak env var names in responses)
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
@@ -37,7 +43,7 @@ export async function getAuthenticatedUser(
       user: null,
       supabase: null,
       error: {
-        message: 'Supabase is not configured. Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.',
+        message: SUPABASE_UNCONFIGURED_MESSAGE_MS,
         status: 503,
       },
     }
@@ -52,7 +58,7 @@ export async function getAuthenticatedUser(
       user: null,
       supabase: null,
       error: {
-        message: 'Authentication required. Please sign in.',
+        message: SUPABASE_AUTH_REQUIRED_MESSAGE_MS,
         status: 401,
       },
     }

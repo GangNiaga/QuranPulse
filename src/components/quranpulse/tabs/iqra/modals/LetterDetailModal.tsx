@@ -35,50 +35,60 @@ export function LetterDetailModal({
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="fixed inset-0 z-[60] flex items-center justify-center"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={onClose} />
       <motion.div
-        className="relative w-[90%] max-w-[420px] rounded-2xl p-5 max-h-[85vh] overflow-y-auto qp-scroll"
-        style={{ background: '#1a1a4a', border: '1px solid rgba(74,74,166,0.25)' }}
+        className="relative w-[90%] max-w-[420px] rounded-2xl p-5 max-h-[85vh] overflow-y-auto qp-scroll shadow-2xl"
+        style={{ background: 'var(--qp-card-bg)', border: '1px solid var(--qp-border)' }}
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
       >
-        <button className="absolute top-3 right-3" onClick={onClose}>
-          <X className="h-4 w-4" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }} />
+        <button
+          type="button"
+          className="absolute top-3 right-3 flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer"
+          style={{ background: 'var(--qp-surface-subtle)', color: 'var(--qp-text-secondary)' }}
+          onClick={onClose}
+          aria-label="Tutup"
+        >
+          <X className="h-4 w-4" />
         </button>
         {onPrev && (
           <button
-            className="absolute top-3 left-3 p-1 rounded-lg"
-            style={{ background: 'rgba(74,74,166,0.12)' }}
+            type="button"
+            className="absolute top-3 left-3 flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer"
+            style={{ background: 'var(--qp-accent-soft)', color: 'var(--qp-accent)' }}
             onClick={onPrev}
+            aria-label="Huruf sebelum"
           >
-            <ChevronLeft className="h-4 w-4" style={{ color: '#4a4aa6' }} />
+            <ChevronLeft className="h-4 w-4" />
           </button>
         )}
         {onNext && (
           <button
-            className="absolute top-3 left-10 p-1 rounded-lg"
-            style={{ background: 'rgba(74,74,166,0.12)' }}
+            type="button"
+            className="absolute top-3 left-14 flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer"
+            style={{ background: 'var(--qp-accent-soft)', color: 'var(--qp-accent)' }}
             onClick={onNext}
+            aria-label="Huruf seterusnya"
           >
-            <ChevronRight className="h-4 w-4" style={{ color: '#4a4aa6' }} />
+            <ChevronRight className="h-4 w-4" />
           </button>
         )}
 
         {/* Letter display */}
-        <div className="text-center mb-3">
+        <div className="text-center mb-3 pt-4">
           <div
             className={`${learningMode === 'kids' ? 'text-7xl' : 'text-5xl'} font-arabic`}
-            style={{ color: sifat?.thick ? '#d4af37' : 'var(--qp-text, #ffffff)' }}
+            style={{ color: sifat?.thick ? 'var(--qp-gold)' : 'var(--qp-text)' }}
           >
             {letter.letter}
           </div>
-          <div className="text-sm font-semibold mt-1" style={{ color: '#d4af37' }}>
+          <div className="text-sm font-semibold mt-1" style={{ color: 'var(--qp-gold)' }}>
             {letter.name}
           </div>
           {tafsir && (
@@ -86,7 +96,7 @@ export function LetterDetailModal({
               {tafsir.categories.map((cat, i) => (
                 <span
                   key={i}
-                  className="px-1.5 py-0.5 rounded-full text-xs font-bold"
+                  className="px-2 py-0.5 rounded-full text-xs font-bold"
                   style={{
                     background:
                       cat === 'Qalqalah'
@@ -94,26 +104,26 @@ export function LetterDetailModal({
                         : cat === 'Huruf Madd' || cat === 'Madd'
                         ? 'rgba(59,130,246,0.12)'
                         : cat === 'Syamsiyyah'
-                        ? 'rgba(212,175,55,0.12)'
+                        ? 'var(--qp-accent-soft)'
                         : cat === 'Qamariyyah'
                         ? 'rgba(106,106,182,0.12)'
                         : 'rgba(139,92,246,0.12)',
                     color:
                       cat === 'Qalqalah'
-                        ? '#ef4444'
+                        ? '#e11d48'
                         : cat === 'Huruf Madd' || cat === 'Madd'
-                        ? '#3b82f6'
+                        ? '#2563eb'
                         : cat === 'Syamsiyyah'
-                        ? '#d4af37'
+                        ? 'var(--qp-gold)'
                         : cat === 'Qamariyyah'
-                        ? '#6a6ab6'
-                        : '#8b5cf6',
+                        ? 'var(--qp-accent)'
+                        : '#7c3aed',
                     border: `1px solid ${
                       cat === 'Qalqalah'
-                        ? 'rgba(239,68,68,0.2)'
+                        ? 'rgba(239,68,68,0.25)'
                         : cat === 'Huruf Madd' || cat === 'Madd'
-                        ? 'rgba(59,130,246,0.2)'
-                        : 'rgba(139,92,246,0.2)'
+                        ? 'rgba(59,130,246,0.25)'
+                        : 'var(--qp-border)'
                     }`,
                   }}
                 >
@@ -127,22 +137,22 @@ export function LetterDetailModal({
         {/* All 4 Letter Forms */}
         <div
           className="rounded-xl p-3 mb-3"
-          style={{ background: 'rgba(42,42,106,0.3)', border: '1px solid rgba(74,74,166,0.12)' }}
+          style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}
         >
-          <div className="text-xs font-semibold mb-2" style={{ color: '#8b5cf6' }}>
-             Bentuk Huruf
+          <div className="text-xs font-semibold mb-2" style={{ color: 'var(--qp-accent)' }}>
+            Bentuk Huruf
           </div>
           <div className="grid grid-cols-4 gap-1.5">
             {(['isolated', 'initial', 'medial', 'final'] as const).map((form) => (
               <div
                 key={form}
                 className="rounded-lg p-2 text-center"
-                style={{ background: 'rgba(26,26,74,0.5)', border: '1px solid rgba(74,74,166,0.08)' }}
+                style={{ background: 'var(--qp-card-bg)', border: '1px solid var(--qp-border)' }}
               >
-                <div className="text-2xl font-arabic" style={{ color: 'var(--qp-text, #ffffff)', direction: 'rtl' }}>
+                <div className="text-2xl font-arabic" style={{ color: 'var(--qp-text)', direction: 'rtl' }}>
                   {letter.forms[form]}
                 </div>
-                <div className="text-xs mt-0.5" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+                <div className="text-xs mt-0.5" style={{ color: 'var(--qp-text-muted)' }}>
                   {form === 'isolated'
                     ? 'Tunggal'
                     : form === 'initial'
@@ -172,8 +182,9 @@ export function LetterDetailModal({
             return (
               <button
                 key={key}
-                className="rounded-xl p-2 text-center"
-                style={{ background: `${hColor}10`, border: `1px solid ${hColor}25` }}
+                type="button"
+                className="min-h-[56px] rounded-xl p-2 text-center cursor-pointer"
+                style={{ background: `${hColor}14`, border: `1px solid ${hColor}35` }}
                 onClick={() => playAudio(val, `${letter.id}-${key}`)}
               >
                 <div className="text-2xl font-arabic" style={{ color: hColor }}>
@@ -199,35 +210,35 @@ export function LetterDetailModal({
         {makhraj && (
           <div
             className="rounded-xl p-3 mb-3"
-            style={{ background: 'rgba(74,74,166,0.08)', border: '1px solid rgba(74,74,166,0.15)' }}
+            style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}
           >
-            <div className="text-xs font-semibold mb-1" style={{ color: '#4a4aa6' }}>
-               Makhraj
+            <div className="text-xs font-semibold mb-1" style={{ color: 'var(--qp-accent)' }}>
+              Makhraj
             </div>
-            <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+            <div className="text-xs" style={{ color: 'var(--qp-text-secondary)' }}>
               {makhraj.makhraj}
             </div>
-            <div className="flex items-center gap-1 mt-1">
+            <div className="flex items-center gap-1.5 mt-1">
               <span
-                className="px-1.5 py-0.5 rounded-full text-xs font-bold"
+                className="px-2 py-0.5 rounded-full text-xs font-bold"
                 style={{
                   background:
                     makhraj.group === 'Halqi'
-                      ? 'rgba(74,74,166,0.12)'
+                      ? 'var(--qp-accent-soft)'
                       : makhraj.group === 'Syafawi'
-                      ? 'rgba(34,197,94,0.12)'
-                      : 'rgba(128,90,182,0.12)',
+                      ? 'var(--qp-emerald-soft)'
+                      : 'var(--qp-surface-subtle)',
                   color:
                     makhraj.group === 'Halqi'
-                      ? '#4a4aa6'
+                      ? 'var(--qp-accent)'
                       : makhraj.group === 'Syafawi'
-                      ? '#22c55e'
-                      : '#6a6ab6',
+                      ? 'var(--qp-emerald-text)'
+                      : 'var(--qp-gold)',
                 }}
               >
                 {makhraj.group}
               </span>
-              <span className="text-xs font-arabic" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>
+              <span className="text-xs font-arabic" style={{ color: 'var(--qp-text-muted)' }}>
                 {makhraj.makhrajAr}
               </span>
             </div>
@@ -238,31 +249,31 @@ export function LetterDetailModal({
         {sifat && (
           <div
             className="rounded-xl p-3 mb-3"
-            style={{ background: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.12)' }}
+            style={{ background: 'var(--qp-accent-soft)', border: '1px solid var(--qp-accent-border)' }}
           >
-            <div className="text-xs font-semibold mb-1" style={{ color: '#d4af37' }}>
-               Sifat
+            <div className="text-xs font-semibold mb-1" style={{ color: 'var(--qp-gold)' }}>
+              Sifat
             </div>
             <div className="flex flex-wrap gap-1">
               {sifat.sifat.map((s, i) => (
                 <span
                   key={i}
-                  className="px-1.5 py-0.5 rounded-full text-xs"
+                  className="px-2 py-0.5 rounded-full text-xs"
                   style={{
-                    background: 'rgba(212,175,55,0.08)',
-                    color: '#d4af37',
-                    border: '1px solid rgba(212,175,55,0.15)',
+                    background: 'var(--qp-card-bg)',
+                    color: 'var(--qp-gold)',
+                    border: '1px solid var(--qp-accent-border)',
                   }}
                 >
                   {s}
                 </span>
               ))}
               <span
-                className="px-1.5 py-0.5 rounded-full text-xs font-bold"
+                className="px-2 py-0.5 rounded-full text-xs font-bold"
                 style={{
-                  background: sifat.thick ? 'rgba(239,68,68,0.1)' : 'rgba(74,74,166,0.1)',
-                  color: sifat.thick ? '#ef4444' : '#4a4aa6',
-                  border: `1px solid ${sifat.thick ? 'rgba(239,68,68,0.2)' : 'rgba(74,74,166,0.2)'}`,
+                  background: sifat.thick ? 'rgba(239,68,68,0.12)' : 'var(--qp-card-bg)',
+                  color: sifat.thick ? '#e11d48' : 'var(--qp-accent)',
+                  border: `1px solid ${sifat.thick ? 'rgba(239,68,68,0.25)' : 'var(--qp-border)'}`,
                 }}
               >
                 {sifat.thick ? 'Tebal (Tafkhim)' : 'Nipis (Tarqiq)'}
@@ -274,23 +285,24 @@ export function LetterDetailModal({
         {/* Writing tip */}
         <div
           className="rounded-xl p-3 mb-3"
-          style={{ background: 'rgba(42,42,106,0.2)', border: '1px solid rgba(74,74,166,0.08)' }}
+          style={{ background: 'var(--qp-bg-medium)', border: '1px solid var(--qp-border)' }}
         >
-          <div className="text-xs font-semibold mb-1" style={{ color: 'var(--qp-text, #ffffff)' }}>
-             Cara Menulis
+          <div className="text-xs font-semibold mb-1" style={{ color: 'var(--qp-text)' }}>
+            Cara Menulis
           </div>
-          <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>
+          <div className="text-xs" style={{ color: 'var(--qp-text-secondary)' }}>
             {letter.writingTip}
           </div>
         </div>
 
         {/* Play all button */}
         <button
-          className="w-full py-2.5 rounded-xl text-xs font-medium flex items-center justify-center gap-2"
+          type="button"
+          className="w-full min-h-[44px] py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
           style={{
-            background: 'rgba(74,74,166,0.15)',
-            color: '#4a4aa6',
-            border: '1px solid rgba(74,74,166,0.25)',
+            background: 'var(--qp-accent-soft)',
+            color: 'var(--qp-gold)',
+            border: '1px solid var(--qp-accent-border)',
           }}
           onClick={() => {
             const entries = Object.entries(letter.harakat)

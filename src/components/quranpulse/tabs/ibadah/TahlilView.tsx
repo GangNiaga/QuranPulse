@@ -224,20 +224,20 @@ export function TahlilView() {
 
   return (
     <motion.div
-      className="qp-scroll flex-1 overflow-y-auto overflow-x-hidden px-4 pb-8 space-y-4 w-full max-w-full"
+      className="qp-scroll flex-1 overflow-y-auto overflow-x-hidden px-4 pb-12 space-y-4 w-full max-w-full"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
       {/* Hero Banner */}
-      <div className="rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0c] p-4 space-y-3">
+      <div className="rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4af37]/35 bg-[#d4af37]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#d4af37]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--qp-gold)]">
               <Sparkles className="h-3 w-3" /> Rumah Arwah Keluarga · ASWJ Malaysia
             </div>
-            <h3 className="mt-1.5 text-base font-bold text-white">Tahlil 13 Langkah &amp; Rumah Arwah</h3>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-400">
+            <h3 className="mt-1.5 text-base font-bold text-[var(--qp-text)]">Tahlil 13 Langkah &amp; Rumah Arwah</h3>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--qp-text-secondary)]">
               Susunan Tahlil ringkas &amp; lengkap, peringatan tempatan Hari ke-7, ke-40, ke-100 &amp; Haul, serta kongsi Doa Arwah atau Poster Al-Fatihah 1080p ke WhatsApp keluarga.
             </p>
           </div>
@@ -247,8 +247,8 @@ export function TahlilView() {
               onClick={() => setKeepAwake((v) => !v)}
               className={`min-h-[44px] shrink-0 flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[10px] font-medium transition-colors cursor-pointer ${
                 keepAwake || wakeLockActive
-                  ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
-                  : 'border-white/10 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
               }`}
               title="Kekalkan skrin menyala semasa majlis tahlil"
             >
@@ -259,12 +259,14 @@ export function TahlilView() {
         </div>
 
         {/* Mode Switcher */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-white/10 bg-zinc-950 p-1">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-1">
           <button
             type="button"
             onClick={() => setMode('ringkas')}
             className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-all cursor-pointer ${
-              mode === 'ringkas' ? 'bg-[#d4af37] text-black' : 'text-zinc-400 hover:text-white'
+              mode === 'ringkas'
+                ? 'bg-[var(--qp-gold-bright)] text-[#111111]'
+                : 'text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
             }`}
           >
             Tahlil Ringkas ({getTahlilStepsForMode('ringkas').length} langkah)
@@ -273,7 +275,9 @@ export function TahlilView() {
             type="button"
             onClick={() => setMode('lengkap')}
             className={`min-h-[44px] rounded-lg py-2 text-xs font-semibold transition-all cursor-pointer ${
-              mode === 'lengkap' ? 'bg-[#d4af37] text-black' : 'text-zinc-400 hover:text-white'
+              mode === 'lengkap'
+                ? 'bg-[var(--qp-gold-bright)] text-[#111111]'
+                : 'text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
             }`}
           >
             Tahlil Lengkap ({getTahlilStepsForMode('lengkap').length} langkah)
@@ -285,7 +289,7 @@ export function TahlilView() {
           <button
             type="button"
             onClick={handleShareWhatsApp}
-            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] px-3 py-2 text-[11px] font-semibold text-[var(--qp-emerald-text)] hover:brightness-105 cursor-pointer"
           >
             <MessageCircle className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">WhatsApp Doa</span>
@@ -293,7 +297,7 @@ export function TahlilView() {
           <button
             type="button"
             onClick={() => handleOpenPoster('fatihah')}
-            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 py-2 text-[11px] font-semibold text-[#d4af37] hover:bg-[#d4af37]/25 cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 py-2 text-[11px] font-semibold text-[var(--qp-gold)] hover:brightness-105 cursor-pointer"
           >
             <ImageIcon className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">Poster Al-Fatihah</span>
@@ -301,17 +305,17 @@ export function TahlilView() {
           <button
             type="button"
             onClick={() => handleOpenPoster('doa')}
-            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3 py-2 text-[11px] font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] hover:text-[var(--qp-gold)] cursor-pointer"
           >
-            <Share2 className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
+            <Share2 className="h-3.5 w-3.5 shrink-0 text-[var(--qp-gold)]" />
             <span className="truncate">Poster Doa Arwah</span>
           </button>
           <button
             type="button"
             onClick={handleOpenYasin}
-            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3 py-2 text-[11px] font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] hover:text-[var(--qp-gold)] cursor-pointer"
           >
-            <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#d4af37]" />
+            <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--qp-gold)]" />
             <span className="truncate">Baca Surah Yasin</span>
           </button>
         </div>
@@ -319,25 +323,25 @@ export function TahlilView() {
         {/* Progress Bar */}
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[10px]">
-            <span className="text-zinc-400">
-              Kemajuan Majlis: <strong className="text-zinc-200">{completedStepsCount}/{steps.length}</strong> selesai
+            <span className="text-[var(--qp-text-secondary)]">
+              Kemajuan Majlis: <strong className="text-[var(--qp-text)]">{completedStepsCount}/{steps.length}</strong> selesai
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[#d4af37]">{progressPct}%</span>
+              <span className="font-mono text-[var(--qp-gold)]">{progressPct}%</span>
               {completedStepsCount > 0 && (
                 <button
                   type="button"
                   onClick={handleResetSession}
-                  className="inline-flex items-center gap-1 text-zinc-400 hover:text-white cursor-pointer"
+                  className="min-h-[40px] inline-flex items-center gap-1 rounded-lg px-2 text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)] cursor-pointer"
                 >
                   <RotateCcw className="h-3 w-3" /> Mula Semula
                 </button>
               )}
             </div>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-900">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--qp-surface-subtle)]">
             <div
-              className="h-full rounded-full bg-[#d4af37] transition-all duration-300"
+              className="h-full rounded-full bg-[var(--qp-gold-bright)] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -346,8 +350,8 @@ export function TahlilView() {
 
       {/* Upcoming / Today Local Milestone Reminder Alert */}
       {activeReminders.length > 0 && (
-        <div className="rounded-2xl border border-amber-500/35 bg-amber-950/20 p-3.5 space-y-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
+        <div className="rounded-2xl border border-[var(--qp-warn-border)] bg-[var(--qp-warn-bg)] p-3.5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--qp-warn-text)]">
             <Bell className="h-4 w-4 shrink-0" />
             <span>Peringatan Rumah Arwah (7 Hari Terdekat · Waktu Malaysia)</span>
           </div>
@@ -355,19 +359,19 @@ export function TahlilView() {
             {activeReminders.map(({ entry, milestone }) => (
               <div
                 key={`${entry.id}-${milestone.kind}`}
-                className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/20 bg-black/40 px-3 py-2 text-[11px]"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--qp-warn-border)] bg-[var(--qp-card-bg)] px-3 py-2 text-[11px]"
               >
                 <div className="min-w-0">
-                  <div className="font-semibold text-zinc-100 truncate">{entry.name}</div>
-                  <div className="text-zinc-400">
+                  <div className="font-semibold text-[var(--qp-text)] truncate">{entry.name}</div>
+                  <div className="text-[var(--qp-text-secondary)]">
                     {milestone.labelMs} · {formatMalaysiaDisplayDate(milestone.dateStr)}
                   </div>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
                     milestone.status === 'today'
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                      ? 'bg-[var(--qp-emerald-soft)] text-[var(--qp-emerald-text)] border-[var(--qp-emerald-border)]'
+                      : 'bg-[var(--qp-warn-bg)] text-[var(--qp-warn-text)] border-[var(--qp-warn-border)]'
                   }`}
                 >
                   {formatMilestoneCountdownMs(milestone)}
@@ -379,15 +383,15 @@ export function TahlilView() {
       )}
 
       {/* Rumah Arwah Keluarga Card (Local Storage Only) */}
-      <div className="rounded-2xl border border-white/10 bg-[#0a0a0c] p-4 space-y-3">
+      <div className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Users className="h-4 w-4 text-[#d4af37] shrink-0" />
-            <h4 className="text-xs font-bold text-white truncate">
+            <Users className="h-4 w-4 text-[var(--qp-gold)] shrink-0" />
+            <h4 className="text-xs font-bold text-[var(--qp-text)] truncate">
               Rumah Arwah Keluarga (Simpanan Peranti Sahaja)
             </h4>
           </div>
-          <span className="shrink-0 text-[10px] text-zinc-500">{arwahList.length} rekod</span>
+          <span className="shrink-0 text-[10px] text-[var(--qp-text-muted)]">{arwahList.length} rekod</span>
         </div>
 
         <form onSubmit={handleAddArwah} className="space-y-2">
@@ -398,12 +402,12 @@ export function TahlilView() {
               onChange={(e) => setNewName(e.target.value)}
               placeholder="Cth: Allahyarham Ahmad bin Abdullah"
               maxLength={80}
-              className="min-w-0 flex-1 min-h-[44px] rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+              className="min-w-0 flex-1 min-h-[44px] rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
             />
             <button
               type="submit"
               disabled={!newName.trim()}
-              className="min-h-[44px] inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#d4af37] px-3.5 py-2 text-xs font-bold text-black disabled:opacity-40 cursor-pointer"
+              className="min-h-[44px] inline-flex shrink-0 items-center gap-1 rounded-xl bg-[var(--qp-gold-bright)] px-3.5 py-2 text-xs font-bold text-[#111111] disabled:opacity-40 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" /> Tambah
             </button>
@@ -416,21 +420,21 @@ export function TahlilView() {
               onChange={(e) => setNewRelation(e.target.value)}
               placeholder="Hubungan (opsyenal: Bapa / Ibu / Datuk)"
               maxLength={40}
-              className="w-full min-h-[44px] rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+              className="w-full min-h-[44px] rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
             />
-            <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-950 px-3 min-h-[44px]">
-              <Calendar className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
-              <span className="text-[10px] text-zinc-400 shrink-0">Pemergian:</span>
+            <label className="flex items-center gap-2 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 min-h-[44px]">
+              <Calendar className="h-3.5 w-3.5 text-[var(--qp-text-secondary)] shrink-0" />
+              <span className="text-[10px] text-[var(--qp-text-secondary)] shrink-0">Pemergian:</span>
               <input
                 type="date"
                 aria-label="Tarikh Pemergian (Opsyenal)"
                 value={newPassedAwayDate}
                 onChange={(e) => setNewPassedAwayDate(e.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-xs text-zinc-100 outline-none [color-scheme:dark]"
+                className="min-w-0 flex-1 bg-transparent text-xs text-[var(--qp-text)] outline-none"
               />
             </label>
           </div>
-          <p className="text-[10px] text-zinc-500">
+          <p className="text-[10px] text-[var(--qp-text-muted)]">
             Tarikh pemergian (opsyenal) disimpan lokal di peranti untuk mengira peringatan Hari ke-7, ke-40, ke-100 dan Haul tahunan.
           </p>
         </form>
@@ -441,29 +445,29 @@ export function TahlilView() {
             {arwahWithMilestones.map(({ entry, summary }) => (
               <div
                 key={entry.id}
-                className="rounded-xl border border-[#d4af37]/25 bg-zinc-950/90 p-3 space-y-2"
+                className="rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-bg-medium)] p-3 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-[#f3e5ab] break-words">
+                      <span className="text-xs font-semibold text-[var(--qp-gold)] break-words">
                         {entry.name}
                       </span>
                       {entry.relation && (
-                        <span className="rounded-full border border-white/10 bg-zinc-900 px-2 py-0.5 text-[10px] text-zinc-400">
+                        <span className="rounded-full border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-2 py-0.5 text-[10px] text-[var(--qp-text-secondary)]">
                           {entry.relation}
                         </span>
                       )}
                     </div>
                     {summary ? (
-                      <div className="mt-0.5 text-[10px] text-zinc-400">
+                      <div className="mt-0.5 text-[10px] text-[var(--qp-text-secondary)]">
                         Kembali ke rahmatullah: {formatMalaysiaDisplayDate(summary.passedAwayDate)}
                         {summary.daysSincePassing >= 0
                           ? ` (${summary.daysSincePassing} hari lalu)`
                           : ''}
                       </div>
                     ) : (
-                      <label className="mt-1 inline-flex items-center gap-1.5 text-[10px] text-zinc-500">
+                      <label className="mt-1 inline-flex items-center gap-1.5 text-[10px] text-[var(--qp-text-muted)]">
                         <Calendar className="h-3 w-3" />
                         <span>Tambah tarikh pemergian:</span>
                         <input
@@ -471,7 +475,7 @@ export function TahlilView() {
                           aria-label={`Tarikh pemergian ${entry.name}`}
                           value={entry.passedAwayDate || ''}
                           onChange={(e) => handleUpdateArwahDate(entry.id, e.target.value)}
-                          className="rounded border border-white/10 bg-zinc-900 px-1.5 py-0.5 text-[10px] text-zinc-200 [color-scheme:dark]"
+                          className="rounded border border-[var(--qp-border)] bg-[var(--qp-card-bg)] px-1.5 py-0.5 text-[10px] text-[var(--qp-text)]"
                         />
                       </label>
                     )}
@@ -480,7 +484,7 @@ export function TahlilView() {
                   <button
                     type="button"
                     onClick={() => handleRemoveArwah(entry.id)}
-                    className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-white/10 bg-zinc-900 text-zinc-400 hover:border-rose-500/40 hover:text-rose-400 cursor-pointer shrink-0"
+                    className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)] hover:border-rose-500/40 hover:text-rose-500 cursor-pointer shrink-0"
                     aria-label={`Padam ${entry.name}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -494,10 +498,10 @@ export function TahlilView() {
                         key={m.kind}
                         className={`rounded-lg border px-2 py-1.5 text-[10px] ${
                           m.status === 'today'
-                            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
+                            ? 'border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] text-[var(--qp-emerald-text)]'
                             : m.status === 'upcoming'
-                              ? 'border-[#d4af37]/30 bg-[#d4af37]/10 text-amber-100'
-                              : 'border-white/5 bg-zinc-900/70 text-zinc-400'
+                              ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                              : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 font-semibold">
@@ -520,7 +524,7 @@ export function TahlilView() {
 
         {/* Arabic Pronoun Selector */}
         <div>
-          <span className="mb-1.5 block text-[10px] font-medium text-zinc-400">
+          <span className="mb-1.5 block text-[10px] font-medium text-[var(--qp-text-secondary)]">
             Ganti Nama Doa Arwah (Bahasa Arab):
           </span>
           <div className="grid grid-cols-3 gap-1.5">
@@ -531,8 +535,8 @@ export function TahlilView() {
                 onClick={() => setPronoun(opt.id)}
                 className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-center transition-all cursor-pointer ${
                   pronoun === opt.id
-                    ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
-                    : 'border-white/10 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
+                    ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                    : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
                 }`}
               >
                 <div className="text-[10px] font-semibold">
@@ -548,15 +552,15 @@ export function TahlilView() {
       </div>
 
       {/* Reading Display Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0a0a0c] px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] px-3 py-2">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setShowRumi((v) => !v)}
-            className={`min-h-[36px] rounded-lg border px-2.5 py-1 text-[10px] font-medium cursor-pointer ${
+            className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-[11px] font-medium cursor-pointer ${
               showRumi
-                ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
-                : 'border-white/10 bg-zinc-900 text-zinc-400'
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
             }`}
             title="Panduan Rumi bagi zikir, selawat dan doa sahaja (ayat Al-Quran kekal teks Arab selaras Perkara 6(d) Garis Panduan JAKIM 2024)"
           >
@@ -565,10 +569,10 @@ export function TahlilView() {
           <button
             type="button"
             onClick={() => setShowTranslation((v) => !v)}
-            className={`min-h-[36px] rounded-lg border px-2.5 py-1 text-[10px] font-medium cursor-pointer ${
+            className={`min-h-[40px] rounded-lg border px-3 py-1.5 text-[11px] font-medium cursor-pointer ${
               showTranslation
-                ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
-                : 'border-white/10 bg-zinc-900 text-zinc-400'
+                ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)]'
             }`}
           >
             Terjemahan
@@ -576,14 +580,16 @@ export function TahlilView() {
         </div>
 
         <div className="flex items-center gap-1">
-          <span className="text-[10px] text-zinc-500">Saiz:</span>
+          <span className="text-[10px] text-[var(--qp-text-muted)]">Saiz:</span>
           {(['sm', 'md', 'lg'] as const).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setArabicSize(s)}
-              className={`min-h-[32px] min-w-[32px] rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase cursor-pointer ${
-                arabicSize === s ? 'bg-[#d4af37] text-black' : 'bg-zinc-900 text-zinc-400'
+              className={`h-10 w-10 rounded-lg border text-[11px] font-semibold uppercase cursor-pointer ${
+                arabicSize === s
+                  ? 'border-[var(--qp-accent-border)] bg-[var(--qp-gold-bright)] text-[#111111]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
               }`}
             >
               {s}
@@ -610,62 +616,62 @@ export function TahlilView() {
               key={step.id}
               className={`rounded-2xl border p-4 transition-colors ${
                 isDone
-                  ? 'border-emerald-500/35 bg-emerald-950/15'
-                  : 'border-white/10 bg-[#0a0a0c]'
+                  ? 'border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-card-bg)]'
               }`}
             >
               <div className="mb-2.5 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[#d4af37]/30 bg-[#d4af37]/10 font-mono text-[11px] font-bold text-[#d4af37]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] font-mono text-[11px] font-bold text-[var(--qp-gold)]">
                       {index + 1}
                     </span>
-                    <h4 className="text-sm font-bold text-white">{step.title}</h4>
+                    <h4 className="text-sm font-bold text-[var(--qp-text)]">{step.title}</h4>
                   </div>
                   {step.subtitle && (
-                    <p className="mt-0.5 pl-8 text-[10px] text-zinc-400">{step.subtitle}</p>
+                    <p className="mt-0.5 pl-8 text-[10px] text-[var(--qp-text-secondary)]">{step.subtitle}</p>
                   )}
                 </div>
 
-                <span className="shrink-0 rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#d4af37]">
+                <span className="shrink-0 rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--qp-gold)]">
                   {target}×
                 </span>
               </div>
 
               {step.isDoaArwah && names.length > 0 && (
-                <div className="mb-2.5 rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/10 px-3 py-2 text-[11px] text-[#f3e5ab]">
-                  <strong>Diniatkan khusus buat:</strong> {names.join(', ')}
+                <div className="mb-2.5 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 py-2 text-[11px] text-[var(--qp-text)]">
+                  <strong className="text-[var(--qp-gold)]">Diniatkan khusus buat:</strong> {names.join(', ')}
                 </div>
               )}
 
               <p
                 dir="rtl"
-                className={`font-arabic text-right text-zinc-100 ${arabicSizeClass}`}
+                className={`font-arabic text-right text-[var(--qp-text)] ${arabicSizeClass}`}
               >
                 {arabicText}
               </p>
 
               {showRumi && !step.isQuranVerse && (
-                <p className="mt-2.5 border-t border-white/5 pt-2 text-[11px] italic leading-relaxed text-amber-200/80">
+                <p className="mt-2.5 border-t border-[var(--qp-border)] pt-2 text-[11px] italic leading-relaxed text-[var(--qp-gold)]">
                   {rumiText}
                 </p>
               )}
               {showRumi && step.isQuranVerse && (
-                <p className="mt-2 border-t border-white/5 pt-2 text-[10px] text-zinc-500">
+                <p className="mt-2 border-t border-[var(--qp-border)] pt-2 text-[10px] text-[var(--qp-text-muted)]">
                   Ayat Al-Quran dipaparkan dalam teks Arab Rasm Uthmani sahaja (selaras Perkara 6(d) Garis Panduan JAKIM 2024).
                 </p>
               )}
 
               {showTranslation && (
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--qp-text-secondary)]">
                   {translationText}
                 </p>
               )}
 
               {/* Interactive Repeat / Complete Counter */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-                <span className="font-mono text-[11px] text-zinc-400">
-                  Bacaan: <strong className={isDone ? 'text-emerald-400' : 'text-white'}>{count}</strong> / {target}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--qp-border)] pt-3">
+                <span className="font-mono text-[11px] text-[var(--qp-text-secondary)]">
+                  Bacaan: <strong className={isDone ? 'text-[var(--qp-emerald-text)]' : 'text-[var(--qp-text)]'}>{count}</strong> / {target}
                 </span>
 
                 <div className="flex items-center gap-1.5">
@@ -673,7 +679,7 @@ export function TahlilView() {
                     <button
                       type="button"
                       onClick={handleShareWhatsApp}
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-xl border border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--qp-emerald-text)] hover:brightness-105 cursor-pointer"
                     >
                       <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
                     </button>
@@ -683,7 +689,7 @@ export function TahlilView() {
                     <button
                       type="button"
                       onClick={() => handleOpenPoster('doa')}
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/10 px-2.5 py-1.5 text-[11px] font-medium text-[#d4af37] hover:bg-[#d4af37]/20 cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--qp-gold)] hover:brightness-105 cursor-pointer"
                     >
                       <Share2 className="h-3.5 w-3.5" /> Poster
                     </button>
@@ -694,8 +700,8 @@ export function TahlilView() {
                     onClick={() => handleIncrementStep(step.id, target)}
                     className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                       isDone
-                        ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                        : 'bg-[#d4af37] text-black hover:bg-[#e5c454]'
+                        ? 'border border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] text-[var(--qp-emerald-text)]'
+                        : 'bg-[var(--qp-gold-bright)] text-[#111111] hover:brightness-105'
                     }`}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
@@ -718,19 +724,19 @@ export function TahlilView() {
       )}
 
       {/* Reference Note (Pejabat Mufti WP) */}
-      <div className="rounded-2xl border border-white/10 bg-[#0a0a0c] p-4 space-y-1.5">
-        <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
-          <ShieldCheck className="h-4 w-4 text-[#d4af37]" />
+      <div className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-1.5">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--qp-text)]">
+          <ShieldCheck className="h-4 w-4 text-[var(--qp-gold)]" />
           Panduan &amp; Rujukan Amalan Tahlil di Malaysia
         </div>
-        <p className="text-[11px] leading-relaxed text-zinc-400">
+        <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)]">
           Menurut panduan Pejabat Mufti Wilayah Persekutuan (ASWJ Mazhab Al-Syafi&apos;i), amalan membaca Al-Quran, tahlil, dan mendoakan arwah merupakan amalan yang harus sebagai sedekah pahala dan doa buat si mati selagi dijaga adab serta bebas daripada unsur yang menyalahi syarak.
         </p>
         <a
           href="https://muftiwp.gov.my"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#d4af37] hover:underline"
+          className="inline-flex min-h-[40px] items-center gap-1 text-[11px] font-medium text-[var(--qp-gold)] hover:underline"
         >
           Rujuk Pejabat Mufti Wilayah Persekutuan <ExternalLink className="h-3 w-3" />
         </a>

@@ -24,20 +24,72 @@ const OFFICIAL_MALAYSIA_PORTALS = [
   { label: 'MyHadith JAKIM (Semakan Hadis)', url: 'https://myhadith.islam.gov.my' },
 ] as const
 
+const SERVICE_UNAVAILABLE_MSG =
+  'Pembantu rujukan buat sementara waktu tidak tersedia. Sila semak pautan rasmi JAKIM atau Pejabat Mufti di bawah.'
+
+function buildLocalFatwaFallbackResponse(
+  matchedFatwas: FatwaItem[],
+  structuredCitations: StructuredCitation[],
+  depthTier: DepthTier,
+  personaKey: string
+) {
+  if (matchedFatwas.length > 0) {
+    const summaryLines = matchedFatwas.map(
+      (f, idx) =>
+        `${idx + 1}. **${f.title}** ${f.citation_badge}\n   ${f.summary}\n   Sumber rasmi: ${f.sourceUrl}`
+    )
+    return NextResponse.json(
+      {
+        success: true,
+        response:
+          `Pembantu AI sedang sibuk buat sementara waktu, namun rujukan rasmi tempatan berikut sepadan dengan soalan anda:\n\n` +
+          `${summaryLines.join('\n\n')}\n\n` +
+          `Penafian: Ini ialah rujukan umum daripada arkib rasmi Malaysia dan bukan fatwa baharu. QuranPulse ialah inisiatif bebas dan bukan aplikasi rasmi JAKIM.`,
+        persona: personaKey,
+        depth: depthTier,
+        provider: 'local-fatwa-db',
+        citations: structuredCitations,
+        fatwaReferences: matchedFatwas,
+        officialLinks: OFFICIAL_MALAYSIA_PORTALS,
+        fatwaDbSearched: true,
+        isFallback: true,
+      },
+      { status: 200 }
+    )
+  }
+
+  return NextResponse.json(
+    {
+      success: false,
+      error: SERVICE_UNAVAILABLE_MSG,
+      isFallback: true,
+      depth: depthTier,
+      citations: structuredCitations,
+      fatwaReferences: matchedFatwas,
+      officialLinks: OFFICIAL_MALAYSIA_PORTALS,
+      referenceNote:
+        'Sila semak portal rasmi e-SMAF JAKIM, Pejabat Mufti Wilayah Persekutuan, atau MyHadith untuk rujukan sahih.',
+    },
+    { status: 503 }
+  )
+}
+
 function resolveLLMConfig(): { apiKey: string; baseUrl: string; model: string; provider: string } | null {
-  if (process.env.OPENAI_API_KEY) {
+  const openaiKey = process.env.OPENAI_API_KEY?.trim()
+  if (openaiKey) {
     return {
-      apiKey: process.env.OPENAI_API_KEY,
+      apiKey: openaiKey,
       baseUrl: (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
-      model: process.env.LLM_MODEL || 'gpt-4o-mini',
+      model: process.env.LLM_MODEL?.trim() || 'gpt-4o-mini',
       provider: 'openai-compatible',
     }
   }
-  if (process.env.GROQ_API_KEY) {
+  const groqKey = process.env.GROQ_API_KEY?.trim()
+  if (groqKey) {
     return {
-      apiKey: process.env.GROQ_API_KEY,
+      apiKey: groqKey,
       baseUrl: 'https://api.groq.com/openai/v1',
-      model: process.env.LLM_MODEL || 'openai/gpt-oss-20b',
+      model: process.env.LLM_MODEL?.trim() || 'llama-3.3-70b-versatile',
       provider: 'groq',
     }
   }
@@ -191,54 +243,54 @@ export async function POST(req: NextRequest) {
           model: llmConfig.model,
           messages,
           temperature: 0.3,
+          max_tokens: depthTier === 'ringkas' ? 400 : depthTier === 'konteks' ? 750 : 1200,
         }),
-        signal: AbortSignal.timeout(30000),
+        signal: AbortSignal.timeout(25000),
       })
     } catch (err) {
       logger.error('Ustaz AI upstream error:', err instanceof Error ? err.message : String(err))
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Gagal menghubungi pelayan LLM.',
-          isFallback: true,
-          depth: depthTier,
-          citations: structuredCitations,
-          fatwaReferences: matchedFatwas,
-        },
-        { status: 502 }
-      )
+      return buildLocalFatwaFallbackResponse(matchedFatwas, structuredCitations, depthTier, personaKey)
     }
 
     if (!upstream.ok) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Pelayan LLM mengembalikan ralat HTTP ${upstream.status}.`,
-          isFallback: true,
-          depth: depthTier,
-          citations: structuredCitations,
-          fatwaReferences: matchedFatwas,
-        },
-        { status: 502 }
-      )
+      logger.error('Ustaz AI upstream non-OK HTTP status:', upstream.status)
+      return buildLocalFatwaFallbackResponse(matchedFatwas, structuredCitations, depthTier, personaKey)
     }
 
-    let data: { choices?: Array<{ message?: { content?: string } }> }
+    let data: {
+      choices?: Array<{
+        message?: {
+          content?: string | Array<{ type?: string; text?: string }>
+          reasoning?: string
+          reasoning_content?: string
+        }
+        text?: string
+      }>
+    }
     try {
       data = await upstream.json()
     } catch {
-      return NextResponse.json(
-        { success: false, error: 'Respons LLM bukan JSON sah.', isFallback: true },
-        { status: 502 }
-      )
+      return buildLocalFatwaFallbackResponse(matchedFatwas, structuredCitations, depthTier, personaKey)
     }
 
-    const responseText = data.choices?.[0]?.message?.content?.trim() || ''
+    const firstChoice = data.choices?.[0]
+    const rawContent = firstChoice?.message?.content
+    let responseText = ''
+    if (typeof rawContent === 'string') {
+      responseText = rawContent.trim()
+    } else if (Array.isArray(rawContent)) {
+      responseText = rawContent
+        .map((part) => (typeof part?.text === 'string' ? part.text : ''))
+        .join('')
+        .trim()
+    }
+    if (!responseText && typeof firstChoice?.text === 'string') {
+      responseText = firstChoice.text.trim()
+    }
+
     if (!responseText) {
-      return NextResponse.json(
-        { success: false, error: 'LLM tidak mengembalikan teks jawapan.', isFallback: true },
-        { status: 502 }
-      )
+      logger.error('Ustaz AI upstream returned empty message content')
+      return buildLocalFatwaFallbackResponse(matchedFatwas, structuredCitations, depthTier, personaKey)
     }
 
     return NextResponse.json({

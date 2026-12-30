@@ -344,7 +344,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
           <button
             type="button"
             onClick={() => setActiveTab('tetapan')}
-            className="inline-flex max-w-full items-center gap-1 text-xs font-medium qp-press cursor-pointer"
+            className="inline-flex min-h-[40px] max-w-full items-center gap-1 rounded-xl pr-1.5 text-xs font-medium qp-press cursor-pointer"
             style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
           >
             <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-accent, #d4af37)' }} />
@@ -534,14 +534,14 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
           </div>
 
           <div
-            className="mt-2 flex items-center justify-between gap-2 text-[11px]"
+            className="mt-1 flex items-center justify-between gap-2 text-[11px]"
             style={{ color: 'var(--qp-text-muted, #71717a)' }}
           >
             <span className="truncate">Sumber: {livePrayers.source || 'JAKIM e-Solat'}</span>
             <button
               type="button"
               onClick={() => navigateToIbadah('prayer')}
-              className="inline-flex shrink-0 items-center gap-0.5 font-semibold hover:underline cursor-pointer"
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-0.5 rounded-lg px-1.5 font-semibold hover:underline cursor-pointer"
               style={{ color: 'var(--qp-accent, #d4af37)' }}
             >
               Jadual penuh <ChevronRight className="h-3.5 w-3.5" />
@@ -555,7 +555,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
   // ─── Mod Warga Emas (Simplified High-Contrast Large View) ───
   if (effectiveElderlyMode) {
     return (
-      <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-3 pb-4 space-y-4">
+      <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-3 pb-12 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
@@ -626,9 +626,9 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
     )
   }
 
-  // ─── Calm 1-Screen Utama Dashboard (<= 950px at 390x844, <= 12 Content Buttons) ───
+  // ─── Calm 1-Screen Utama Dashboard (<= 960px at 390x844, <= 12 Content Buttons) ───
   return (
-    <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-2.5 pb-4 space-y-3">
+    <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-2 pb-12 space-y-2.5">
       {/* 1. Single-Line Greeting + Hijri/Gregorian Date */}
       <div className="flex items-baseline justify-between gap-2">
         <h1
@@ -971,9 +971,9 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
         </button>
       )}
 
-      {/* 7. Subtle Single-Line Independent Compliance Footer (Zero Heavy Box) */}
+      {/* 7. Subtle Single-Line Independent Compliance Footer (Zero Heavy Box, >= 40px Touch Targets) */}
       <footer
-        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-1 pt-0.5 text-center text-[11px]"
+        className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 px-1 text-center text-[11px]"
         style={{ color: 'var(--qp-text-muted, #71717a)' }}
       >
         <span>Inisiatif bebas · Bukan app rasmi JAKIM · ASWJ Syafi&apos;i</span>
@@ -982,7 +982,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
           href="https://www.e-solat.gov.my"
           target="_blank"
           rel="noopener noreferrer"
-          className="font-medium hover:underline"
+          className="inline-flex min-h-[40px] items-center px-1.5 font-medium hover:underline"
           style={{ color: 'var(--qp-accent, #d4af37)' }}
         >
           e-Solat JAKIM
@@ -990,7 +990,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
         <span aria-hidden="true">·</span>
         <Link
           href="/privacy"
-          className="font-medium hover:underline"
+          className="inline-flex min-h-[40px] items-center px-1.5 font-medium hover:underline"
           style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
         >
           Polisi Privasi

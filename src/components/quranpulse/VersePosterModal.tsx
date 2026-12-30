@@ -292,13 +292,13 @@ export function VersePosterModal({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center"
+        className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center overscroll-contain"
         role="dialog"
         aria-modal="true"
         aria-label="Studio Poster Kongsi QuranPulse"
       >
         <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -308,17 +308,34 @@ export function VersePosterModal({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-[#0a0a0c] text-zinc-100 shadow-2xl sm:rounded-3xl"
+          className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border shadow-2xl sm:rounded-3xl glass-v7"
+          style={{
+            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+            background: 'var(--qp-bg-medium, #0a0a0c)',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+          <div
+            className="flex items-center justify-between gap-2 px-4 py-3"
+            style={{ borderBottom: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}
+          >
             <div className="flex items-center gap-2 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#d4af37]/35 bg-[#d4af37]/15 text-[#d4af37]">
+              <div
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border"
+                style={{
+                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                  color: 'var(--qp-accent, #d4af37)',
+                }}
+              >
                 <Sparkles className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-bold text-white">Studio Poster QuranPulse</h3>
-                <p className="truncate text-[10px] text-zinc-400">
+                <h3 className="truncate text-sm font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                  Studio Poster QuranPulse
+                </h3>
+                <p className="truncate text-[10px]" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
                   {POSTER_ASPECTS[aspect].width}×{POSTER_ASPECTS[aspect].height} PNG · Watermark Rasmi QuranPulse
                 </p>
               </div>
@@ -326,7 +343,8 @@ export function VersePosterModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-lg qp-press cursor-pointer"
+              style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
               aria-label="Tutup studio poster"
             >
               <X className="h-4 w-4" />
@@ -334,14 +352,21 @@ export function VersePosterModal({
           </div>
 
           {/* Scrollable Body */}
-          <div className="qp-scroll flex-1 overflow-y-auto px-4 py-3 space-y-3.5">
+          <div className="qp-scroll flex-1 overflow-y-auto px-4 py-3 space-y-3.5 overscroll-contain">
             {/* Live Canvas Preview */}
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-black/70 p-3">
+            <div
+              className="flex flex-col items-center justify-center rounded-2xl border p-3"
+              style={{
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              }}
+            >
               <div className="relative flex items-center justify-center">
                 <canvas
                   ref={canvasRef}
                   aria-label="Pratonton poster ayat Al-Quran dengan watermark QuranPulse"
-                  className="max-h-[300px] w-auto max-w-full rounded-xl border border-[#d4af37]/25 shadow-2xl"
+                  className="max-h-[300px] w-auto max-w-full rounded-xl border shadow-2xl"
+                  style={{ borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))' }}
                 />
                 {isRendering && (
                   <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/50 text-xs text-[#d4af37]">
@@ -349,8 +374,11 @@ export function VersePosterModal({
                   </div>
                 )}
               </div>
-              <div className="mt-2 flex items-center gap-1.5 text-[10px] text-zinc-400">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
+              <div className="mt-2 flex items-center gap-1.5 text-[10px]" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                <span
+                  className="inline-block h-1.5 w-1.5 rounded-full"
+                  style={{ background: 'var(--qp-gold-bright, #d4af37)' }}
+                />
                 <span>Watermark rasmi QURAN PULSE tertanam automatik</span>
               </div>
             </div>
@@ -358,8 +386,12 @@ export function VersePosterModal({
             {/* Aspect Ratio Selector */}
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-zinc-300">Saiz &amp; Platform</span>
-                <span className="text-[10px] text-zinc-500">{POSTER_ASPECTS[aspect].platformHint}</span>
+                <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                  Saiz &amp; Platform
+                </span>
+                <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                  {POSTER_ASPECTS[aspect].platformHint}
+                </span>
               </div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['story', 'square', 'portrait'] as PosterAspectRatio[]).map((key) => {
@@ -370,11 +402,20 @@ export function VersePosterModal({
                       key={key}
                       type="button"
                       onClick={() => setAspect(key)}
-                      className={`rounded-xl border px-2 py-2 text-center text-[11px] font-medium transition-all cursor-pointer ${
+                      className="min-h-[40px] rounded-xl border px-2 py-2 text-center text-[11px] font-medium qp-press cursor-pointer"
+                      style={
                         active
-                          ? 'border-[#d4af37]/60 bg-[#d4af37]/15 text-[#d4af37]'
-                          : 'border-white/10 bg-zinc-900/70 text-zinc-400 hover:text-zinc-200'
-                      }`}
+                          ? {
+                              borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.6))',
+                              background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                              color: 'var(--qp-accent, #d4af37)',
+                            }
+                          : {
+                              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                              background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                              color: 'var(--qp-text-secondary, #a1a1aa)',
+                            }
+                      }
                     >
                       {cfg.label}
                     </button>
@@ -386,7 +427,9 @@ export function VersePosterModal({
             {/* Background Theme Presets + Custom Photo */}
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-zinc-300">Latar Belakang Poster</span>
+                <span className="text-[11px] font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                  Latar Belakang Poster
+                </span>
                 <div className="flex items-center gap-1.5">
                   <input
                     ref={fileInputRef}
@@ -398,18 +441,23 @@ export function VersePosterModal({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-zinc-900 px-2 py-1 text-[10px] text-zinc-300 hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+                    className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] qp-press cursor-pointer"
+                    style={{
+                      borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                      background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                      color: 'var(--qp-text, #f4f4f5)',
+                    }}
                   >
-                    <ImagePlus className="h-3 w-3" /> Foto Sendiri
+                    <ImagePlus className="h-3.5 w-3.5" /> Foto Sendiri
                   </button>
                   {customBgUrl && (
                     <button
                       type="button"
                       onClick={() => setCustomBgUrl(null)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-950/40 px-2 py-1 text-[10px] text-rose-300 cursor-pointer"
+                      className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-rose-500/35 bg-rose-500/15 px-2 text-rose-500 dark:text-rose-300 cursor-pointer"
                       aria-label="Buang foto latar"
                     >
-                      <Trash2 className="h-3 w-3" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
@@ -425,12 +473,13 @@ export function VersePosterModal({
                         setCustomBgUrl(null)
                         setThemeId(t.id)
                       }}
-                      className={`flex flex-col items-center gap-1 rounded-xl border p-1.5 transition-all cursor-pointer ${
-                        active
-                          ? 'border-[#d4af37] ring-1 ring-[#d4af37]/50'
-                          : 'border-white/10 hover:border-white/25'
+                      className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl border p-1.5 transition-all cursor-pointer ${
+                        active ? 'ring-1 ring-[#d4af37]' : ''
                       }`}
-                      style={{ background: t.bgStart }}
+                      style={{
+                        background: t.bgStart,
+                        borderColor: active ? '#d4af37' : 'var(--qp-border, rgba(255,255,255,0.15))',
+                      }}
                     >
                       <span
                         className="h-4 w-full rounded-md border border-white/15"
@@ -453,9 +502,18 @@ export function VersePosterModal({
 
             {/* Multi-Verse & Typography Controls */}
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl border border-white/10 bg-zinc-950/80 p-2.5">
-                <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold text-zinc-400">
-                  <Type className="h-3 w-3 text-[#d4af37]" /> Saiz Tulisan
+              <div
+                className="rounded-xl border p-2.5"
+                style={{
+                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                }}
+              >
+                <div
+                  className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold"
+                  style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                >
+                  <Type className="h-3 w-3" style={{ color: 'var(--qp-gold, #d4af37)' }} /> Saiz Tulisan
                 </div>
                 <div className="grid grid-cols-3 gap-1">
                   {([
@@ -467,11 +525,15 @@ export function VersePosterModal({
                       key={s.id}
                       type="button"
                       onClick={() => setFontScale(s.id)}
-                      className={`rounded-lg py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      className="min-h-[38px] rounded-lg py-1 text-[11px] font-semibold qp-press cursor-pointer"
+                      style={
                         fontScale === s.id
-                          ? 'bg-[#d4af37] text-black'
-                          : 'bg-zinc-900 text-zinc-400 hover:text-white'
-                      }`}
+                          ? { background: 'var(--qp-gold-bright, #d4af37)', color: '#000000' }
+                          : {
+                              background: 'var(--qp-bg-medium, #0a0a0a)',
+                              color: 'var(--qp-text-secondary, #a1a1aa)',
+                            }
+                      }
                     >
                       {s.label}
                     </button>
@@ -479,9 +541,18 @@ export function VersePosterModal({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-zinc-950/80 p-2.5">
-                <div className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold text-zinc-400">
-                  <Layers className="h-3 w-3 text-[#d4af37]" />
+              <div
+                className="rounded-xl border p-2.5"
+                style={{
+                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                }}
+              >
+                <div
+                  className="mb-1.5 flex items-center gap-1 text-[10px] font-semibold"
+                  style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                >
+                  <Layers className="h-3 w-3" style={{ color: 'var(--qp-gold, #d4af37)' }} />
                   {canExpandVerses ? 'Gabung Ayat' : 'Terjemahan'}
                 </div>
                 {canExpandVerses ? (
@@ -491,11 +562,15 @@ export function VersePosterModal({
                         key={n}
                         type="button"
                         onClick={() => setVerseSpan(n)}
-                        className={`rounded-lg py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        className="min-h-[38px] rounded-lg py-1 text-[11px] font-semibold qp-press cursor-pointer"
+                        style={
                           verseSpan === n
-                            ? 'bg-[#d4af37] text-black'
-                            : 'bg-zinc-900 text-zinc-400 hover:text-white'
-                        }`}
+                            ? { background: 'var(--qp-gold-bright, #d4af37)', color: '#000000' }
+                            : {
+                                background: 'var(--qp-bg-medium, #0a0a0a)',
+                                color: 'var(--qp-text-secondary, #a1a1aa)',
+                              }
+                        }
                       >
                         {n} ayat
                       </button>
@@ -505,11 +580,20 @@ export function VersePosterModal({
                   <button
                     type="button"
                     onClick={() => setShowTranslationMs((v) => !v)}
-                    className={`w-full rounded-lg py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    className="min-h-[38px] w-full rounded-lg border py-1 text-[11px] font-semibold qp-press cursor-pointer"
+                    style={
                       showTranslationMs
-                        ? 'bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/40'
-                        : 'bg-zinc-900 text-zinc-400'
-                    }`}
+                        ? {
+                            background: 'var(--qp-accent-soft, rgba(212,175,55,0.18))',
+                            color: 'var(--qp-accent, #d4af37)',
+                            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
+                          }
+                        : {
+                            background: 'var(--qp-bg-medium, #0a0a0a)',
+                            color: 'var(--qp-text-secondary, #a1a1aa)',
+                            borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                          }
+                    }
                   >
                     {showTranslationMs ? 'BM: Papar' : 'BM: Sembunyi'}
                   </button>
@@ -522,11 +606,20 @@ export function VersePosterModal({
               <button
                 type="button"
                 onClick={() => setShowTranslationMs((v) => !v)}
-                className={`rounded-full border px-3 py-1 text-[10px] font-medium cursor-pointer ${
+                className="min-h-[38px] rounded-full border px-3 py-1 text-[11px] font-medium qp-press cursor-pointer"
+                style={
                   showTranslationMs
-                    ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
-                    : 'border-white/10 bg-zinc-900 text-zinc-400'
-                }`}
+                    ? {
+                        borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.45))',
+                        background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                        color: 'var(--qp-accent, #d4af37)',
+                      }
+                    : {
+                        borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                        background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                        color: 'var(--qp-text-secondary, #a1a1aa)',
+                      }
+                }
               >
                 Terjemahan Melayu: {showTranslationMs ? 'Ya' : 'Tidak'}
               </button>
@@ -534,11 +627,20 @@ export function VersePosterModal({
                 <button
                   type="button"
                   onClick={() => setShowTranslationEn((v) => !v)}
-                  className={`rounded-full border px-3 py-1 text-[10px] font-medium cursor-pointer ${
+                  className="min-h-[38px] rounded-full border px-3 py-1 text-[11px] font-medium qp-press cursor-pointer"
+                  style={
                     showTranslationEn
-                      ? 'border-[#d4af37]/45 bg-[#d4af37]/15 text-[#d4af37]'
-                      : 'border-white/10 bg-zinc-900 text-zinc-400'
-                  }`}
+                      ? {
+                          borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.45))',
+                          background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                          color: 'var(--qp-accent, #d4af37)',
+                        }
+                      : {
+                          borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                          background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                          color: 'var(--qp-text-secondary, #a1a1aa)',
+                        }
+                  }
                 >
                   English: {showTranslationEn ? 'Ya' : 'Tidak'}
                 </button>
@@ -546,7 +648,10 @@ export function VersePosterModal({
             </div>
 
             <div>
-              <label className="mb-1 block text-[10px] font-medium text-zinc-400">
+              <label
+                className="mb-1 block text-[11px] font-medium"
+                style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+              >
                 Nota / Dedikasi Pilihan (cth: Al-Fatihah buat ibu bapa)
               </label>
               <input
@@ -555,12 +660,24 @@ export function VersePosterModal({
                 value={dedication}
                 onChange={(e) => setDedication(e.target.value)}
                 placeholder="Tinggalkan kosong atau tulis dedikasi ringkas..."
-                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-[#d4af37]/50"
+                className="min-h-[42px] w-full rounded-xl border px-3 py-2 text-xs outline-none"
+                style={{
+                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                  color: 'var(--qp-text, #f4f4f5)',
+                }}
               />
             </div>
 
             {statusMessage && (
-              <div className="rounded-xl border border-[#d4af37]/30 bg-[#d4af37]/10 px-3 py-2 text-[11px] text-[#f3e5ab]">
+              <div
+                className="rounded-xl border px-3 py-2 text-[11px]"
+                style={{
+                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
+                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                  color: 'var(--qp-text, #f4f4f5)',
+                }}
+              >
                 {statusMessage}
               </div>
             )}
@@ -571,14 +688,19 @@ export function VersePosterModal({
 
           {/* Sticky Action Footer */}
           <div
-            className="border-t border-white/10 bg-[#09090b] px-4 pt-3 space-y-2"
-            style={{ paddingBottom: 'max(14px, env(safe-area-inset-bottom, 0px))' }}
+            className="px-4 pt-3 space-y-2"
+            style={{
+              borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+              background: 'var(--qp-bg-medium, #09090b)',
+              paddingBottom: 'max(14px, env(safe-area-inset-bottom, 0px))',
+            }}
           >
             <button
               type="button"
               disabled={isSharing}
               onClick={() => void handleNativeImageShare()}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#d4af37] py-2.5 text-xs font-bold text-black transition-colors hover:bg-[#e5c454] disabled:opacity-50 cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold qp-press disabled:opacity-50 cursor-pointer"
+              style={{ background: 'var(--qp-gold-bright, #d4af37)', color: '#000000' }}
             >
               <Share2 className="h-4 w-4" />
               {isSharing ? 'Menyediakan Poster...' : 'Kongsi Poster ke WhatsApp / Sosial'}
@@ -588,23 +710,42 @@ export function VersePosterModal({
               <button
                 type="button"
                 onClick={() => void handleDownloadPng()}
-                className="flex items-center justify-center gap-1 rounded-xl border border-white/10 bg-zinc-900 py-2 text-[11px] font-medium text-zinc-200 hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+                className="flex min-h-[40px] items-center justify-center gap-1 rounded-xl border py-2 text-[11px] font-medium qp-press cursor-pointer"
+                style={{
+                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                  color: 'var(--qp-text, #f4f4f5)',
+                }}
               >
                 <Download className="h-3.5 w-3.5" /> PNG
               </button>
               <button
                 type="button"
                 onClick={handleWhatsAppText}
-                className="flex items-center justify-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 py-2 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+                className="flex min-h-[40px] items-center justify-center gap-1 rounded-xl border py-2 text-[11px] font-medium qp-press cursor-pointer"
+                style={{
+                  borderColor: 'var(--qp-emerald-border, rgba(16,185,129,0.3))',
+                  background: 'var(--qp-emerald-soft, rgba(16,185,129,0.1))',
+                  color: 'var(--qp-emerald-text, #34d399)',
+                }}
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
               </button>
               <button
                 type="button"
                 onClick={() => void handleCopyText()}
-                className="flex items-center justify-center gap-1 rounded-xl border border-white/10 bg-zinc-900 py-2 text-[11px] font-medium text-zinc-200 hover:border-white/25 cursor-pointer"
+                className="flex min-h-[40px] items-center justify-center gap-1 rounded-xl border py-2 text-[11px] font-medium qp-press cursor-pointer"
+                style={{
+                  borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                  background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                  color: 'var(--qp-text, #f4f4f5)',
+                }}
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? (
+                  <Check className="h-3.5 w-3.5" style={{ color: 'var(--qp-emerald-text, #34d399)' }} />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
                 {copied ? 'Disalin' : 'Salin Teks'}
               </button>
             </div>

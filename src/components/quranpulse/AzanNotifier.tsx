@@ -196,13 +196,21 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
           <button
             type="button"
             onClick={() => setShowSettings((prev) => !prev)}
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-zinc-300 transition-colors hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer"
+            style={{
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              color: 'var(--qp-text-secondary, #a1a1aa)',
+            }}
             title="Tetapan Notifikasi Azan"
             aria-label="Tetapan Notifikasi Azan"
           >
             <Bell className="h-4 w-4" />
             {azanSettings.enabled && (
-              <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
+              <span
+                className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full"
+                style={{ background: 'var(--qp-gold-bright, #d4af37)' }}
+              />
             )}
           </button>
         ) : (
@@ -210,13 +218,21 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
             <button
               type="button"
               onClick={() => setShowSettings((prev) => !prev)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#0a0a0a]/90 text-zinc-300 backdrop-blur-xl transition-colors hover:border-[#d4af37]/40 hover:text-[#d4af37] cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border backdrop-blur-xl qp-press cursor-pointer"
+              style={{
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                background: 'var(--qp-surface-glass, rgba(14,14,18,0.88))',
+                color: 'var(--qp-text-secondary, #a1a1aa)',
+              }}
               title="Tetapan Notifikasi Azan"
               aria-label="Tetapan Notifikasi Azan"
             >
               <Bell className="h-4 w-4" />
               {azanSettings.enabled && (
-                <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#d4af37]" />
+                <span
+                  className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full"
+                  style={{ background: 'var(--qp-gold-bright, #d4af37)' }}
+                />
               )}
             </button>
           </div>
@@ -232,140 +248,294 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
             aria-hidden="true"
           />
           <div
-            className="fixed right-3 z-[55] w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-white/10 bg-[#0a0a0a]/95 p-4 shadow-2xl backdrop-blur-xl"
-            style={{ top: 'calc(3.5rem + env(safe-area-inset-top, 0px))' }}
+            className="fixed right-3 z-[55] w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border p-4 shadow-2xl glass-v7"
+            style={{
+              top: 'calc(3.5rem + env(safe-area-inset-top, 0px))',
+              background: 'var(--qp-bg-medium, #0a0a0a)',
+              borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              color: 'var(--qp-text, #f4f4f5)',
+            }}
           >
-          <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
-            <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-                <Bell className="h-4 w-4 text-[#d4af37]" />
-                Notifikasi Azan
-              </h3>
-              <p className="mt-0.5 flex items-center gap-1 text-[10px] text-zinc-400">
-                {(isFallback || fetchError) && (
-                  <AlertTriangle className="h-3 w-3 text-amber-400" />
-                )}
-                {sourceLabel}
-              </p>
-            </div>
-            <button
-              onClick={() => setShowSettings(false)}
-              className="rounded-lg p-1 text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-100"
-              aria-label="Tutup tetapan azan"
+            <div
+              className="mb-3 flex items-center justify-between pb-3"
+              style={{ borderBottom: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }}
             >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className={`rounded-lg p-2 ${azanSettings.enabled ? 'bg-[#d4af37]/15 text-[#d4af37]' : 'bg-zinc-900 text-zinc-500'}`}>
-                  <Bell className="h-4 w-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-zinc-100">Peringatan Solat</div>
-                  <div className="text-[10px] text-zinc-500">Ikut zon {selectedZone}</div>
-                </div>
+              <div>
+                <h3
+                  className="flex items-center gap-2 text-sm font-semibold"
+                  style={{ color: 'var(--qp-text, #f4f4f5)' }}
+                >
+                  <Bell className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+                  Notifikasi Azan
+                </h3>
+                <p
+                  className="mt-0.5 flex items-center gap-1 text-[11px]"
+                  style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                >
+                  {(isFallback || fetchError) && (
+                    <AlertTriangle className="h-3 w-3" style={{ color: 'var(--qp-gold-bright, #d4af37)' }} />
+                  )}
+                  {sourceLabel}
+                </p>
               </div>
               <button
-                onClick={() => setAzanSettings({ enabled: !azanSettings.enabled })}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${azanSettings.enabled ? 'bg-[#d4af37]' : 'bg-zinc-800'}`}
-                aria-label="Togol peringatan solat"
+                type="button"
+                onClick={() => setShowSettings(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-lg qp-press cursor-pointer"
+                style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                aria-label="Tutup tetapan azan"
               >
-                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-black transition-transform ${azanSettings.enabled ? 'translate-x-4.5' : 'translate-x-1'}`} />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className={`rounded-lg p-2 ${azanSettings.soundEnabled ? 'bg-emerald-500/15 text-emerald-400' : 'bg-zinc-900 text-zinc-500'}`}>
-                  {azanSettings.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-zinc-100">Nada Loceng Lembut</div>
-                  <div className="text-[10px] text-zinc-500">Audio sintesis tempatan</div>
-                </div>
-              </div>
-              <button
-                onClick={() => setAzanSettings({ soundEnabled: !azanSettings.soundEnabled })}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${azanSettings.soundEnabled ? 'bg-emerald-500' : 'bg-zinc-800'}`}
-                aria-label="Togol bunyi azan"
-              >
-                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-black transition-transform ${azanSettings.soundEnabled ? 'translate-x-4.5' : 'translate-x-1'}`} />
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className={`rounded-lg p-2 ${azanSettings.berbukaAlert ? 'bg-sky-500/15 text-sky-400' : 'bg-zinc-900 text-zinc-500'}`}>
-                  <Moon className="h-4 w-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-zinc-100">Peringatan Berbuka</div>
-                  <div className="text-[10px] text-zinc-500">
-                    {prayerTimes?.maghrib ? `20 min sebelum ${prayerTimes.maghrib}` : 'Ikut waktu Maghrib'}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="rounded-lg p-2"
+                    style={
+                      azanSettings.enabled
+                        ? {
+                            background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                            color: 'var(--qp-accent, #d4af37)',
+                          }
+                        : {
+                            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
+                            color: 'var(--qp-text-muted, #71717a)',
+                          }
+                    }
+                  >
+                    <Bell className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                      Peringatan Solat
+                    </div>
+                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                      Ikut zon {selectedZone}
+                    </div>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={azanSettings.enabled}
+                  onClick={() => setAzanSettings({ enabled: !azanSettings.enabled })}
+                  className="relative inline-flex h-7 w-11 items-center rounded-full transition-colors cursor-pointer"
+                  style={{
+                    background: azanSettings.enabled
+                      ? 'var(--qp-accent, #d4af37)'
+                      : 'var(--qp-bg-light, #141417)',
+                  }}
+                  aria-label="Togol peringatan solat"
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                      azanSettings.enabled ? 'translate-x-5' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
               </div>
-              <button
-                onClick={() => setAzanSettings({ berbukaAlert: !azanSettings.berbukaAlert })}
-                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${azanSettings.berbukaAlert ? 'bg-sky-500' : 'bg-zinc-800'}`}
-                aria-label="Togol peringatan berbuka"
-              >
-                <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-black transition-transform ${azanSettings.berbukaAlert ? 'translate-x-4.5' : 'translate-x-1'}`} />
-              </button>
-            </div>
 
-            {prayerTimes && (
-              <div className="rounded-xl border border-white/5 bg-black/60 p-2.5 text-[10px] text-zinc-400">
-                <div className="mb-1 flex items-center justify-between text-zinc-300">
-                  <span>Jadual Hari Ini</span>
-                  <span className="font-mono text-[#d4af37]">{selectedZone}</span>
-                </div>
-                <div className="grid grid-cols-5 gap-1 text-center font-mono">
-                  {(['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] as Array<keyof SolatTimesMap>).map((k) => (
-                    <div key={k}>
-                      <div className="text-[9px] text-zinc-500">{PRAYER_LABELS[k].slice(0, 3)}</div>
-                      <div className="text-[10px] text-zinc-200">{prayerTimes[k] || '--'}</div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="rounded-lg p-2"
+                    style={
+                      azanSettings.soundEnabled
+                        ? {
+                            background: 'var(--qp-emerald-soft, rgba(16,185,129,0.15))',
+                            color: 'var(--qp-emerald-text, #34d399)',
+                          }
+                        : {
+                            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
+                            color: 'var(--qp-text-muted, #71717a)',
+                          }
+                    }
+                  >
+                    {azanSettings.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                  </div>
+                  <div>
+                    <div className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                      Nada Loceng Lembut
                     </div>
-                  ))}
+                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                      Audio sintesis tempatan
+                    </div>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={azanSettings.soundEnabled}
+                  onClick={() => setAzanSettings({ soundEnabled: !azanSettings.soundEnabled })}
+                  className="relative inline-flex h-7 w-11 items-center rounded-full transition-colors cursor-pointer"
+                  style={{
+                    background: azanSettings.soundEnabled ? '#059669' : 'var(--qp-bg-light, #141417)',
+                  }}
+                  aria-label="Togol bunyi azan"
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                      azanSettings.soundEnabled ? 'translate-x-5' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
               </div>
-            )}
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="rounded-lg p-2"
+                    style={
+                      azanSettings.berbukaAlert
+                        ? {
+                            background: 'rgba(14, 165, 233, 0.15)',
+                            color: '#0284c7',
+                          }
+                        : {
+                            background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
+                            color: 'var(--qp-text-muted, #71717a)',
+                          }
+                    }
+                  >
+                    <Moon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                      Peringatan Berbuka
+                    </div>
+                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                      {prayerTimes?.maghrib ? `20 min sebelum ${prayerTimes.maghrib}` : 'Ikut waktu Maghrib'}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={azanSettings.berbukaAlert}
+                  onClick={() => setAzanSettings({ berbukaAlert: !azanSettings.berbukaAlert })}
+                  className="relative inline-flex h-7 w-11 items-center rounded-full transition-colors cursor-pointer"
+                  style={{
+                    background: azanSettings.berbukaAlert ? '#0284c7' : 'var(--qp-bg-light, #141417)',
+                  }}
+                  aria-label="Togol peringatan berbuka"
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                      azanSettings.berbukaAlert ? 'translate-x-5' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {prayerTimes && (
+                <div
+                  className="rounded-xl border p-2.5 text-[10px]"
+                  style={{
+                    borderColor: 'var(--qp-border, rgba(255,255,255,0.08))',
+                    background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                    color: 'var(--qp-text-secondary, #a1a1aa)',
+                  }}
+                >
+                  <div className="mb-1 flex items-center justify-between" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                    <span>Jadual Hari Ini</span>
+                    <span className="font-mono font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+                      {selectedZone}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-1 text-center font-mono qp-tabular">
+                    {(['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] as Array<keyof SolatTimesMap>).map((k) => (
+                      <div key={k}>
+                        <div className="text-[9px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                          {PRAYER_LABELS[k].slice(0, 3)}
+                        </div>
+                        <div className="text-[10px] font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                          {prayerTimes[k] || '--'}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
         </>
       )}
 
       {/* Active Notification Banner */}
       {activeNotification && (
-        <div className="fixed top-6 left-1/2 z-[70] w-[92%] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-[#d4af37]/30 bg-[#0a0a0a]/95 shadow-2xl backdrop-blur-xl">
-          <div className={`h-1 w-full ${activeNotification.type === 'azan' ? 'bg-[#d4af37]' : 'bg-sky-500'}`} />
+        <div
+          className="fixed top-6 left-1/2 z-[70] w-[92%] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border shadow-2xl glass-v7"
+          style={{
+            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+            background: 'var(--qp-bg-medium, #0a0a0a)',
+            color: 'var(--qp-text, #f4f4f5)',
+          }}
+        >
+          <div
+            className="h-1 w-full"
+            style={{
+              background: activeNotification.type === 'azan' ? 'var(--qp-gold-bright, #d4af37)' : '#0284c7',
+            }}
+          />
           <div className="flex items-start gap-3 p-4">
-            <div className={`mt-0.5 rounded-xl p-2 ${activeNotification.type === 'azan' ? 'bg-[#d4af37]/15 text-[#d4af37]' : 'bg-sky-500/15 text-sky-400'}`}>
+            <div
+              className="mt-0.5 rounded-xl p-2"
+              style={
+                activeNotification.type === 'azan'
+                  ? {
+                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                      color: 'var(--qp-accent, #d4af37)',
+                    }
+                  : {
+                      background: 'rgba(14,165,233,0.15)',
+                      color: '#0284c7',
+                    }
+              }
+            >
               {activeNotification.type === 'azan' ? <Bell className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
             </div>
             <div className="flex-1">
-              <h4 className="text-sm font-semibold text-zinc-100">{activeNotification.title}</h4>
-              <p className="mt-0.5 text-xs text-zinc-400">{activeNotification.message}</p>
+              <h4 className="text-sm font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {activeNotification.title}
+              </h4>
+              <p className="mt-0.5 text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                {activeNotification.message}
+              </p>
 
               <div className="mt-3 flex gap-2">
                 <button
+                  type="button"
                   onClick={() => setActiveNotification(null)}
-                  className="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
+                  className="min-h-[40px] rounded-lg border px-3 py-1.5 text-xs font-medium qp-press cursor-pointer"
+                  style={{
+                    borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                    background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
+                    color: 'var(--qp-text, #f4f4f5)',
+                  }}
                 >
                   Tutup
                 </button>
                 {activeNotification.type === 'azan' && activeNotification.prayerKey && (
                   <button
+                    type="button"
                     onClick={handleLogPrayer}
                     disabled={activeNotification.logged}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className="flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold qp-press cursor-pointer"
+                    style={
                       activeNotification.logged
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-[#d4af37] text-black hover:bg-[#e5c454]'
-                    }`}
+                        ? {
+                            background: 'var(--qp-emerald-soft, rgba(16,185,129,0.2))',
+                            color: 'var(--qp-emerald-text, #34d399)',
+                            border: '1px solid var(--qp-emerald-border, rgba(16,185,129,0.35))',
+                          }
+                        : {
+                            background: 'var(--qp-gold-bright, #d4af37)',
+                            color: '#000000',
+                          }
+                    }
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     {activeNotification.logged ? 'Direkod' : 'Log Solat'}
@@ -374,8 +544,10 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setActiveNotification(null)}
-              className="text-zinc-500 transition-colors hover:text-zinc-200"
+              className="flex h-10 w-10 items-center justify-center rounded-lg qp-press cursor-pointer"
+              style={{ color: 'var(--qp-text-muted, #71717a)' }}
               aria-label="Tutup notifikasi"
             >
               <X className="h-4 w-4" />

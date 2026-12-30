@@ -243,44 +243,50 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end justify-center"
+          className="fixed inset-0 z-[60] flex items-end justify-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <div className="absolute inset-0 bg-black/70" onClick={onClose} />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={onClose} />
           <motion.div
-            className="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl rounded-t-2xl flex flex-col bg-[#0d0d12] border border-white/15"
-            style={{ maxHeight: '72vh' }}
+            className="relative w-full max-w-lg sm:max-w-xl md:max-w-2xl rounded-t-2xl flex flex-col bg-[var(--qp-card-bg)] border border-[var(--qp-border)] pb-[env(safe-area-inset-bottom)] shadow-2xl"
+            style={{ maxHeight: '76vh' }}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 25 }}
           >
-            <div className="px-4 py-3 flex items-center justify-between border-b border-white/10">
+            <div className="px-4 py-3 flex items-center justify-between border-b border-[var(--qp-border)]">
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-full flex items-center justify-center bg-[#d4af37]/15 border border-[#d4af37]/30">
-                  <GraduationCap className="h-4 w-4 text-[#d4af37]" />
+                <div className="h-8 w-8 rounded-full flex items-center justify-center bg-[var(--qp-accent-soft)] border border-[var(--qp-accent-border)]">
+                  <GraduationCap className="h-4 w-4 text-[var(--qp-gold)]" />
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-white">Tanya Cikgu</div>
-                  <div className="text-xs text-zinc-400">Guru Iqra AI</div>
+                  <div className="text-xs font-semibold text-[var(--qp-text)]">Tanya Cikgu</div>
+                  <div className="text-xs text-[var(--qp-text-secondary)]">Guru Iqra AI</div>
                 </div>
               </div>
-              <button onClick={onClose} aria-label="Tutup modal">
-                <X className="h-5 w-5 text-zinc-400 hover:text-white" />
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Tutup modal"
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-[var(--qp-text-secondary)] hover:bg-[var(--qp-surface-subtle)] hover:text-[var(--qp-text)] cursor-pointer"
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3 qp-scroll" style={{ maxHeight: '42vh' }}>
               {aiMessages.length === 0 && (
                 <div className="text-center py-4">
-                  <div className="text-xs text-zinc-300">Tanya apa-apa tentang tajwid, harakat, atau Iqra</div>
-                  <div className="flex flex-wrap gap-1.5 mt-3 justify-center">
+                  <div className="text-xs text-[var(--qp-text-secondary)]">Tanya apa-apa tentang tajwid, harakat, atau Iqra</div>
+                  <div className="flex flex-wrap gap-2 mt-3 justify-center">
                     {['Apa itu Idgham?', 'Bila guna Mad Wajib?', 'Cara baca Tanwin', 'Apa itu Qalqalah?'].map(q => (
                       <button
                         key={q}
-                        className="px-2.5 py-1 rounded-full text-xs bg-zinc-900 text-[#d4af37] border border-[#d4af37]/25"
+                        type="button"
+                        className="min-h-[40px] px-3 py-1.5 rounded-full text-xs bg-[var(--qp-bg-medium)] text-[var(--qp-gold)] border border-[var(--qp-accent-border)] cursor-pointer"
                         onClick={() => setAiInput(q)}
                       >
                         {q}
@@ -298,10 +304,10 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
                   animate={{ opacity: 1, y: 0 }}
                 >
                   <div
-                    className={`max-w-[82%] rounded-xl px-3 py-2 text-xs text-white border ${
+                    className={`max-w-[82%] rounded-xl px-3 py-2 text-xs text-[var(--qp-text)] border ${
                       msg.role === 'user'
-                        ? 'bg-[#d4af37]/20 border-[#d4af37]/30'
-                        : 'bg-zinc-900 border-white/10'
+                        ? 'bg-[var(--qp-accent-soft)] border-[var(--qp-accent-border)]'
+                        : 'bg-[var(--qp-bg-medium)] border-[var(--qp-border)]'
                     }`}
                   >
                     {msg.text}
@@ -314,7 +320,7 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
                   {[0, 1, 2].map(i => (
                     <motion.div
                       key={i}
-                      className="h-2 w-2 rounded-full bg-[#d4af37]"
+                      className="h-2 w-2 rounded-full bg-[var(--qp-gold)]"
                       animate={{ opacity: [0.3, 1, 0.3] }}
                       transition={{ type: 'tween', duration: 1, repeat: Infinity, delay: i * 0.2 }}
                     />
@@ -327,16 +333,17 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
             {(voiceStatus || voiceError) && (
               <div className="px-3 pb-1 space-y-1">
                 {voiceStatus && (
-                  <p className="text-xs text-[#d4af37] px-2">{voiceStatus}</p>
+                  <p className="text-xs text-[var(--qp-gold)] px-2">{voiceStatus}</p>
                 )}
                 {voiceError && (
-                  <div className="flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-950/50 border border-amber-500/30 text-xs text-amber-200">
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--qp-warn-bg)] border border-[var(--qp-warn-border)] text-xs text-[var(--qp-warn-text)]">
+                    <AlertTriangle className="h-3.5 w-3.5 text-[var(--qp-warn-text)] shrink-0 mt-0.5" />
                     <div className="flex-1">
                       <span>{voiceError}</span>
                       {voiceError.includes('503') && (
                         <button
-                          className="ml-2 underline text-[#d4af37]"
+                          type="button"
+                          className="ml-2 underline font-semibold text-[var(--qp-gold)] cursor-pointer"
                           onClick={tryBrowserSpeechFallback}
                         >
                           Cuba Web Speech
@@ -348,30 +355,34 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
               </div>
             )}
 
-            <div className="px-3 py-2.5 flex items-center gap-2 border-t border-white/10">
+            <div className="px-3 py-3 flex items-center gap-2 border-t border-[var(--qp-border)]">
               <button
-                className={`p-2 rounded-lg border transition-colors ${
+                type="button"
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                   isRecording
-                    ? 'bg-rose-500/20 border-rose-500/40 text-rose-400'
-                    : 'bg-zinc-900 border-white/10 text-[#d4af37]'
+                    ? 'bg-rose-500/15 border-rose-500/40 text-rose-500'
+                    : 'bg-[var(--qp-bg-medium)] border-[var(--qp-border)] text-[var(--qp-gold)]'
                 }`}
                 onClick={toggleVoiceInput}
                 disabled={isTranscribing}
+                aria-label={isRecording ? 'Henti rakaman' : 'Rakam soalan (ASR)'}
                 title={isRecording ? 'Henti rakaman' : 'Rakam soalan (ASR)'}
               >
                 {isRecording ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
               </button>
               <input
-                className="flex-1 rounded-lg px-3 py-2 text-xs outline-none text-white bg-zinc-900 border border-white/10 focus:border-[#d4af37]/50"
+                className="min-h-[44px] flex-1 rounded-xl px-3 py-2 text-xs outline-none text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] bg-[var(--qp-bg-medium)] border border-[var(--qp-border)] focus:border-[var(--qp-accent-border)]"
                 placeholder={isTranscribing ? 'Menranskrip audio...' : 'Tanya soalan...'}
                 value={aiInput}
                 onChange={e => setAiInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && sendAI()}
               />
               <button
-                className="p-2 rounded-lg bg-[#d4af37]/20 border border-[#d4af37]/30 text-[#d4af37] disabled:opacity-40"
+                type="button"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--qp-accent-soft)] border border-[var(--qp-accent-border)] text-[var(--qp-gold)] disabled:opacity-40 cursor-pointer"
                 onClick={sendAI}
                 disabled={aiLoading || !aiInput.trim()}
+                aria-label="Hantar soalan"
                 title="Hantar"
               >
                 <Send className="h-4 w-4" />

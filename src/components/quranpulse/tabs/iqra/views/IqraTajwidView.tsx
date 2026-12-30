@@ -37,20 +37,21 @@ export function IqraTajwidView({
   const [tajwidSubView, setTajwidSubView] = useState<'explorer' | 'tajwid-reading' | 'weak-area'>('explorer')
 
   return (
-    <div>
-      <div className="flex gap-1 mb-3 overflow-x-auto pb-1">
+    <div className="pb-10">
+      <div className="flex gap-2 mb-3 overflow-x-auto pb-1">
         {([
-          { key: 'explorer', label: ' Hukum' },
-          { key: 'tajwid-reading', label: ' Bacaan' },
-          { key: 'weak-area', label: ' Analisis' },
+          { key: 'explorer', label: 'Hukum' },
+          { key: 'tajwid-reading', label: 'Bacaan' },
+          { key: 'weak-area', label: 'Analisis' },
         ] as const).map(tab => (
           <button
             key={tab.key}
-            className="px-3 py-1.5 rounded-full text-xs whitespace-nowrap font-medium transition-all"
+            type="button"
+            className="min-h-[44px] px-4 py-2 rounded-full text-xs whitespace-nowrap font-semibold transition-all cursor-pointer"
             style={{
-              background: tajwidSubView === tab.key ? 'rgba(212,175,55,0.18)' : 'rgba(24,24,27,0.8)',
-              color: tajwidSubView === tab.key ? '#d4af37' : '#a1a1aa',
-              border: `1px solid ${tajwidSubView === tab.key ? 'rgba(212,175,55,0.35)' : 'rgba(255,255,255,0.06)'}`,
+              background: tajwidSubView === tab.key ? 'var(--qp-accent-soft)' : 'var(--qp-card-bg)',
+              color: tajwidSubView === tab.key ? 'var(--qp-gold)' : 'var(--qp-text-secondary)',
+              border: `1px solid ${tajwidSubView === tab.key ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
             }}
             onClick={() => setTajwidSubView(tab.key)}
           >
