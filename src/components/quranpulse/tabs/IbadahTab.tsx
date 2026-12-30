@@ -5,10 +5,11 @@ import dynamic from 'next/dynamic'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronRight, Loader2 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
-import { IbadahHeader, IBADAH_VIEW_LABELS } from './ibadah/IbadahHeader'
+import { IbadahHeader } from './ibadah/IbadahHeader'
 import {
   IBADAH_GROUPS,
-  SUB_TABS,
+  IBADAH_MODULES,
+  IBADAH_VIEW_LABELS,
   type IbadahGroupId,
   type IbadahView as IbadahViewType,
 } from './ibadah/types'
@@ -75,37 +76,22 @@ const TahlilView = dynamic(() => import('./ibadah/TahlilView').then((m) => m.Tah
   ssr: false,
   loading: () => <SubViewLoader />,
 })
+const DuaCollectionGrid = dynamic(
+  () => import('./ibadah/DuaCollectionGrid').then((m) => m.DuaCollectionGrid),
+  {
+    ssr: false,
+    loading: () => <SubViewLoader />,
+  }
+)
 
-const VALID_VIEWS: ReadonlySet<string> = new Set<IbadahViewType>([
-  'prayer',
-  'tahlil',
-  'qibla',
-  'tracker',
-  'qadha',
-  'tasbih',
-  'kalendar',
-  'hadith',
-  'khutbah',
-  'wakaf',
-])
+const VALID_VIEWS: ReadonlySet<string> = new Set<IbadahViewType>(
+  IBADAH_MODULES.map((m) => m.key)
+)
 
 const HUB_GROUP_TITLES: Record<IbadahGroupId, string> = {
   solat: 'Solat',
   zikir: 'Zikir & Doa',
   ilmu: 'Ilmu & Sokong',
-}
-
-const HUB_MODULE_HINTS: Record<IbadahViewType, string> = {
-  prayer: 'Waktu solat JAKIM, Dhuha & Panduan Musafir Syafi\'i',
-  qibla: 'Kompas arah kiblat tepat',
-  tracker: 'Rekod solat harian & Mod Uzur / Haid',
-  qadha: 'Baki & catatan ganti puasa',
-  tasbih: 'Tasbih digital, wirid & audio playlist doa',
-  tahlil: 'Tahlil 13 langkah & peringatan arwah keluarga',
-  hadith: 'Semak hadis MyHadith & Tabayyun',
-  khutbah: 'Arkib teks e-Khutbah rasmi JAKIM',
-  kalendar: 'Takwim Hijriah & hari kebesaran Islam',
-  wakaf: 'DuitNow/TNG sokongan pembangun & info wakaf',
 }
 
 function getInitialIbadahDisplayMode(storeView: IbadahViewType): 'hub' | 'module' {
@@ -124,8 +110,10 @@ function getInitialIbadahDisplayMode(storeView: IbadahViewType): 'hub' | 'module
 }
 
 export function IbadahTab() {
-  const activeView = useQuranPulseStore((s) => s.ibadahTargetView)
-  const setActiveView = useQuranPulseStore((s) => s.setIbadahTargetView)
+  const activeView = useQuranPulseStore((s) => s.ibadahTargetView) as IbadahViewType
+  const setActiveView = useQuranPulseStore((s) => s.setIbadahTargetView) as (
+    view: IbadahViewType
+  ) => void
 
   const [displayMode, setDisplayMode] = useState<'hub' | 'module'>(() =>
     getInitialIbadahDisplayMode(activeView)
@@ -186,10 +174,10 @@ export function IbadahTab() {
           </p>
         </div>
 
-        {/* Clean 1-Screen Ibadah Hub: 3 calm borderless groups listing all 10 modules */}
+        {/* Clean 1-Screen Ibadah Hub: 3 calm borderless groups driven by IBADAH_MODULES */}
         <div className="space-y-4">
           {IBADAH_GROUPS.map((group) => {
-            const items = SUB_TABS.filter((t) => t.group === group.id)
+            const items = IBADAH_MODULES.filter((t) => t.group === group.id)
             return (
               <section key={group.id} aria-label={HUB_GROUP_TITLES[group.id]} className="space-y-1.5">
                 <div className="flex items-center gap-1.5 px-1">
@@ -243,7 +231,7 @@ export function IbadahTab() {
                               className="truncate text-xs leading-snug"
                               style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
                             >
-                              {HUB_MODULE_HINTS[tab.key]}
+                              {tab.hint}
                             </div>
                           </div>
                         </div>
@@ -289,6 +277,7 @@ export function IbadahTab() {
           {activeView === 'tracker' && <TrackerView />}
           {activeView === 'qadha' && <QadhaPuasaView />}
           {activeView === 'tasbih' && <TasbihView />}
+          {activeView === 'doa' && <DuaCollectionGrid />}
           {activeView === 'kalendar' && <KalendarView />}
           {activeView === 'hadith' && <HadithView />}
           {activeView === 'khutbah' && <KhutbahView />}

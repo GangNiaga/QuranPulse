@@ -4,7 +4,7 @@ import { useState, useEffect, useSyncExternalStore } from 'react'
 import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Palette, Maximize2, Minimize2, X, Loader2,
+  Palette, Maximize2, Minimize2, X, Loader2, Sparkles,
 } from 'lucide-react'
 import {
   useQuranPulseStore,
@@ -53,6 +53,10 @@ const TetapanTab = dynamic(
 const UstazAIChat = dynamic(
   () => import('@/components/quranpulse/tabs/ustaz/UstazAIChat').then((m) => m.UstazAIChat),
   { ssr: false, loading: () => <TabLoadingFallback /> }
+)
+const QuickActionsBar = dynamic(
+  () => import('@/components/quranpulse/QuickActionsBar').then((m) => m.QuickActionsBar),
+  { ssr: false }
 )
 
 const emptySubscribe = () => () => {}
@@ -104,6 +108,7 @@ export function AppShell() {
   const [mounted, setMounted] = useState(false)
   const [showThemeModal, setShowThemeModal] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
+  const [showQuickActions, setShowQuickActions] = useState(false)
 
   useEffect(() => {
     const t = window.setTimeout(() => setMounted(true), 0)
@@ -196,6 +201,18 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [ustazModalOpen, closeUstazModal])
 
+  // Global Ctrl+K / Cmd+K shortcut for QuickActionsBar
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setShowQuickActions((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   const renderTab = () => {
     switch (effectiveActiveTab) {
       case 'home':
@@ -279,6 +296,25 @@ export function AppShell() {
 
           <button
             type="button"
+            onClick={() => setShowQuickActions(true)}
+            className="flex min-h-[40px] min-w-[40px] h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer"
+            style={{
+              background: showQuickActions
+                ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
+                : 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+              borderColor: showQuickActions
+                ? 'var(--qp-accent-border, rgba(212,175,55,0.55))'
+                : 'var(--qp-border, rgba(255,255,255,0.10))',
+              color: 'var(--qp-gold, #d4af37)',
+            }}
+            title="Aksi Pantas (Ctrl+K)"
+            aria-label="Aksi Pantas"
+          >
+            <Sparkles className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
             onClick={toggleFocusMode}
             className="flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer"
             style={{
@@ -319,6 +355,9 @@ export function AppShell() {
 
       <ThemeSwitcherModal isOpen={showThemeModal} onClose={() => setShowThemeModal(false)} />
       <OnboardingFlow isOpen={showOnboarding} onClose={() => setShowOnboarding(false)} />
+      {showQuickActions && (
+        <QuickActionsBar isOpen={showQuickActions} onClose={() => setShowQuickActions(false)} />
+      )}
 
       {/* Main Content */}
       <main

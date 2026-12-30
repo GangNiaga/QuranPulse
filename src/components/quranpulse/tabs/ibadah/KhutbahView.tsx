@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { BookOpen, Calendar, ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react'
 import type { KhutbahEntry } from './types'
 import { apiUrl } from '@/lib/api-client'
+import { TadabburForesightCard } from './TadabburForesightCard'
 
 type ExtendedKhutbahEntry = Omit<KhutbahEntry, 'isFallback'> & {
   isFallback?: boolean
@@ -120,6 +121,8 @@ export function KhutbahView() {
         <span className="truncate">Portal Rasmi e-Khutbah JAKIM (HTTPS)</span>
         <ExternalLink className="h-4 w-4 shrink-0" />
       </a>
+
+      <TadabburForesightCard khutbahTitle={entries[0]?.titleMs || entries[0]?.title} />
 
       {/* Honest fallback banner */}
       {isFallback && !loading && (

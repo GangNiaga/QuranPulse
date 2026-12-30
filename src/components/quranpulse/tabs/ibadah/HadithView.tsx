@@ -22,6 +22,7 @@ import {
   ClipboardPaste,
 } from 'lucide-react'
 import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
+import { screenViralHadith } from '@/lib/ai-edge/decision-guard'
 import {
   MYHADITH_COLLECTION,
   HADITH_COLLECTIONS,
@@ -160,6 +161,8 @@ export function HadithView() {
   // Tabayyun state
   const [pastedText, setPastedText] = useState('')
   const [openVerdictDefId, setOpenVerdictDefId] = useState<string | null>(null)
+  const [showQuickViralCheck, setShowQuickViralCheck] = useState(false)
+  const [quickViralText, setQuickViralText] = useState('')
 
   const detailCardRef = useRef<HTMLDivElement | null>(null)
 
@@ -214,6 +217,7 @@ export function HadithView() {
   const activeStatusMeta = activeHadith ? getHadithStatusMeta(activeHadith.status) : null
 
   const tabayyunResult = useMemo(() => checkViralTabayyun(pastedText), [pastedText])
+  const quickViralResult = useMemo(() => screenViralHadith(quickViralText), [quickViralText])
 
   const handleSelectHadith = (id: string, shouldScroll = false) => {
     setSelectedHadithId(id)
@@ -353,6 +357,79 @@ export function HadithView() {
             <span className="truncate">Jenis Hadis</span>
           </button>
         </div>
+      </div>
+
+      {/* Collapsible Zero-Token Viral Message Screener */}
+      <div className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setShowQuickViralCheck((prev) => !prev)}
+          aria-expanded={showQuickViralCheck}
+          className="flex min-h-[48px] w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-[var(--qp-surface-subtle)] cursor-pointer"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--qp-gold)]" />
+            <span className="truncate text-xs font-semibold text-[var(--qp-text)]">
+              Semak Mesej Viral (Tabayyun Pantas)
+            </span>
+          </div>
+          <span className="shrink-0 text-[11px] font-medium text-[var(--qp-text-secondary)]">
+            {showQuickViralCheck ? 'Tutup' : 'Buka'}
+          </span>
+        </button>
+
+        {showQuickViralCheck && (
+          <div className="border-t border-[var(--qp-border)] p-4 space-y-3">
+            <textarea
+              rows={3}
+              value={quickViralText}
+              onChange={(e) => setQuickViralText(e.target.value)}
+              placeholder="Tampal atau taip mesej WhatsApp / hadis tular untuk saringan pantas tempatan..."
+              aria-label="Teks mesej viral untuk disaring"
+              className="w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] focus:border-[var(--qp-accent-border)] focus:outline-none"
+            />
+            {quickViralText.trim().length > 0 && (
+              <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                      quickViralResult.riskLevel === 'high-viral-risk'
+                        ? 'border-rose-500/40 bg-rose-500/15 text-rose-500'
+                        : quickViralResult.riskLevel === 'caution'
+                          ? 'border-[var(--qp-warn-border)] bg-[var(--qp-warn-bg)] text-[var(--qp-warn-text)]'
+                          : 'border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] text-[var(--qp-emerald-text)]'
+                    }`}
+                  >
+                    {quickViralResult.riskLevel === 'high-viral-risk'
+                      ? 'Risiko Viral Tinggi'
+                      : quickViralResult.riskLevel === 'caution'
+                        ? 'Berhati-hati'
+                        : 'Rendah'}
+                  </span>
+                  <a
+                    href={quickViralResult.officialCheckUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-[11px] font-medium text-[var(--qp-gold)] hover:underline"
+                  >
+                    <span>MyHadith JAKIM</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+                {quickViralResult.flags.length > 0 && (
+                  <ul className="list-disc pl-4 space-y-1 text-[11px] text-[var(--qp-text-secondary)]">
+                    {quickViralResult.flags.map((flag) => (
+                      <li key={flag}>{flag}</li>
+                    ))}
+                  </ul>
+                )}
+                <p className="text-[11px] leading-relaxed text-[var(--qp-text)]">
+                  {quickViralResult.recommendation}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* ═══════════════ SUB-MODE 1: HADIS SAHIH (4-LAYER) ═══════════════ */}

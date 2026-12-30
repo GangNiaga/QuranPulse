@@ -1,7 +1,9 @@
 'use client'
 
 import { ChevronLeft } from 'lucide-react'
-import { SUB_TABS, getGroupForView, type IbadahView } from './types'
+import { IBADAH_MODULES, IBADAH_VIEW_LABELS, getGroupForView, type IbadahView } from './types'
+
+export { IBADAH_VIEW_LABELS }
 
 interface IbadahHeaderProps {
   activeView: IbadahView
@@ -9,27 +11,14 @@ interface IbadahHeaderProps {
   onBackToHub?: () => void
 }
 
-export const IBADAH_VIEW_LABELS: Record<IbadahView, string> = {
-  prayer: 'Jadual & Musafir',
-  qibla: 'Kiblat',
-  tracker: 'Jejak & Uzur',
-  qadha: 'Qadha Puasa',
-  tasbih: 'Tasbih & Playlist',
-  tahlil: 'Rumah Arwah',
-  hadith: 'Hadis & Tabayyun',
-  khutbah: 'e-Khutbah',
-  kalendar: 'Kalendar Islam',
-  wakaf: 'Sokong Pembangun',
-}
-
 /**
- * Single-row focused top bar (~52px) shown when user opens any of the 10 Ibadah modules.
+ * Single-row focused top bar (~52px) shown when user opens any of the Ibadah modules.
  * Replaces the old 2-tier 7-button header (~220px) for a calm, spacious reading/worship canvas.
  */
 export function IbadahHeader({ activeView, onViewChange, onBackToHub }: IbadahHeaderProps) {
   const activeGroup = getGroupForView(activeView)
-  const siblingViews = SUB_TABS.filter((t) => t.group === activeGroup)
-  const currentTab = SUB_TABS.find((t) => t.key === activeView)
+  const siblingViews = IBADAH_MODULES.filter((t) => t.group === activeGroup)
+  const currentTab = IBADAH_MODULES.find((t) => t.key === activeView)
   const title = IBADAH_VIEW_LABELS[activeView] || currentTab?.label || 'Ibadah'
 
   return (

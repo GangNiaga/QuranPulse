@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Send, Bot, User, Trash2, Volume2, VolumeX, Mic, MicOff,
   Sparkles, AlertCircle, ChevronDown, ChevronUp, Globe,
-  Copy, BookMarked, ShieldCheck, X, Layers,
+  Copy, BookMarked, ShieldCheck, X, Layers, WifiOff,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useAudioElement } from '@/hooks/audio/useAudioElement'
@@ -19,6 +19,7 @@ import {
   type FatwaCitation,
 } from './types'
 import { getAllFatwas, type FatwaItem } from '@/lib/fatwa-db'
+import { generateOfflineUstazAnswer } from '@/lib/ai-edge/ustaz-offline-rag'
 import { apiUrl } from '@/lib/api-client'
 import {
   getSupportedAudioMimeType,
@@ -68,6 +69,7 @@ export function UstazAIChat({
   const [error, setError] = useState<string | null>(null)
 
   const [fatwaDbEnabled, setFatwaDbEnabled] = useState(true)
+  const [offlineMode, setOfflineMode] = useState(false)
   const [toolsPanelOpen, setToolsPanelOpen] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null)
@@ -105,6 +107,33 @@ export function UstazAIChat({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
+  const buildOfflineFallbackMessage = useCallback(
+    (userText: string): ChatMessage => {
+      const rag = generateOfflineUstazAnswer(userText)
+      const offlineRefs: FatwaCitation[] = rag.citations.map((cit, idx) => ({
+        id: `offline-${Date.now()}-${idx}`,
+        title: cit.title,
+        authority: cit.source,
+        year: new Date().getFullYear(),
+        citation_badge: cit.source,
+        status: rag.mode,
+        sourceUrl: cit.url,
+      }))
+
+      return {
+        id: `${Date.now()}-offline`,
+        role: 'assistant',
+        content: rag.answer,
+        timestamp: new Date(),
+        persona: activePersona,
+        depth,
+        isLocalFallback: true,
+        matchedReferences: offlineRefs.length > 0 ? offlineRefs : undefined,
+      }
+    },
+    [activePersona, depth]
+  )
+
   const sendMessage = useCallback(async () => {
     if (!input.trim() || isLoading) return
 
@@ -123,6 +152,13 @@ export function UstazAIChat({
     setIsLoading(true)
     setError(null)
     onMessageSent?.(userText)
+
+    const isNavigatorOffline = typeof navigator !== 'undefined' && navigator.onLine === false
+    if (offlineMode || isNavigatorOffline) {
+      setMessages(prev => [...prev, buildOfflineFallbackMessage(userText)])
+      setIsLoading(false)
+      return
+    }
 
     try {
       // Fatwa-RAG API Route
@@ -144,14 +180,17 @@ export function UstazAIChat({
       const data = await response.json().catch(() => ({}))
 
       if (!response.ok || data.success === false) {
+        if (response.status === 502 || response.status === 503) {
+          setMessages(prev => [...prev, buildOfflineFallbackMessage(userText)])
+          return
+        }
+
         const localRefs: FatwaCitation[] = Array.isArray(data.citations)
           ? data.citations
           : Array.isArray(data.fatwaReferences)
             ? data.fatwaReferences
             : []
-        const errMsg = data.error || (response.status === 503
-          ? 'Servis Ustaz AI belum dikonfigurasi pada pelayan (kunci API LLM tiada).'
-          : `Gagal mendapat jawapan daripada Ustaz AI (HTTP ${response.status}).`)
+        const errMsg = data.error || `Gagal mendapat jawapan daripada Ustaz AI (HTTP ${response.status}).`
 
         setError(errMsg)
         setMessages(prev => [
@@ -187,25 +226,23 @@ export function UstazAIChat({
 
       setMessages(prev => [...prev, assistantMessage])
       addXp(15)
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Ralat rangkaian berlaku'
-      setError(msg)
-      setMessages(prev => [
-        ...prev,
-        {
-          id: `${Date.now()}-e`,
-          role: 'assistant',
-          content: msg,
-          timestamp: new Date(),
-          persona: activePersona,
-          depth,
-          isError: true,
-        },
-      ])
+    } catch {
+      setMessages(prev => [...prev, buildOfflineFallbackMessage(userText)])
     } finally {
       setIsLoading(false)
     }
-  }, [input, isLoading, activePersona, depth, fatwaDbEnabled, messages, addXp, onMessageSent])
+  }, [
+    input,
+    isLoading,
+    activePersona,
+    depth,
+    fatwaDbEnabled,
+    offlineMode,
+    messages,
+    addXp,
+    onMessageSent,
+    buildOfflineFallbackMessage,
+  ])
 
   const clearChat = () => {
     setMessages([])
@@ -416,6 +453,29 @@ export function UstazAIChat({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              className="flex min-h-[40px] items-center gap-1.5 px-2.5 rounded-xl border text-[11px] font-semibold qp-press cursor-pointer"
+              style={
+                offlineMode
+                  ? {
+                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.18))',
+                      borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.45))',
+                      color: 'var(--qp-accent, #d4af37)',
+                    }
+                  : {
+                      background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                      borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+                      color: 'var(--qp-text-secondary, #a1a1aa)',
+                    }
+              }
+              aria-pressed={offlineMode}
+              onClick={() => setOfflineMode(v => !v)}
+              title="Togol Mod Luar Talian (rujukan tempatan)"
+            >
+              <WifiOff className="h-3.5 w-3.5" />
+              <span>Luar Talian</span>
+            </button>
             {messages.length > 0 && (
               <button
                 type="button"
@@ -666,6 +726,20 @@ export function UstazAIChat({
                           : 'var(--qp-border, rgba(255,255,255,0.08))',
                   }}
                 >
+                  {msg.isLocalFallback && !msg.isError && (
+                    <div
+                      className="mb-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-semibold"
+                      style={{
+                        background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                        borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                        color: 'var(--qp-accent, #d4af37)',
+                      }}
+                    >
+                      <WifiOff className="h-3 w-3 shrink-0" />
+                      <span>Mod Luar Talian · Rujukan Tempatan (fatwa-db / MyHadith)</span>
+                    </div>
+                  )}
+
                   <div
                     className="text-sm leading-relaxed whitespace-pre-wrap"
                     style={{ color: 'var(--qp-text, #f4f4f5)' }}
@@ -698,7 +772,7 @@ export function UstazAIChat({
                     </div>
                   )}
 
-                  {/* Unverified local refs returned alongside error/503 */}
+                  {/* Offline RAG / local refs with clickable official links */}
                   {msg.matchedReferences && msg.matchedReferences.length > 0 && (
                     <div
                       className="mt-2.5 pt-2 space-y-1"
@@ -708,25 +782,43 @@ export function UstazAIChat({
                         className="text-[10px] font-semibold block"
                         style={{ color: 'var(--qp-warn-text, #fde68a)' }}
                       >
-                        Rujukan Tempatan (Belum Disahkan AI):
+                        Rujukan Rasmi Tempatan:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
-                        {msg.matchedReferences.map(ref => (
-                          <button
-                            key={ref.id}
-                            type="button"
-                            className="inline-flex min-h-[36px] items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] border cursor-pointer"
-                            style={{
-                              background: 'var(--qp-warn-bg, rgba(245,158,11,0.1))',
-                              borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.3))',
-                              color: 'var(--qp-warn-text, #fde68a)',
-                            }}
-                            onClick={() => openCitationDetail(ref)}
-                          >
-                            <BookMarked className="h-3 w-3" />
-                            {ref.title}
-                          </button>
-                        ))}
+                        {msg.matchedReferences.map(ref =>
+                          ref.sourceUrl ? (
+                            <a
+                              key={ref.id}
+                              href={ref.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-[40px] items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] border cursor-pointer"
+                              style={{
+                                background: 'var(--qp-warn-bg, rgba(245,158,11,0.1))',
+                                borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.3))',
+                                color: 'var(--qp-warn-text, #fde68a)',
+                              }}
+                            >
+                              <BookMarked className="h-3 w-3 shrink-0" />
+                              <span>{ref.title}</span>
+                            </a>
+                          ) : (
+                            <button
+                              key={ref.id}
+                              type="button"
+                              className="inline-flex min-h-[40px] items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] border cursor-pointer"
+                              style={{
+                                background: 'var(--qp-warn-bg, rgba(245,158,11,0.1))',
+                                borderColor: 'var(--qp-warn-border, rgba(245,158,11,0.3))',
+                                color: 'var(--qp-warn-text, #fde68a)',
+                              }}
+                              onClick={() => openCitationDetail(ref)}
+                            >
+                              <BookMarked className="h-3 w-3 shrink-0" />
+                              {ref.title}
+                            </button>
+                          )
+                        )}
                       </div>
                     </div>
                   )}

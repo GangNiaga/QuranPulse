@@ -23,6 +23,7 @@ import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
 import { SokongBeradab } from './SokongBeradab'
+import { EloquentDictatePanel } from './EloquentDictatePanel'
 import {
   ARWAH_PRONOUN_OPTIONS,
   getTahlilStepsForMode,
@@ -76,6 +77,7 @@ export function TahlilView() {
   const [stepCounts, setStepCounts] = useState<Record<string, number>>({})
   const [showPosterModal, setShowPosterModal] = useState(false)
   const [posterKind, setPosterKind] = useState<'doa' | 'fatihah'>('doa')
+  const [showEloquentPanel, setShowEloquentPanel] = useState(false)
 
   useEffect(() => {
     const storedNames = loadArwahList()
@@ -346,6 +348,31 @@ export function TahlilView() {
             />
           </div>
         </div>
+      </div>
+
+      {/* Collapsible Eloquent Voice Polish Panel */}
+      <div className="space-y-2">
+        <button
+          type="button"
+          onClick={() => setShowEloquentPanel((prev) => !prev)}
+          className="min-h-[44px] w-full flex items-center justify-between gap-2 rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3.5 py-2.5 text-left text-xs font-semibold text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] cursor-pointer"
+          aria-expanded={showEloquentPanel}
+        >
+          <span className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[var(--qp-gold)] shrink-0" />
+            Dikte &amp; Kemas Nota / Nama Arwah
+          </span>
+          <span className="text-[11px] font-medium text-[var(--qp-gold)]">
+            {showEloquentPanel ? 'Tutup' : 'Buka'}
+          </span>
+        </button>
+        {showEloquentPanel && (
+          <EloquentDictatePanel
+            onUseText={(polished) => {
+              setNewName(polished.replace(/\.$/, ''))
+            }}
+          />
+        )}
       </div>
 
       {/* Upcoming / Today Local Milestone Reminder Alert */}

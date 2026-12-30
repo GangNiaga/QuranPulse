@@ -757,3 +757,21 @@ body[data-theme] {
   align-items: center;
   justify-content: center;
 }
+
+/* ─── Elderly / High-Readability Mode (UX Fix #7) ───────────── */
+.qp-elderly {
+  --qp-font-scale: 1.25;
+  --qp-touch-min: 52px;
+  --qp-text-base: 1.125rem;
+  --qp-text-sm: 1rem;
+  --qp-leading-relaxed: 1.75;
+  font-size: var(--qp-text-base);
+  line-height: var(--qp-leading-relaxed);
+}
+
+.qp-elderly .qp-touch-target,
+.qp-elderly button,
+.qp-elderly a[role="button"] {
+  min-width: var(--qp-touch-min);
+  min-height: var(--qp-touch-min);
+}

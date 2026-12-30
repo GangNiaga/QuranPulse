@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 import dynamic from 'next/dynamic'
-import { ChevronRight, BookOpen } from 'lucide-react'
+import { ChevronRight, BookOpen, Camera, AudioLines } from 'lucide-react'
 import { getSurahName } from '@/lib/quran-data'
 import { jakimService } from '@/lib/jakim-service'
 import { parseStudyLinkSearch } from '@/lib/quran/study-link'
@@ -30,6 +30,14 @@ const DigitalMushafView = dynamic(
   () => import('./quran/DigitalMushafView').then((m) => m.DigitalMushafView),
   { ssr: false }
 )
+const MushafScannerModal = dynamic(
+  () => import('./quran/MushafScannerModal').then((m) => m.MushafScannerModal),
+  { ssr: false }
+)
+const ShazamQuranCard = dynamic(
+  () => import('./quran/ShazamQuranCard'),
+  { ssr: false }
+)
 
 function computeHijriDateLabel(): string {
   if (typeof window === 'undefined') return ''
@@ -52,6 +60,8 @@ export function QuranTab() {
   const [showVoiceSearch, setShowVoiceSearch] = useState(false)
   const [showOfflineManager, setShowOfflineManager] = useState(false)
   const [showQuickJump, setShowQuickJump] = useState(false)
+  const [showMushafScanner, setShowMushafScanner] = useState(false)
+  const [showShazamCard, setShowShazamCard] = useState(false)
   const [showTranslation, setShowTranslation] = useState(true)
   const [showTajwid, setShowTajwid] = useState(false)
   const [showWordByWord, setShowWordByWord] = useState(false)
@@ -76,13 +86,14 @@ export function QuranTab() {
     readerScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
-  // Keyboard shortcut Ctrl+K / Cmd+K for Quick-Jump Command Modal
+  // Keyboard shortcut '/' for Quran Quick-Jump Modal (Ctrl+K/Cmd+K owned by AppShell QuickActionsBar)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setShowQuickJump((prev) => !prev)
-      }
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
+      e.preventDefault()
+      setShowQuickJump((prev) => !prev)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -181,7 +192,7 @@ export function QuranTab() {
             type="button"
             onClick={() => openSurah(resumeSurahId, resumeAyahNum)}
             className="qp-press mb-2 flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-2xl px-3 py-2 text-left transition-colors cursor-pointer"
-            style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid rgba(212, 175, 55, 0.35)' }}
+            style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid var(--qp-accent-border, rgba(212, 175, 55, 0.35))' }}
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <BookOpen className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
@@ -197,6 +208,17 @@ export function QuranTab() {
             <ChevronRight className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
           </button>
           <KhatamPlanCard onOpenSurah={(sId) => openSurah(sId)} />
+          <div className="mb-2 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setShowMushafScanner(true)} className="qp-press flex min-h-[40px] min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl border px-2.5 py-2 text-xs font-medium cursor-pointer" style={{ background: 'var(--qp-surface, var(--qp-card-bg, #0a0a0a))', borderColor: 'var(--qp-border, rgba(255,255,255,0.12))', color: 'var(--qp-text, #f4f4f5)' }}>
+              <Camera className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+              <span className="truncate">Imbas Mushaf</span>
+            </button>
+            <button type="button" onClick={() => setShowShazamCard((prev) => !prev)} aria-expanded={showShazamCard} className="qp-press flex min-h-[40px] min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl border px-2.5 py-2 text-xs font-medium cursor-pointer" style={{ background: showShazamCard ? 'var(--qp-accent-soft, rgba(212,175,55,0.14))' : 'var(--qp-surface, var(--qp-card-bg, #0a0a0a))', borderColor: showShazamCard ? 'var(--qp-accent-border, rgba(212,175,55,0.5))' : 'var(--qp-border, rgba(255,255,255,0.12))', color: 'var(--qp-text, #f4f4f5)' }}>
+              <AudioLines className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+              <span className="truncate">Shazam Ayat</span>
+            </button>
+          </div>
+          {showShazamCard && <div className="mb-2"><ShazamQuranCard onOpenVerse={(surahId, ayahNum) => openSurah(surahId, ayahNum)} /></div>}
         </>
       )}
 
@@ -340,6 +362,14 @@ export function QuranTab() {
         onJumpJuz={(juzNum) => { setSelectedJuz(juzNum); setReadingMode('juz'); setView('list') }}
         onJumpMushafPage={(pageNum) => { setMushafPage(pageNum); setReadingMode('mushaf'); setView('list') }}
       />
+      {showMushafScanner && (
+        <MushafScannerModal
+          isOpen={showMushafScanner}
+          onClose={() => setShowMushafScanner(false)}
+          onOpenMushafPage={(page) => { setMushafPage(page); setReadingMode('mushaf'); setView('list') }}
+          onOpenVerse={(surahId, ayahNum) => openSurah(surahId, ayahNum)}
+        />
+      )}
     </div>
   )
 }

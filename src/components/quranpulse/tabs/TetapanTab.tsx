@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo, useRef } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
   MapPin,
@@ -23,6 +24,7 @@ import {
   ChevronRight,
   BookOpen,
   HeartHandshake,
+  Cpu,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import {
@@ -48,7 +50,26 @@ import { getArabicFontClass, getMalaysiaDateParts } from '../malaysia-time'
 import { toast } from '@/hooks/use-toast'
 import { apiUrl } from '@/lib/api-client'
 
-type SettingsSectionId = 'solat' | 'paparan' | 'data' | 'sokong' | 'tentang'
+const AiEdgeSettingsView = dynamic(
+  () => import('./tetapan/AiEdgeSettingsView').then((m) => m.AiEdgeSettingsView),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="glass-v7 rounded-2xl border p-4 text-xs"
+        style={{
+          background: 'var(--qp-card-bg, #0a0a0a)',
+          borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+          color: 'var(--qp-text-secondary, #a1a1aa)',
+        }}
+      >
+        Memuatkan tetapan AI Luar Talian...
+      </div>
+    ),
+  }
+)
+
+type SettingsSectionId = 'solat' | 'paparan' | 'ai-edge' | 'data' | 'sokong' | 'tentang'
 
 const ARABIC_FONT_STEPS: Array<{ value: 'small' | 'medium' | 'large' | 'x-large'; label: string }> = [
   { value: 'small', label: 'Kecil' },
@@ -68,6 +89,7 @@ const OFFICIAL_PORTALS = [
 const SECTION_TITLES: Record<SettingsSectionId, string> = {
   solat: 'Zon Solat & Azan',
   paparan: 'Paparan & Tema',
+  'ai-edge': 'AI Luar Talian (Edge)',
   data: 'Data & Sandaran',
   sokong: 'Sokong Pembangun',
   tentang: 'Tentang & Pematuhan ASWJ',
@@ -334,6 +356,12 @@ export function TetapanTab() {
         title: 'Paparan & Tema',
         value: `${activeThemeName} · Fon ${ARABIC_FONT_STEPS[fontStepIdx]?.label || 'Sederhana'}${elderlyMode ? ' · Warga Emas' : ''}`,
         icon: <Palette className="h-4 w-4" />,
+      },
+      {
+        id: 'ai-edge',
+        title: 'AI Luar Talian (Edge)',
+        value: 'WebGPU, model opt-in & benchmark',
+        icon: <Cpu className="h-4 w-4" />,
       },
       {
         id: 'data',
@@ -1141,6 +1169,9 @@ export function TetapanTab() {
             </button>
           </section>
         )}
+
+        {/* ═══ SEKSYEN AI LUAR TALIAN (EDGE) ═══ */}
+        {activeSection === 'ai-edge' && <AiEdgeSettingsView />}
 
         {/* ═══ SEKSYEN 4: Sokong Pembangun ═══ */}
         {activeSection === 'sokong' && (
