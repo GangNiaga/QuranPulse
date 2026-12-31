@@ -352,3 +352,4 @@ export function QuranVerseView(props: QuranVerseViewProps) {
     </>
   )
 }
+

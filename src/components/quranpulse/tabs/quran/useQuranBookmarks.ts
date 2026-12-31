@@ -99,3 +99,4 @@ export function useQuranBookmarks({ selectedSurah, verses }: UseQuranBookmarksPa
     versesRead,
   }
 }
+

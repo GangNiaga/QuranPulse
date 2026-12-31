@@ -379,3 +379,4 @@ export function useQuranAudio({
     resetAudio, ...voiceFollow,
   }
 }
+

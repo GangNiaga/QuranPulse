@@ -351,3 +351,4 @@ export const QuranVerseCard = memo(function QuranVerseCard({
     </motion.div>
   )
 })
+

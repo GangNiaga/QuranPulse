@@ -180,3 +180,4 @@ export function useQuranRecite(selectedSurah: number, verses: VerseData[]) {
     resetReciteFeedback,
   }
 }
+
