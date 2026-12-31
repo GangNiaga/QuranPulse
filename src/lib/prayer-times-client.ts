@@ -422,3 +422,4 @@ export function useSharedPrayerTimes(zone: string) {
     retry,
   }
 }
+

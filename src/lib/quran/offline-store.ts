@@ -737,3 +737,4 @@ export async function searchOfflineQuran(
 
   return results
 }
+
