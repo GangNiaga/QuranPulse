@@ -79,3 +79,4 @@ Aplikasi yang sekadar "bagus" hanya dipasang bila ingat (kemahuan). Aplikasi yan
 - **Kalendar Bermusim Automatik Malaysia:** Tukar fokus halaman utama mengikut musim — *Ramadhan* (Imsak/Berbuka/Tadarus 30 Juz/Doa Berbuka/Lailatul Qadar), *Zulhijjah* (Takbir Raya/Puasa Arafah), *Hari Jumaat* (Al-Kahfi/Khutbah/Sunnah Jumaat), dan *Cuti Sekolah* (Kempen Khatam & Iqra Anak).
 - **100% Teras Percuma + Privacy-First (Anti-Iklan & Anti-Jual Data):** Selepas kebimbangan masyarakat terhadap iklan tidak sopan dan kebocoran data lokasi pada aplikasi komersial, polisi **0 iklan + data lokal + sumber JAKIM/Mufti WP** menjadi kelebihan kepercayaan terbesar di Malaysia.
 - **Pautan Kongsi Mesra Keluarga (Deep-Link):** Setiap surah, ayat, tahlil, dan hadis mempunyai pautan bersih (`/?tab=ibadah&view=tahlil`, `/?tab=quran`, dll.) supaya nenek, ibu bapa, dan anak muda boleh terus buka bahagian tepat daripada satu klik di WhatsApp.
+

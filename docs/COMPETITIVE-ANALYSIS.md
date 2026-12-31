@@ -142,3 +142,4 @@ Selain 6 pesaing teras di atas, 2 rujukan tempatan wajar dipantau sebagai penand
 | **G5** | **Majlis Khatam & Tahlil Keluarga Berkumpulan** | Quranly (keluarga), TheNoor (Khatam) | Tahlil & Khatam kini berjalan untuk seorang pengguna pada satu peranti sahaja |
 
 > Pelan pelaksanaan berfasa bagi menutup kesemua jurang G1–G5 didokumentasikan dalam [../ROADMAP.md](../ROADMAP.md).
+

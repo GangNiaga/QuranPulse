@@ -215,3 +215,4 @@ Implikasi langsung yang mesti difahami sebelum rilis Android/iOS:
      - **Pilihan A (Disyorkan untuk pariti penuh ciri AI/API)**: Konfigurasikan Capacitor menggunakan `server.url` ke domain produksi Vercel HTTPS (WebView terhos dengan skrin luar talian/PWA fallback), atau
      - **Pilihan B (Binaan `out/` luar talian penuh)**: Asingkan/kecualikan direktori `src/app/api` semasa profil binaan statik mudah alih dan arahkan panggilan API klien melalui `NEXT_PUBLIC_API_BASE_URL` ke pelayan Vercel.
 4. **Ciri Yang Kekal Berfungsi Luar Talian dalam WebView**: Komponen UI tempatan, kiraan Qibla (`qibla-utils`), SM-2 SRS (`srs-engine`), data Tahlil & Doa Arwah (`tahlil-data`), penjana kanvas Verse Poster 1080p (`verse-poster-canvas`), dan storan tempatan Zustand.
+

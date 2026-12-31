@@ -48,3 +48,4 @@ serve({
 });
 
 console.log(`QuranPulse static server running on http://localhost:${PORT}`);
+
