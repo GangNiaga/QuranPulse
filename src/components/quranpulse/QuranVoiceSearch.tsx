@@ -620,3 +620,4 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
     </div>
   )
 }
+

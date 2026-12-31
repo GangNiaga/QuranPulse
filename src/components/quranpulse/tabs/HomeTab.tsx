@@ -449,3 +449,4 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
     </div>
   )
 }
+

@@ -573,3 +573,4 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
     </>
   )
 }
+
