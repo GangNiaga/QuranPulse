@@ -700,3 +700,4 @@ export const TAFSIR_HURUF_FUNGSI: TafsirHuruf[] = [
   { letter: 'و', name: 'Wau', categories: ['Huruf Madd', 'Huruf Lin', 'Syafawi', 'Qamariyyah'], isQalqalah: false, isMadd: true, isLin: true, isSyafawi: true, isHalqi: false, isLisan: false, isThick: false, isQamariyyah: true, isSyamsiyyah: false },
   { letter: 'ي', name: 'Ya', categories: ['Huruf Madd', 'Huruf Lin', 'Lisan', 'Qamariyyah'], isQalqalah: false, isMadd: true, isLin: true, isSyafawi: false, isHalqi: false, isLisan: true, isThick: false, isQamariyyah: true, isSyamsiyyah: false },
 ]
+

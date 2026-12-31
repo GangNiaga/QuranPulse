@@ -414,3 +414,4 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
     </AnimatePresence>
   )
 }
+

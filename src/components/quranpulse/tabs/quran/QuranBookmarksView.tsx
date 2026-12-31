@@ -177,3 +177,4 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
     </div>
   )
 }
+

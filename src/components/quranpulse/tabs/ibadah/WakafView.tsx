@@ -897,3 +897,4 @@ export function WakafView() {
     </motion.div>
   )
 }
+
