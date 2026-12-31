@@ -860,3 +860,4 @@ All Supabase routes follow a consistent pattern for syncing local Zustand state 
 **QuranPulse Architecture v7.1** — *Driving the Pulse of Faith in Malaysia* 🇲🇾
 
 </div>
+

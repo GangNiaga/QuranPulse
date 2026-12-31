@@ -64,3 +64,4 @@
 - Dilarang menambah transliterasi Rumi pada ayat Al-Quran atau lencana `"JAKIM"`/`"Fatwa JAKIM"` tanpa izin.
 - Dilarang menambah emoji hiasan dalam UI kawalan profesional atau imej ikon melebihi `15 KB` setiap satu.
 - Dilarang membaca `localStorage`/Zustand terpersis tanpa `mounted` guard pada render pertama (mencegah ralat hidrasi React `#418`).
+

@@ -114,3 +114,4 @@ Format fail ini mematuhi [Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 | `523d70b` | 2026-12-27 | `feat(brand): implement Brand Guidelines v2.0 (Nadi 60 SVG/ICO/OG, Outfit+Reem Kufi, Calm OLED SplashScreen)` |
 | `2aa57fe` | 2026-12-27 | `feat: upgrade QuranPulseBeta7 (2027 suite, Wakaf Laluan A, Vercel & iOS/Android readiness)` |
 | `07cc514` | 2026-12-25 | `feat(assets): add public icons and bento media (part 7)` |
+

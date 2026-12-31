@@ -75,3 +75,4 @@ Selaras dengan prinsip amanah ilmiah, QuranPulse merekodkan had teknikal semasa 
 
 *Disediakan untuk `QuranPulse Malaysia` (`GangNiaga/QuranPulse`) — Kemas kini pematuhan JAWHAR 2026 & PDPA 2024 (29 Disember 2026).*
 *Dokumen ini ialah piagam manfaat digital dan penerangan ketelusan — bukan instrumen kutipan wakaf tunai rasmi atau fatwa negeri. QuranPulse ialah inisiatif bebas dan bukan aplikasi rasmi JAKIM.*
+

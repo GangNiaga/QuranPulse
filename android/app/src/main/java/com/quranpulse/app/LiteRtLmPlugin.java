@@ -571,3 +571,4 @@ public class LiteRtLmPlugin extends Plugin {
         return isSupportedModelFile(filename);
     }
 }
+

@@ -191,3 +191,4 @@ Didedikasikan kepada **Almarhum Ab Shukor bin Nawi (30 Ogos 1941 – 23 Disember
 **QuranPulse Malaysia** — *Tiada iklan. Tiada akaun. Tiada penjejakan.*
 
 </div>
+

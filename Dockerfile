@@ -44,3 +44,4 @@ COPY --from=builder /app/.next/static ./.next/static
 
 USER nextjs
 CMD ["bun", "server.js"]
+

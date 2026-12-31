@@ -251,3 +251,4 @@ For general questions: support@quranpulse.gangniaga.my
 **Document Owner**: QuranPulse Security Team  
 **Review Cycle**: Quarterly  
 **Next Review**: 31 March 2027
+
