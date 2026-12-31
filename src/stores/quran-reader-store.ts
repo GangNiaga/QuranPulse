@@ -476,3 +476,4 @@ export function exportQuranReaderData(): QuranReaderExportPayload {
 export function importQuranReaderData(payload: unknown): QuranReaderImportResult {
   return useQuranReaderStore.getState().importReaderPayload(payload)
 }
+

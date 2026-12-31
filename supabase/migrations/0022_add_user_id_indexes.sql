@@ -39,3 +39,4 @@ CREATE INDEX IF NOT EXISTS idx_xp_log_user_id
   ON public.xp_log (user_id);
 
 COMMIT;
+
