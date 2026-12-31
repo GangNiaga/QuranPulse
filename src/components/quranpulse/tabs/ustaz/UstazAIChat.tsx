@@ -27,9 +27,19 @@ import {
   isMediaRecorderSupported,
 } from '@/lib/media-recorder-utils'
 
-const MAX_AUDIO_BYTES = 3.5 * 1024 * 1024
+const MAX_AUDIO_BYTES = Math.floor(3.5 * 1024 * 1024)
+const VOICE_AUTO_STOP_MS = 10_000
+const DAILY_QUOTA_EXHAUSTED_MESSAGE =
+  'Kuota AI harian habis (10/hari). Sokong kami di Tetapan → Sokong untuk penggunaan tanpa had.'
 
 const STORAGE_KEY = 'qp-ustaz-chat-history'
+
+function isAbortError(err: unknown): boolean {
+  return (
+    (err instanceof Error && err.name === 'AbortError') ||
+    (typeof DOMException !== 'undefined' && err instanceof DOMException && err.name === 'AbortError')
+  )
+}
 
 interface UstazAIChatProps {
   initialPersona?: string
@@ -78,10 +88,32 @@ export function UstazAIChat({
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const audioChunksRef = useRef<Blob[]>([])
+  const abortRef = useRef<AbortController | null>(null)
+  const asrAbortRef = useRef<AbortController | null>(null)
+  const ttsAbortRef = useRef<AbortController | null>(null)
+  const voiceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const { playAudio, stopAudio } = useAudioElement()
   const { streamRef, mediaRecorderRef, stopTracks } = useMediaStreamGuard()
 
-  const { addXp } = useQuranPulseStore()
+  const addXp = useQuranPulseStore((s) => s.addXp)
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort()
+      abortRef.current = null
+      asrAbortRef.current?.abort()
+      asrAbortRef.current = null
+      ttsAbortRef.current?.abort()
+      ttsAbortRef.current = null
+      if (voiceTimerRef.current) {
+        clearTimeout(voiceTimerRef.current)
+        voiceTimerRef.current = null
+      }
+      if (mediaRecorderRef.current) {
+        mediaRecorderRef.current.onstop = null
+      }
+    }
+  }, [mediaRecorderRef])
 
   // Hydrate persisted chat history on client
   useEffect(() => {
@@ -160,11 +192,35 @@ export function UstazAIChat({
       return
     }
 
+    const quota = useQuranPulseStore.getState().recordDailyAiUsage()
+    if (!quota.allowed) {
+      setError(DAILY_QUOTA_EXHAUSTED_MESSAGE)
+      setMessages(prev => [
+        ...prev,
+        {
+          id: `${Date.now()}-quota`,
+          role: 'assistant',
+          content: DAILY_QUOTA_EXHAUSTED_MESSAGE,
+          timestamp: new Date(),
+          persona: activePersona,
+          depth,
+          isError: true,
+        },
+      ])
+      setIsLoading(false)
+      return
+    }
+
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+
     try {
       // Fatwa-RAG API Route
       const response = await fetch(apiUrl('/api/ustaz-ai'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: userText,
           persona: activePersona,
@@ -177,7 +233,9 @@ export function UstazAIChat({
         }),
       })
 
+      if (controller.signal.aborted) return
       const data = await response.json().catch(() => ({}))
+      if (controller.signal.aborted) return
 
       if (!response.ok || data.success === false) {
         if (response.status === 502 || response.status === 503) {
@@ -226,10 +284,16 @@ export function UstazAIChat({
 
       setMessages(prev => [...prev, assistantMessage])
       addXp(15)
-    } catch {
+    } catch (err) {
+      if (isAbortError(err) || controller.signal.aborted) {
+        return
+      }
       setMessages(prev => [...prev, buildOfflineFallbackMessage(userText)])
     } finally {
-      setIsLoading(false)
+      if (abortRef.current === controller) {
+        abortRef.current = null
+        setIsLoading(false)
+      }
     }
   }, [
     input,
@@ -245,6 +309,9 @@ export function UstazAIChat({
   ])
 
   const clearChat = () => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setIsLoading(false)
     setMessages([])
     setError(null)
     try {
@@ -256,6 +323,10 @@ export function UstazAIChat({
 
   const toggleVoiceInput = async () => {
     if (isRecording) {
+      if (voiceTimerRef.current) {
+        clearTimeout(voiceTimerRef.current)
+        voiceTimerRef.current = null
+      }
       stopTracks()
       setIsRecording(false)
       return
@@ -282,7 +353,12 @@ export function UstazAIChat({
       }
 
       mediaRecorder.onstop = async () => {
+        if (voiceTimerRef.current) {
+          clearTimeout(voiceTimerRef.current)
+          voiceTimerRef.current = null
+        }
         stopTracks()
+        setIsRecording(false)
         const { blob: audioBlob, extension } = createSafeAudioBlob(
           audioChunksRef.current,
           mediaRecorder.mimeType || selectedMime
@@ -292,38 +368,56 @@ export function UstazAIChat({
           setError('Saiz rakaman melebihi had 3.5 MB. Sila rakam semula dengan lebih ringkas.')
           return
         }
+
+        asrAbortRef.current?.abort()
+        const controller = new AbortController()
+        asrAbortRef.current = controller
+
         try {
           const formData = new FormData()
           formData.append('file', audioBlob, `rec.${extension}`)
           const res = await fetch(apiUrl('/api/asr'), {
             method: 'POST',
             body: formData,
+            signal: controller.signal,
           })
+          if (controller.signal.aborted) return
           const data = await res.json().catch(() => ({}))
-          if (res.ok && data.success && data.text) {
-            setInput(data.text)
+          if (controller.signal.aborted) return
+          const transcribed = (data.transcribedText || data.text || '').trim()
+          if (res.ok && data.success && transcribed) {
+            setInput(transcribed)
           } else {
             setError(data.error || `Gagal menranskrip suara (HTTP ${res.status}).`)
           }
-        } catch {
+        } catch (err) {
+          if (isAbortError(err) || controller.signal.aborted) return
           setError('Gagal memproses suara. Sila cuba lagi.')
+        } finally {
+          if (asrAbortRef.current === controller) {
+            asrAbortRef.current = null
+          }
         }
       }
 
       mediaRecorder.start()
       setIsRecording(true)
-      setTimeout(() => {
+      if (voiceTimerRef.current) clearTimeout(voiceTimerRef.current)
+      voiceTimerRef.current = setTimeout(() => {
         if (mediaRecorderRef.current?.state === 'recording') {
           mediaRecorderRef.current.stop()
           setIsRecording(false)
         }
-      }, 10000)
+      }, VOICE_AUTO_STOP_MS)
     } catch {
       setError('Tidak dapat mengakses mikrofon.')
     }
   }
 
   const playTTS = async (messageId: string, text: string) => {
+    ttsAbortRef.current?.abort()
+    ttsAbortRef.current = null
+
     if (playingAudioId === messageId) {
       stopAudio()
       setPlayingAudioId(null)
@@ -333,19 +427,27 @@ export function UstazAIChat({
     stopAudio()
     setError(null)
 
+    const controller = new AbortController()
+    ttsAbortRef.current = controller
+
     try {
       const res = await fetch(apiUrl('/api/tts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: text.substring(0, 1024) }),
+        signal: controller.signal,
       })
+
+      if (controller.signal.aborted) return
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}))
+        if (controller.signal.aborted) return
         throw new Error(errData.error || (res.status === 503 ? 'TTS belum dikonfigurasi pada pelayan (503).' : `TTS gagal (HTTP ${res.status}).`))
       }
 
       const audioBlob = await res.blob()
+      if (controller.signal.aborted) return
       const audioUrl = URL.createObjectURL(audioBlob)
 
       setPlayingAudioId(messageId)
@@ -353,7 +455,13 @@ export function UstazAIChat({
         setPlayingAudioId(null)
       })
     } catch (err) {
+      if (isAbortError(err) || controller.signal.aborted) return
+      setPlayingAudioId(null)
       setError(err instanceof Error ? err.message : 'Gagal menjana audio TTS.')
+    } finally {
+      if (ttsAbortRef.current === controller) {
+        ttsAbortRef.current = null
+      }
     }
   }
 

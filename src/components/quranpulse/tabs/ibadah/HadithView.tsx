@@ -165,6 +165,15 @@ export function HadithView() {
   const [quickViralText, setQuickViralText] = useState('')
 
   const detailCardRef = useRef<HTMLDivElement | null>(null)
+  const copiedLinkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copiedLinkTimerRef.current !== null) {
+        clearTimeout(copiedLinkTimerRef.current)
+      }
+    }
+  }, [])
 
   // Hydrate initial ?q=... query param and daily default asynchronously (avoids set-state-in-effect)
   useEffect(() => {
@@ -261,7 +270,13 @@ export function HadithView() {
     try {
       await navigator.clipboard.writeText(url.toString())
       setCopiedLink(true)
-      window.setTimeout(() => setCopiedLink(false), 2000)
+      if (copiedLinkTimerRef.current !== null) {
+        clearTimeout(copiedLinkTimerRef.current)
+      }
+      copiedLinkTimerRef.current = setTimeout(() => {
+        copiedLinkTimerRef.current = null
+        setCopiedLink(false)
+      }, 2000)
     } catch {
       // Ignore clipboard failure on restricted contexts
     }

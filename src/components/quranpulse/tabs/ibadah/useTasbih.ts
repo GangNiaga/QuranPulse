@@ -1,28 +1,80 @@
 'use client'
 
 import { logger } from '@/lib/logger'
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { DHIKR_CATEGORIES } from './types'
 
 export function useTasbih() {
-  const {
-    tasbihCount, tasbihTarget, tasbihTotal,
-    incrementTasbih, resetTasbih, setTasbihTarget,
-    tasbihVibration, setTasbihVibration,
-    tasbihSound, setTasbihSound,
-    tasbihVibrationPattern, setTasbihVibrationPattern,
-    tasbihSessions, addTasbihSession,
-    azanSettings, setAzanSettings,
-    addXp,
-  } = useQuranPulseStore()
+  const tasbihCount = useQuranPulseStore((s) => s.tasbihCount)
+  const tasbihTarget = useQuranPulseStore((s) => s.tasbihTarget)
+  const tasbihTotal = useQuranPulseStore((s) => s.tasbihTotal)
+  const tasbihVibration = useQuranPulseStore((s) => s.tasbihVibration)
+  const tasbihSound = useQuranPulseStore((s) => s.tasbihSound)
+  const tasbihVibrationPattern = useQuranPulseStore((s) => s.tasbihVibrationPattern)
+  const tasbihSessions = useQuranPulseStore((s) => s.tasbihSessions)
+  const adhanEnabled = useQuranPulseStore((s) => s.azanSettings?.enabled ?? false)
+
+  const incrementTasbih = useCallback(() => {
+    useQuranPulseStore.getState().incrementTasbih()
+  }, [])
+
+  const resetTasbih = useCallback(() => {
+    useQuranPulseStore.getState().resetTasbih()
+  }, [])
+
+  const setTasbihTarget = useCallback((target: number) => {
+    useQuranPulseStore.getState().setTasbihTarget(target)
+  }, [])
+
+  const setTasbihVibration = useCallback((v: boolean) => {
+    useQuranPulseStore.getState().setTasbihVibration(v)
+  }, [])
+
+  const setTasbihSound = useCallback((v: boolean) => {
+    useQuranPulseStore.getState().setTasbihSound(v)
+  }, [])
+
+  const setTasbihVibrationPattern = useCallback((p: 'short' | 'medium' | 'long') => {
+    useQuranPulseStore.getState().setTasbihVibrationPattern(p)
+  }, [])
 
   const [selectedDhikr, setSelectedDhikr] = useState(0)
   const [activeCategory, setActiveCategory] = useState('general')
   const [showSettings, setShowSettings] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
   const [showCelebration, setShowCelebration] = useState(false)
-  const adhanEnabled = azanSettings?.enabled ?? false
+
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const celebrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const getOrCreateAudioContext = useCallback((): AudioContext | null => {
+    if (typeof window === 'undefined') return null
+    if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!AudioCtx) return null
+      audioCtxRef.current = new AudioCtx()
+    }
+    if (audioCtxRef.current.state === 'suspended') {
+      void audioCtxRef.current.resume().catch(() => {})
+    }
+    return audioCtxRef.current
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (celebrationTimerRef.current !== null) {
+        clearTimeout(celebrationTimerRef.current)
+        celebrationTimerRef.current = null
+      }
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        void audioCtxRef.current.close().catch(() => {})
+      }
+      audioCtxRef.current = null
+    }
+  }, [])
 
   const progress = Math.min((tasbihCount / tasbihTarget) * 100, 100)
   const isComplete = tasbihCount >= tasbihTarget
@@ -46,9 +98,8 @@ export function useTasbih() {
 
   const playGentleChime = useCallback((freq = 523.25, duration = 0.7) => {
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
-      if (!AudioCtx) return
-      const ctx = new AudioCtx()
+      const ctx = getOrCreateAudioContext()
+      if (!ctx) return
       const oscillator = ctx.createOscillator()
       const gain = ctx.createGain()
       oscillator.connect(gain)
@@ -62,24 +113,26 @@ export function useTasbih() {
       oscillator.start()
       oscillator.stop(ctx.currentTime + duration + 0.05)
       oscillator.onended = () => {
-        ctx.close().catch(() => {})
+        oscillator.disconnect()
+        gain.disconnect()
       }
     } catch (error) {
       logger.error(error instanceof Error ? error.message : String(error))
     }
-  }, [])
+  }, [getOrCreateAudioContext])
 
   const setAdhanEnabled = useCallback((enabled: boolean) => {
-    setAzanSettings({ enabled })
+    useQuranPulseStore.getState().setAzanSettings({ enabled })
     if (enabled) {
       playGentleChime(440, 0.6)
     }
-  }, [setAzanSettings, playGentleChime])
+  }, [playGentleChime])
 
   const playTapSound = useCallback(() => {
     if (!tasbihSound) return
     try {
-      const ctx = new AudioContext()
+      const ctx = getOrCreateAudioContext()
+      if (!ctx) return
       const oscillator = ctx.createOscillator()
       const gain = ctx.createGain()
       oscillator.connect(gain)
@@ -90,12 +143,13 @@ export function useTasbih() {
       oscillator.start()
       oscillator.stop(ctx.currentTime + 0.05)
       oscillator.onended = () => {
-        ctx.close().catch(() => {})
+        oscillator.disconnect()
+        gain.disconnect()
       }
     } catch (error) {
       logger.error(error instanceof Error ? error.message : String(error))
     }
-  }, [tasbihSound])
+  }, [tasbihSound, getOrCreateAudioContext])
 
   const playCompleteSound = useCallback(() => {
     if (!tasbihSound && !adhanEnabled) return
@@ -103,21 +157,28 @@ export function useTasbih() {
   }, [tasbihSound, adhanEnabled, playGentleChime])
 
   const handleTap = useCallback(() => {
-    incrementTasbih()
+    const storeState = useQuranPulseStore.getState()
+    storeState.incrementTasbih()
     if (tasbihVibration && typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(vibrationPatterns[tasbihVibrationPattern])
     }
     playTapSound()
 
     if (tasbihCount + 1 >= tasbihTarget) {
-      addXp(25)
+      storeState.addXp(25)
       playCompleteSound()
       setShowCelebration(true)
       if (typeof navigator !== 'undefined' && navigator.vibrate) {
         navigator.vibrate([50, 50, 50, 50, 100])
       }
-      setTimeout(() => setShowCelebration(false), 2500)
-      addTasbihSession({
+      if (celebrationTimerRef.current !== null) {
+        clearTimeout(celebrationTimerRef.current)
+      }
+      celebrationTimerRef.current = setTimeout(() => {
+        celebrationTimerRef.current = null
+        setShowCelebration(false)
+      }, 2500)
+      storeState.addTasbihSession({
         id: Date.now().toString(),
         dhikr: dhikrList[selectedDhikr]?.malay || '',
         count: tasbihCount + 1,
@@ -126,7 +187,7 @@ export function useTasbih() {
         category: activeCategory,
       })
     }
-  }, [tasbihCount, tasbihTarget, tasbihVibration, tasbihVibrationPattern, selectedDhikr, activeCategory, dhikrList, incrementTasbih, addXp, addTasbihSession, playTapSound, playCompleteSound, vibrationPatterns])
+  }, [tasbihCount, tasbihTarget, tasbihVibration, tasbihVibrationPattern, selectedDhikr, activeCategory, dhikrList, playTapSound, playCompleteSound, vibrationPatterns])
 
   const todayStart = new Date()
   todayStart.setHours(0, 0, 0, 0)

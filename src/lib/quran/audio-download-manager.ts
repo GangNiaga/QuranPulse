@@ -11,6 +11,45 @@ export const QURAN_AUDIO_META_LS_KEY = 'quranpulse_audio_downloads_meta_v1'
 export const DEFAULT_RECITER_ID = 'ar.alafasy'
 const ESTIMATED_BYTES_PER_AYAH = 46 * 1024 // ~46 KB average per ayah at 128kbps
 
+// ─── Blob URL lifecycle management ─────────────────────────────────────
+// Tracks every object URL created via createAudioObjectUrl so they can be
+// revoked on audio-element unmount, track switch, or manager teardown,
+// preventing Blob URL memory leaks (each unrevoked URL pins the Blob in memory).
+const createdAudioObjectUrls = new Set<string>()
+
+/**
+ * Creates a Blob URL for audio playback and registers it for later revocation.
+ * Always pair with revokeAudioObjectUrl(url) when the audio element unmounts
+ * or the track switches, or call revokeAllAudioObjectUrls() on teardown.
+ */
+export function createAudioObjectUrl(blob: Blob): string {
+  const url = URL.createObjectURL(blob)
+  createdAudioObjectUrls.add(url)
+  return url
+}
+
+/**
+ * Revokes a single previously created audio Blob URL and unregisters it.
+ * Safe to call on an already-revoked or unknown URL (no-op).
+ */
+export function revokeAudioObjectUrl(url: string): void {
+  if (createdAudioObjectUrls.has(url)) {
+    URL.revokeObjectURL(url)
+    createdAudioObjectUrls.delete(url)
+  }
+}
+
+/**
+ * Revokes every tracked audio Blob URL and clears the registry.
+ * Call on component unmount, reciter/track switch, or manager disposal.
+ */
+export function revokeAllAudioObjectUrls(): void {
+  for (const url of createdAudioObjectUrls) {
+    URL.revokeObjectURL(url)
+  }
+  createdAudioObjectUrls.clear()
+}
+
 export interface JuzAyahBoundary {
   number: number
   startSurah: number

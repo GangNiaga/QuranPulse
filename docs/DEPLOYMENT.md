@@ -43,7 +43,7 @@ Tetapan penting lain dalam `next.config.ts`:
   ```
 - **Wilayah (*Region*)**: `sin1` (Singapura) — mengoptimumkan kependaman untuk pengguna di Malaysia dan panggilan upstream JAKIM/Supabase serantau.
 - **Auto-Deploy GitHub**: Terhubung kepada repositori `https://github.com/GangNiaga/QuranPulse.git` (remote Git tempatan `gangniaga`) pada branch **`main`**.
-  - *Nota remote Git tempatan*: Repositori kerja mempunyai dua remote (`gangniaga` -> `GangNiaga/QuranPulse.git` dan `origin` -> `thisisniagahub/QuranPulseBeta7.git`). Pastikan penghantaran ke produksi dihantar ke remote & branch yang dipautkan ke projek Vercel `quranpulse` (`git push gangniaga main`).
+  - *Nota remote Git*: Remote tunggal kanonikal ialah `gangniaga` -> `GangNiaga/QuranPulse.git`. Push produksi: `git push gangniaga main`.
 - **Tetapan Binaan Vercel**:
   - Framework Preset: `Next.js`
   - Build Command: `next build` (atau `bun run build`)
@@ -74,8 +74,6 @@ Semua pemboleh ubah berikut dirujuk terus daripada `.env.example`:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth & Cloud Sync | Disyorkan | Kunci Awam Anon Supabase | Sama seperti di atas. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Pentadbir (Bypass RLS) | **Jangan set melainkan perlu** | Rahsia (Server-only) | Tidak digunakan oleh mana-mana endpoint pengguna. |
 | `ALLOW_SERVICE_ROLE` | Pengawal Bypass RLS | **Biarkan kosong di prod** | Kosong (`1` hanya untuk skrip admin) | Menghalang `createServiceRoleClient()` daripada dijalankan secara tidak sengaja dalam produksi. |
-| `DATABASE_URL` | Prisma SQLite (Dev/Luar Talian) | Tidak digunakan di Vercel | `file:./db/custom.db` | Hanya untuk pembangunan/alat SQLite tempatan (`prisma/schema.prisma`). |
-| `DIST_DIR` | Mini-service statik | Tidak digunakan di Vercel | `./dist` | Hanya digunakan oleh `mini-services/quranpulse/index.ts`. |
 | `NEXT_PUBLIC_SUPPORT_QR_PATH` | Sokongan Operasi (QR TNG Statik) | Opsyenal | `/images/tng-qr.jpg` | Memaparkan imej QR sokongan lalai (infaq operasi / upah kejuruteraan halal, bukan kutipan wakaf tunai rasmi MAIN). |
 | `NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME` | Sokongan Operasi | Opsyenal | Rujuk `.env.example` | Nama penerima paparan UI sokongan. |
 | `NEXT_PUBLIC_SUPPORT_PAYMENT_URL` | Sokongan Operasi | Opsyenal | URL pembayaran TNG | Pautan pembayaran langsung pada kad sokongan. |
@@ -157,11 +155,10 @@ docker build -t quranpulse:standalone .
 docker run -d --name quranpulse -p 3000:3000 --env-file .env.local quranpulse:standalone
 ```
 
-### 3.3 Reverse Proxy (`Caddyfile`) & Mini-Services
+### 3.3 Reverse Proxy (deploy.sh/Caddy) & Penyimpanan
 
-- **`Caddyfile`** (sedia ada di akar projek): Mendengar pada port `:81` dan melakukan `reverse_proxy` ke `localhost:3000` (atau `localhost:{query.XTransformPort}`) sambil menghantar header `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`, dan `X-Real-IP` yang diperlukan oleh rate limiter (`src/lib/api-auth.ts`). Untuk produksi internet awam, tambahkan blok domain HTTPS/TLS automatik Caddy.
-- **`mini-services/quranpulse/index.ts`** (opsyenal): Pelayan statik Bun pada port `5173` yang melayani direktori `DIST_DIR` dengan SPA fallback ke `index.html`.
-- **Prisma SQLite (Pembangunan Luar Talian)**: `prisma/schema.prisma` mencerminkan jadual Supabase ke fail SQLite (`DATABASE_URL=file:./db/custom.db`) menggunakan `bun run db:generate` dan `bun run db:push`. Produksi menggunakan Supabase PostgreSQL (`supabase/schema.sql`).
+- **`deploy.sh`** (kemas kini v2.1) menjana Caddyfile berparameter (`DEPLOY_DOMAIN`), menyalin aset statik + `.env` runtime ke `.next/standalone`, dan menghantar header `X-Forwarded-For` yang diperlukan oleh rate limiter (`src/lib/api-auth.ts`). Untuk produksi internet awam, tambahkan blok domain HTTPS/TLS automatik Caddy.
+- **Prisma/SQLite telah dibuang**; produksi menggunakan Supabase PostgreSQL (`supabase/schema.sql`; migrasi `supabase/migrations/0021_remediation_v21.sql` dilaksanakan manual oleh pemilik DB).
 
 ---
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { logger } from '@/lib/logger'
 import { getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
 
     if (!surahParam || !ayahParam) {
       return NextResponse.json(
-        { success: false, error: 'Both "surah" and "ayah" parameters are required' },
+        { success: false, error: 'Kedua-dua parameter "surah" dan "ayat" diperlukan' },
         { status: 400 }
       )
     }
@@ -26,14 +27,14 @@ export async function GET(request: NextRequest) {
 
     if (isNaN(surah) || surah < 1 || surah > 114) {
       return NextResponse.json(
-        { success: false, error: 'Surah must be between 1 and 114' },
+        { success: false, error: 'Nombor surah mestilah antara 1 hingga 114' },
         { status: 400 }
       )
     }
 
     if (isNaN(ayah) || ayah < 1) {
       return NextResponse.json(
-        { success: false, error: 'Ayah must be a positive number' },
+        { success: false, error: 'Nombor ayat mestilah nombor positif' },
         { status: 400 }
       )
     }
@@ -58,9 +59,13 @@ export async function GET(request: NextRequest) {
       }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch tafsir'
+    logger.error('quran:tafsir:unhandled', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
-      { success: false, error: message, isFallback: true },
+      {
+        success: false,
+        error: 'Ralat pelayan dalaman. Sila cuba sebentar lagi.',
+        isFallback: true,
+      },
       { status: 500 }
     )
   }

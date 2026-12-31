@@ -40,12 +40,22 @@ interface HomeTabProps {
 
 export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
   const isClient = useIsClient()
-  const {
-    lastReadSurah, lastReadAyah, lastReadSurahName, selectedZone, setSelectedZone,
-    arabicFontSize, elderlyMode, onboardingCompleted, setOnboardingCompleted,
-    setActiveTab, navigateToIbadah, setLastRead, toggleVerseBookmark,
-    isVerseBookmarked, openUstazWithPrompt,
-  } = useQuranPulseStore()
+  // Narrow selectors (TUGAS-15): HomeTab re-renders only for the values it shows.
+  const lastReadSurah = useQuranPulseStore((s) => s.lastReadSurah)
+  const lastReadAyah = useQuranPulseStore((s) => s.lastReadAyah)
+  const lastReadSurahName = useQuranPulseStore((s) => s.lastReadSurahName)
+  const selectedZone = useQuranPulseStore((s) => s.selectedZone)
+  const setSelectedZone = useQuranPulseStore((s) => s.setSelectedZone)
+  const arabicFontSize = useQuranPulseStore((s) => s.arabicFontSize)
+  const elderlyMode = useQuranPulseStore((s) => s.elderlyMode)
+  const onboardingCompleted = useQuranPulseStore((s) => s.onboardingCompleted)
+  const setOnboardingCompleted = useQuranPulseStore((s) => s.setOnboardingCompleted)
+  const setActiveTab = useQuranPulseStore((s) => s.setActiveTab)
+  const navigateToIbadah = useQuranPulseStore((s) => s.navigateToIbadah)
+  const setLastRead = useQuranPulseStore((s) => s.setLastRead)
+  const toggleVerseBookmark = useQuranPulseStore((s) => s.toggleVerseBookmark)
+  const isVerseBookmarked = useQuranPulseStore((s) => s.isVerseBookmarked)
+  const openUstazWithPrompt = useQuranPulseStore((s) => s.openUstazWithPrompt)
   const khatamPlan = useQuranReaderStore((s) => s.khatamPlan)
   const dailyAyahLogs = useQuranReaderStore((s) => s.dailyAyahLogs)
   const sharedPrayer = useSharedPrayerTimes(selectedZone)

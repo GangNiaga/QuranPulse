@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { logger } from '@/lib/logger'
 import { getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
@@ -18,14 +19,14 @@ export async function GET(request: NextRequest) {
 
     if (!query || query.trim().length === 0) {
       return NextResponse.json(
-        { success: false, error: 'Search query parameter "q" is required' },
+        { success: false, error: 'Parameter carian "q" diperlukan' },
         { status: 400 }
       )
     }
 
     if (query.length > 200) {
       return NextResponse.json(
-        { success: false, error: 'Search query too long (max 200 characters)' },
+        { success: false, error: 'Pertanyaan carian terlalu panjang (maksimum 200 aksara)' },
         { status: 400 }
       )
     }
@@ -43,9 +44,9 @@ export async function GET(request: NextRequest) {
       { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Search failed'
+    logger.error('quran:search:unhandled', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
-      { success: false, error: message },
+      { success: false, error: 'Ralat pelayan dalaman. Sila cuba sebentar lagi.' },
       { status: 500 }
     )
   }

@@ -1,39 +1,94 @@
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useCallback } from 'react'
 
 export function useAudioElement() {
   const currentAudioRef = useRef<HTMLAudioElement | null>(null)
+  const currentUrlRef = useRef<string | null>(null)
+
+  const revokeUrl = useCallback((targetUrl: string | null) => {
+    if (targetUrl?.startsWith('blob:')) {
+      URL.revokeObjectURL(targetUrl)
+    }
+  }, [])
+
+  const revokeCurrentUrl = useCallback(() => {
+    revokeUrl(currentUrlRef.current)
+    currentUrlRef.current = null
+  }, [revokeUrl])
+
+  const stopAudio = useCallback(() => {
+    if (currentAudioRef.current) {
+      currentAudioRef.current.onended = null
+      currentAudioRef.current.onerror = null
+      currentAudioRef.current.pause()
+      currentAudioRef.current = null
+    }
+    revokeCurrentUrl()
+  }, [revokeCurrentUrl])
 
   useEffect(() => {
     return () => {
       if (currentAudioRef.current) {
+        currentAudioRef.current.onended = null
+        currentAudioRef.current.onerror = null
         currentAudioRef.current.pause()
         currentAudioRef.current = null
       }
+      revokeCurrentUrl()
     }
-  }, [])
+  }, [revokeCurrentUrl])
 
-  const playAudio = async (url: string, onEnded?: () => void) => {
-    if (currentAudioRef.current) {
-      currentAudioRef.current.pause()
-    }
-    const audio = new Audio(url)
-    currentAudioRef.current = audio
+  const playAudio = useCallback(
+    async (url: string, onEnded?: () => void) => {
+      stopAudio()
 
-    audio.onended = () => {
-      if (onEnded) onEnded()
-      URL.revokeObjectURL(url)
-    }
-    
-    await audio.play()
-    return audio
-  }
+      const audio = new Audio(url)
+      currentAudioRef.current = audio
+      currentUrlRef.current = url
 
-  const stopAudio = () => {
-    if (currentAudioRef.current) {
-      currentAudioRef.current.pause()
-      currentAudioRef.current = null
-    }
-  }
+      let settled = false
+      const cleanupAndNotify = () => {
+        if (settled) return
+        settled = true
+        audio.onended = null
+        audio.onerror = null
+        if (currentAudioRef.current === audio) {
+          currentAudioRef.current = null
+          revokeCurrentUrl()
+        } else {
+          revokeUrl(url)
+        }
+        onEnded?.()
+      }
+
+      audio.onended = cleanupAndNotify
+      audio.onerror = cleanupAndNotify
+
+      try {
+        await audio.play()
+        if (currentAudioRef.current !== audio) {
+          settled = true
+          audio.onended = null
+          audio.onerror = null
+          audio.pause()
+          revokeUrl(url)
+        }
+        return audio
+      } catch (err) {
+        settled = true
+        audio.onended = null
+        audio.onerror = null
+        if (currentAudioRef.current === audio) {
+          currentAudioRef.current = null
+          revokeCurrentUrl()
+        } else {
+          revokeUrl(url)
+        }
+        onEnded?.()
+        throw err
+      }
+    },
+    [stopAudio, revokeCurrentUrl, revokeUrl]
+  )
 
   return { playAudio, stopAudio, currentAudioRef }
 }

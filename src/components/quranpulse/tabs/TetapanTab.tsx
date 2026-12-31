@@ -107,20 +107,19 @@ const SUB_SURFACE_STYLE = {
 } as const
 
 export function TetapanTab() {
-  const store = useQuranPulseStore()
-  const {
-    selectedZone,
-    setSelectedZone,
-    azanSettings,
-    setAzanSettings,
-    arabicFontSize,
-    setArabicFontSize,
-    elderlyMode,
-    setElderlyMode,
-    language,
-    setLanguage,
-    importBackupState,
-  } = store
+  // Narrow selectors (TUGAS-15): settings tab re-renders only for the fields it edits.
+  const navigateToIbadah = useQuranPulseStore((s) => s.navigateToIbadah)
+  const selectedZone = useQuranPulseStore((s) => s.selectedZone)
+  const setSelectedZone = useQuranPulseStore((s) => s.setSelectedZone)
+  const azanSettings = useQuranPulseStore((s) => s.azanSettings)
+  const setAzanSettings = useQuranPulseStore((s) => s.setAzanSettings)
+  const arabicFontSize = useQuranPulseStore((s) => s.arabicFontSize)
+  const setArabicFontSize = useQuranPulseStore((s) => s.setArabicFontSize)
+  const elderlyMode = useQuranPulseStore((s) => s.elderlyMode)
+  const setElderlyMode = useQuranPulseStore((s) => s.setElderlyMode)
+  const language = useQuranPulseStore((s) => s.language)
+  const setLanguage = useQuranPulseStore((s) => s.setLanguage)
+  const importBackupState = useQuranPulseStore((s) => s.importBackupState)
 
   // iOS Settings-style 1-screen grouped root list -> drill-down focused section view
   const [activeSection, setActiveSection] = useState<SettingsSectionId | null>(null)
@@ -1064,7 +1063,7 @@ export function TetapanTab() {
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { id: 'ms' as const, label: 'Bahasa Melayu' },
-                  { id: 'en' as const, label: 'English' },
+                  { id: 'en' as const, label: 'English (coming soon)', disabled: true },
                 ].map((lang) => {
                   const active = language === lang.id
                   return (
@@ -1072,6 +1071,7 @@ export function TetapanTab() {
                       key={lang.id}
                       type="button"
                       onClick={() => {
+                        if ('disabled' in lang && lang.disabled) return
                         setLanguage(lang.id)
                         try {
                           localStorage.setItem('quranpulse_language', lang.id)
@@ -1081,6 +1081,8 @@ export function TetapanTab() {
                         }
                         toast({ title: 'Bahasa disimpan', description: lang.label })
                       }}
+                      title={'disabled' in lang && lang.disabled ? 'Sokongan Bahasa Inggeris akan datang' : undefined}
+                      aria-disabled={'disabled' in lang && lang.disabled ? true : undefined}
                       className="qp-press min-h-[44px] rounded-xl border px-3 text-xs font-semibold cursor-pointer"
                       style={{
                         background: active
@@ -1183,7 +1185,7 @@ export function TetapanTab() {
             <SokongBeradab
               moment="tetapan"
               compact
-              onOpenFullSupport={() => store.navigateToIbadah('wakaf')}
+              onOpenFullSupport={() => navigateToIbadah('wakaf')}
             />
           </section>
         )}

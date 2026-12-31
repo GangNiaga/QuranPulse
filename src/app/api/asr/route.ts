@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { logger } from '@/lib/logger'
-import { getDistributedRateLimitResponse } from '@/lib/api-auth'
+import { sanitizeErrorMessage } from '@/lib/ai-sanitize'
+import { getDailyQuotaResponse, getDistributedRateLimitResponse } from '@/lib/api-auth'
 import type { WordEvaluation } from '@/lib/asr-types'
 
 export type { WordEvaluation }
 
 export const maxDuration = 30
 
-// Keep limits safely under Vercel Serverless Functions 4.5 MB request body cap
-const MAX_AUDIO_BYTES = Math.floor(3.5 * 1024 * 1024) // 3.5 MiB binary multipart cap
+// Keep limits safely under Vercel Serverless Functions 4.5 MB request body cap.
+// Soft guard: multipart audio > 3 MB is rejected early with a clear message so
+// clients never hang on an oversized upload that the serverless function cannot
+// buffer. For longer recordings, clients should use chunked streaming (multiple
+// smaller POSTs) rather than a single large multipart body.
+const MAX_AUDIO_BYTES = Math.floor(3 * 1024 * 1024) // 3 MiB binary multipart cap
 const MAX_AUDIO_BASE64_LENGTH = 4_200_000 // ~4.0 MB JSON body cap (decodes to ~3.1 MB)
 
 function normalizeArabic(text: string): string {
@@ -74,7 +79,7 @@ function detectTajweedRules(word: string): { tajweedRule: string; makhrajDetail:
       makhrajDetail: 'Sebutan tebal (Tafkhim) jika didahului fathah/dhammah.',
     }
   }
-  if (/[ءهعحغخ]/.test(word)) {
+  if (/[ءهعحغkh]/.test(word)) {
     return {
       tajweedRule: 'Makhraj Al-Halq (Kerongkong)',
       makhrajDetail: 'Keluarkan sebutan dari bahagian kerongkong dengan bersih.',
@@ -193,6 +198,9 @@ export async function POST(req: NextRequest) {
   const rateLimitResponse = await getDistributedRateLimitResponse(req, 15, 60000)
   if (rateLimitResponse) return rateLimitResponse
 
+  const dailyQuota = await getDailyQuotaResponse(req, 30, 'asr-daily')
+  if (dailyQuota) return dailyQuota
+
   try {
     const contentType = req.headers.get('content-type') || ''
     let bytes: Uint8Array<ArrayBuffer> | null = null
@@ -205,13 +213,13 @@ export async function POST(req: NextRequest) {
       try {
         incomingForm = await req.formData()
       } catch {
-        return NextResponse.json({ error: 'Invalid multipart/form-data body' }, { status: 400 })
+        return NextResponse.json({ error: 'Badan multipart/form-data tidak sah' }, { status: 400 })
       }
 
       const uploaded = incomingForm.get('file') ?? incomingForm.get('audio')
       if (!uploaded || !(uploaded instanceof Blob)) {
         return NextResponse.json(
-          { error: 'Fail audio diperlukan dalam medan "file" atau "audio".' },
+          { error: 'Fail audio diperlukan dalam medan "file" atau "audio"' },
           { status: 400 }
         )
       }
@@ -220,7 +228,7 @@ export async function POST(req: NextRequest) {
       }
       if (uploaded.size > MAX_AUDIO_BYTES) {
         return NextResponse.json(
-          { error: 'Fail audio terlalu besar (maksimum 3.5 MB untuk keserasian pelayan).' },
+          { error: 'Fail audio terlalu besar (maksimum 3 MB untuk keserasian pelayan)' },
           { status: 413 }
         )
       }
@@ -244,10 +252,10 @@ export async function POST(req: NextRequest) {
       try {
         body = await req.json()
       } catch {
-        return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+        return NextResponse.json({ error: 'Badan JSON tidak sah' }, { status: 400 })
       }
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
-        return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+        return NextResponse.json({ error: 'Badan JSON tidak sah' }, { status: 400 })
       }
 
       const parsed = body as {
@@ -288,7 +296,7 @@ export async function POST(req: NextRequest) {
       }
       if (bytes.length > MAX_AUDIO_BYTES) {
         return NextResponse.json(
-          { error: 'Fail audio terlalu besar (maksimum 3.5 MB).' },
+          { error: 'Fail audio terlalu besar (maksimum 3 MB)' },
           { status: 413 }
         )
       }
@@ -325,16 +333,18 @@ export async function POST(req: NextRequest) {
         body: form,
         signal: AbortSignal.timeout(30000),
       })
-    } catch {
+    } catch (err) {
+      logger.error('asr:upstream-network', sanitizeErrorMessage(err))
       return NextResponse.json(
-        { success: false, error: 'Gagal menghubungi Groq transcription service' },
+        { success: false, error: 'Perkhidmatan transkripsi suara tidak dapat dihubungi buat masa ini.' },
         { status: 502 }
       )
     }
 
     if (!response.ok) {
+      logger.error('asr:upstream-status', response.status)
       return NextResponse.json(
-        { success: false, error: `Groq transcription failed: HTTP ${response.status}` },
+        { success: false, error: 'Perkhidmatan transkripsi suara gagal memproses audio buat masa ini.' },
         { status: 502 }
       )
     }
@@ -343,8 +353,9 @@ export async function POST(req: NextRequest) {
     try {
       data = await response.json()
     } catch {
+      logger.error('asr:upstream-invalid-json', 'Invalid JSON from upstream ASR')
       return NextResponse.json(
-        { success: false, error: 'Groq transcription response invalid JSON' },
+        { success: false, error: 'Respons perkhidmatan transkripsi tidak sah.' },
         { status: 502 }
       )
     }
@@ -358,7 +369,7 @@ export async function POST(req: NextRequest) {
 
     if (!transcribedText) {
       return NextResponse.json(
-        { success: false, error: 'Tiada teks transkripsi dikembalikan oleh Groq' },
+        { success: false, error: 'Tiada teks transkripsi dikesan daripada rakaman audio.' },
         { status: 502 }
       )
     }
@@ -381,12 +392,12 @@ export async function POST(req: NextRequest) {
         ? 'Skor berasaskan padanan teks normalisasi huruf Arab (bukan penilaian akustik makhraj bertauliah).'
         : 'Mod transkripsi sahaja (tiada expectedText dibekalkan).',
     })
-  } catch (error) {
-    logger.logDev('ASR API Error:', error)
+  } catch (error: unknown) {
+    logger.error('asr:unhandled', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Gagal menranskrip audio',
+        error: 'Ralat pelayan dalaman. Sila cuba sebentar lagi.',
       },
       { status: 500 }
     )

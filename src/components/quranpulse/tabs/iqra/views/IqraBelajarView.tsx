@@ -48,8 +48,6 @@ interface IqraBelajarViewProps {
   filteredLetters: typeof ENHANCED_LETTERS[number][]
   playingAudio: string | null
   playAudio: (text: string, id: string, speed?: number) => void
-  isAutoPlaying: boolean
-  startAutoPlay: () => void
   setShowLetterDetail: (idx: number | null) => void
   setSubTab: (tab: IqraSubTab) => void
   setShowAITutor: (show: boolean) => void
@@ -246,7 +244,7 @@ export function IqraBelajarView({
   tajwidMasteredSize, totalTajwidRules, hafazanVersesDone, totalHafazanVerses,
   earnedBadges, learningMode, geniusMode,
   letterFilter, setLetterFilter, filteredLetters,
-  playingAudio, playAudio, isAutoPlaying, startAutoPlay,
+  playingAudio, playAudio,
   setShowLetterDetail, setSubTab, setShowAITutor,
 }: IqraBelajarViewProps) {
   const [view, setView] = useState<'books' | 'reader' | 'letters' | 'tajwid' | 'combined'>('books')
@@ -385,21 +383,6 @@ export function IqraBelajarView({
               {f === 'all' ? 'Semua' : f === 'hijaiyah' ? 'Huruf' : f === 'harakat' ? 'Baris' : f === 'tanwin' ? 'Tanwin' : 'Mad'}
             </button>
           ))}
-          {(letterFilter === 'all' || letterFilter === 'hijaiyah') && filteredLetters.length > 0 && (
-            <button
-              type="button"
-              className="min-h-[40px] px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1 cursor-pointer"
-              style={{
-                background: isAutoPlaying ? 'var(--qp-accent-soft)' : 'var(--qp-card-bg)',
-                border: `1px solid ${isAutoPlaying ? 'var(--qp-accent-border)' : 'var(--qp-border)'}`,
-                color: isAutoPlaying ? 'var(--qp-gold)' : 'var(--qp-text-secondary)',
-              }}
-              onClick={startAutoPlay}
-            >
-              {isAutoPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-              {isAutoPlaying ? 'Henti' : 'Auto'}
-            </button>
-          )}
         </div>
         {(letterFilter === 'all' || letterFilter === 'hijaiyah') && (
           <div className={`grid ${learningMode === 'kids' ? 'grid-cols-3' : 'grid-cols-5'} gap-2`}>

@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { ChevronLeft } from 'lucide-react'
 import { SURAH_LIST } from '@/lib/quran-data'
+import { JUZ_BOUNDARIES } from '@/lib/quran/audio-download-manager'
 
 interface QuranJuzViewProps {
   selectedJuz: number | null
@@ -16,6 +17,25 @@ interface QuranJuzViewProps {
 const CARD_STYLE = {
   background: 'var(--qp-card-bg, #0a0a0a)',
   border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+}
+
+// Exact ayah count per juz from the canonical JUZ_BOUNDARIES table
+// (Juz 1 = 148, Juz 30 = 564, total 30 juz = 6,236 — TUGAS-12).
+// Summing full surah verse counts is wrong for boundary surahs (e.g. Al-Baqarah).
+function getJuzAyahCount(juz: number): number {
+  const b = JUZ_BOUNDARIES.find((x) => x.number === juz)
+  if (!b) return 0
+  const versesOf = (surahId: number) =>
+    SURAH_LIST.find((s) => s.id === surahId)?.versesCount ?? 0
+  if (b.startSurah === b.endSurah) {
+    return b.endAyah - b.startAyah + 1
+  }
+  let count = versesOf(b.startSurah) - b.startAyah + 1
+  for (let s = b.startSurah + 1; s < b.endSurah; s++) {
+    count += versesOf(s)
+  }
+  count += b.endAyah
+  return count
 }
 
 export function QuranJuzView({
@@ -86,7 +106,7 @@ export function QuranJuzView({
     <div className="grid grid-cols-2 gap-2 pb-12">
       {Array.from({ length: 30 }, (_, i) => i + 1).map((juz) => {
         const surahs = SURAH_LIST.filter((s) => s.juz.includes(juz))
-        const totalVerses = surahs.reduce((a, s) => a + s.versesCount, 0)
+        const totalVerses = getJuzAyahCount(juz)
         const progress = getJuzProgress(juz)
         return (
           <motion.button

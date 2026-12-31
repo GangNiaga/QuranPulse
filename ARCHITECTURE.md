@@ -361,9 +361,9 @@ JakimService:   1 hour for prayer times, 24h for khutbah, 30 days for calendar
                 10 min for fallback prayer times, 5 min for unknown halal status
 ```
 
-### 4.4 Prisma ORM (SQLite — Available but Unused)
+### 4.4 Penyimpanan Data (Kemas Kini v2.1)
 
-Prisma is configured and available at `prisma/schema.prisma` with client at `src/lib/db.ts`. Currently, the app uses Supabase for cloud storage and Zustand for local storage. Prisma/SQLite remains available for future use cases requiring a local database.
+Stack Prisma/SQLite telah dibuang daripada repositori (`prisma/`, `src/lib/db.ts`, deps `prisma`/`@prisma/client`, skrip `db:*`). Aplikasi menggunakan **Supabase** untuk penyegerakan awan (RLS + RPC `add_xp` atomik, lihat `supabase/migrations/0021_remediation_v21.sql`) dan **Zustand + IndexedDB/localStorage** untuk storan tempatan luar talian.
 
 ---
 

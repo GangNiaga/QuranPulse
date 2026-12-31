@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   MapPin, Navigation, Type, Sparkles, Check, ChevronRight,
@@ -25,15 +25,14 @@ const FONT_STEPS: Array<{ value: 'small' | 'medium' | 'large' | 'x-large'; label
 ]
 
 export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
-  const {
-    selectedZone,
-    setSelectedZone,
-    arabicFontSize,
-    setArabicFontSize,
-    elderlyMode,
-    setElderlyMode,
-    setOnboardingCompleted,
-  } = useQuranPulseStore()
+  // Narrow selectors (TUGAS-15)
+  const selectedZone = useQuranPulseStore((s) => s.selectedZone)
+  const setSelectedZone = useQuranPulseStore((s) => s.setSelectedZone)
+  const arabicFontSize = useQuranPulseStore((s) => s.arabicFontSize)
+  const setArabicFontSize = useQuranPulseStore((s) => s.setArabicFontSize)
+  const elderlyMode = useQuranPulseStore((s) => s.elderlyMode)
+  const setElderlyMode = useQuranPulseStore((s) => s.setElderlyMode)
+  const setOnboardingCompleted = useQuranPulseStore((s) => s.setOnboardingCompleted)
 
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [zones, setZones] = useState<JakimZone[]>(() => jakimService.getZones())
@@ -41,6 +40,9 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
   const [gpsLoading, setGpsLoading] = useState(false)
   const [gpsError, setGpsError] = useState<string | null>(null)
   const [gpsSuggestion, setGpsSuggestion] = useState<{ code: string; label: string } | null>(null)
+
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const previousActiveElement = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     if (!isOpen) return
@@ -59,6 +61,57 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
       cancelled = true
     }
   }, [isOpen])
+
+  // Focus trap + Escape key handler for the onboarding dialog (vestibular + keyboard a11y)
+  useEffect(() => {
+    if (!isOpen) return
+
+    // Remember the element that had focus before the dialog opened so we can restore it on close
+    previousActiveElement.current = document.activeElement as HTMLElement | null
+
+    // Move focus into the dialog container on open
+    const dialog = dialogRef.current
+    if (dialog) {
+      dialog.focus()
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key === 'Tab' && dialog) {
+        const focusable = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          )
+        )
+        if (focusable.length === 0) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault()
+            last.focus()
+          }
+        } else if (
+          document.activeElement === last ||
+          !focusable.includes(document.activeElement as HTMLElement)
+        ) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      // Restore focus to the element that triggered the dialog
+      previousActiveElement.current?.focus()
+      previousActiveElement.current = null
+    }
+  }, [isOpen, onClose])
 
   const filteredZones = useMemo(() => {
     const q = zoneQuery.trim().toLowerCase()
@@ -118,7 +171,9 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md overscroll-contain"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="fixed inset-0 z-[110] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md overscroll-contain qp-focus-ring"
         role="dialog"
         aria-modal="true"
         aria-label="Panduan Mula QuranPulse Malaysia"
@@ -248,14 +303,14 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                           elderlyMode ? 'translate-x-5' : 'translate-x-0'
                         }`}
                         style={{
-                          background: elderlyMode ? 'var(--qp-accent, #d4af37)' : 'var(--qp-text-muted, #71717a)',
+                          background: elderlyMode ? 'var(--qp-accent, #d4af37)' : 'var(--qp-text-muted)',
                         }}
                       />
                     </button>
                   </div>
                 </div>
 
-                <p className="flex items-start gap-1.5 text-[11px] leading-relaxed" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                <p className="flex items-start gap-1.5 text-[11px] leading-relaxed" style={{ color: 'var(--qp-text-muted)' }}>
                   <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   QuranPulse ialah inisiatif bebas dan bukan aplikasi rasmi JAKIM.
                 </p>
@@ -394,7 +449,7 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                       >
                         <span className="truncate pr-2">
                           {z.nameMs}{' '}
-                          <span className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                          <span className="text-[10px]" style={{ color: 'var(--qp-text-muted)' }}>
                             · {z.stateMs}
                           </span>
                         </span>
@@ -468,7 +523,7 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                     className="h-2 w-full accent-[#d4af37] cursor-pointer"
                     aria-label="Laraskan saiz fon Arab"
                   />
-                  <div className="mt-1.5 flex justify-between text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                  <div className="mt-1.5 flex justify-between text-[10px]" style={{ color: 'var(--qp-text-muted)' }}>
                     {FONT_STEPS.map((s) => (
                       <span key={s.value}>{s.label}</span>
                     ))}

@@ -47,7 +47,11 @@ export function DigitalMushafView({
   onBackToList,
   onMarkPageRead,
 }: DigitalMushafViewProps) {
-  const store = useQuranPulseStore()
+  const isFocusMode = useQuranPulseStore((s) => s.focusMode)
+  const toggleFocusMode = useQuranPulseStore((s) => s.toggleFocusMode)
+  const isPageMarked = useQuranPulseStore((s) => s.khatamPages.includes(mushafPage))
+  const arabicFontSize = useQuranPulseStore((s) => s.arabicFontSize)
+  const elderlyMode = useQuranPulseStore((s) => s.elderlyMode)
   useWakeLock(true)
 
   const [pageState, setPageState] = useState<{
@@ -66,9 +70,7 @@ export function DigitalMushafView({
   const [hideMode, setHideMode] = useState(false)
   const [revealedKeys, setRevealedKeys] = useState<Set<string>>(() => new Set())
 
-  const isFocusMode = store.focusMode
-  const toggleFocus = useCallback(() => store.toggleFocusMode(), [store])
-  const isPageMarked = store.isPageRead(mushafPage)
+  const toggleFocus = useCallback(() => toggleFocusMode(), [toggleFocusMode])
 
   const triggerReload = useCallback(() => {
     setPageState((prev) => ({ ...prev, page: 0 }))
@@ -272,7 +274,7 @@ export function DigitalMushafView({
                 )}
 
                 <p
-                  className={`font-arabic text-right select-text ${getArabicFontClass(store.arabicFontSize, store.elderlyMode)}`}
+                  className={`font-arabic text-right select-text ${getArabicFontClass(arabicFontSize, elderlyMode)}`}
                   style={{ color: 'var(--qp-text, #f4f4f5)' }}
                 >
                   {section.ayahs.map((ayah) => {

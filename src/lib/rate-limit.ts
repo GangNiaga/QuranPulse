@@ -13,7 +13,30 @@ export interface RateLimitResult {
   backend?: 'upstash' | 'memory'
 }
 
-const store = new Map<string, number[]>()
+interface RateLimitEntry {
+  timestamps: number[]
+  windowMs: number
+}
+
+const store = new Map<string, RateLimitEntry>()
+
+/**
+ * Prune expired timestamps from the in-memory store using each entry's own `windowMs`.
+ * Preserves multi-hour windows (e.g. 24h daily AI quotas) across their full duration
+ * instead of evicting entries after a fixed 1-hour idle timeout.
+ */
+export function pruneExpiredRateLimitEntries(now: number = Date.now()): void {
+  for (const [key, entry] of store) {
+    const windowMs = entry.windowMs > 0 ? entry.windowMs : 60_000
+    const cutoff = now - windowMs
+    const active = entry.timestamps.filter((ts) => ts > cutoff)
+    if (active.length === 0) {
+      store.delete(key)
+    } else if (active.length !== entry.timestamps.length) {
+      store.set(key, { timestamps: active, windowMs })
+    }
+  }
+}
 
 // Cleanup expired entries every 60 seconds
 let cleanupTimer: ReturnType<typeof setInterval> | null = null
@@ -21,13 +44,7 @@ let cleanupTimer: ReturnType<typeof setInterval> | null = null
 function startCleanup() {
   if (cleanupTimer) return
   cleanupTimer = setInterval(() => {
-    const now = Date.now()
-    for (const [key, timestamps] of store) {
-      const last = timestamps[timestamps.length - 1]
-      if (!last || last <= now - 3_600_000) {
-        store.delete(key)
-      }
-    }
+    pruneExpiredRateLimitEntries(Date.now())
   }, 60_000)
 
   // Prevent the timer from keeping the process alive
@@ -68,6 +85,14 @@ export function isUpstashConfigured(): boolean {
   return getUpstashConfig() !== null
 }
 
+// Warn if in production without distributed rate limiting
+if (typeof window === 'undefined' && process.env.NODE_ENV === 'production' && !isUpstashConfigured()) {
+  console.warn(
+    '⚠️  WARNING: Rate limiting using in-memory fallback. ' +
+    'For distributed rate limiting across instances, set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN environment variables.'
+  )
+}
+
 /**
  * Synchronous in-memory sliding-window rate limit check.
  *
@@ -82,30 +107,32 @@ export function rateLimit(
   windowMs: number = 60_000
 ): RateLimitResult {
   const now = Date.now()
-  const cutoff = now - windowMs
+  const safeWindowMs = windowMs > 0 ? windowMs : 60_000
+  const cutoff = now - safeWindowMs
 
   const existing = store.get(key)
-  const active = existing ? existing.filter((ts) => ts > cutoff) : []
+  const trackedWindowMs = existing ? Math.max(existing.windowMs, safeWindowMs) : safeWindowMs
+  const active = existing ? existing.timestamps.filter((ts) => ts > cutoff) : []
 
   if (active.length >= limit) {
-    store.set(key, active)
+    store.set(key, { timestamps: active, windowMs: trackedWindowMs })
     const oldest = active[0] ?? now
     return {
       success: false,
       remaining: 0,
-      resetAt: oldest + windowMs,
+      resetAt: oldest + safeWindowMs,
       backend: 'memory',
     }
   }
 
   active.push(now)
-  store.set(key, active)
+  store.set(key, { timestamps: active, windowMs: trackedWindowMs })
 
   const oldest = active[0] ?? now
   return {
     success: true,
     remaining: Math.max(0, limit - active.length),
-    resetAt: oldest + windowMs,
+    resetAt: oldest + safeWindowMs,
     backend: 'memory',
   }
 }

@@ -10,6 +10,7 @@ import {
   type KhatamPlanPresetId,
 } from '@/lib/quran/khatam-plan'
 import { clampSurahAndAyah } from '@/lib/quran/study-link'
+import { logger } from '@/lib/logger'
 
 export type AutoScrollSpeed = 'perlahan' | 'sederhana' | 'laju'
 export type MuallimPauseMultiplier = 1 | 1.5
@@ -272,113 +273,118 @@ export const useQuranReaderStore = create<QuranReaderState>()(
       },
 
       importReaderPayload: (raw) => {
-        if (!raw || typeof raw !== 'object') {
-          return { imported: false, notesCount: 0, goalsCount: 0 }
-        }
-        const obj = raw as Record<string, unknown>
-        const src =
-          obj.quranReader && typeof obj.quranReader === 'object'
-            ? (obj.quranReader as Record<string, unknown>)
-            : obj
+        try {
+          if (!raw || typeof raw !== 'object') {
+            return { imported: false, notesCount: 0, goalsCount: 0 }
+          }
+          const obj = raw as Record<string, unknown>
+          const src =
+            obj.quranReader && typeof obj.quranReader === 'object'
+              ? (obj.quranReader as Record<string, unknown>)
+              : obj
 
-        const nextNotes: Record<string, AyahNote> = {}
-        if (src.ayahNotes && typeof src.ayahNotes === 'object') {
-          for (const [k, v] of Object.entries(src.ayahNotes as Record<string, unknown>)) {
-            if (v && typeof v === 'object') {
-              const n = v as Partial<AyahNote>
-              if (
-                typeof n.surahId === 'number' &&
-                typeof n.ayahNumber === 'number' &&
-                typeof n.text === 'string' &&
-                n.text.trim().length > 0
-              ) {
-                nextNotes[k] = {
-                  surahId: n.surahId,
-                  ayahNumber: n.ayahNumber,
-                  text: n.text.trim(),
-                  updatedAt: typeof n.updatedAt === 'number' ? n.updatedAt : Date.now(),
+          const nextNotes: Record<string, AyahNote> = {}
+          if (src.ayahNotes && typeof src.ayahNotes === 'object') {
+            for (const [k, v] of Object.entries(src.ayahNotes as Record<string, unknown>)) {
+              if (v && typeof v === 'object') {
+                const n = v as Partial<AyahNote>
+                if (
+                  typeof n.surahId === 'number' &&
+                  typeof n.ayahNumber === 'number' &&
+                  typeof n.text === 'string' &&
+                  n.text.trim().length > 0
+                ) {
+                  nextNotes[k] = {
+                    surahId: n.surahId,
+                    ayahNumber: n.ayahNumber,
+                    text: n.text.trim(),
+                    updatedAt: typeof n.updatedAt === 'number' ? n.updatedAt : Date.now(),
+                  }
                 }
               }
             }
           }
-        }
 
-        const nextGoals: HafazanGoal[] = Array.isArray(src.hafazanGoals)
-          ? (src.hafazanGoals as HafazanGoal[]).filter(
-              (g) =>
-                Boolean(g) &&
-                typeof g.id === 'string' &&
-                Array.isArray(g.surahIds) &&
-                g.surahIds.length > 0
-            )
-          : []
+          const nextGoals: HafazanGoal[] = Array.isArray(src.hafazanGoals)
+            ? (src.hafazanGoals as HafazanGoal[]).filter(
+                (g) =>
+                  Boolean(g) &&
+                  typeof g.id === 'string' &&
+                  Array.isArray(g.surahIds) &&
+                  g.surahIds.length > 0
+              )
+            : []
 
-        const nextLogs: DailyReadingLog = {}
-        if (src.dailyAyahLogs && typeof src.dailyAyahLogs === 'object') {
-          for (const [dateKey, val] of Object.entries(src.dailyAyahLogs as Record<string, unknown>)) {
-            if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && typeof val === 'number' && val > 0) {
-              nextLogs[dateKey] = Math.floor(val)
+          const nextLogs: DailyReadingLog = {}
+          if (src.dailyAyahLogs && typeof src.dailyAyahLogs === 'object') {
+            for (const [dateKey, val] of Object.entries(src.dailyAyahLogs as Record<string, unknown>)) {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && typeof val === 'number' && val > 0) {
+                nextLogs[dateKey] = Math.floor(val)
+              }
             }
           }
-        }
 
-        const prefs =
-          src.preferences && typeof src.preferences === 'object'
-            ? (src.preferences as Record<string, unknown>)
-            : null
+          const prefs =
+            src.preferences && typeof src.preferences === 'object'
+              ? (src.preferences as Record<string, unknown>)
+              : null
 
-        set((state) => {
-          const clampedPos =
-            typeof src.lastReadSurah === 'number' && typeof src.lastReadAyah === 'number'
-              ? clampSurahAndAyah(src.lastReadSurah, src.lastReadAyah)
-              : { surah: state.lastReadSurah, ayah: state.lastReadAyah }
+          set((state) => {
+            const clampedPos =
+              typeof src.lastReadSurah === 'number' && typeof src.lastReadAyah === 'number'
+                ? clampSurahAndAyah(src.lastReadSurah, src.lastReadAyah)
+                : { surah: state.lastReadSurah, ayah: state.lastReadAyah }
+
+            return {
+              lastReadSurah: clampedPos.surah,
+              lastReadAyah: clampedPos.ayah,
+              khatamPlan:
+                src.khatamPlan && typeof src.khatamPlan === 'object'
+                  ? (src.khatamPlan as KhatamPlanConfig)
+                  : state.khatamPlan,
+              dailyAyahLogs:
+                Object.keys(nextLogs).length > 0
+                  ? { ...state.dailyAyahLogs, ...nextLogs }
+                  : state.dailyAyahLogs,
+              ayahNotes:
+                Object.keys(nextNotes).length > 0
+                  ? { ...state.ayahNotes, ...nextNotes }
+                  : state.ayahNotes,
+              hafazanGoals: nextGoals.length > 0 ? nextGoals : state.hafazanGoals,
+              activeHafazanGoalId:
+                typeof src.activeHafazanGoalId === 'string'
+                  ? src.activeHafazanGoalId
+                  : state.activeHafazanGoalId,
+              quizHistory: Array.isArray(src.quizHistory)
+                ? (src.quizHistory as SurahQuizAttempt[]).slice(0, 50)
+                : state.quizHistory,
+              autoScrollSpeed:
+                prefs && VALID_SPEEDS.has(prefs.autoScrollSpeed as AutoScrollSpeed)
+                  ? (prefs.autoScrollSpeed as AutoScrollSpeed)
+                  : state.autoScrollSpeed,
+              muallimEnabled:
+                prefs && typeof prefs.muallimEnabled === 'boolean'
+                  ? prefs.muallimEnabled
+                  : state.muallimEnabled,
+              muallimPauseMultiplier:
+                prefs && (prefs.muallimPauseMultiplier === 1 || prefs.muallimPauseMultiplier === 1.5)
+                  ? prefs.muallimPauseMultiplier
+                  : state.muallimPauseMultiplier,
+              ayahRepeatCount:
+                prefs && typeof prefs.ayahRepeatCount === 'number'
+                  ? Math.max(1, Math.min(20, Math.floor(prefs.ayahRepeatCount)))
+                  : state.ayahRepeatCount,
+            }
+          })
 
           return {
-            lastReadSurah: clampedPos.surah,
-            lastReadAyah: clampedPos.ayah,
-            khatamPlan:
-              src.khatamPlan && typeof src.khatamPlan === 'object'
-                ? (src.khatamPlan as KhatamPlanConfig)
-                : state.khatamPlan,
-            dailyAyahLogs:
-              Object.keys(nextLogs).length > 0
-                ? { ...state.dailyAyahLogs, ...nextLogs }
-                : state.dailyAyahLogs,
-            ayahNotes:
-              Object.keys(nextNotes).length > 0
-                ? { ...state.ayahNotes, ...nextNotes }
-                : state.ayahNotes,
-            hafazanGoals: nextGoals.length > 0 ? nextGoals : state.hafazanGoals,
-            activeHafazanGoalId:
-              typeof src.activeHafazanGoalId === 'string'
-                ? src.activeHafazanGoalId
-                : state.activeHafazanGoalId,
-            quizHistory: Array.isArray(src.quizHistory)
-              ? (src.quizHistory as SurahQuizAttempt[]).slice(0, 50)
-              : state.quizHistory,
-            autoScrollSpeed:
-              prefs && VALID_SPEEDS.has(prefs.autoScrollSpeed as AutoScrollSpeed)
-                ? (prefs.autoScrollSpeed as AutoScrollSpeed)
-                : state.autoScrollSpeed,
-            muallimEnabled:
-              prefs && typeof prefs.muallimEnabled === 'boolean'
-                ? prefs.muallimEnabled
-                : state.muallimEnabled,
-            muallimPauseMultiplier:
-              prefs && (prefs.muallimPauseMultiplier === 1 || prefs.muallimPauseMultiplier === 1.5)
-                ? prefs.muallimPauseMultiplier
-                : state.muallimPauseMultiplier,
-            ayahRepeatCount:
-              prefs && typeof prefs.ayahRepeatCount === 'number'
-                ? Math.max(1, Math.min(20, Math.floor(prefs.ayahRepeatCount)))
-                : state.ayahRepeatCount,
+            imported: true,
+            notesCount: Object.keys(nextNotes).length,
+            goalsCount: nextGoals.length,
           }
-        })
-
-        return {
-          imported: true,
-          notesCount: Object.keys(nextNotes).length,
-          goalsCount: nextGoals.length,
+        } catch (error) {
+          logger.error('quran-reader-store: importReaderPayload gagal', error)
+          return { imported: false, notesCount: 0, goalsCount: 0 }
         }
       },
     }),
@@ -386,7 +392,30 @@ export const useQuranReaderStore = create<QuranReaderState>()(
       name: 'quranpulse-reader-v1',
       storage: createJSONStorage(() => {
         if (typeof globalThis !== 'undefined' && typeof globalThis.localStorage !== 'undefined') {
-          return globalThis.localStorage
+          return {
+            getItem: (k: string): string | null => {
+              try {
+                return globalThis.localStorage.getItem(k)
+              } catch (error) {
+                logger.error('quran-reader-store: localStorage getItem gagal', error)
+                return null
+              }
+            },
+            setItem: (k: string, v: string): void => {
+              try {
+                globalThis.localStorage.setItem(k, v)
+              } catch (error) {
+                logger.error('quran-reader-store: localStorage setItem gagal', error)
+              }
+            },
+            removeItem: (k: string): void => {
+              try {
+                globalThis.localStorage.removeItem(k)
+              } catch (error) {
+                logger.error('quran-reader-store: localStorage removeItem gagal', error)
+              }
+            },
+          }
         }
         const mem = new Map<string, string>()
         return {

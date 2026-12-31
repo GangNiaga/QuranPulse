@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import {
   ChevronLeft, ChevronRight, Minimize2, Pause, Play, Eye, EyeOff,
 } from 'lucide-react'
@@ -47,6 +48,43 @@ export function QuranLandscapeOverlay({
   showTranslation,
   setShowTranslation,
 }: QuranLandscapeOverlayProps) {
+  const overlayRef = useRef<HTMLDivElement | null>(null)
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null)
+  const previousActiveElementRef = useRef<HTMLElement | null>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return
+
+    previousActiveElementRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+
+    const focusTarget = closeButtonRef.current ?? overlayRef.current
+    focusTarget?.focus()
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onCloseRef.current()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      const prev = previousActiveElementRef.current
+      previousActiveElementRef.current = null
+      if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+        prev.focus()
+      }
+    }
+  }, [open])
+
   if (!open) return null
 
   const activeIndex = Math.max(
@@ -64,10 +102,12 @@ export function QuranLandscapeOverlay({
 
   return (
     <div
+      ref={overlayRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Mod Landskap Skrin Penuh"
-      className="fixed inset-0 z-[90] flex flex-col"
+      className="fixed inset-0 z-[90] flex flex-col outline-none"
       style={{
         background: 'var(--qp-bg-deep, #050505)',
         color: 'var(--qp-text, #f4f4f5)',
@@ -103,6 +143,7 @@ export function QuranLandscapeOverlay({
             <span>BM</span>
           </button>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="flex min-h-[44px] items-center gap-1 rounded-xl px-3 text-xs font-semibold cursor-pointer"

@@ -68,7 +68,7 @@ Petunjuk: ✅ **Wujud & Matang** · 🟡 **Separa / Asas / Bersyarat** · ❌ **
   - Ketepatan pengecaman suara masa-nyata dengan latensi rendah untuk hafazan berpanjangan tanpa perlu pengguna menyediakan kunci API sendiri.
   - Sejarah kesilapan per perkataan, main semula rakaman kesilapan, dan pelan hafazan matang.
 - **Di Mana QuranPulse Berbeza & Unggul:**
-  - Teras QuranPulse 100% percuma (tiada halangan harga RM45–RM60/bulan bagi pelajar dan keluarga Malaysia).
+  - Teras QuranPulse 100% percuma (tiada langganan berbayar atau halangan kos bulanan).
   - Menawarkan pendidikan asas sebelum hafazan (**Iqra 1–6**) serta keperluan ibadah harian (Solat JAKIM, Tahlil, Poster, Ustaz AI).
 - **Realiti Jujur (`OBSERVED` vs `GAP`):** Walaupun `QuranPulseBeta7` sudah mempunyai komponen `RealTimeMistakeDetector.tsx`, `TajweedAnalyzerUI.tsx`, dan `/api/asr`, enjinnya hari ini bergantung pada API luaran (Groq Whisper) serta perbandingan rentetan Arab ternormal. Untuk menyaingi Tarteel secara mampan tanpa kos API tinggi, QuranPulse memerlukan model ASR/fonemik *on-device* atau gerbang inferens bebas-kunci pada masa hadapan.
 

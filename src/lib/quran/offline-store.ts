@@ -126,14 +126,27 @@ let memoryIndex: OfflineQuranIndexFile | null = null
 let memoryCorpus: OfflineQuranCorpusFile | null = null
 let lastLoadSource: OfflineQuranStatus['source'] = 'unloaded'
 let indexedDbHydrated = false
+let storagePersistRequested = false
 let pendingCorpusPromise: Promise<OfflineQuranCorpusFile | null> | null = null
 let pendingIndexPromise: Promise<OfflineQuranIndexFile | null> | null = null
+
+function requestPersistentStorageOnce(): void {
+  if (storagePersistRequested) return
+  if (typeof navigator === 'undefined') return
+  storagePersistRequested = true
+  try {
+    navigator?.storage?.persist?.().catch(() => {})
+  } catch {
+    // Ignore unsupported storage environments (SSR / Bun / restricted WebView)
+  }
+}
 
 export function clearOfflineQuranMemoryCache(): void {
   memoryIndex = null
   memoryCorpus = null
   lastLoadSource = 'unloaded'
   indexedDbHydrated = false
+  storagePersistRequested = false
   pendingCorpusPromise = null
   pendingIndexPromise = null
 }
@@ -188,7 +201,10 @@ async function idbWriteCorpus(
   corpusData: OfflineQuranCorpusFile
 ): Promise<boolean> {
   const db = await openOfflineQuranDb()
-  if (!db) return false
+  if (!db) {
+    indexedDbHydrated = false
+    return false
+  }
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(['meta', 'surahs'], 'readwrite')
@@ -202,14 +218,22 @@ async function idbWriteCorpus(
       tx.oncomplete = () => {
         db.close()
         indexedDbHydrated = true
+        requestPersistentStorageOnce()
         resolve(true)
       }
       tx.onerror = () => {
         db.close()
+        indexedDbHydrated = false
+        resolve(false)
+      }
+      tx.onabort = () => {
+        db.close()
+        indexedDbHydrated = false
         resolve(false)
       }
     } catch {
       db.close()
+      indexedDbHydrated = false
       resolve(false)
     }
   })
@@ -261,6 +285,7 @@ export async function loadOfflineQuranIndex(): Promise<OfflineQuranIndexFile | n
     if (fromIdb && Array.isArray(fromIdb.surahs) && fromIdb.surahs.length === 114) {
       memoryIndex = fromIdb
       indexedDbHydrated = true
+      requestPersistentStorageOnce()
       if (lastLoadSource === 'unloaded') lastLoadSource = 'indexeddb'
       return fromIdb
     }
@@ -290,6 +315,9 @@ export async function loadOfflineQuranIndex(): Promise<OfflineQuranIndexFile | n
 }
 
 export async function loadOfflineQuranCorpus(): Promise<OfflineQuranCorpusFile | null> {
+  // TODO(H2): Full corpus load (114 surahs, ~6,236 ayahs) blocks the main thread
+  // during JSON.parse and full-RAM retention. Prefer hydrateOfflineQuranToIndexedDbChunked()
+  // for initial hydration; keep this function for per-surah reads once data is in IndexedDB.
   if (memoryCorpus) {
     lastLoadSource = 'memory'
     return memoryCorpus
@@ -343,6 +371,84 @@ export async function hydrateOfflineQuranToIndexedDb(): Promise<OfflineQuranStat
   if (indexData && corpusData) {
     await idbWriteCorpus(indexData, corpusData)
   }
+  return getOfflineQuranStatus()
+}
+
+// ─── Conservative chunked hydration (H2) ───────────────────────────────
+// Avoids blocking the main thread when hydrating all 114 surahs into
+// IndexedDB by writing surahs in chunks and yielding between chunks.
+// Does NOT use a Web Worker (too risky for this refactor — see TODO above).
+
+export const CORPUS_CHUNK_SIZE = 10 // surahs per IndexedDB write chunk
+
+function yieldToMain(): Promise<void> {
+  if (typeof requestIdleCallback !== 'undefined') {
+    return new Promise((resolve) => {
+      requestIdleCallback(() => resolve(), { timeout: 50 })
+    })
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0))
+}
+
+/**
+ * Chunked IndexedDB hydration: writes all 114 surahs in chunks of
+ * CORPUS_CHUNK_SIZE, yielding to the main thread between chunks so the
+ * UI stays responsive. The initial JSON.parse of the full corpus remains
+ * one blocking call (no streaming JSON parser), but IDB writes and RAM
+ * retention are chunked to reduce main-thread stalls.
+ */
+export async function hydrateOfflineQuranToIndexedDbChunked(): Promise<OfflineQuranStatus> {
+  const [indexData, corpusData] = await Promise.all([
+    loadOfflineQuranIndex(),
+    loadOfflineQuranCorpus(),
+  ])
+  if (!indexData || !corpusData) {
+    return getOfflineQuranStatus()
+  }
+
+  const db = await openOfflineQuranDb()
+  if (!db) {
+    indexedDbHydrated = false
+    return getOfflineQuranStatus()
+  }
+
+  try {
+    // Write meta (index + corpusMeta) + clear surahs in one transaction
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(['meta', 'surahs'], 'readwrite')
+      tx.objectStore('meta').put(indexData, 'index')
+      tx.objectStore('meta').put(corpusData.meta, 'corpusMeta')
+      tx.objectStore('surahs').clear()
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error ?? new Error('IDB meta write failed'))
+      tx.onabort = () => reject(tx.error ?? new Error('IDB meta write aborted'))
+    })
+
+    // Write surahs in chunks, yielding to main thread between chunks
+    const total = corpusData.surahs.length
+    for (let start = 0; start < total; start += CORPUS_CHUNK_SIZE) {
+      const end = Math.min(start + CORPUS_CHUNK_SIZE, total)
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('surahs', 'readwrite')
+        const store = tx.objectStore('surahs')
+        for (let i = start; i < end; i++) {
+          store.put(corpusData.surahs[i], i + 1)
+        }
+        tx.oncomplete = () => resolve()
+        tx.onerror = () => reject(tx.error ?? new Error('IDB surah write failed'))
+        tx.onabort = () => reject(tx.error ?? new Error('IDB surah write aborted'))
+      })
+      await yieldToMain()
+    }
+
+    db.close()
+    indexedDbHydrated = true
+    requestPersistentStorageOnce()
+  } catch {
+    db.close()
+    indexedDbHydrated = false
+  }
+
   return getOfflineQuranStatus()
 }
 

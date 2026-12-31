@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useSyncExternalStore } from 'react'
 import dynamic from 'next/dynamic'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
   Palette, Maximize2, Minimize2, X, Loader2, Sparkles,
 } from 'lucide-react'
@@ -109,6 +109,9 @@ export function AppShell() {
   const [showThemeModal, setShowThemeModal] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [showQuickActions, setShowQuickActions] = useState(false)
+
+  // Respect OS-level prefers-reduced-motion; disables entrance/exit motion for vestibular safety
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
     const t = window.setTimeout(() => setMounted(true), 0)
@@ -297,7 +300,7 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setShowQuickActions(true)}
-            className="flex min-h-[40px] min-w-[40px] h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer"
+            className="flex min-h-[40px] min-w-[40px] h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer qp-focus-ring"
             style={{
               background: showQuickActions
                 ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
@@ -316,7 +319,7 @@ export function AppShell() {
           <button
             type="button"
             onClick={toggleFocusMode}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer qp-focus-ring"
             style={{
               background: effectiveFocusMode
                 ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
@@ -338,7 +341,7 @@ export function AppShell() {
             <button
               type="button"
               onClick={() => setShowThemeModal(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer qp-focus-ring"
               style={{
                 background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
                 borderColor: 'var(--qp-border, rgba(255,255,255,0.10))',
@@ -372,10 +375,14 @@ export function AppShell() {
           <motion.div
             key={effectiveActiveTab}
             className="flex min-h-0 flex-1 flex-col"
-            initial={{ opacity: 0, y: 4 }}
+            initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.16, ease: [0.23, 1, 0.32, 1] }
+            }
           >
             {renderTab()}
           </motion.div>
@@ -389,10 +396,14 @@ export function AppShell() {
           <motion.div
             className="fixed inset-0 z-[90] flex flex-col backdrop-blur-md overscroll-contain"
             style={{ background: 'var(--qp-bg-deep, #000000)' }}
-            initial={{ opacity: 0, y: 20 }}
+            initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.2, ease: [0.32, 0.72, 0, 1] }
+            }
             role="dialog"
             aria-modal="true"
             aria-label="Pembantu Rujukan Ustaz AI"
@@ -484,7 +495,7 @@ export function AppShell() {
                     setActiveTab(tab.key)
                     if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(3)
                   }}
-                  className="relative flex min-h-[54px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[1.5rem] px-1 py-1 qp-press cursor-pointer"
+                  className="relative flex min-h-[54px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-[1.5rem] px-1 py-1 qp-press cursor-pointer qp-focus-ring"
                   aria-label={tab.label}
                   aria-current={isActive ? 'page' : undefined}
                 >

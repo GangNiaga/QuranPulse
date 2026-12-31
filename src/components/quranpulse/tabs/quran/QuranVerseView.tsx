@@ -294,9 +294,12 @@ export function QuranVerseView(props: QuranVerseViewProps) {
               isAudioLoading={isAudioLoading} isSajda={Boolean(sajdaData?.ayahs.includes(verse.verseNumber))}
               sajdaType={sajdaData?.types[verse.verseNumber]} showTranslation={showTranslation}
               showEnTranslation={showEnTranslation} showTajwid={showTajwid} showWordByWord={showWordByWord}
-              selectedWord={selectedWord} setSelectedWord={setSelectedWord} currentWordIndex={currentWordIndex}
-              togglePlay={togglePlay} openTafsir={(v) => void openTafsir(v)} handleShareVerse={setPosterVerse}
-              onShareStudyLink={(a) => void handleShareStudyLink(a)} onSelectAyah={onActiveAyahChange}
+              selectedWord={selectedWord} setSelectedWord={setSelectedWord}
+              // Word highlight only applies to the currently playing ayah — passing null
+              // to the rest keeps React.memo shallow-compare effective (TUGAS-15).
+              currentWordIndex={currentPlayingAyah === verse.verseNumber ? currentWordIndex : null}
+              togglePlay={togglePlay} openTafsir={openTafsir} handleShareVerse={setPosterVerse}
+              onShareStudyLink={handleShareStudyLink} onSelectAyah={onActiveAyahChange}
               isRead={isVerseRead?.(selectedSurah, verse.verseNumber) ?? false}
               onToggleRead={toggleVerseRead ? handleToggleVerseRead : undefined} setAyahRef={registerAyahRef}
             />

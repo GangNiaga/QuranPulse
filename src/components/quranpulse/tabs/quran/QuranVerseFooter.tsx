@@ -111,18 +111,27 @@ export function QuranVerseFooter({
           <div className="flex items-center gap-2 mb-1.5">
             <Target className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
             <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
-              Kemajuan Juz {surahInfo.juz[0]}
+              Kemajuan Juz{surahInfo.juz.length > 1 ? ` (${surahInfo.juz.length} juzuk)` : ` ${surahInfo.juz[0]}`}
             </span>
           </div>
-          <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--qp-bg-light, #141417)' }}>
-            <div
-              className="h-full rounded-full"
-              style={{ width: `${getJuzProgress(surahInfo.juz[0])}%`, background: 'var(--qp-gold, #d4af37)' }}
-            />
-          </div>
-          <div className="qp-tabular text-xs mt-1" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
-            {getJuzProgress(surahInfo.juz[0])}% ayat ditanda dibaca
-          </div>
+          {surahInfo.juz.map((juzNumber) => (
+            <div key={juzNumber} className="mb-2 last:mb-0">
+              {surahInfo.juz.length > 1 && (
+                <div className="text-[11px] mb-1" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                  Juz {juzNumber}
+                </div>
+              )}
+              <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--qp-bg-light, #141417)' }}>
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${getJuzProgress(juzNumber)}%`, background: 'var(--qp-gold, #d4af37)' }}
+                />
+              </div>
+              <div className="qp-tabular text-xs mt-1" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+                {getJuzProgress(juzNumber)}% ayat ditanda dibaca
+              </div>
+            </div>
+          ))}
         </div>
       )}
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -86,23 +86,21 @@ const KuizMiniSurah = dynamic(
 )
 
 export function IqraTab() {
-  const {
-    iqraBook,
-    iqraPage,
-    setIqraBook,
-    setIqraPage,
-    xp,
-    streak,
-    addXp,
-    iqraCompletedPages,
-    markIqraPageComplete,
-    iqraTajwidMastered,
-    toggleTajwidRuleMastered,
-    iqraHafazanProgress,
-    updateIqraHafazanProgress,
-    setLastRead,
-    setActiveTab,
-  } = useQuranPulseStore()
+  const iqraBook = useQuranPulseStore((s) => s.iqraBook)
+  const iqraPage = useQuranPulseStore((s) => s.iqraPage)
+  const setIqraBook = useQuranPulseStore((s) => s.setIqraBook)
+  const setIqraPage = useQuranPulseStore((s) => s.setIqraPage)
+  const xp = useQuranPulseStore((s) => s.xp)
+  const streak = useQuranPulseStore((s) => s.streak)
+  const addXp = useQuranPulseStore((s) => s.addXp)
+  const iqraCompletedPages = useQuranPulseStore((s) => s.iqraCompletedPages)
+  const markIqraPageComplete = useQuranPulseStore((s) => s.markIqraPageComplete)
+  const iqraTajwidMastered = useQuranPulseStore((s) => s.iqraTajwidMastered)
+  const toggleTajwidRuleMastered = useQuranPulseStore((s) => s.toggleTajwidRuleMastered)
+  const iqraHafazanProgress = useQuranPulseStore((s) => s.iqraHafazanProgress)
+  const updateIqraHafazanProgress = useQuranPulseStore((s) => s.updateIqraHafazanProgress)
+  const setLastRead = useQuranPulseStore((s) => s.setLastRead)
+  const setActiveTab = useQuranPulseStore((s) => s.setActiveTab)
 
   const [subTab, setSubTab] = useState<IqraSubTab>('belajar')
   const [letterFilter, setLetterFilter] = useState<LetterFilter>('all')
@@ -115,8 +113,44 @@ export function IqraTab() {
   const [playingAudio, setPlayingAudio] = useState<string | null>(null)
   const [audioError, setAudioError] = useState<string | null>(null)
   const [audioSpeed, setAudioSpeed] = useState<number>(1.0)
-  const [isAutoPlaying, setIsAutoPlaying] = useState(false)
   const [learningMode, setLearningMode] = useState<'kids' | 'adult'>('kids')
+
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const audioUrlRef = useRef<string | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  const requestIdRef = useRef(0)
+  const playingAudioRef = useRef<string | null>(null)
+  const isMountedRef = useRef(true)
+
+  const stopIqraAudio = useCallback(() => {
+    requestIdRef.current += 1
+    if (abortRef.current) {
+      abortRef.current.abort()
+      abortRef.current = null
+    }
+    if (audioRef.current) {
+      audioRef.current.onended = null
+      audioRef.current.onerror = null
+      audioRef.current.pause()
+      audioRef.current = null
+    }
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current)
+      audioUrlRef.current = null
+    }
+    playingAudioRef.current = null
+    if (isMountedRef.current) {
+      setPlayingAudio(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      stopIqraAudio()
+    }
+  }, [stopIqraAudio])
 
   const completedPages = useMemo(() => new Set(iqraCompletedPages), [iqraCompletedPages])
   const tajwidMastered = useMemo(() => new Set(iqraTajwidMastered), [iqraTajwidMastered])
@@ -174,43 +208,94 @@ export function IqraTab() {
 
   const playAudio = useCallback(
     async (text: string, id: string, speed?: number) => {
-      if (playingAudio === id) return
+      if (playingAudioRef.current === id) {
+        stopIqraAudio()
+        return
+      }
+      stopIqraAudio()
+
+      const reqId = ++requestIdRef.current
+      const controller = new AbortController()
+      abortRef.current = controller
+      playingAudioRef.current = id
       setPlayingAudio(id)
       setAudioError(null)
+
+      let createdAudio: HTMLAudioElement | null = null
       try {
         const res = await fetch(apiUrl('/api/tts'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, speed: speed || audioSpeed }),
+          body: JSON.stringify({ text, speed: speed ?? audioSpeed }),
+          signal: controller.signal,
         })
-        if (res.ok) {
-          const blob = await res.blob()
-          const url = URL.createObjectURL(blob)
-          const audio = new Audio(url)
-          audio.onended = () => {
-            URL.revokeObjectURL(url)
+        if (reqId !== requestIdRef.current) return
+
+        if (!res.ok) {
+          playingAudioRef.current = null
+          if (isMountedRef.current) {
             setPlayingAudio(null)
+            if (res.status === 503) {
+              setAudioError('Servis audio TTS pelayan belum dikonfigurasi (503).')
+            } else if (res.status === 429) {
+              setAudioError('Had permintaan audio TTS dicapai (429). Sila cuba sebentar lagi.')
+            } else {
+              setAudioError(`Audio TTS gagal (HTTP ${res.status}).`)
+            }
           }
-          audio.onerror = () => {
-            URL.revokeObjectURL(url)
-            setPlayingAudio(null)
+          return
+        }
+
+        const blob = await res.blob()
+        if (reqId !== requestIdRef.current) return
+
+        const url = URL.createObjectURL(blob)
+        if (reqId !== requestIdRef.current) {
+          URL.revokeObjectURL(url)
+          return
+        }
+
+        const audio = new Audio(url)
+        createdAudio = audio
+        audioRef.current = audio
+        audioUrlRef.current = url
+
+        audio.onended = () => {
+          if (reqId !== requestIdRef.current) return
+          stopIqraAudio()
+        }
+        audio.onerror = () => {
+          if (reqId !== requestIdRef.current) return
+          stopIqraAudio()
+          if (isMountedRef.current) {
             setAudioError('Audio tidak dapat dimainkan oleh pelayar.')
           }
-          await audio.play()
-        } else {
-          setPlayingAudio(null)
-          if (res.status === 503) {
-            setAudioError('Servis audio TTS pelayan belum dikonfigurasi (503).')
-          } else {
-            setAudioError(`Audio TTS gagal (HTTP ${res.status}).`)
-          }
         }
-      } catch {
-        setPlayingAudio(null)
-        setAudioError('Ralat rangkaian semasa memuat audio TTS.')
+
+        await audio.play()
+      } catch (err: unknown) {
+        if (
+          reqId !== requestIdRef.current ||
+          (err instanceof Error && err.name === 'AbortError')
+        ) {
+          return
+        }
+        const failedDuringPlayback = createdAudio !== null
+        stopIqraAudio()
+        if (isMountedRef.current) {
+          setAudioError(
+            failedDuringPlayback
+              ? 'Audio tidak dapat dimainkan oleh pelayar.'
+              : 'Ralat rangkaian semasa memuat audio TTS.'
+          )
+        }
+      } finally {
+        if (abortRef.current === controller) {
+          abortRef.current = null
+        }
       }
     },
-    [playingAudio, audioSpeed]
+    [audioSpeed, stopIqraAudio]
   )
 
   const toolButtonStyle = (active: boolean) => ({
@@ -301,8 +386,6 @@ export function IqraTab() {
                 filteredLetters={filteredLetters}
                 playingAudio={playingAudio}
                 playAudio={playAudio}
-                isAutoPlaying={isAutoPlaying}
-                startAutoPlay={() => setIsAutoPlaying((p) => !p)}
                 setShowLetterDetail={setShowLetterDetail}
                 setSubTab={setSubTab}
                 setShowAITutor={setShowAITutor}

@@ -60,7 +60,9 @@ function loadArwahList(): ArwahEntry[] {
 }
 
 export function TahlilView() {
-  const { setActiveTab, setLastRead, addXp } = useQuranPulseStore()
+  const setActiveTab = useQuranPulseStore((s) => s.setActiveTab)
+  const setLastRead = useQuranPulseStore((s) => s.setLastRead)
+  const addXp = useQuranPulseStore((s) => s.addXp)
   const [keepAwake, setKeepAwake] = useState(false)
   const { isSupported: wakeLockSupported, isLocked: wakeLockActive } = useWakeLock(keepAwake)
 

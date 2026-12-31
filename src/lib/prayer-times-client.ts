@@ -197,7 +197,9 @@ export async function fetchSharedPrayerTimes(
 
   const requestPromise = (async (): Promise<PrayerTimesSnapshot> => {
     try {
-      const res = await fetch(apiUrl(`/api/jakim/solat?zone=${encodeURIComponent(normZone)}`))
+      const res = await fetch(apiUrl(`/api/jakim/solat?zone=${encodeURIComponent(normZone)}`), {
+        signal: AbortSignal.timeout(15_000),
+      })
       const json = await res.json().catch(() => null)
       const payload = json?.data as PrayerTimes | null | undefined
 
@@ -305,6 +307,40 @@ export function subscribeSharedPrayerTimes(zone: string, cb: Subscriber): () => 
   }
 }
 
+// ─── Single shared midnight-MYT rollover watcher (TUGAS-11) ────────────────
+// One interval for the whole app (not one per mounted component): when the
+// Asia/Kuala_Lumpur calendar date changes, every active zone refetches so
+// consumers never keep yesterday's times after midnight.
+let midnightWatchTimer: ReturnType<typeof setInterval> | null = null
+let midnightWatchLastDate: string | null = null
+const midnightWatchZones = new Set<string>()
+
+function startMidnightWatch(): void {
+  if (midnightWatchTimer) return
+  midnightWatchLastDate = getMalaysiaDateString()
+  midnightWatchTimer = setInterval(() => {
+    const today = getMalaysiaDateString()
+    if (today === midnightWatchLastDate) return
+    midnightWatchLastDate = today
+    for (const zone of Array.from(midnightWatchZones)) {
+      void fetchSharedPrayerTimes(zone).catch(() => {
+        // Keep the last snapshot; the date guard elsewhere prevents stale renders.
+      })
+    }
+  }, 30_000)
+  if (midnightWatchTimer && typeof midnightWatchTimer === 'object' && 'unref' in midnightWatchTimer) {
+    ;(midnightWatchTimer as { unref: () => void }).unref()
+  }
+}
+
+function stopMidnightWatchIfIdle(): void {
+  if (midnightWatchTimer && midnightWatchZones.size === 0) {
+    clearInterval(midnightWatchTimer)
+    midnightWatchTimer = null
+    midnightWatchLastDate = null
+  }
+}
+
 export function clearSharedPrayerTimesCache(): void {
   memorySnapshots.clear()
   inFlightRequests.clear()
@@ -363,9 +399,15 @@ export function useSharedPrayerTimes(zone: string) {
       if (active) setSnapshot(res)
     })
 
+    // Register this zone with the shared midnight-MYT rollover watcher (TUGAS-11).
+    midnightWatchZones.add(normZone)
+    startMidnightWatch()
+
     return () => {
       active = false
       unsubscribe()
+      midnightWatchZones.delete(normZone)
+      stopMidnightWatchIfIdle()
     }
   }, [normZone])
 

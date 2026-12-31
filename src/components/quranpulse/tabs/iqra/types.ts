@@ -73,15 +73,6 @@ export interface QuranVerse {
   tajwidHighlight?: Array<{ from: number; to: number; rule: string; color?: string }>
 }
 
-export interface IqraPageContent {
-  book: number
-  page: number
-  title: string
-  type: 'letters' | 'harakat' | 'words' | 'verses' | 'practice'
-  items: string[]
-  instruction: string
-}
-
 // === Constant data ===
 export const IQRA_BOOKS: IqraBook[] = [
   { id: 1, title: 'Iqra 1', desc: 'Huruf Hijaiyah & Fathah', icon: 'IQ', color: '#4a4aa6', pages: 29, letters: 29, focus: 'Pengenalan 28 huruf hijaiyah tunggal dengan harakat fathah', level: 'Pemula' },
@@ -708,91 +699,4 @@ export const TAFSIR_HURUF_FUNGSI: TafsirHuruf[] = [
   { letter: 'ه', name: 'Ha', categories: ['Halqi', 'Qamariyyah'], isQalqalah: false, isMadd: false, isLin: false, isSyafawi: false, isHalqi: true, isLisan: false, isThick: false, isQamariyyah: true, isSyamsiyyah: false },
   { letter: 'و', name: 'Wau', categories: ['Huruf Madd', 'Huruf Lin', 'Syafawi', 'Qamariyyah'], isQalqalah: false, isMadd: true, isLin: true, isSyafawi: true, isHalqi: false, isLisan: false, isThick: false, isQamariyyah: true, isSyamsiyyah: false },
   { letter: 'ي', name: 'Ya', categories: ['Huruf Madd', 'Huruf Lin', 'Lisan', 'Qamariyyah'], isQalqalah: false, isMadd: true, isLin: true, isSyafawi: false, isHalqi: false, isLisan: true, isThick: false, isQamariyyah: true, isSyamsiyyah: false },
-]
-
-// === NEW: IQRA Page Content — What appears on each page of each book ===
-export const IQRA_PAGE_CONTENT: IqraPageContent[] = [
-  // ===== BOOK 1: Huruf Hijaiyah & Fathah =====
-  { book: 1, page: 1, title: 'Huruf Hijaiyah (1-7)', type: 'letters', items: ['ا','ب','ت','ث','ج','ح','خ'], instruction: 'Sebut setiap huruf dengan jelas' },
-  { book: 1, page: 2, title: 'Huruf Hijaiyah (8-14)', type: 'letters', items: ['د','ذ','ر','ز','س','ش','ص'], instruction: 'Sebut setiap huruf dengan jelas' },
-  { book: 1, page: 3, title: 'Huruf Hijaiyah (15-21)', type: 'letters', items: ['ض','ط','ظ','ع','غ','ف','ق'], instruction: 'Sebut setiap huruf dengan jelas' },
-  { book: 1, page: 4, title: 'Huruf Hijaiyah (22-28)', type: 'letters', items: ['ك','ل','م','ن','ه','و','ي'], instruction: 'Sebut setiap huruf dengan jelas' },
-  { book: 1, page: 5, title: 'Fathah (بَ)', type: 'harakat', items: ['بَ','تَ','ثَ','جَ','حَ','خَ'], instruction: 'Baca huruf dengan baris atas (fathah)' },
-  { book: 1, page: 6, title: 'Fathah (دَ-زَ)', type: 'harakat', items: ['دَ','ذَ','رَ','زَ','سَ','شَ'], instruction: 'Baca huruf dengan baris atas (fathah)' },
-  { book: 1, page: 7, title: 'Fathah (صَ-قَ)', type: 'harakat', items: ['صَ','ضَ','طَ','ظَ','عَ','غَ'], instruction: 'Baca huruf dengan baris atas (fathah)' },
-  { book: 1, page: 8, title: 'Fathah (فَ-يَ)', type: 'harakat', items: ['فَ','قَ','كَ','لَ','مَ','نَ'], instruction: 'Baca huruf dengan baris atas (fathah)' },
-  { book: 1, page: 9, title: 'Fathah (هَ-يَ)', type: 'harakat', items: ['هَ','وَ','يَ','اَ'], instruction: 'Baca huruf dengan baris atas (fathah)' },
-  { book: 1, page: 10, title: 'Latihan Fathah', type: 'practice', items: ['بَتَثَ','جَحَخَ','دَذَرَ','سَشَصَ'], instruction: 'Baca gabungan huruf berbaris fathah' },
-  { book: 1, page: 11, title: 'Latihan Suku Kata', type: 'words', items: ['بَتَ','تَبَ','جَحَ','حَجَ'], instruction: 'Baca suku kata fathah' },
-  { book: 1, page: 12, title: 'Ujian Buku 1', type: 'practice', items: ['ا','بَ','تَ','ثَ','جَ','حَ','خَ','دَ','ذَ','رَ'], instruction: 'Uji kemahiran huruf dan fathah' },
-
-  // ===== BOOK 2: Huruf Bersambung & Mad Asli =====
-  { book: 2, page: 1, title: 'Huruf Bersambung', type: 'letters', items: ['بـ','ـبـ','ـب'], instruction: 'Kenali bentuk huruf bersambung' },
-  { book: 2, page: 2, title: 'Bentuk Bersambung (ت-خ)', type: 'letters', items: ['تـ','ـتـ','ـت','ثـ','ـثـ','ـث','جـ','ـجـ','ـج','حـ','ـحـ','ـح','خـ','ـخـ','ـخ'], instruction: 'Kenali semua bentuk huruf bersambung' },
-  { book: 2, page: 3, title: 'Bentuk Bersambung (س-ض)', type: 'letters', items: ['سـ','ـسـ','ـس','شـ','ـشـ','ـش','صـ','ـصـ','ـص','ضـ','ـضـ','ـض'], instruction: 'Kenali bentuk huruf sambung sin hingga dhod' },
-  { book: 2, page: 4, title: 'Bentuk Bersambung (ط-غ)', type: 'letters', items: ['طـ','ـطـ','ـط','ظـ','ـظـ','ـظ','عـ','ـعـ','ـع','غـ','ـغـ','ـغ'], instruction: 'Kenali bentuk huruf sambung tho hingga ghoin' },
-  { book: 2, page: 5, title: 'Bentuk Bersambung (ف-ن)', type: 'letters', items: ['فـ','ـفـ','ـف','قـ','ـقـ','ـق','كـ','ـكـ','ـك','لـ','ـلـ','ـل','مـ','ـمـ','ـم','نـ','ـنـ','ـن'], instruction: 'Kenali bentuk huruf sambung fa hingga nun' },
-  { book: 2, page: 6, title: 'Fathah Bersambung', type: 'harakat', items: ['بَتَ','تَبَ','جَحَ','خَدَ'], instruction: 'Baca dua huruf bersambung berbaris fathah' },
-  { book: 2, page: 7, title: 'Mad Asli (بَا)', type: 'harakat', items: ['بَا','تَا','ثَا','جَا','حَا','خَا'], instruction: 'Baca mad asli — 2 harakat' },
-  { book: 2, page: 8, title: 'Mad Asli (دَا-صَا)', type: 'harakat', items: ['دَا','ذَا','رَا','زَا','سَا','شَا','صَا'], instruction: 'Baca mad asli — 2 harakat' },
-  { book: 2, page: 9, title: 'Mad Asli (ضَا-يَا)', type: 'harakat', items: ['ضَا','طَا','ظَا','عَا','غَا','فَا','قَا'], instruction: 'Baca mad asli — 2 harakat' },
-  { book: 2, page: 10, title: 'Gabungan Suku Kata', type: 'words', items: ['بَاتَا','تَابَا','كَاتَبَ','بَابَا'], instruction: 'Baca perkataan mudah dengan mad asli' },
-  { book: 2, page: 11, title: 'Latihan Perkataan', type: 'words', items: ['دَارَ','نَارَ','كَارَ','بَارَ'], instruction: 'Baca perkataan dengan fathah dan mad' },
-  { book: 2, page: 12, title: 'Ujian Buku 2', type: 'practice', items: ['بَا','تَابَ','كَاتَبَ','بَاتَ'], instruction: 'Uji kemahiran huruf sambung dan mad asli' },
-
-  // ===== BOOK 3: Kasrah, Dhammah & Mad Ya/Waw =====
-  { book: 3, page: 1, title: 'Kasrah (بِ)', type: 'harakat', items: ['بِ','تِ','ثِ','جِ','حِ','خِ'], instruction: 'Baca huruf dengan baris bawah (kasrah)' },
-  { book: 3, page: 2, title: 'Kasrah (دِ-صِ)', type: 'harakat', items: ['دِ','ذِ','رِ','زِ','سِ','شِ','صِ'], instruction: 'Baca huruf dengan baris bawah (kasrah)' },
-  { book: 3, page: 3, title: 'Kasrah (ضِ-يِ)', type: 'harakat', items: ['ضِ','طِ','ظِ','عِ','غِ','فِ','قِ'], instruction: 'Baca huruf dengan baris bawah (kasrah)' },
-  { book: 3, page: 4, title: 'Dhammah (بُ)', type: 'harakat', items: ['بُ','تُ','ثُ','جُ','حُ','خُ'], instruction: 'Baca huruf dengan baris hadapan (dhammah)' },
-  { book: 3, page: 5, title: 'Dhammah (دُ-صُ)', type: 'harakat', items: ['دُ','ذُ','رُ','زُ','سُ','شُ','صُ'], instruction: 'Baca huruf dengan baris hadapan (dhammah)' },
-  { book: 3, page: 6, title: 'Dhammah (ضُ-يُ)', type: 'harakat', items: ['ضُ','طُ','ظُ','عُ','غُ','فُ','قُ'], instruction: 'Baca huruf dengan baris hadapan (dhammah)' },
-  { book: 3, page: 7, title: 'Mad Ya (بِي)', type: 'harakat', items: ['بِي','تِي','ثِي','جِي','حِي','خِي'], instruction: 'Baca mad ya — kasrah + ya, 2 harakat' },
-  { book: 3, page: 8, title: 'Mad Waw (بُو)', type: 'harakat', items: ['بُو','تُو','ثُو','جُو','حُو','خُو'], instruction: 'Baca mad waw — dhammah + waw, 2 harakat' },
-  { book: 3, page: 9, title: 'Gabungan 3 Harakat', type: 'practice', items: ['بَبِبُ','تَتِتُ','جَجِجُ','دَدِدُ'], instruction: 'Latihan bertukar harakat fathah, kasrah, dhammah' },
-  { book: 3, page: 10, title: 'Perkataan 3 Harakat', type: 'words', items: ['كَتَبَ','كِتَابٌ','يَقُولُ','بِسْمِ'], instruction: 'Baca perkataan dengan pelbagai harakat' },
-  { book: 3, page: 11, title: 'Latihan Perkataan', type: 'words', items: ['عَلِيمُ','حَكِيمُ','رَحِيمُ','عَظِيمُ'], instruction: 'Baca perkataan dengan mad ya dan waw' },
-  { book: 3, page: 12, title: 'Ujian Buku 3', type: 'practice', items: ['بِي','بُو','كَتَبَ','كِتَابٌ'], instruction: 'Uji kemahiran kasrah, dhammah, dan mad' },
-
-  // ===== BOOK 4: Tanwin, Qalqalah & Izhar =====
-  { book: 4, page: 1, title: 'Tanwin Fathah (بًا)', type: 'harakat', items: ['بًا','تًا','ثًا','جًا','حًا','خًا'], instruction: 'Baca tanwin fathah — bunyi "an"' },
-  { book: 4, page: 2, title: 'Tanwin Kasrah (بٍ)', type: 'harakat', items: ['بٍ','تٍ','ثٍ','جٍ','حٍ','خٍ'], instruction: 'Baca tanwin kasrah — bunyi "in"' },
-  { book: 4, page: 3, title: 'Tanwin Dhammah (بٌ)', type: 'harakat', items: ['بٌ','تٌ','ثٌ','جٌ','حٌ','خٌ'], instruction: 'Baca tanwin dhammah — bunyi "un"' },
-  { book: 4, page: 4, title: 'Latihan Tanwin', type: 'practice', items: ['عَلِيمٌ','حَكِيمٌ','رَحِيمٌ','عَظِيمٌ'], instruction: 'Baca perkataan dengan tanwin' },
-  { book: 4, page: 5, title: 'Sukun (بْ)', type: 'harakat', items: ['بْ','تْ','ثْ','جْ','حْ','خْ'], instruction: 'Baca huruf mati (sukun) — tiada baris' },
-  { book: 4, page: 6, title: 'Qalqalah (ق ط ب ج د)', type: 'harakat', items: ['قْ','طْ','بْ','جْ','دْ'], instruction: 'Bunyi qalqalah — pantulan huruf قطب جد' },
-  { book: 4, page: 7, title: 'Qalqalah Kubra', type: 'practice', items: ['حَقٌّ','فَلَقٍ','مَوْجٍ','بَعْدَ'], instruction: 'Qalqalah di akhir kalimah (waqaf)' },
-  { book: 4, page: 8, title: 'Tasydid / Shaddah (بّ)', type: 'harakat', items: ['بّ','تّ','ثّ','جّ','حّ'], instruction: 'Baca huruf berganda (tasydid) — tekan 2 kali' },
-  { book: 4, page: 9, title: 'Izhar Halqi', type: 'harakat', items: ['مِنْ أَ','مِنْ عَ','مِنْ حَ','مِنْ خَ'], instruction: 'Sebutan jelas — nun mati + huruf halqi' },
-  { book: 4, page: 10, title: 'Perkataan Sukun + Tasydid', type: 'words', items: ['أُمَّةٌ','حَقٌّ','ضَلَّ','دَقَّ'], instruction: 'Baca perkataan dengan sukun dan tasydid' },
-  { book: 4, page: 11, title: 'Ayat Al-Quran', type: 'verses', items: ['قُلْ هُوَ ٱللَّهُ أَحَدٌ','أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ'], instruction: 'Baca ayat dengan qalqalah dan izhar' },
-  { book: 4, page: 12, title: 'Ujian Buku 4', type: 'practice', items: ['بًا','بٍ','بٌ','قْ','بّ','مِنْ أَ'], instruction: 'Uji kemahiran tanwin, qalqalah, dan izhar' },
-
-  // ===== BOOK 5: Qamariyyah, Syamsiyyah, Wakaf, Mad Far'i, Idgham =====
-  { book: 5, page: 1, title: 'Al-Qamariyyah (Huruf Bulan)', type: 'harakat', items: ['اَلْكِتَابُ','اَلْحَمْدُ','اَلْقُرْآنُ','اَلْبَيْتُ'], instruction: 'Baca Alif Lam dengan jelas — 14 huruf bulan' },
-  { book: 5, page: 2, title: 'Al-Qamariyyah (Latihan)', type: 'practice', items: ['اَلْغَفُورُ','اَلْعَلِيمُ','اَلْحَكِيمُ','اَلْفَتَّاحُ'], instruction: 'Latihan Al-Qamariyyah' },
-  { book: 5, page: 3, title: 'As-Syamsiyyah (Huruf Matahari)', type: 'harakat', items: ['التَّوَّابُ','الرَّحْمَـٰنُ','السَّمِيعُ','الشَّكُورُ'], instruction: 'Baca Alif Lam dimasukkan — 14 huruf matahari' },
-  { book: 5, page: 4, title: 'As-Syamsiyyah (Latihan)', type: 'practice', items: ['النُّورُ','الصَّادِقُ','الطَّيِّبُ','الدَّيَّانُ'], instruction: 'Latihan As-Syamsiyyah' },
-  { book: 5, page: 5, title: 'Mad Wajib Muttashil', type: 'harakat', items: ['السَّمَاءِ','جَاءَ','شَاءَ','سُوءَ'], instruction: 'Mad wajib — 4-5 harakat (mad + hamzah 1 kata)' },
-  { book: 5, page: 6, title: 'Mad Jaiz Munfashil', type: 'harakat', items: ['يَا أَيُّهَا','قُوا أَنفُسَكُمْ','فِي أَنفُسِكُمْ'], instruction: 'Mad jaiz — 2-4 harakat (mad + hamzah 2 kata)' },
-  { book: 5, page: 7, title: 'Lam Jalalah', type: 'harakat', items: ['اَللَّهُ','بِسْمِ ٱللَّهِ','لَلَّهُ','قُلِ ٱللَّهُ'], instruction: 'Lam Jalalah — tebal selepas fathah/dhammah, nipis selepas kasrah' },
-  { book: 5, page: 8, title: 'Idgham Bighunnah', type: 'harakat', items: ['مِن يَدٍ','مِن نِّعْمَةٍ','مِن مَّالٍ','مِن وَلِيٍّ'], instruction: 'Idgham dengan dengung — ي ن م و (Yanmu)' },
-  { book: 5, page: 9, title: 'Idgham Bilaghunnah', type: 'harakat', items: ['مِن لَّدُنْهُ','مِن رَّبٍّ'], instruction: 'Idgham tanpa dengung — ل ر' },
-  { book: 5, page: 10, title: 'Waqaf & Ibtida', type: 'practice', items: ['م','لا','ج','قلى'], instruction: 'Kenali tanda waqaf — bila berhenti dan terus' },
-  { book: 5, page: 11, title: 'Ayat Al-Quran', type: 'verses', items: ['اَللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ','فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ'], instruction: 'Baca ayat dengan qamariyyah/syamsiyyah dan mad' },
-  { book: 5, page: 12, title: 'Ujian Buku 5', type: 'practice', items: ['اَلْكِتَابُ','الرَّحْمَـٰنُ','السَّمَاءِ','مِن يَدٍ','اَللَّهُ'], instruction: 'Uji kemahiran qamariyyah, syamsiyyah, idgham, dan mad' },
-
-  // ===== BOOK 6: Ikhfa', Iqlab, Tajwid Lengkap & Bacaan Quran =====
-  { book: 6, page: 1, title: 'Ikhfa\' Haqiqi (1-5)', type: 'harakat', items: ['مِن صَ','مِن ذَ','مِن ثَ','مِن كَ','مِن جَ'], instruction: 'Sembunyikan bunyi nun — 15 huruf ikhfa\'' },
-  { book: 6, page: 2, title: 'Ikhfa\' Haqiqi (6-10)', type: 'harakat', items: ['مِن شَ','مِن قَ','مِن سَ','مِن دَ','مِن طَ'], instruction: 'Sembunyikan bunyi nun — 15 huruf ikhfa\'' },
-  { book: 6, page: 3, title: 'Ikhfa\' Haqiqi (11-15)', type: 'harakat', items: ['مِن زَ','مِن فَ','مِن تَ','مِن ضَ','مِن ظَ'], instruction: 'Sembunyikan bunyi nun — 15 huruf ikhfa\'' },
-  { book: 6, page: 4, title: 'Iqlab', type: 'harakat', items: ['مِن بَعْدِ','مِن بَيْنِ','أَن بُورِكَ','مِن بَاطِلٍ'], instruction: 'Tukar bunyi nun jadi mim — selepas ba' },
-  { book: 6, page: 5, title: 'Izhar Syafawi', type: 'harakat', items: ['هُمْ فِيهَا','أَمْ لَمْ','هُمْ أَصْحَابُ'], instruction: 'Sebutan jelas mim mati — 26 huruf selain mim & ba' },
-  { book: 6, page: 6, title: 'Idgham Mimi & Ikhfa Syafawi', type: 'harakat', items: ['وَمَا لَهُم مِّن','مِمَّا','مِن بَعْدِ'], instruction: 'Idgham mim + mim, Ikhfa mim + ba' },
-  { book: 6, page: 7, title: 'Mad Lazim', type: 'harakat', items: ['الضَّالِّينَ','آلآنَ','الطُّورَ','الحَاقَّةُ'], instruction: 'Mad lazim — 6 harakat (wajib panjang)' },
-  { book: 6, page: 8, title: 'Mad \'Aridh Lil Sukun', type: 'harakat', items: ['الْعَالَمِينَ','الرَّحِيمِ','اللَّهُ','نَسْتَعِينُ'], instruction: 'Mad \'aridh — 2-4 harakat di akhir (waqaf)' },
-  { book: 6, page: 9, title: 'Bacaan Al-Fatihah', type: 'verses', items: ['بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ','ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَالَمِينَ','ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ','مَـٰلِكِ يَوْمِ ٱلدِّينِ'], instruction: 'Baca Al-Fatihah dengan tajwid lengkap' },
-  { book: 6, page: 10, title: 'Bacaan Al-Ikhlas', type: 'verses', items: ['قُلْ هُوَ ٱللَّهُ أَحَدٌ','ٱللَّهُ ٱلصَّمَدُ','لَمْ يَلِدْ وَلَمْ يُولَدْ','وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ'], instruction: 'Baca Al-Ikhlas dengan tajwid lengkap' },
-  { book: 6, page: 11, title: 'Bacaan An-Nas', type: 'verses', items: ['قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ','مَلِكِ ٱلنَّاسِ','إِلَـٰهِ ٱلنَّاسِ','مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ'], instruction: 'Baca An-Nas dengan tajwid lengkap' },
-  { book: 6, page: 12, title: 'Ujian Buku 6', type: 'practice', items: ['مِن تَحْتِهَا','مِن بَعْدِ','الضَّالِّينَ','الْعَالَمِينَ'], instruction: 'Uji kemahiran tajwid lengkap — ikhfa\', iqlab, mad' },
 ]

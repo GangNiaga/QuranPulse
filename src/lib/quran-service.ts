@@ -174,6 +174,7 @@ const SAJDA_DATA: SajdaAyah[] = [
 
 const RECITER_DATA: Reciter[] = [
   { id: 'ar.alafasy', name: 'Mishary Alafasy', nameAr: 'مشاري العفاسي' },
+  { id: 'ar.abdurrahmaansudais', name: 'Abdurrahman As-Sudais', nameAr: 'عبدالرحمن السديس' },
   { id: 'ar.hudhaify', name: 'Ali Al-Hudhaify', nameAr: 'علي الحذيفي' },
   { id: 'ar.minshawi', name: 'Mohamed Siddiq Al-Minshawi', nameAr: 'محمد صديق المنشاوي' },
   { id: 'ar.husary', name: 'Mahmoud Khalil Al-Husary', nameAr: 'محمود خليل الحصري' },
@@ -183,6 +184,16 @@ const RECITER_DATA: Reciter[] = [
   { id: 'ar.muhammadjibreel', name: 'Muhammad Jibreel', nameAr: 'محمد جبريل' },
   { id: 'ar.shaatree', name: 'Abu Bakr Ash-Shaatree', nameAr: 'أبو بكر الشاطري' },
 ]
+
+export const ALLOWED_EDITIONS = new Set<string>([
+  'quran-uthmani',
+  'quran-simple',
+  'ms.basmeih',
+  'en.sahih',
+  'ar.muyassar',
+  'ar.abdurrahmaansudais',
+  ...RECITER_DATA.map((reciter) => reciter.id),
+])
 
 const TAJWID_DATA: TajwidRule[] = [
   {
@@ -302,6 +313,7 @@ interface CacheEntry<T> {
   expiry: number
 }
 
+const MAX_CACHE_ENTRIES = 500
 const cache = new Map<string, CacheEntry<unknown>>()
 
 function getCached<T>(key: string): T | null {
@@ -311,10 +323,21 @@ function getCached<T>(key: string): T | null {
     cache.delete(key)
     return null
   }
+  // Refresh insertion order for true LRU eviction
+  cache.delete(key)
+  cache.set(key, entry)
   return entry.data as T
 }
 
 function setCache<T>(key: string, data: T, ttlMs: number): void {
+  if (cache.has(key)) {
+    cache.delete(key)
+  } else if (cache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = cache.keys().next().value
+    if (oldestKey !== undefined) {
+      cache.delete(oldestKey)
+    }
+  }
   cache.set(key, { data, expiry: Date.now() + ttlMs })
 }
 
@@ -410,7 +433,7 @@ class QuranService {
       throw new Error('Surah number must be between 1 and 114')
     }
 
-    const ed = edition || 'quran-uthmani'
+    const ed = edition && ALLOWED_EDITIONS.has(edition) ? edition : 'quran-uthmani'
     const cacheKey = `surah-${surahNumber}-${ed}`
     const cached = getCached<{ surah: Surah; ayahs: Ayah[]; isFallback: boolean }>(cacheKey)
     if (cached) return cached
@@ -811,8 +834,9 @@ class QuranService {
   }
 
   getAudioUrl(surah: number, ayah: number, reciter: string = 'ar.alafasy'): string {
+    const safeReciter = ALLOWED_EDITIONS.has(reciter) ? reciter : 'ar.alafasy'
     const absoluteNumber = getAbsoluteAyahNumber(surah, ayah)
-    return `https://cdn.islamic.network/quran/audio/128/${reciter}/${absoluteNumber}.mp3`
+    return `https://cdn.islamic.network/quran/audio/128/${safeReciter}/${absoluteNumber}.mp3`
   }
 
   async getTafsir(surahNumber: number, ayahNumber: number): Promise<TafsirEntry> {

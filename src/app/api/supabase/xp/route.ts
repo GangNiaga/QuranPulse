@@ -2,10 +2,52 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedUser } from '@/lib/supabase/auth'
 import { getRateLimitResponse } from '@/lib/api-auth'
 
-// POST /api/supabase/xp — Add XP and log it
+// Kontrak JSON yang dijangka klien: { profile, xpAdded, newLevel, leveledUp }
+interface XpResult {
+  profile: Record<string, unknown>
+  xpAdded: number
+  newLevel: number
+  leveledUp: boolean
+}
+
+function isXpResult(value: unknown): value is XpResult {
+  if (!value || typeof value !== 'object') return false
+  const candidate = value as Record<string, unknown>
+  return (
+    !!candidate.profile &&
+    typeof candidate.profile === 'object' &&
+    typeof candidate.xpAdded === 'number' &&
+    typeof candidate.newLevel === 'number' &&
+    typeof candidate.leveledUp === 'boolean'
+  )
+}
+
+function mapRpcError(message: string): { status: number; error: string } {
+  if (message.includes('profile not found') || message.includes('P0002')) {
+    return { status: 404, error: 'Profil tidak ditemui' }
+  }
+  if (message.includes('invalid xp amount') || message.includes('invalid source')) {
+    return { status: 400, error: 'Permintaan XP tidak sah' }
+  }
+  if (message.includes('not authenticated') || message.includes('42501')) {
+    return { status: 401, error: 'Pengesahan diperlukan' }
+  }
+  return { status: 500, error: 'Gagal mengemas kini XP.' }
+}
+
+// POST /api/supabase/xp — Add XP atomically and log it
 export async function POST(request: NextRequest) {
   const rateLimitResponse = getRateLimitResponse(request, 30, 60000)
   if (rateLimitResponse) return rateLimitResponse
+
+  // Reject oversized requests early (1MB limit)
+  const contentLength = request.headers.get('content-length')
+  if (contentLength && parseInt(contentLength, 10) > 1_000_000) {
+    return NextResponse.json(
+      { success: false, error: 'Request body terlalu besar (maksimum 1MB)' },
+      { status: 413 }
+    )
+  }
 
   try {
     const { user, error: authError, supabase } = await getAuthenticatedUser(request)
@@ -13,8 +55,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: authError!.message }, { status: authError!.status })
     }
 
-    const body = await request.json()
-    const { amount, source } = body
+    let body: unknown
+    try {
+      body = await request.json()
+    } catch {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    }
+    const { amount, source } = body as { amount?: unknown; source?: unknown }
 
     if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 1 || amount > 100) {
       return NextResponse.json(
@@ -23,11 +73,39 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (typeof source !== 'string' || source.trim().length === 0 || source.length > 100) {
+    const trimmedSource = typeof source === 'string' ? source.trim() : ''
+    if (trimmedSource.length === 0 || trimmedSource.length > 100) {
       return NextResponse.json(
         { error: 'source must be a non-empty string (max 100 characters)' },
         { status: 400 }
       )
+    }
+
+    // Laluan utama: RPC atomik SECURITY DEFINER daripada migrasi 0021_remediation_v21.sql.
+    // Fungsi mengunci baris profil, menyemak IF NOT FOUND, menulis xp_log, lalu
+    // memulangkan terus kontrak JSON { profile, xpAdded, newLevel, leveledUp }.
+    const { data: rpcData, error: rpcError } = await supabase.rpc('add_xp', {
+      p_amount: amount,
+      p_source: trimmedSource,
+    })
+
+    if (!rpcError) {
+      if (isXpResult(rpcData)) {
+        return NextResponse.json(rpcData)
+      }
+      return NextResponse.json({ error: 'Invalid XP response from server.' }, { status: 500 })
+    }
+
+    // RPC belum dipasang pada DB live (migrasi tertangguh): kekalkan laluan
+    // optimistik sedia ada supaya XP tidak terputus, tanpa mendiamkan ralat lain.
+    const rpcMissing =
+      rpcError.code === '42883' ||
+      rpcError.code === 'PGRST202' ||
+      rpcError.message.includes('Could not find the function public.add_xp')
+
+    if (!rpcMissing) {
+      const mapped = mapRpcError(rpcError.message)
+      return NextResponse.json({ error: mapped.error }, { status: mapped.status })
     }
 
     const { data: profile, error: fetchError } = await supabase
@@ -63,7 +141,7 @@ export async function POST(request: NextRequest) {
 
     const { error: logError } = await supabase
       .from('xp_log')
-      .insert({ user_id: user.id, amount, source: source.trim() })
+      .insert({ user_id: user.id, amount, source: trimmedSource })
 
     if (logError) {
       return NextResponse.json(

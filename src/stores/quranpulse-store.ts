@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { SURAH_LIST } from '@/lib/quran-data'
+import { logger } from '@/lib/logger'
 
 export type TabId = 'home' | 'quran' | 'ibadah' | 'iqra' | 'tetapan' | 'ustaz-ai' | 'more'
 
@@ -41,7 +42,7 @@ export interface PenyokongProState {
   dailyAiQuotaLimit: number
   dailyAiUsedCount: number
   dailyAiUsageDate: string
-  tier: 'percuma' | 'penyokong-pro'
+  tier: 'percuma' | 'penyokong'
 }
 
 // Alias for compatibility
@@ -236,7 +237,7 @@ interface QuranPulseState {
   // Penyokong Pro Framework (daily free AI/ASR quota + opt-in cloud/heavy features)
   penyokongPro: PenyokongProState
   recordDailyAiUsage: () => { allowed: boolean; remaining: number; limit: number }
-  setPenyokongTier: (tier: 'percuma' | 'penyokong-pro') => void
+  setPenyokongTier: (tier: 'percuma' | 'penyokong') => void
 
   // 2027 Calm OLED & Real Progress State
   focusMode: boolean
@@ -302,63 +303,68 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       setLanguage: (lang) => set({ language: lang }),
       onboardingCompleted: false,
       setOnboardingCompleted: (v) => set({ onboardingCompleted: v }),
-      importBackupState: (payload) =>
-        set((state) => ({
-          ...state,
-          userName: typeof payload.userName === 'string' ? payload.userName : state.userName,
-          selectedZone: typeof payload.selectedZone === 'string' ? payload.selectedZone : state.selectedZone,
-          arabicFontSize:
-            payload.arabicFontSize && ['small', 'medium', 'large', 'x-large'].includes(payload.arabicFontSize)
-              ? payload.arabicFontSize
-              : state.arabicFontSize,
-          elderlyMode: typeof payload.elderlyMode === 'boolean' ? payload.elderlyMode : state.elderlyMode,
-          language: payload.language === 'en' || payload.language === 'ms' ? payload.language : state.language,
-          lastReadSurah:
-            typeof payload.lastReadSurah === 'number' || payload.lastReadSurah === null
-              ? payload.lastReadSurah
-              : state.lastReadSurah,
-          lastReadAyah: typeof payload.lastReadAyah === 'number' ? payload.lastReadAyah : state.lastReadAyah,
-          lastReadSurahName:
-            typeof payload.lastReadSurahName === 'string' ? payload.lastReadSurahName : state.lastReadSurahName,
-          bookmarkedVerses: Array.isArray(payload.bookmarkedVerses)
-            ? payload.bookmarkedVerses
-            : state.bookmarkedVerses,
-          bookmarkedSurahs: Array.isArray(payload.bookmarkedSurahs)
-            ? payload.bookmarkedSurahs
-            : state.bookmarkedSurahs,
-          khatamPages: Array.isArray(payload.khatamPages) ? payload.khatamPages : state.khatamPages,
-          khatamMarkedVerses: Array.isArray(payload.khatamMarkedVerses)
-            ? payload.khatamMarkedVerses
-            : state.khatamMarkedVerses,
-          iqraBook: typeof payload.iqraBook === 'number' ? payload.iqraBook : state.iqraBook,
-          iqraPage: typeof payload.iqraPage === 'number' ? payload.iqraPage : state.iqraPage,
-          iqraCompletedPages: Array.isArray(payload.iqraCompletedPages)
-            ? payload.iqraCompletedPages
-            : state.iqraCompletedPages,
-          ibadahRecords:
-            payload.ibadahRecords && typeof payload.ibadahRecords === 'object'
-              ? payload.ibadahRecords
-              : state.ibadahRecords,
-          prayerLogs:
-            payload.prayerLogs && typeof payload.prayerLogs === 'object'
-              ? payload.prayerLogs
-              : state.prayerLogs,
-          azanSettings:
-            payload.azanSettings && typeof payload.azanSettings === 'object'
-              ? { ...state.azanSettings, ...payload.azanSettings }
-              : state.azanSettings,
-          uzurMode:
-            payload.uzurMode && typeof payload.uzurMode === 'object'
-              ? { ...state.uzurMode, ...payload.uzurMode }
-              : state.uzurMode,
-          qadhaPuasaEntries: Array.isArray(payload.qadhaPuasaEntries)
-            ? payload.qadhaPuasaEntries
-            : state.qadhaPuasaEntries,
-          penyokongPro:
-            payload.penyokongPro && typeof payload.penyokongPro === 'object'
-              ? { ...state.penyokongPro, ...payload.penyokongPro }
-              : state.penyokongPro,
-        })),
+      importBackupState: (payload) => {
+        try {
+          set((state) => ({
+            ...state,
+            userName: typeof payload.userName === 'string' ? payload.userName : state.userName,
+            selectedZone: typeof payload.selectedZone === 'string' ? payload.selectedZone : state.selectedZone,
+            arabicFontSize:
+              payload.arabicFontSize && ['small', 'medium', 'large', 'x-large'].includes(payload.arabicFontSize)
+                ? payload.arabicFontSize
+                : state.arabicFontSize,
+            elderlyMode: typeof payload.elderlyMode === 'boolean' ? payload.elderlyMode : state.elderlyMode,
+            language: payload.language === 'en' || payload.language === 'ms' ? payload.language : state.language,
+            lastReadSurah:
+              typeof payload.lastReadSurah === 'number' || payload.lastReadSurah === null
+                ? payload.lastReadSurah
+                : state.lastReadSurah,
+            lastReadAyah: typeof payload.lastReadAyah === 'number' ? payload.lastReadAyah : state.lastReadAyah,
+            lastReadSurahName:
+              typeof payload.lastReadSurahName === 'string' ? payload.lastReadSurahName : state.lastReadSurahName,
+            bookmarkedVerses: Array.isArray(payload.bookmarkedVerses)
+              ? payload.bookmarkedVerses
+              : state.bookmarkedVerses,
+            bookmarkedSurahs: Array.isArray(payload.bookmarkedSurahs)
+              ? payload.bookmarkedSurahs
+              : state.bookmarkedSurahs,
+            khatamPages: Array.isArray(payload.khatamPages) ? payload.khatamPages : state.khatamPages,
+            khatamMarkedVerses: Array.isArray(payload.khatamMarkedVerses)
+              ? payload.khatamMarkedVerses
+              : state.khatamMarkedVerses,
+            iqraBook: typeof payload.iqraBook === 'number' ? payload.iqraBook : state.iqraBook,
+            iqraPage: typeof payload.iqraPage === 'number' ? payload.iqraPage : state.iqraPage,
+            iqraCompletedPages: Array.isArray(payload.iqraCompletedPages)
+              ? payload.iqraCompletedPages
+              : state.iqraCompletedPages,
+            ibadahRecords:
+              payload.ibadahRecords && typeof payload.ibadahRecords === 'object'
+                ? payload.ibadahRecords
+                : state.ibadahRecords,
+            prayerLogs:
+              payload.prayerLogs && typeof payload.prayerLogs === 'object'
+                ? payload.prayerLogs
+                : state.prayerLogs,
+            azanSettings:
+              payload.azanSettings && typeof payload.azanSettings === 'object'
+                ? { ...state.azanSettings, ...payload.azanSettings }
+                : state.azanSettings,
+            uzurMode:
+              payload.uzurMode && typeof payload.uzurMode === 'object'
+                ? { ...state.uzurMode, ...payload.uzurMode }
+                : state.uzurMode,
+            qadhaPuasaEntries: Array.isArray(payload.qadhaPuasaEntries)
+              ? payload.qadhaPuasaEntries
+              : state.qadhaPuasaEntries,
+            penyokongPro:
+              payload.penyokongPro && typeof payload.penyokongPro === 'object'
+                ? { ...state.penyokongPro, ...payload.penyokongPro }
+                : state.penyokongPro,
+          }))
+        } catch (error) {
+          logger.error('quranpulse-store: importBackupState gagal', error)
+        }
+      },
 
       // User profile (clean zeroed defaults for new users — no fake demo progress)
       userName: 'Pengguna',
@@ -750,7 +756,7 @@ export const useQuranPulseStore = create<QuranPulseState>()(
         }).format(new Date())
         const current = get().penyokongPro
         const usedToday = current.dailyAiUsageDate === today ? current.dailyAiUsedCount : 0
-        if (current.tier === 'penyokong-pro') {
+        if (current.tier === 'penyokong') {
           set({
             penyokongPro: {
               ...current,
@@ -884,56 +890,84 @@ export const useQuranPulseStore = create<QuranPulseState>()(
       name: 'quranpulse-storage',
       version: 4,
       migrate: (persistedState: unknown, version: number) => {
-        const state = (persistedState && typeof persistedState === 'object' ? { ...persistedState } : {}) as Record<string, unknown>
-        if (version === 0 || !version) {
-          if (state.prayerZone) {
-            state.selectedZone = state.prayerZone
-            delete state.prayerZone
-          }
-          if (state.lastReadVerse !== undefined) {
-            state.lastReadAyah = state.lastReadVerse
-            delete state.lastReadVerse
-          }
-          if (state.bookmarkedIds) {
-            delete state.bookmarkedIds
-          }
-        }
-        if (version < 2) {
-          if (!Array.isArray(state.khatamMarkedVerses)) state.khatamMarkedVerses = []
-          if (!Array.isArray(state.dailyClaimedIds)) state.dailyClaimedIds = []
-          if (!state.prayerLogs || typeof state.prayerLogs !== 'object') state.prayerLogs = {}
-          if (!state.azanSettings || typeof state.azanSettings === 'object' === false) {
-            state.azanSettings = { enabled: true, soundEnabled: true, berbukaAlert: true }
-          }
-          if (typeof state.focusMode !== 'boolean') state.focusMode = false
-          if (typeof state.pagesReadToday !== 'number') state.pagesReadToday = 0
-          if (typeof state.pagesReadDate !== 'string') state.pagesReadDate = ''
-        }
-        if (version < 3) {
-          if (typeof state.elderlyMode !== 'boolean') state.elderlyMode = false
-          if (state.language !== 'ms' && state.language !== 'en') state.language = 'ms'
-          if (typeof state.onboardingCompleted !== 'boolean') state.onboardingCompleted = false
-        }
-        if (version < 4) {
-          if (!state.uzurMode || typeof state.uzurMode !== 'object') {
-            state.uzurMode = { active: false, startedDate: null, pausedStreakValue: null, historyDates: [] }
-          }
-          if (!Array.isArray(state.qadhaPuasaEntries)) state.qadhaPuasaEntries = []
-          if (!state.penyokongPro || typeof state.penyokongPro !== 'object') {
-            state.penyokongPro = {
-              dailyAiQuotaLimit: 10,
-              dailyAiUsedCount: 0,
-              dailyAiUsageDate: '',
-              tier: 'percuma',
+        try {
+          const state = (persistedState && typeof persistedState === 'object' ? { ...persistedState } : {}) as Record<string, unknown>
+          if (version === 0 || !version) {
+            if (state.prayerZone) {
+              state.selectedZone = state.prayerZone
+              delete state.prayerZone
+            }
+            if (state.lastReadVerse !== undefined) {
+              state.lastReadAyah = state.lastReadVerse
+              delete state.lastReadVerse
+            }
+            if (state.bookmarkedIds) {
+              delete state.bookmarkedIds
             }
           }
+          if (version < 2) {
+            if (!Array.isArray(state.khatamMarkedVerses)) state.khatamMarkedVerses = []
+            if (!Array.isArray(state.dailyClaimedIds)) state.dailyClaimedIds = []
+            if (!state.prayerLogs || typeof state.prayerLogs !== 'object') state.prayerLogs = {}
+            if (!state.azanSettings || typeof state.azanSettings === 'object' === false) {
+              state.azanSettings = { enabled: true, soundEnabled: true, berbukaAlert: true }
+            }
+            if (typeof state.focusMode !== 'boolean') state.focusMode = false
+            if (typeof state.pagesReadToday !== 'number') state.pagesReadToday = 0
+            if (typeof state.pagesReadDate !== 'string') state.pagesReadDate = ''
+          }
+          if (version < 3) {
+            if (typeof state.elderlyMode !== 'boolean') state.elderlyMode = false
+            if (state.language !== 'ms' && state.language !== 'en') state.language = 'ms'
+            if (typeof state.onboardingCompleted !== 'boolean') state.onboardingCompleted = false
+          }
+          if (version < 4) {
+            if (!state.uzurMode || typeof state.uzurMode !== 'object') {
+              state.uzurMode = { active: false, startedDate: null, pausedStreakValue: null, historyDates: [] }
+            }
+            if (!Array.isArray(state.qadhaPuasaEntries)) state.qadhaPuasaEntries = []
+            if (!state.penyokongPro || typeof state.penyokongPro !== 'object') {
+              state.penyokongPro = {
+                dailyAiQuotaLimit: 10,
+                dailyAiUsedCount: 0,
+                dailyAiUsageDate: '',
+                tier: 'percuma',
+              }
+            }
+          }
+          return state
+        } catch (error) {
+          logger.error('quranpulse-store: migration gagal', error)
+          return {}
         }
-        return state
       },
       storage: createJSONStorage(() => {
-        // Use localStorage if available, otherwise in-memory
+        // Use localStorage if available, otherwise in-memory fallback
         if (typeof window !== 'undefined') {
-          return localStorage
+          return {
+            getItem: (key: string): string | null => {
+              try {
+                return localStorage.getItem(key)
+              } catch (error) {
+                logger.error('quranpulse-store: localStorage getItem gagal', error)
+                return null
+              }
+            },
+            setItem: (key: string, value: string): void => {
+              try {
+                localStorage.setItem(key, value)
+              } catch (error) {
+                logger.error('quranpulse-store: localStorage setItem gagal', error)
+              }
+            },
+            removeItem: (key: string): void => {
+              try {
+                localStorage.removeItem(key)
+              } catch (error) {
+                logger.error('quranpulse-store: localStorage removeItem gagal', error)
+              }
+            },
+          }
         }
         return {
           getItem: () => null,

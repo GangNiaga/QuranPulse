@@ -1,216 +1,704 @@
-# Rujukan API — QuranPulse Beta7
+# 📚 QuranPulse API Documentation
 
-Dokumen ini merupakan spesifikasi teknikal lengkap bagi kesemua **19 endpoint API** di bawah `src/app/api/**/route.ts`, termasuk kawalan proksi (`src/proxy.ts`), polisi cache CDN (`next.config.ts`), mekanisme had kadar (*rate limiting*), had saiz muatan, dan pengendalian ralat jujur (*honest degradation*).
+**Base URL**: `https://api.quranpulse.gangniaga.my` (production) or `http://localhost:3000` (development)
 
-> [!NOTE]
-> Semua maklumat dalam dokumen ini disahkan terus daripada kod sumber semasa (`src/app/api/**/route.ts`, `src/proxy.ts`, `next.config.ts`, `src/lib/rate-limit.ts`, `src/lib/api-auth.ts`, dan `src/lib/supabase/auth.ts`). Tiada kunci API atau rahsia sebenar direkodkan di sini.
+**Version**: Beta 7  
+**Last Updated**: 31 December 2026
 
----
+## Table of Contents
 
-## 1. Kawalan Global: Keselamatan, Cache-Control, Rate Limit & Proksi
-
-### 1.1 Header Keselamatan & Polisi `Cache-Control` (`next.config.ts`)
-
-Setiap respons aplikasi menerima header keselamatan global pada laluan `/(.*)`:
-
-| Header | Nilai |
-| :--- | :--- |
-| `X-Frame-Options` | `DENY` |
-| `X-Content-Type-Options` | `nosniff` |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `X-XSS-Protection` | `1; mode=block` |
-| `Permissions-Policy` | `camera=(), microphone=(self), geolocation=(self)` |
-
-Polisi `Cache-Control` mengikut kategori laluan:
-
-| Kumpulan Laluan | Dasar `Cache-Control` (`next.config.ts`) | Override Dinamik dalam Route Handler |
-| :--- | :--- | :--- |
-| `/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*` | `no-store` (tidak boleh dicache CDN) | `/api/tts` menetapkan `Cache-Control: no-cache` pada respons audio MP3 200. |
-| `/api/jakim/*` | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/jakim/solat` & `/api/jakim/khutbah` menukar kepada `public, s-maxage=60, stale-while-revalidate=300` jika `isFallback: true`. `/api/jakim/halal` menukar kepada `no-store` + **HTTP 503** jika `isFallback: true`. |
-| `/api/quran/*` | `public, s-maxage=3600, stale-while-revalidate=86400` | `/api/quran/surah`, `/api/quran/juz`, dan `/api/quran/tafsir` menukar kepada `no-store` + **HTTP 503** jika `isFallback: true`. |
-| `/api` | Tiada override CDN (`export const dynamic = 'force-dynamic'`) | Dijana segar pada setiap permintaan untuk semakan status keupayaan masa nyata. |
-
-### 1.2 Mekanisme Had Kadar (*Sliding-Window Rate Limiter*)
-
-Semua endpoint kecuali `GET /api` dilindungi oleh `getRateLimitResponse(request, limit, windowMs)` (`src/lib/api-auth.ts` + `src/lib/rate-limit.ts`):
-
-- **Algoritma**: Tetingkap gelongsor (*sliding window*) dalam memori berasaskan cap masa (`Map<string, number[]>`), dengan pembersihan berkala setiap 60 saat.
-- **Pengasingan laluan**: Kunci dikelompokkan mengikut `${pathname}:${ip}` supaya trafik tinggi pada satu laluan tidak menyekat laluan lain bagi IP yang sama.
-- **Pengekstrakan IP**: Membaca entri pertama `x-forwarded-for`, diikuti `x-real-ip`, dan lalai `'unknown'`.
-- **Respons apabila melebihi had (`HTTP 429`)**:
-  - Badan JSON: `{ "error": "Too many requests. Please try again later." }`
-  - Header: `Retry-After` (saat), `X-RateLimit-Remaining: 0`, `X-RateLimit-Reset` (epoch ms).
-- **Nota seni bina Serverless**: Oleh kerana stor berada dalam memori proses, had kadar adalah per-instans pada Vercel Serverless Functions (tidak dikongsi secara global merentas kontena sejuk yang berbeza).
-
-
-### 1.4 Prinsip Respons Jujur `HTTP 503` (Ketiadaan Kunci Env / Upstream Gagal)
-
-QuranPulse **tidak memalsukan kejayaan** apabila pemboleh ubah persekitaran belum dikonfigurasi:
-
-| Laluan | Pemboleh Ubah Diperlukan | Kelakuan Apabila Tiada |
-| :--- | :--- | :--- |
-| `POST /api/asr` | `GROQ_API_KEY` | Mengembalikan **HTTP 503** (`{ success: false, error: '... (GROQ_API_KEY tiada).' }`). |
-| `POST /api/tts` | `TTS_API_KEY` atau `OPENAI_API_KEY` | Mengembalikan **HTTP 503** (`{ success: false, error: '... (TTS_API_KEY atau OPENAI_API_KEY tiada).' }`). |
-| `POST /api/ustaz-ai` | Kunci LLM pelayan | Mengembalikan **HTTP 503** yang disanitasi (tanpa mendedahkan nama env) bersama `isFallback: true` serta `citations` & `fatwaReferences` tempatan daripada `fatwa-db.json` (tanpa menjana teks LLM palsu). |
-| `/api/supabase/*` (7 laluan) | Konfigurasi Supabase pelayan | Mengembalikan **HTTP 503** yang disanitasi (tanpa mendedahkan nama env) daripada `getAuthenticatedUser()` sebelum sebarang capaian pangkalan data. |
-| `/api/jakim/halal`, `/api/quran/surah`, `/api/quran/juz`, `/api/quran/tafsir` | Sumber upstream luaran | Mengembalikan **HTTP 503** + `Cache-Control: no-store` apabila `isFallback: true`. |
+1. [Authentication](#authentication)
+2. [Rate Limits](#rate-limits)
+3. [Error Handling](#error-handling)
+4. [Quran API](#quran-api)
+5. [JAKIM API](#jakim-api)
+6. [Supabase API](#supabase-api)
+7. [AI Services](#ai-services)
 
 ---
 
-## 2. Jadual Induk Kesemua 19 Endpoint
+## Authentication
 
-| # | Laluan | Kaedah HTTP | Parameter / Badan Ringkas | `Cache-Control` | Rate Limit (`/60s`) | Keperluan Auth / Env |
-| :-: | :--- | :--- | :--- | :--- | :-: | :--- |
-| 1 | `/api` | `GET` | Tiada | `force-dynamic` | Tiada | Awam (pulang boolean `capabilities`) |
-| 2 | `/api/asr` | `POST` | `multipart/form-data` (`file`/`audio`, `expectedText?`, `language?`) atau JSON (`audioBase64`, `expectedText?`, `language?`) | `no-store` | `15` | `GROQ_API_KEY` (503 jika tiada); had 3.5 MiB / 4.2 MB -> 413 |
-| 3 | `/api/tts` | `POST` | JSON `{ text, voice?, speed? }` | `no-store` / `no-cache` | `20` | `TTS_API_KEY` atau `OPENAI_API_KEY` (503 jika tiada) |
-| 4 | `/api/ustaz-ai` | `POST` | JSON `{ message, persona?, history?, depth?, enableFatwaDB? }` | `no-store` | `15` | `OPENAI_API_KEY` atau `GROQ_API_KEY` (503 + rujukan fatwa tempatan jika tiada) |
-| 5 | `/api/jakim/zones` | `GET` | Tiada | `public, s-maxage=3600, stale-while-revalidate=86400` | `60` | Awam (52 zon JAKIM tempatan) |
-| 6 | `/api/jakim/solat` | `GET` | `?zone=WPKL01&date=YYYY-MM-DD?` | CDN 1j/24j (`60s/300s` jika fallback) | `60` | Awam (`waktusolat.app` v2) |
-| 7 | `/api/jakim/khutbah` | `GET` | `?date=YYYY-MM-DD?` | CDN 1j/24j (`60s/300s` jika fallback) | `30` | Awam (JAKIM e-Khutbah) |
-| 8 | `/api/jakim/halal` | `GET` | `?code=<kod>` (max 80 aksara) | CDN 1j/24j (`no-store` + 503 jika fallback) | `30` | Awam (JAKIM Halal) |
-| 9 | `/api/quran/surah` | `GET` | `?number=1..114?&edition=?` | CDN 1j/24j (`no-store` + 503 jika fallback) | `60` | Awam (`alquran.cloud`) |
-| 10 | `/api/quran/juz` | `GET` | `?number=1..30?` | CDN 1j/24j (`no-store` + 503 jika fallback) | `60` | Awam (`alquran.cloud`) |
-| 11 | `/api/quran/search` | `GET` | `?q=<teks>&language=ar\|ms\|en?` | `public, s-maxage=3600, stale-while-revalidate=86400` | `40` | Awam (`alquran.cloud`) |
-| 12 | `/api/quran/tafsir` | `GET` | `?surah=1..114&ayah=1..n` | CDN 1j/24j (`no-store` + 503 jika fallback) | `40` | Awam (`alquran.cloud` / tafsir) |
-| 13 | `/api/supabase/profile` | `GET`, `POST`, `PATCH` | JSON `{ username?, font_size? }` (tolak `xp`/`level`/`streak` -> 400) | `no-store` | `30` | Sesi Supabase (401) + Env (503) |
-| 14 | `/api/supabase/xp` | `POST` | JSON `{ amount: 1..100, source }` | `no-store` | `30` | Sesi Supabase (401) + Env (503); `409` konflik serentak |
-| 15 | `/api/supabase/bookmarks` | `GET`, `POST`, `DELETE` | `GET ?type=verses\|surahs`; `POST`/`DELETE` `{ type, surah_id, verse_number? }` | `no-store` | `30` | Sesi Supabase (401) + Env (503); `409` duplikat |
-| 16 | `/api/supabase/reading` | `GET`, `POST` | `POST` `{ surah_id, verse_number, surah_name }` | `no-store` | `30` | Sesi Supabase (401) + Env (503) |
-| 17 | `/api/supabase/iqra` | `GET`, `POST` | `POST` `{ book_number: 1..6, page_number: 1..50, completed }` | `no-store` | `30` | Sesi Supabase (401) + Env (503) |
-| 18 | `/api/supabase/tasbih` | `GET`, `POST` | `POST` `{ count, target, total, dhikr_text }` | `no-store` | `30` | Sesi Supabase (401) + Env (503) |
-| 19 | `/api/supabase/chat` | `GET`, `POST`, `DELETE` | `GET ?limit=1..200`; `POST` `{ role, content }` | `no-store` | `30` | Sesi Supabase (401) + Env (503) |
+Most endpoints require authentication via Supabase session cookies. Unauthenticated requests to protected routes return `401 Unauthorized`.
 
+**Public Endpoints** (no auth required):
+- `/api/quran/*`
+- `/api/jakim/*`
+- `/api/` (health check)
+
+**Protected Endpoints** (auth required):
+- `/api/supabase/*`
 
 ---
 
-## 3. Spesifikasi Terperinci Mengikut Domain
+## Rate Limits
 
-### 3.1 Kesihatan & Keupayaan (`GET /api`)
+All endpoints are rate-limited per IP address using a sliding window algorithm.
 
-- **Fail**: `src/app/api/route.ts`
-- **Respons `200 OK`**:
-  ```json
-  {
-    "status": "ok",
-    "service": "QuranPulse API",
-    "timestamp": "2026-12-28T00:00:00.000Z",
-    "capabilities": {
-      "groqConfigured": true,
-      "llmConfigured": true,
-      "ttsConfigured": false,
-      "supabaseConfigured": true
-    }
+### Limits by Category
+
+| Category | Requests/Minute | Daily Quota | Auth Required |
+|----------|----------------|-------------|---------------|
+| Quran API | 40-60 | None | No |
+| JAKIM API | 30-60 | None | No |
+| Supabase API | 30 | None | Yes |
+| Ustaz AI | 15 | 50/day | No |
+| TTS | 20 | 50/day | No |
+| ASR | 15 | 30/day | No |
+
+### Rate Limit Headers
+
+Every response includes:
+- `X-RateLimit-Remaining`: Requests remaining in current window
+- `X-RateLimit-Reset`: Unix timestamp when window resets
+- `X-RateLimit-Backend`: `upstash` or `memory`
+
+When rate limited (429):
+- `Retry-After`: Seconds until retry recommended
+
+### Example: Rate Limit Exceeded
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 45
+X-RateLimit-Remaining: 0
+X-RateLimit-Reset: 1735689600
+X-RateLimit-Backend: upstash
+
+{
+  "success": false,
+  "error": "Terlalu banyak permintaan. Sila cuba sebentar lagi."
+}
+```
+
+---
+
+## Error Handling
+
+All errors follow a consistent format:
+
+```json
+{
+  "success": false,
+  "error": "Descriptive error message in Bahasa Melayu"
+}
+```
+
+### HTTP Status Codes
+
+| Code | Meaning | Example |
+|------|---------|---------|
+| 200 | Success | Request completed |
+| 400 | Bad Request | Invalid input, missing fields |
+| 401 | Unauthorized | Authentication required |
+| 404 | Not Found | Resource doesn't exist |
+| 409 | Conflict | Duplicate resource |
+| 413 | Payload Too Large | Request body > 1MB |
+| 429 | Too Many Requests | Rate limit exceeded |
+| 500 | Internal Server Error | Unexpected error |
+| 502 | Bad Gateway | Upstream service error |
+| 503 | Service Unavailable | Service temporarily down |
+
+---
+
+## Quran API
+
+### GET /api/quran/surah
+
+Get list of all surahs or specific surah details.
+
+**Parameters**:
+- `number` (optional): Surah number (1-114)
+- `edition` (optional): Quran edition (see allowed editions)
+
+**Example**:
+```bash
+# Get all surahs
+curl https://api.quranpulse.gangniaga.my/api/quran/surah
+
+# Get Surah Al-Fatihah
+curl https://api.quranpulse.gangniaga.my/api/quran/surah?number=1
+```
+
+**Response**:
+```json
+{
+  "success": true,
+  "data": {
+    "surah": {
+      "number": 1,
+      "name": "الفاتحة",
+      "englishName": "Al-Fatihah",
+      "malayName": "Al-Fatihah",
+      "numberOfAyahs": 7,
+      "revelationType": "Meccan"
+    },
+    "ayahs": [...]
+  },
+  "isFallback": false
+}
+```
+
+**Rate Limit**: 60 requests/minute
+
+---
+
+### GET /api/quran/tafsir
+
+Get tafsir (exegesis) for a specific ayah.
+
+**Parameters**:
+- `surah` (required): Surah number (1-114)
+- `ayah` (required): Ayah number (≥ 1)
+
+**Example**:
+```bash
+curl "https://api.quranpulse.gangniaga.my/api/quran/tafsir?surah=1&ayah=1"
+```
+
+**Rate Limit**: 40 requests/minute
+
+---
+
+### GET /api/quran/search
+
+Search for Quranic text.
+
+**Parameters**:
+- `q` (required): Search query (max 200 chars)
+- `language` (optional): `ar`, `ms`, or `en` (default: `ar`)
+
+**Example**:
+```bash
+curl "https://api.quranpulse.gangniaga.my/api/quran/search?q=bismillah&language=ms"
+```
+
+**Rate Limit**: 40 requests/minute
+
+---
+
+### GET /api/quran/juz
+
+Get list of all juz or specific juz details.
+
+**Parameters**:
+- `number` (optional): Juz number (1-30)
+
+**Example**:
+```bash
+curl https://api.quranpulse.gangniaga.my/api/quran/juz?number=1
+```
+
+**Rate Limit**: 60 requests/minute
+
+---
+
+## JAKIM API
+
+### GET /api/jakim/zones
+
+Get list of prayer time zones in Malaysia.
+
+**Parameters**:
+- `refresh` (optional): Set to `1` to force refresh (rate limited to 5/min)
+
+**Example**:
+```bash
+curl https://api.quranpulse.gangniaga.my/api/jakim/zones
+```
+
+**Rate Limit**: 60 requests/minute
+
+---
+
+### GET /api/jakim/solat
+
+Get prayer times for a specific zone.
+
+**Parameters**:
+- `zone` (required): Zone code (e.g., `WLY01`)
+- `date` (optional): Date in YYYY-MM-DD format
+
+**Example**:
+```bash
+curl "https://api.quranpulse.gangniaga.my/api/jakim/solat?zone=WLY01&date=2026-12-31"
+```
+
+**Response**:
+```json
+{
+  "success": true,
+  "data": {
+    "fajr": "05:45:00",
+    "syuruk": "07:05:00",
+    "zohor": "13:15:00",
+    "asr": "16:35:00",
+    "maghrib": "19:25:00",
+    "isyak": "20:35:00"
+  },
+  "source": "jakim-api",
+  "isFallback": false
+}
+```
+
+**Rate Limit**: 60 requests/minute
+
+---
+
+### GET /api/jakim/halal
+
+Check halal certification status.
+
+**Parameters**:
+- `code` (required): Halal certification code
+
+**Example**:
+```bash
+curl "https://api.quranpulse.gangniaga.my/api/jakim/halal?code=MY01-2301-0101"
+```
+
+**Rate Limit**: 30 requests/minute
+
+---
+
+### GET /api/jakim/khutbah
+
+Get khutbah (sermon) content.
+
+**Parameters**:
+- `date` (optional): Date in YYYY-MM-DD format
+
+**Example**:
+```bash
+curl "https://api.quranpulse.gangniaga.my/api/jakim/khutbah?date=2026-12-31"
+```
+
+**Rate Limit**: 30 requests/minute
+
+---
+
+## Supabase API
+
+**All endpoints require authentication** via Supabase session cookie.
+
+### GET /api/supabase/profile
+
+Get user profile.
+
+**Example**:
+```bash
+curl https://api.quranpulse.gangniaga.my/api/supabase/profile \
+  -H "Cookie: sb-access-token=..."
+```
+
+**Response**:
+```json
+{
+  "profile": {
+    "id": "uuid",
+    "user_id": "uuid",
+    "username": "Pengguna",
+    "font_size": "medium",
+    "xp": 1500,
+    "level": 4,
+    "streak": 7
   }
-  ```
-- **Tujuan**: Membolehkan klien dan skrip pemantauan menyemak keupayaan pelayan secara selamat tanpa mendedahkan sebarang nilai kunci persekitaran.
+}
+```
 
 ---
 
-### 3.2 AI, Transkripsi Suara & TTS
+### POST /api/supabase/profile
 
-#### `POST /api/asr` (`src/app/api/asr/route.ts`, `maxDuration = 30`)
+Create or update user profile.
 
-Transkripsi bacaan Arab melalui Groq Whisper (`whisper-large-v3-turbo`) serta penilaian padanan perkataan berasaskan teks ternormalisasi.
+**Body**:
+```json
+{
+  "username": "Ahmad",
+  "font_size": "large"
+}
+```
 
-- **Had Saiz Payload (Wajib di bawah had 4.5 MB Vercel Serverless Functions)**:
-  - **`multipart/form-data`**: Had maksimum **`3.5 MiB`** (`Math.floor(3.5 * 1024 * 1024)` = `3,670,016` bait) bagi medan `file` atau alias `audio`. Saiz melebihi had mengembalikan **HTTP 413**.
-  - **`application/json` (`audioBase64`)**: Had maksimum **`4,200,000` aksara (~4.2 MB)** bagi rentetan `audioBase64` (dan hasil nyahkod binari juga disemak terhadap had `3.5 MiB`). Melebihi had mengembalikan **HTTP 413**.
-- **Pengesanan Format Audio (Magic Bytes)**: Menyokong `audio/webm` (`.webm`), `audio/mp4` (`.m4a` untuk keserasian iOS Safari), `audio/ogg` (`.ogg`), `audio/mpeg` (`.mp3`), dan `audio/wav` (`.wav`).
-- **Parameter**:
-  - `file` atau `audio` (`multipart/form-data`) **atau** `audioBase64` (JSON).
-  - `expectedText` (opsyenal, string bukan kosong): Apabila dibekalkan, bahasa lalai ditetapkan ke `'ar'` (melainkan `language` 2 huruf ISO diberi) dan respons menyertakan `wordEvaluations[]` (`green` `>=85%`, `yellow` `>=60%`, `red` `<60%`) + `overallScore`.
-  - `language` (opsyenal): Kod ISO 2 huruf kecil (`^[a-z]{2}$`).
-- **Kod Status**: `200`, `400` (payload kosong/tidak sah), `413` (melebihi had saiz), `429` (melebihi 15 req/min), `502` (Groq gagal/timeout 30s), `503` (`GROQ_API_KEY` tiada), `500`.
-- **Nota Penilaian**: `scoringNote` menyatakan secara eksplisit bahawa skor berasaskan padanan teks normalisasi huruf Arab (bukan analisis akustik makhraj bertauliah).
+**Note**: `xp`, `level`, and `streak` cannot be set by clients.
 
-#### `POST /api/tts` (`src/app/api/tts/route.ts`, `maxDuration = 30`)
-
-Menjana audio ucapan MP3 melalui titik akhir serasi OpenAI `/audio/speech`.
-
-- **Badan JSON**:
-  - `text` (wajib, `1..1024` aksara).
-  - `voice` (opsyenal, max 40 aksara; lalai `TTS_VOICE` atau `'alloy'`).
-  - `speed` (opsyenal, nombor terhingga dikunci antara `0.5` hingga `2.0`; lalai `1.0`).
-- **Konfigurasi Env**: `TTS_API_KEY` (fallback ke `OPENAI_API_KEY`), `TTS_BASE_URL` (lalai `https://api.openai.com/v1`), `TTS_MODEL` (lalai `tts-1`), `TTS_VOICE` (lalai `alloy`).
-- **Kod Status**: `200` (binari `audio/mpeg` dengan `Cache-Control: no-cache`), `400`, `429` (20 req/min), `502` (upstream gagal/timeout 25s), `503` (kunci tiada), `500`.
-
-#### `POST /api/ustaz-ai` (`src/app/api/ustaz-ai/route.ts`, `maxDuration = 30`)
-
-Pembantu rujukan Islam Malaysia dengan RAG ringan terhadap `fatwa-db.json` tempatan (12 entri sampel termasuk rujukan wakaf).
-
-- **Badan JSON**:
-  - `message` (wajib, `1..4000` aksara).
-  - `persona` (opsyenal): `'ustaz'` (Ustaz Azhar, lalai), `'ustazah'` (Ustazah Aishah), `'ustaz-zak'` (Ustaz Zak).
-  - `depth` (opsyenal): `'ringkas'` | `'konteks'` (lalai) | `'mendalam'`.
-  - `history` (opsyenal): Tatasusunan `{ role: 'user' | 'assistant', content: string }`, dihadkan kepada **8 mesej terakhir** dan maksimum **2000 aksara** setiap mesej.
-  - `enableFatwaDB` (opsyenal, lalai `true`): Mengawal carian RAG tempatan (mengembalikan sehingga 3 padanan sebenar sahaja; pertanyaan tidak berkaitan menghasilkan `[]`).
-- **Keutamaan Penyedia LLM**:
-  1. `OPENAI_API_KEY` -> `${OPENAI_BASE_URL || 'https://api.openai.com/v1'}/chat/completions`, model `LLM_MODEL || 'gpt-4o-mini'`.
-  2. `GROQ_API_KEY` -> `https://api.groq.com/openai/v1/chat/completions`, model `LLM_MODEL || 'llama-3.3-70b-versatile'`.
-- **Kod Status**: `200`, `400`, `429` (15 req/min), `502` (LLM gagal/timeout 30s), `503` (disanitasi tanpa mendedahkan nama env — memulangkan `citations` & `fatwaReferences` tempatan daripada `fatwa-db.json`), `500`.
+**Rate Limit**: 30 requests/minute
 
 ---
 
-### 3.3 Data JAKIM Malaysia (`/api/jakim/*`)
+### POST /api/supabase/xp
 
-Semua endpoint di bawah kumpulan ini menggunakan `export const dynamic = 'force-dynamic'` dan `src/lib/jakim-service.ts`:
+Add XP to user profile.
 
-- **`GET /api/jakim/zones`**: Memulangkan `total` (52 zon JAKIM seluruh Malaysia), `data`, dan `groupedByState`. Rate limit `60/60s`.
-- **`GET /api/jakim/solat?zone=WPKL01&date=YYYY-MM-DD`**: Mengesahkan kod zon (atau alias sah) serta format tarikh `YYYY-MM-DD`. Mengambil waktu solat daripada `waktusolat.app` v2. Header `Cache-Control` dikecilkan kepada `s-maxage=60, stale-while-revalidate=300` apabila `isFallback: true`. Rate limit `60/60s`.
-- **`GET /api/jakim/khutbah?date=YYYY-MM-DD`**: Mengambil senarai khutbah JAKIM (`friday`, `eid`, `ramadan`). Header cache sama seperti `/api/jakim/solat`. Rate limit `30/60s`.
-- **`GET /api/jakim/halal?code=ABC123`**: Mengesahkan `code` (`1..80` aksara, regex `^[A-Za-z0-9._\-\/\s]+$`). Apabila upstream gagal (`isFallback: true`), mengembalikan **HTTP 503** + `Cache-Control: no-store`. Rate limit `30/60s`.
+**Body**:
+```json
+{
+  "amount": 50,
+  "source": "reading_completion"
+}
+```
 
----
+**Validation**:
+- `amount`: Integer 1-100
+- `source`: String 1-100 chars
 
-### 3.4 Data Al-Quran (`/api/quran/*`)
+**Response**:
+```json
+{
+  "profile": {...},
+  "xpAdded": 50,
+  "newLevel": 4,
+  "leveledUp": true
+}
+```
 
-Semua endpoint di bawah kumpulan ini menggunakan `src/lib/quran-service.ts` (sumber `alquran.cloud` dengan cache dalam memori yang tidak menyimpan kegagalan kosong):
-
-- **`GET /api/quran/surah`**: Tanpa `number` -> senarai 114 surah (`200`). Dengan `?number=1..114&edition=...` -> metadata surah & senarai ayat (`200`), atau **HTTP 503** + `no-store` jika `isFallback: true`. Rate limit `60/60s`.
-- **`GET /api/quran/juz`**: Tanpa `number` -> senarai 30 juz (`200`). Dengan `?number=1..30` -> surah & ayat bagi juz tersebut (`200`), atau **HTTP 503** + `no-store` jika `isFallback: true`. Rate limit `60/60s`.
-- **`GET /api/quran/search?q=<teks>&language=ar|ms|en`**: `q` wajib (`1..200` aksara), `language` lalai `'ar'`. Rate limit `40/60s`.
-- **`GET /api/quran/tafsir?surah=1..114&ayah=1..n`**: Kedua-dua `surah` dan `ayah` wajib. Mengembalikan **HTTP 503** + `no-store` jika `isFallback: true`. Rate limit `40/60s`.
-
----
-
-### 3.5 Penyegerakan Awan Supabase (`/api/supabase/*`)
-
-Kesemua 7 endpoint berkongsi sifat berikut:
-- **Rate limit**: `30 req / 60s` per IP per laluan.
-- **Cache-Control**: `no-store`.
-- **Pengesahan**: Cookie sesi `@supabase/ssr` melalui `getAuthenticatedUser()` (mematuhi PostgreSQL RLS).
-  - Tiada env Supabase sah -> **HTTP 503**.
-  - Tiada sesi log masuk -> **HTTP 401**.
-- **Keselamatan Peranan**: `SUPABASE_SERVICE_ROLE_KEY` tidak digunakan dalam laluan pengguna (`createServiceRoleClient()` disekat dalam produksi melainkan `ALLOW_SERVICE_ROLE=1`).
-
-Ringkasan kontrak setiap endpoint:
-
-1. **`/api/supabase/profile`** (`GET`, `POST`, `PATCH`)
-   - `POST` / `PATCH` hanya membenarkan `username` (`1..60` aksara) dan `font_size` (`'small' | 'medium' | 'large'`).
-   - Sebarang percubaan menghantar `xp`, `level`, atau `streak` ditolak dengan **HTTP 400** kerana ketiga-tiganya diuruskan oleh pelayan.
-2. **`/api/supabase/xp`** (`POST`)
-   - Badan: `{ amount: integer (1..100), source: string (1..100 aksara) }`.
-   - Formula tahap pelayan: `newLevel = Math.floor((currentXp + amount) / 500) + 1`.
-   - Menggunakan kawalan serentak optimistik (`.eq('xp', currentXp)`) -> **HTTP 409** jika berlaku konflik serentak; menyisip rekod ke `xp_log`.
-3. **`/api/supabase/bookmarks`** (`GET`, `POST`, `DELETE`)
-   - Menyokong `type: 'verses' | 'surahs'` (`surah_id: 1..114`, `verse_number: 1..286` wajib bagi `'verses'`).
-   - Duplikat (`23505`) pada `POST` mengembalikan **HTTP 409**.
-4. **`/api/supabase/reading`** (`GET`, `POST`)
-   - Upsert satu baris per pengguna (`onConflict: 'user_id'`) dengan `{ surah_id: 1..114, verse_number: 1..286, surah_name: 1..80 aksara }`.
-5. **`/api/supabase/iqra`** (`GET`, `POST`)
-   - Upsert kemajuan halaman (`onConflict: 'user_id,book_number,page_number'`) dengan `{ book_number: 1..6, page_number: 1..50, completed: boolean }`.
-6. **`/api/supabase/tasbih`** (`GET`, `POST`)
-   - Menyimpan/mengemas kini sesi tasbih terkini dengan `{ count: 0..100000, target: 1..10000, total: 0..10000000, dhikr_text: 1..200 aksara }`.
-7. **`/api/supabase/chat`** (`GET`, `POST`, `DELETE`)
-   - `GET ?limit=1..200` (lalai `50`), `POST { role: 'user' | 'assistant', content: 1..8000 aksara }`, `DELETE` memadam semua sejarah sembang pengguna.
+**Rate Limit**: 30 requests/minute
 
 ---
 
-## 4. Antara Muka Klien Google AI Edge (`src/lib/ai-edge/*`)
+### GET /api/supabase/tasbih
 
-Selain 19 endpoint `/api/*` pelayan, QuranPulse menyediakan lapisan **Edge-First Cloud-Fallback** di sisi klien (`src/lib/ai-edge/*`):
-- **Bridge Native (`LiteRtLmPlugin.java`):** `getCapabilities()`, `downloadModel()`, `listModels()`, dan `deleteModel()` dengan pengasingan direktori `filesDir/ai-edge-models` (sanitasi path traversal `..`, `/`, `\`).
-- **Storan Cache Model Opt-In:** Menggunakan OPFS / Cache API pada web atau `filesDir/ai-edge-models` pada Android apabila `NEXT_PUBLIC_EDGE_MODEL_BASE_URL` dikonfigurasi secara opt-in.
-- **Modul Fasa 1–3:** Quick Actions, Semantic Search, Decision Guard, Tadabbur Foresight, kamus peribadi Eloquent, dan pratonton imej Mushaf 100% tempatan.
+Get latest tasbih session.
 
+**Example**:
+```bash
+curl https://api.quranpulse.gangniaga.my/api/supabase/tasbih
+```
+
+---
+
+### POST /api/supabase/tasbih
+
+Save tasbih session.
+
+**Body**:
+```json
+{
+  "count": 33,
+  "target": 100,
+  "total": 1500,
+  "dhikr_text": "Subhanallah"
+}
+```
+
+**Validation**:
+- `count`: Integer 0-100000
+- `target`: Integer 1-10000
+- `total`: Integer 0-10000000
+- `dhikr_text`: String 1-200 chars
+
+**Rate Limit**: 30 requests/minute
+
+---
+
+### GET /api/supabase/reading
+
+Get reading progress.
+
+**Example**:
+```bash
+curl https://api.quranpulse.gangniaga.my/api/supabase/reading
+```
+
+---
+
+### POST /api/supabase/reading
+
+Save reading progress.
+
+**Body**:
+```json
+{
+  "surah_id": 1,
+  "verse_number": 7,
+  "surah_name": "Al-Fatihah"
+}
+```
+
+**Validation**:
+- `surah_id`: Integer 1-114
+- `verse_number`: Integer 1-286
+- `surah_name`: String 1-80 chars
+
+**Rate Limit**: 30 requests/minute
+
+---
+
+### GET /api/supabase/chat
+
+Get chat history.
+
+**Parameters**:
+- `limit` (optional): Number of messages (1-200, default: 50)
+
+**Example**:
+```bash
+curl "https://api.quranpulse.gangniaga.my/api/supabase/chat?limit=100"
+```
+
+---
+
+### POST /api/supabase/chat
+
+Save chat message.
+
+**Body**:
+```json
+{
+  "role": "user",
+  "content": "Assalamualaikum"
+}
+```
+
+**Validation**:
+- `role`: `user` or `assistant`
+- `content`: String 1-8000 chars
+
+**Rate Limit**: 30 requests/minute
+
+---
+
+### DELETE /api/supabase/chat
+
+Clear all chat history.
+
+**Example**:
+```bash
+curl -X DELETE https://api.quranpulse.gangniaga.my/api/supabase/chat
+```
+
+---
+
+### GET /api/supabase/bookmarks
+
+Get bookmarks.
+
+**Parameters**:
+- `type` (optional): `verses` or `surahs` (default: `verses`)
+
+**Example**:
+```bash
+curl "https://api.quranpulse.gangniaga.my/api/supabase/bookmarks?type=surahs"
+```
+
+---
+
+### POST /api/supabase/bookmarks
+
+Add bookmark.
+
+**Body**:
+```json
+{
+  "type": "verses",
+  "surah_id": 1,
+  "verse_number": 5
+}
+```
+
+**Validation**:
+- `type`: `verses` or `surahs`
+- `surah_id`: Integer 1-114
+- `verse_number`: Integer 1-286 (required if type=verses)
+
+**Rate Limit**: 30 requests/minute
+
+---
+
+### DELETE /api/supabase/bookmarks
+
+Remove bookmark.
+
+**Body**: Same as POST
+
+---
+
+### GET /api/supabase/iqra
+
+Get Iqra reading progress.
+
+**Example**:
+```bash
+curl https://api.quranpulse.gangniaga.my/api/supabase/iqra
+```
+
+---
+
+### POST /api/supabase/iqra
+
+Update Iqra progress.
+
+**Body**:
+```json
+{
+  "book_number": 1,
+  "page_number": 15,
+  "completed": true
+}
+```
+
+**Validation**:
+- `book_number`: Integer 1-6
+- `page_number`: Integer 1-50
+- `completed`: Boolean
+
+**Rate Limit**: 30 requests/minute
+
+---
+
+## AI Services
+
+### POST /api/ustaz-ai
+
+Get AI-powered Islamic guidance.
+
+**Body**:
+```json
+{
+  "message": "Apa hukum puasa sunnah?",
+  "persona": "ustaz",
+  "depth": "konteks",
+  "history": [
+    {"role": "user", "content": "..."},
+    {"role": "assistant", "content": "..."}
+  ],
+  "enableFatwaDB": true
+}
+```
+
+**Validation**:
+- `message`: String 1-4000 chars (required)
+- `persona`: `ustaz`, `ustazah`, or `ustaz-zak` (default: `ustaz`)
+- `depth`: `ringkas`, `konteks`, or `mendalam` (default: `konteks`)
+- `history`: Array of max 8 messages
+- `enableFatwaDB`: Boolean (default: true)
+
+**Response**:
+```json
+{
+  "success": true,
+  "response": "Jawapan AI...",
+  "persona": "ustaz",
+  "depth": "konteks",
+  "provider": "openai-compatible",
+  "citations": [...],
+  "fatwaReferences": [...],
+  "isFallback": false
+}
+```
+
+**Rate Limit**: 15 requests/minute + 50/day
+
+**Timeout**: 15 seconds
+
+---
+
+### POST /api/tts
+
+Convert text to speech.
+
+**Body**:
+```json
+{
+  "text": "Selamat datang ke QuranPulse",
+  "voice": "alloy",
+  "speed": 1.0
+}
+```
+
+**Validation**:
+- `text`: String 1-1024 chars (required)
+- `voice`: String 1-40 chars (optional)
+- `speed`: Number 0.5-2.0 (optional, clamped)
+
+**Response**: MP3 audio binary
+
+**Rate Limit**: 20 requests/minute + 50/day
+
+**Timeout**: 20 seconds
+
+---
+
+### POST /api/asr
+
+Transcribe audio to text.
+
+**Content-Type**: `multipart/form-data` or `application/json`
+
+**Multipart Form Data**:
+- `file` or `audio`: Audio file (max 3.5MB)
+- `expectedText` (optional): Expected text for comparison
+- `language` (optional): Language code (e.g., `ar`, `ms`)
+
+**JSON Body**:
+```json
+{
+  "audioBase64": "base64_encoded_audio",
+  "expectedText": "optional expected text",
+  "language": "ar"
+}
+```
+
+**Response**:
+```json
+{
+  "success": true,
+  "transcribedText": "Teks transkripsi...",
+  "expectedText": "Teks dijangka...",
+  "overallScore": 85,
+  "wordEvaluations": [...],
+  "model": "whisper-large-v3-turbo",
+  "scoringNote": "..."
+}
+```
+
+**Rate Limit**: 15 requests/minute + 30/day
+
+**Timeout**: 30 seconds
+
+---
+
+## Health Check
+
+### GET /api/
+
+Check API status.
+
+**Example**:
+```bash
+curl https://api.quranpulse.gangniaga.my/api/
+```
+
+**Response**:
+```json
+{
+  "status": "ok",
+  "service": "QuranPulse API",
+  "timestamp": "2026-12-31T12:00:00.000Z"
+}
+```
+
+---
+
+## Best Practices
+
+1. **Always check `success` field** before using data
+2. **Handle 429 gracefully** — respect `Retry-After` header
+3. **Use HTTPS in production** — never send requests over HTTP
+4. **Cache public data** — respect `Cache-Control` headers
+5. **Validate responses** — don't trust client-side validation alone
+6. **Monitor rate limits** — implement exponential backoff
+7. **Report bugs** — include request/response details (redact sensitive data)
+
+---
+
+## Support
+
+For API questions: api@quranpulse.gangniaga.my  
+For security issues: security@quranpulse.gangniaga.my  
+For general support: support@quranpulse.gangniaga.my
+
+---
+
+**Document Version**: 1.0  
+**Last Updated**: 31 December 2026

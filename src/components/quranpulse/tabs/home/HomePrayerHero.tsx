@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import { AlertTriangle, ChevronRight, MapPin, RefreshCw } from 'lucide-react'
 import { PRAYER_TIMES_ERROR_MESSAGE_MS } from '@/lib/jakim-service'
 
@@ -48,6 +49,7 @@ export function HomePrayerHero({
   onRetryPrayers,
   onOpenFullSchedule,
 }: HomePrayerHeroProps) {
+  const prefersReducedMotion = useReducedMotion()
   const ringRadius = 31
   const ringCircumference = 2 * Math.PI * ringRadius
   const ringOffset = countdown
@@ -95,7 +97,7 @@ export function HomePrayerHero({
             {zoneNameMs && (
               <span
                 className="shrink-0 font-mono text-[11px]"
-                style={{ color: 'var(--qp-text-muted, #71717a)' }}
+                style={{ color: 'var(--qp-text-muted)' }}
               >
                 · {effectiveSelectedZone}
               </span>
@@ -148,7 +150,7 @@ export function HomePrayerHero({
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
                 strokeDashoffset={ringOffset}
-                style={{ transition: 'stroke-dashoffset 600ms var(--ease-out)' }}
+                style={prefersReducedMotion ? undefined : { transition: 'stroke-dashoffset 600ms var(--ease-out)' }}
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -248,7 +250,7 @@ export function HomePrayerHero({
                         ? 'var(--qp-accent, #d4af37)'
                         : isDhuha
                           ? 'var(--qp-emerald-text, #34d399)'
-                          : 'var(--qp-text-muted, #71717a)',
+                          : 'var(--qp-text-muted)',
                     }}
                   >
                     {slot.label}
@@ -276,7 +278,7 @@ export function HomePrayerHero({
 
           <div
             className="mt-1 flex items-center justify-between gap-2 text-[11px]"
-            style={{ color: 'var(--qp-text-muted, #71717a)' }}
+            style={{ color: 'var(--qp-text-muted)' }}
           >
             <span className="truncate">Sumber: {livePrayers.source || 'JAKIM e-Solat'}</span>
             <button

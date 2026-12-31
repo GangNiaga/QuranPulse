@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   HeartHandshake,
@@ -180,6 +180,20 @@ export function WakafView() {
   const [qrUnavailable, setQrUnavailable] = useState(false)
   const [expandedRefId, setExpandedRefId] = useState<string | null>('ali-imran-92')
 
+  const copiedTemplateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const copiedPayLinkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const copiedDuitNowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const qrShareStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copiedTemplateTimerRef.current !== null) clearTimeout(copiedTemplateTimerRef.current)
+      if (copiedPayLinkTimerRef.current !== null) clearTimeout(copiedPayLinkTimerRef.current)
+      if (copiedDuitNowTimerRef.current !== null) clearTimeout(copiedDuitNowTimerRef.current)
+      if (qrShareStatusTimerRef.current !== null) clearTimeout(qrShareStatusTimerRef.current)
+    }
+  }, [])
+
   useEffect(() => {
     const t = setTimeout(() => {
       setSavedIntentions(loadSavedIntentions())
@@ -206,7 +220,13 @@ export function WakafView() {
     try {
       await navigator.clipboard.writeText(intentionTemplate)
       setCopiedTemplate(true)
-      setTimeout(() => setCopiedTemplate(false), 1800)
+      if (copiedTemplateTimerRef.current !== null) {
+        clearTimeout(copiedTemplateTimerRef.current)
+      }
+      copiedTemplateTimerRef.current = setTimeout(() => {
+        copiedTemplateTimerRef.current = null
+        setCopiedTemplate(false)
+      }, 1800)
     } catch {
       setCopiedTemplate(false)
     }
@@ -216,7 +236,13 @@ export function WakafView() {
     try {
       await navigator.clipboard.writeText(SUPPORT_PAYMENT_URL)
       setCopiedPayLink(true)
-      setTimeout(() => setCopiedPayLink(false), 1800)
+      if (copiedPayLinkTimerRef.current !== null) {
+        clearTimeout(copiedPayLinkTimerRef.current)
+      }
+      copiedPayLinkTimerRef.current = setTimeout(() => {
+        copiedPayLinkTimerRef.current = null
+        setCopiedPayLink(false)
+      }, 1800)
     } catch {
       setCopiedPayLink(false)
     }
@@ -226,7 +252,13 @@ export function WakafView() {
     try {
       await navigator.clipboard.writeText(SUPPORT_DUITNOW_ACCOUNT)
       setCopiedDuitNow(true)
-      setTimeout(() => setCopiedDuitNow(false), 1800)
+      if (copiedDuitNowTimerRef.current !== null) {
+        clearTimeout(copiedDuitNowTimerRef.current)
+      }
+      copiedDuitNowTimerRef.current = setTimeout(() => {
+        copiedDuitNowTimerRef.current = null
+        setCopiedDuitNow(false)
+      }, 1800)
     } catch {
       setCopiedDuitNow(false)
     }
@@ -271,7 +303,13 @@ export function WakafView() {
           `${SUPPORT_DUITNOW_BANK} | ${SUPPORT_DUITNOW_ACCOUNT} | ${SUPPORT_DUITNOW_NAME}`
         )
         setQrShareStatus('Butiran disalin')
-        setTimeout(() => setQrShareStatus(''), 2000)
+        if (qrShareStatusTimerRef.current !== null) {
+          clearTimeout(qrShareStatusTimerRef.current)
+        }
+        qrShareStatusTimerRef.current = setTimeout(() => {
+          qrShareStatusTimerRef.current = null
+          setQrShareStatus('')
+        }, 2000)
       }
     } catch {
       setQrShareStatus('')
@@ -734,7 +772,7 @@ export function WakafView() {
                       <button
                         type="button"
                         onClick={() => handleDeleteIntention(item.id)}
-                        className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-[var(--qp-text-muted)] hover:bg-rose-500/10 hover:text-rose-500 transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[var(--qp-text-muted)] hover:bg-rose-500/10 hover:text-rose-500 transition-colors cursor-pointer"
                         aria-label="Padam catatan doa"
                         title="Padam catatan"
                       >

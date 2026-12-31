@@ -5,6 +5,21 @@ import { Mic, Square, Search, X, Loader2, AlertCircle, Send } from 'lucide-react
 import { SURAH_LIST } from '@/lib/quran-data'
 import { containsArabic, getSurahFromAbsoluteAyah } from './tabs/quran/types'
 import { apiUrl } from '@/lib/api-client'
+import {
+  getSupportedAudioMimeType,
+  createSafeAudioBlob,
+  isMediaRecorderSupported,
+} from '@/lib/media-recorder-utils'
+
+const MAX_RECORD_MS = 30_000
+const MAX_AUDIO_BYTES = Math.floor(3.5 * 1024 * 1024)
+
+function isAbortError(err: unknown): boolean {
+  return (
+    (err instanceof Error && err.name === 'AbortError') ||
+    (typeof DOMException !== 'undefined' && err instanceof DOMException && err.name === 'AbortError')
+  )
+}
 
 interface VoiceSearchMatch {
   surahId: number
@@ -60,26 +75,50 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
   const streamRef = useRef<MediaStream | null>(null)
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const recordLimitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
   const transcriptRef = useRef('')
+
+  const clearRecordLimitTimer = useCallback(() => {
+    if (recordLimitTimerRef.current) {
+      clearTimeout(recordLimitTimerRef.current)
+      recordLimitTimerRef.current = null
+    }
+  }, [])
 
   useEffect(() => {
     transcriptRef.current = transcript
   }, [transcript])
 
   // Real search against /api/quran/search
-  const performQuranSearch = useCallback(async (queryText: string) => {
+  const performQuranSearch = useCallback(async (queryText: string, externalSignal?: AbortSignal) => {
     const cleaned = queryText.trim()
     if (cleaned.length < 2) {
       setError('Masukkan atau sebut sekurang-kurangnya 2 aksara untuk mencari.')
       return
     }
+
+    let localController: AbortController | null = null
+    let signal = externalSignal
+    if (!signal) {
+      abortRef.current?.abort()
+      localController = new AbortController()
+      abortRef.current = localController
+      signal = localController.signal
+    }
+
     setIsProcessing(true)
     setError(null)
     setHasSearched(true)
     try {
       const language = containsArabic(cleaned) ? 'ar' : 'ms'
-      const res = await fetch(apiUrl(`/api/quran/search?q=${encodeURIComponent(cleaned)}&language=${language}`))
+      const res = await fetch(
+        apiUrl(`/api/quran/search?q=${encodeURIComponent(cleaned)}&language=${language}`),
+        { signal }
+      )
+      if (signal.aborted) return
       const json = await res.json()
+      if (signal.aborted) return
       if (!res.ok || !json.success) {
         setResults([])
         setError(json.error || 'Carian Al-Quran gagal.')
@@ -105,11 +144,17 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
         }
       })
       setResults(mapped)
-    } catch {
+    } catch (err) {
+      if (isAbortError(err) || signal?.aborted) return
       setResults([])
       setError('Gagal menyambung ke /api/quran/search.')
     } finally {
-      setIsProcessing(false)
+      if (!signal?.aborted) {
+        setIsProcessing(false)
+      }
+      if (localController && abortRef.current === localController) {
+        abortRef.current = null
+      }
     }
   }, [])
 
@@ -133,23 +178,34 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
     }
   }, [isRecording])
 
-  // Cleanup media streams / recognition on unmount
+  // Cleanup media streams / recognition / timers / in-flight requests on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current)
-      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
-        try { mediaRecorderRef.current.stop() } catch { /* ignore */ }
+      clearRecordLimitTimer()
+      abortRef.current?.abort()
+      abortRef.current = null
+      if (mediaRecorderRef.current) {
+        mediaRecorderRef.current.onstop = null
+        if (mediaRecorderRef.current.state === 'recording') {
+          try { mediaRecorderRef.current.stop() } catch { /* ignore */ }
+        }
+        mediaRecorderRef.current = null
       }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(t => t.stop())
+        streamRef.current = null
       }
       if (recognitionRef.current) {
+        recognitionRef.current.onend = null
         try { recognitionRef.current.stop() } catch { /* ignore */ }
+        recognitionRef.current = null
       }
     }
-  }, [])
+  }, [clearRecordLimitTimer])
 
   const stopRecording = useCallback(() => {
+    clearRecordLimitTimer()
     setIsRecording(false)
     setBars(Array(16).fill(10))
     if (mode === 'speech-api' && recognitionRef.current) {
@@ -159,7 +215,7 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
       try { mediaRecorderRef.current.stop() } catch { /* ignore */ }
     }
-  }, [mode])
+  }, [mode, clearRecordLimitTimer])
 
   const startSpeechApiFallback = useCallback(() => {
     const win = window as unknown as {
@@ -219,7 +275,7 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
     setHasSearched(false)
     setMode('asr')
 
-    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    if (!isMediaRecorderSupported()) {
       setError('Rakaman mikrofon tidak disokong pada pelayar ini. Cuba carian teks di bawah.')
       return
     }
@@ -227,7 +283,10 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       streamRef.current = stream
-      const recorder = new MediaRecorder(stream)
+      const selectedMime = getSupportedAudioMimeType()
+      const recorder = selectedMime
+        ? new MediaRecorder(stream, { mimeType: selectedMime })
+        : new MediaRecorder(stream)
       mediaRecorderRef.current = recorder
       const chunks: BlobPart[] = []
 
@@ -235,62 +294,101 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
         if (e.data.size > 0) chunks.push(e.data)
       }
 
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
+        clearRecordLimitTimer()
         stream.getTracks().forEach(t => t.stop())
         streamRef.current = null
+        setIsRecording(false)
         setBars(Array(16).fill(10))
         if (chunks.length === 0) return
 
-        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
-        const reader = new FileReader()
-        reader.onloadend = async () => {
-          const dataUrl = typeof reader.result === 'string' ? reader.result : ''
-          const base64 = dataUrl.split(',')[1] || ''
-          if (!base64) return
-          setIsProcessing(true)
-          try {
-            const res = await fetch(apiUrl('/api/asr'), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ audioBase64: base64 }),
-            })
-            const json = await res.json().catch(() => ({}))
-            if (res.status === 503) {
-              setError('Carian suara ASR buat sementara waktu tidak tersedia. Gunakan Web Speech API pelayar atau carian teks di bawah.')
-              setIsProcessing(false)
-              return
-            }
-            if (!res.ok || !json.success) {
-              setError(json.error || 'Transkripsi audio gagal.')
-              setIsProcessing(false)
-              return
-            }
-            const text = (json.transcribedText || json.text || '').trim()
-            if (!text) {
-              setError('Tiada suara atau teks Arab dapat dikenal pasti.')
-              setIsProcessing(false)
-              return
-            }
-            setTranscript(text)
-            setManualQuery(text)
-            await performQuranSearch(text)
-          } catch {
-            setError('Gagal menghubungi pelayan transkripsi (/api/asr).')
+        const { blob: audioBlob, extension } = createSafeAudioBlob(
+          chunks,
+          recorder.mimeType || selectedMime
+        )
+        if (audioBlob.size === 0) return
+        if (audioBlob.size > MAX_AUDIO_BYTES) {
+          setError('Rakaman terlalu panjang (maksimum 30 saat / 3.5 MB). Sila rakam semula dengan lebih ringkas.')
+          return
+        }
+
+        abortRef.current?.abort()
+        const controller = new AbortController()
+        abortRef.current = controller
+        setIsProcessing(true)
+
+        try {
+          const formData = new FormData()
+          formData.append('file', audioBlob, `voice-search.${extension}`)
+          const res = await fetch(apiUrl('/api/asr'), {
+            method: 'POST',
+            body: formData,
+            signal: controller.signal,
+          })
+          if (controller.signal.aborted) return
+          const json = await res.json().catch(() => ({}))
+          if (controller.signal.aborted) return
+
+          if (res.status === 413) {
+            setError('Rakaman terlalu panjang (maksimum 30 saat / 3.5 MB). Sila rakam ayat yang lebih pendek.')
             setIsProcessing(false)
+            return
+          }
+          if (res.status === 503) {
+            setError('Carian suara ASR buat sementara waktu tidak tersedia. Gunakan Web Speech API pelayar atau carian teks di bawah.')
+            setIsProcessing(false)
+            return
+          }
+          if (!res.ok || !json.success) {
+            setError(json.error || 'Transkripsi audio gagal.')
+            setIsProcessing(false)
+            return
+          }
+          const text = (json.transcribedText || json.text || '').trim()
+          if (!text) {
+            setError('Tiada suara atau teks Arab dapat dikenal pasti.')
+            setIsProcessing(false)
+            return
+          }
+          setTranscript(text)
+          setManualQuery(text)
+          await performQuranSearch(text, controller.signal)
+        } catch (err) {
+          if (isAbortError(err) || controller.signal.aborted) return
+          setError('Gagal menghubungi pelayan transkripsi (/api/asr).')
+          setIsProcessing(false)
+        } finally {
+          if (abortRef.current === controller) {
+            abortRef.current = null
           }
         }
-        reader.readAsDataURL(blob)
       }
 
       recorder.start()
       setIsRecording(true)
+      clearRecordLimitTimer()
+      recordLimitTimerRef.current = setTimeout(() => {
+        if (mediaRecorderRef.current === recorder && recorder.state === 'recording') {
+          setNotice('Had rakaman maksimum 30 saat dicapai — memproses audio...')
+          setIsRecording(false)
+          try {
+            recorder.stop()
+          } catch {
+            // ignore
+          }
+        }
+      }, MAX_RECORD_MS)
     } catch {
+      clearRecordLimitTimer()
       setError('Kebenaran mikrofon ditolak atau tidak tersedia.')
       setIsRecording(false)
     }
-  }, [performQuranSearch])
+  }, [performQuranSearch, clearRecordLimitTimer])
 
   const clearAll = () => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    setIsProcessing(false)
     setTranscript('')
     setManualQuery('')
     setResults([])

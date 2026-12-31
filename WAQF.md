@@ -10,6 +10,8 @@ Inisiatif **QuranPulse Malaysia** didedikasikan sebagai **Wakaf Manfaat Digital*
 
 *(Ya Allah, ampunilah mereka, rahmatilah mereka, sejahterakanlah mereka dan maafkanlah kesalahan mereka. Semoga ganjaran setiap huruf Al-Quran yang dibaca, dipelajari, dan dimanfaatkan melalui perisian ini mengalir sebagai pahala yang berterusan.)*
 
+**Nadi 60 — Dedikasi Rasmi:** Didedikasikan kepada Almarhum Ab Shukor bin Nawi (30 Ogos 1941 – 23 Disember 2026), pengasas idea Nadi 60. Dibangunkan oleh Megat Shazree Zainal bin Shukor.
+
 ---
 
 ## 2. Pemisahan Tegas Mengikut Tadbir Urus JAWHAR 2026

@@ -27,7 +27,10 @@ export function useQuranAudio({
   verses,
   ayahRefs,
 }: UseQuranAudioParams) {
-  const store = useQuranPulseStore()
+  // Narrow selector + stable action refs (TUGAS-10): no full-store subscription,
+  // so audio playback never re-renders from unrelated store changes.
+  const setLastRead = useQuranPulseStore((s) => s.setLastRead)
+  const addXp = useQuranPulseStore((s) => s.addXp)
   const muallimEnabled = useQuranReaderStore((s) => s.muallimEnabled)
   const muallimPauseMultiplier = useQuranReaderStore((s) => s.muallimPauseMultiplier)
   const ayahRepeatCount = useQuranReaderStore((s) => s.ayahRepeatCount)
@@ -177,7 +180,7 @@ export function useQuranAudio({
           setCurrentPlayingAyah(1)
         } else if (mode === 'continuous' && surahId < 114) {
           setSelectedSurah(surahId + 1)
-          store.setLastRead(surahId + 1, 1)
+          setLastRead(surahId + 1, 1)
           setCurrentPlayingAyah(1)
         } else {
           setIsPlaying(false)
@@ -224,7 +227,7 @@ export function useQuranAudio({
 
       audio.load()
     },
-    [clearMuallimTimerRefs, setSelectedSurah, stopAudioElementOnly, store]
+    [clearMuallimTimerRefs, setSelectedSurah, stopAudioElementOnly, setLastRead]
   )
 
   const togglePlay = useCallback(
@@ -244,10 +247,10 @@ export function useQuranAudio({
         setIsAudioLoading(true)
         setIsPlaying(true)
         setCurrentPlayingAyah(startAyah)
-        store.addXp(2)
+        addXp(2)
       }
     },
-    [isPlaying, currentPlayingAyah, stopAudioElementOnly, store]
+    [isPlaying, currentPlayingAyah, stopAudioElementOnly, addXp]
   )
 
   const prevAyah = useCallback(() => {

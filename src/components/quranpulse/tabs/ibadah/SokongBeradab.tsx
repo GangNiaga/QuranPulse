@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   HeartHandshake,
   Wallet,
@@ -98,6 +98,15 @@ export function SokongBeradab({
   const [customAmount, setCustomAmount] = useState('')
   const [copiedAccount, setCopiedAccount] = useState(false)
   const [showQrPreview, setShowQrPreview] = useState(false)
+  const copiedAccountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copiedAccountTimerRef.current !== null) {
+        clearTimeout(copiedAccountTimerRef.current)
+      }
+    }
+  }, [])
 
   const copy = MOMENT_COPY[moment]
   const displayAmount =
@@ -111,7 +120,13 @@ export function SokongBeradab({
     try {
       await navigator.clipboard.writeText(SUPPORT_CHANNEL_CONFIG.duitNowAccount)
       setCopiedAccount(true)
-      setTimeout(() => setCopiedAccount(false), 1800)
+      if (copiedAccountTimerRef.current !== null) {
+        clearTimeout(copiedAccountTimerRef.current)
+      }
+      copiedAccountTimerRef.current = setTimeout(() => {
+        copiedAccountTimerRef.current = null
+        setCopiedAccount(false)
+      }, 1800)
     } catch {
       setCopiedAccount(false)
     }
@@ -240,7 +255,7 @@ export function SokongBeradab({
               </span>
             </div>
             <span className="shrink-0 rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--qp-gold)]">
-              {penyokongPro.tier === 'penyokong-pro' ? 'Penyokong Pro' : 'Pelan Percuma'}
+              {penyokongPro.tier === 'penyokong' ? 'Penyokong Pro' : 'Pelan Percuma'}
             </span>
           </div>
 
@@ -262,9 +277,9 @@ export function SokongBeradab({
             </button>
             <button
               type="button"
-              onClick={() => setPenyokongTier('penyokong-pro')}
+              onClick={() => setPenyokongTier('penyokong')}
               className={`min-h-[44px] rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer ${
-                penyokongPro.tier === 'penyokong-pro'
+                penyokongPro.tier === 'penyokong'
                   ? 'border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] text-[var(--qp-emerald-text)]'
                   : 'border-[var(--qp-border)] bg-[var(--qp-card-bg)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
               }`}

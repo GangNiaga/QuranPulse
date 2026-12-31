@@ -10,6 +10,7 @@ import {
   isMediaRecorderSupported,
 } from '@/lib/media-recorder-utils'
 import { apiUrl } from '@/lib/api-client'
+import { useQuranPulseStore } from '@/stores/quranpulse-store'
 
 const MAX_AUDIO_BYTES = 3.5 * 1024 * 1024
 
@@ -166,8 +167,14 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
           })
 
           const data = await res.json().catch(() => ({}))
-          if (res.ok && data.success && data.text) {
-            setAiInput(prev => (prev ? `${prev} ${data.text}` : data.text))
+          const transcribed =
+            typeof data.transcribedText === 'string' && data.transcribedText.trim().length > 0
+              ? data.transcribedText.trim()
+              : typeof data.text === 'string' && data.text.trim().length > 0
+                ? data.text.trim()
+                : ''
+          if (res.ok && data.success && transcribed) {
+            setAiInput(prev => (prev ? `${prev} ${transcribed}` : transcribed))
             setVoiceStatus('Transkripsi melalui /api/asr')
           } else if (res.status === 503) {
             setVoiceError(data.error || 'Enjin ASR pelayan belum dikonfigurasi (503). Anda boleh tekan mikrofon lagi untuk cuba Web Speech pelayar.')
@@ -197,6 +204,19 @@ export function IqraAITutorModal({ show, onClose }: IqraAITutorModalProps) {
   const sendAI = useCallback(async () => {
     if (!aiInput.trim() || aiLoading) return
     const msg = aiInput.trim()
+    const quota = useQuranPulseStore.getState().recordDailyAiUsage()
+    if (!quota.allowed) {
+      setAiInput('')
+      setAiMessages(prev => [
+        ...prev,
+        { role: 'user', text: msg },
+        {
+          role: 'ai',
+          text: `Kuota AI harian habis (${quota.limit}/hari). Sokong kami untuk tanpa had.`,
+        },
+      ])
+      return
+    }
     setAiInput('')
     setAiMessages(prev => [...prev, { role: 'user', text: msg }])
     setAiLoading(true)

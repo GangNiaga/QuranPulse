@@ -24,7 +24,9 @@ export function usePrayerTimes() {
   const shared = useSharedPrayerTimes(prayerZone)
   const livePrayers = shared.data
   const loading = shared.loading
-  const isFallback = false
+  // Honest fallback flag (TUGAS-20c): derived from the shared client's error state —
+  // never hardcoded false, so callers can render a truthful unavailable state.
+  const isFallback = !shared.loading && (shared.error != null || shared.data == null)
   const source = shared.source
   const error = shared.error
   const retryFetch = shared.retry
@@ -68,7 +70,9 @@ export function usePrayerTimes() {
     const dhuhaResolved = resolveDhuhaTime(livePrayers)
     return [
       { key: 'subuh', label: 'Subuh', time: livePrayers.fajr, isCountdownTarget: true },
-      { key: 'syuruk', label: 'Syuruk', time: livePrayers.syuruk, isCountdownTarget: true },
+      // Syuruk is sunrise (end of Fajr window), not a prayer — excluded from
+      // "Solat Seterusnya" countdown targeting (TUGAS-20d).
+      { key: 'syuruk', label: 'Syuruk', time: livePrayers.syuruk, isCountdownTarget: false },
       {
         key: 'dhuha',
         label: 'Waktu Dhuha',

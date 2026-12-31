@@ -73,7 +73,7 @@ Aplikasi yang sekadar "bagus" hanya dipasang bila ingat (kemahuan). Aplikasi yan
    - Profil kemajuan anak (`Kanak-kanak` vs `Dewasa`) + audio sebutan huruf + makhraj + penjejak halaman Iqra menjadikan QuranPulse keperluan wajib setiap rumah tangga yang ada anak kecil!
 5. **Keperluan #5 — "Enjin Sebaran Organik Melalui Poster Berwatermark Rasmi":**
    - Setiap pagi, Jumaat, Ramadhan, dan hari raya, rakyat Malaysia gemar berkongsi **Ayat Al-Quran, Hadis Sahih, dan Doa Arwah** di **WhatsApp Status & Instagram Story**.
-   - Studio Poster 1080p berwatermark rasmi **`QURAN PULSE · نبض القرآن`** menukarkan setiap perkongsian pengguna menjadi saluran penyebaran semula jadi (*organic word-of-mouth*) dengan kos pemasaran RM0!
+   - Studio Poster 1080p berwatermark rasmi **`QURAN PULSE · نبض القرآن`** menukarkan setiap perkongsian pengguna menjadi saluran penyebaran semula jadi (*organic word-of-mouth*) dengan kos pemasaran organik!
 
 ### Enjin Pertumbuhan Khusus Malaysia (Tanpa Iklan & Tanpa Gangguan)
 - **Kalendar Bermusim Automatik Malaysia:** Tukar fokus halaman utama mengikut musim — *Ramadhan* (Imsak/Berbuka/Tadarus 30 Juz/Doa Berbuka/Lailatul Qadar), *Zulhijjah* (Takbir Raya/Puasa Arafah), *Hari Jumaat* (Al-Kahfi/Khutbah/Sunnah Jumaat), dan *Cuti Sekolah* (Kempen Khatam & Iqra Anak).

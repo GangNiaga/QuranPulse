@@ -144,6 +144,22 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// Cache size limits to prevent unbounded growth (M: SW cache bloat fix)
+const MAX_API_CACHE_ENTRIES = 100;
+const MAX_IMAGE_CACHE_ENTRIES = 50;
+
+async function trimCache(cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= maxEntries) return;
+  const deleteCount = keys.length - maxEntries;
+  // Remove oldest entries (FIFO) — Cache API keys are in insertion order
+  for (let i = 0; i < deleteCount; i++) {
+    await cache.delete(keys[i]);
+  }
+  console.log(`[QuranPulse SW] Trimmed ${deleteCount} entries from ${cacheName} (max ${maxEntries})`);
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -155,6 +171,13 @@ self.addEventListener('activate', (event) => {
           }
         })
       );
+    }).then(() => {
+      // Trim dynamic caches to prevent bloat.
+      // PRESERVE: USER_OFFLINE_AUDIO_CACHE (user downloads) + QURAN_CORPUS_CACHE (offline 114 surah)
+      return Promise.all([
+        trimCache(API_CACHE, MAX_API_CACHE_ENTRIES),
+        trimCache(IMAGE_CACHE, MAX_IMAGE_CACHE_ENTRIES)
+      ]);
     }).then(() => self.clients.claim())
   );
 });

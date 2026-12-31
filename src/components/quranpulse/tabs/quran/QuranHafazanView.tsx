@@ -42,7 +42,8 @@ const TEXT_GOLD = { color: 'var(--qp-gold, #d4af37)' }
 export function QuranHafazanView({
   view, setView, selectedSurah, setSelectedSurah, surahInfo, verses, hafazanPhase, setHafazanPhase,
 }: QuranHafazanViewProps) {
-  const store = useQuranPulseStore()
+  const hafazanProgress = useQuranPulseStore((s) => s.hafazanProgress)
+  const addXp = useQuranPulseStore((s) => s.addXp)
   const hafazanGoals = useQuranReaderStore((s) => s.hafazanGoals)
   const activeHafazanGoalId = useQuranReaderStore((s) => s.activeHafazanGoalId)
   const updateHafazanGoalProgress = useQuranReaderStore((s) => s.updateHafazanGoalProgress)
@@ -51,6 +52,7 @@ export function QuranHafazanView({
   const [revealLevel, setRevealLevel] = useState(0)
   const [hiddenSet, setHiddenSet] = useState<Set<number>>(() => new Set())
   const [revealedWords, setRevealedWords] = useState<Set<number>>(() => new Set())
+  const [nowMs] = useState(() => Date.now())
 
   const startPractice = (surahId: number, verseNumber = 1) => {
     setSelectedSurah(surahId)
@@ -165,7 +167,7 @@ export function QuranHafazanView({
                 setRevealedWords(new Set())
               } else {
                 setHafazanPhase('complete')
-                store.addXp(50)
+                addXp(50)
               }
             }}
           >
@@ -179,7 +181,9 @@ export function QuranHafazanView({
           </div>
           <div className="flex flex-wrap gap-1.5">
             {verses.map((v, i) => {
-              const hProgress = store.getHafazanVerse(selectedSurah, v.verseNumber)
+              const hProgress = hafazanProgress.find(
+                (p) => p.surahId === selectedSurah && p.verseNumber === v.verseNumber
+              )
               const level = hProgress?.level || 'new'
               const isCurrent = i === revealLevel
               return (
@@ -226,12 +230,16 @@ export function QuranHafazanView({
   }
 
   const hafazanSurahs = SURAH_LIST.filter((s) => s.versesCount <= 30).slice(0, 20)
-  const weakVerses = store.getWeakVerses()
-  const dailyReview = store.getDailyReviewVerses()
-  const totalProgress = store.hafazanProgress.length
-  const masteredCount = store.hafazanProgress.filter((p) => p.level === 'mastered').length
-  const learningCount = store.hafazanProgress.filter((p) => p.level === 'learning').length
-  const reviewCount = store.hafazanProgress.filter((p) => p.level === 'review').length
+  const weakVerses = hafazanProgress.filter(
+    (p) => p.level === 'learning' || p.incorrectCount > p.correctCount
+  )
+  const dailyReview = hafazanProgress.filter(
+    (p) => p.level !== 'mastered' && p.nextReview <= nowMs
+  )
+  const totalProgress = hafazanProgress.length
+  const masteredCount = hafazanProgress.filter((p) => p.level === 'mastered').length
+  const learningCount = hafazanProgress.filter((p) => p.level === 'learning').length
+  const reviewCount = hafazanProgress.filter((p) => p.level === 'review').length
 
   return (
     <div className="space-y-4 pb-10">
@@ -344,7 +352,7 @@ export function QuranHafazanView({
             <h3 className="text-xs font-semibold mb-2" style={TEXT_GOLD}>Surah Pendek untuk Hafazan</h3>
             <div className="space-y-1.5">
               {hafazanSurahs.map((surah) => {
-                const surahProgress = store.hafazanProgress.filter((p) => p.surahId === surah.id)
+                const surahProgress = hafazanProgress.filter((p) => p.surahId === surah.id)
                 const mastered = surahProgress.filter((p) => p.level === 'mastered').length
                 const progressPct = surah.versesCount > 0 ? Math.round((mastered / surah.versesCount) * 100) : 0
                 return (

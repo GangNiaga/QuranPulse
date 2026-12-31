@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { quranService } from '@/lib/quran-service'
+import { logger } from '@/lib/logger'
 import { getRateLimitResponse } from '@/lib/api-auth'
 
 export const dynamic = 'force-dynamic'
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
     const juzNumber = parseInt(numberParam, 10)
     if (isNaN(juzNumber) || juzNumber < 1 || juzNumber > 30) {
       return NextResponse.json(
-        { success: false, error: 'Juz number must be between 1 and 30' },
+        { success: false, error: 'Nombor juzuk mestilah antara 1 hingga 30' },
         { status: 400 }
       )
     }
@@ -50,9 +51,13 @@ export async function GET(request: NextRequest) {
       }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch juz'
+    logger.error('quran:juz:unhandled', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
-      { success: false, error: message, isFallback: true },
+      {
+        success: false,
+        error: 'Ralat pelayan dalaman. Sila cuba sebentar lagi.',
+        isFallback: true,
+      },
       { status: 500 }
     )
   }

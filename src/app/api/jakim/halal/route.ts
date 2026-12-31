@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { jakimService } from '@/lib/jakim-service'
 import { getRateLimitResponse } from '@/lib/api-auth'
+import { logger } from '@/lib/logger'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +44,8 @@ export async function GET(request: NextRequest) {
       }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Gagal menyemak status halal'
+    logger.error('api:jakim:halal:unhandled', error instanceof Error ? error.message : String(error))
+    const message = 'Gagal menyemak status halal. Sila cuba sebentar lagi.'
     return NextResponse.json(
       { success: false, error: message, isFallback: true },
       { status: 500 }

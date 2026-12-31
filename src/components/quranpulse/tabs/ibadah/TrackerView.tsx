@@ -35,16 +35,14 @@ const CARD_SURFACE = {
 } as const
 
 export function TrackerView() {
-  const {
-    ibadahRecords,
-    updateIbadahSolat,
-    updateIbadahPuasa,
-    uzurMode,
-    toggleUzurMode,
-    streak,
-    qadhaPuasaEntries,
-    setIbadahTargetView,
-  } = useQuranPulseStore()
+  const ibadahRecords = useQuranPulseStore((s) => s.ibadahRecords)
+  const updateIbadahSolat = useQuranPulseStore((s) => s.updateIbadahSolat)
+  const updateIbadahPuasa = useQuranPulseStore((s) => s.updateIbadahPuasa)
+  const uzurMode = useQuranPulseStore((s) => s.uzurMode)
+  const toggleUzurMode = useQuranPulseStore((s) => s.toggleUzurMode)
+  const streak = useQuranPulseStore((s) => s.streak)
+  const qadhaPuasaEntries = useQuranPulseStore((s) => s.qadhaPuasaEntries)
+  const setIbadahTargetView = useQuranPulseStore((s) => s.setIbadahTargetView)
   const { livePrayers, loading, isFallback, prayerZone, currentZone } = usePrayerTimes()
 
   const qadhaRemaining = useMemo(() => {

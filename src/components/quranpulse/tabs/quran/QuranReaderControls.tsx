@@ -79,16 +79,21 @@ export function QuranReaderControls({
   hijriDate,
   hasVerses,
 }: QuranReaderControlsProps) {
-  const store = useQuranPulseStore()
+  const arabicFontSize = useQuranPulseStore((s) => s.arabicFontSize)
+  const setArabicFontSize = useQuranPulseStore((s) => s.setArabicFontSize)
+  const toggleSurahBookmark = useQuranPulseStore((s) => s.toggleSurahBookmark)
+  const bookmarked = useQuranPulseStore((s) =>
+    s.bookmarkedSurahs.some((b) => b.surahId === selectedSurah)
+  )
   const autoScrollEnabled = useQuranReaderStore((s) => s.autoScrollEnabled)
   const muallimEnabled = useQuranReaderStore((s) => s.muallimEnabled)
   const ayahRepeatCount = useQuranReaderStore((s) => s.ayahRepeatCount)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   const cycleFontSize = () => {
-    const idx = FONT_CYCLE.indexOf(store.arabicFontSize)
+    const idx = FONT_CYCLE.indexOf(arabicFontSize)
     const next = FONT_CYCLE[(idx + 1) % FONT_CYCLE.length]
-    store.setArabicFontSize(next)
+    setArabicFontSize(next)
   }
 
   const activeAdvancedCount =
@@ -97,8 +102,6 @@ export function QuranReaderControls({
     (ayahRepeatCount > 1 ? 1 : 0) +
     (showTajwid ? 1 : 0) +
     (isVoiceFollowing ? 1 : 0)
-
-  const bookmarked = store.isSurahBookmarked(selectedSurah)
 
   return (
     <>
@@ -152,7 +155,7 @@ export function QuranReaderControls({
               background: 'var(--qp-card-bg, #0a0a0a)',
               border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
             }}
-            onClick={() => store.toggleSurahBookmark(selectedSurah)}
+            onClick={() => toggleSurahBookmark(selectedSurah)}
             title="Tanda Surah"
             aria-label="Tanda Surah"
           >
@@ -235,10 +238,10 @@ export function QuranReaderControls({
             border: '1px solid var(--qp-border, rgba(255,255,255,0.08))',
             color: 'var(--qp-text, #f4f4f5)',
           }}
-          aria-label={`Tukar saiz fon Arab (semasa: ${FONT_LABELS[store.arabicFontSize]})`}
+          aria-label={`Tukar saiz fon Arab (semasa: ${FONT_LABELS[arabicFontSize]})`}
         >
           <Type className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
-          <span className="truncate">{FONT_LABELS[store.arabicFontSize]}</span>
+          <span className="truncate">{FONT_LABELS[arabicFontSize]}</span>
         </button>
 
         <button

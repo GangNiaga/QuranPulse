@@ -281,6 +281,101 @@ describe('Offline 114-Surah Quran Corpus (Rasm Uthmani + Malay, KDN Akta 326 Com
     const naml30 = await quranService.getAyah(27, 30)
     expect(naml30.text).toContain('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ')
   })
+  test('hydrateOfflineQuranToIndexedDb exposes hydratedInIndexedDb=false on IDB error and requests storage.persist() once on success', async () => {
+    const originalIndexedDB = (globalThis as { indexedDB?: unknown }).indexedDB
+    const originalNavigator = globalThis.navigator
+    let persistCalls = 0
+    let shouldFailTx = true
+
+    const mockNavigator = {
+      ...originalNavigator,
+      storage: {
+        persist: async () => {
+          persistCalls += 1
+          return true
+        },
+      },
+    }
+
+    const mockIndexedDB = {
+      open: () => {
+        const req: Record<string, unknown> = {}
+        queueMicrotask(() => {
+          req.result = {
+            objectStoreNames: { contains: () => true },
+            transaction: () => {
+              const tx: Record<string, unknown> = {
+                objectStore: () => ({
+                  get: () => {
+                    const gReq: Record<string, unknown> = {}
+                    queueMicrotask(() => {
+                      gReq.result = null
+                      ;(gReq.onsuccess as (() => void) | undefined)?.()
+                      ;(tx.oncomplete as (() => void) | undefined)?.()
+                    })
+                    return gReq
+                  },
+                  put: () => ({}),
+                  clear: () => ({}),
+                }),
+              }
+              queueMicrotask(() => {
+                if (shouldFailTx) {
+                  ;(tx.onerror as (() => void) | undefined)?.()
+                } else {
+                  ;(tx.oncomplete as (() => void) | undefined)?.()
+                }
+              })
+              return tx
+            },
+            close: () => {},
+          }
+          ;(req.onsuccess as (() => void) | undefined)?.()
+        })
+        return req
+      },
+    }
+
+    try {
+      Object.defineProperty(globalThis, 'navigator', {
+        value: mockNavigator,
+        configurable: true,
+        writable: true,
+      })
+      Object.defineProperty(globalThis, 'indexedDB', {
+        value: mockIndexedDB,
+        configurable: true,
+        writable: true,
+      })
+
+      const { hydrateOfflineQuranToIndexedDb } = await import('@/lib/quran/offline-store')
+
+      shouldFailTx = true
+      const failedStatus = await hydrateOfflineQuranToIndexedDb()
+      expect(failedStatus.hydratedInIndexedDb).toBe(false)
+      expect(persistCalls).toBe(0)
+
+      shouldFailTx = false
+      const okStatus1 = await hydrateOfflineQuranToIndexedDb()
+      expect(okStatus1.hydratedInIndexedDb).toBe(true)
+      expect(persistCalls).toBe(1)
+
+      const okStatus2 = await hydrateOfflineQuranToIndexedDb()
+      expect(okStatus2.hydratedInIndexedDb).toBe(true)
+      expect(persistCalls).toBe(1)
+    } finally {
+      Object.defineProperty(globalThis, 'indexedDB', {
+        value: originalIndexedDB,
+        configurable: true,
+        writable: true,
+      })
+      Object.defineProperty(globalThis, 'navigator', {
+        value: originalNavigator,
+        configurable: true,
+        writable: true,
+      })
+    }
+  })
 })
 
 describe('Per-Surah & Per-Juzuk Quran Audio Download Manager', () => {

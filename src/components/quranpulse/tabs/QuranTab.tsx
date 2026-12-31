@@ -46,13 +46,26 @@ function computeHijriDateLabel(): string {
 }
 
 export function QuranTab() {
-  const store = useQuranPulseStore()
+  // Narrow selectors (TUGAS-15): only the values this tab renders + stable actions.
+  const lastReadSurah = useQuranPulseStore((s) => s.lastReadSurah)
+  const lastReadAyah = useQuranPulseStore((s) => s.lastReadAyah)
+  const lastReadSurahName = useQuranPulseStore((s) => s.lastReadSurahName)
+  const focusMode = useQuranPulseStore((s) => s.focusMode)
+  const setLastReadAction = useQuranPulseStore((s) => s.setLastRead)
+  const incrementPagesRead = useQuranPulseStore((s) => s.incrementPagesRead)
+  const addXpAction = useQuranPulseStore((s) => s.addXp)
+  const openUstazWithPrompt = useQuranPulseStore((s) => s.openUstazWithPrompt)
+  const setFocusModeAction = useQuranPulseStore((s) => s.setFocusMode)
+  const isPageReadSel = useQuranPulseStore((s) => s.isPageRead)
+  const markPageReadAction = useQuranPulseStore((s) => s.markPageRead)
+  const isSurahBookmarkedSel = useQuranPulseStore((s) => s.isSurahBookmarked)
+  const toggleSurahBookmarkAction = useQuranPulseStore((s) => s.toggleSurahBookmark)
   const readerStore = useQuranReaderStore()
 
   const [readingMode, setReadingMode] = useState<ReadingMode>('surah')
   const [view, setView] = useState<'list' | 'reader'>('list')
-  const [selectedSurah, setSelectedSurah] = useState(() => store.lastReadSurah ?? readerStore.lastReadSurah ?? 1)
-  const [activeAyah, setActiveAyah] = useState(() => store.lastReadAyah || readerStore.lastReadAyah || 1)
+  const [selectedSurah, setSelectedSurah] = useState(() => lastReadSurah ?? readerStore.lastReadSurah ?? 1)
+  const [activeAyah, setActiveAyah] = useState(() => lastReadAyah || readerStore.lastReadAyah || 1)
   const [pendingScrollAyah, setPendingScrollAyah] = useState<number | null>(null)
   const [studyModeActive, setStudyModeActive] = useState(false)
   const [mushafPage, setMushafPage] = useState(1)
@@ -128,19 +141,19 @@ export function QuranTab() {
         setShowTranslation(true)
         setShowWordByWord(true)
       }
-      store.setLastRead(parsed.surah, parsed.ayah)
+      setLastReadAction(parsed.surah, parsed.ayah)
       readerStore.setLastReadPosition(parsed.surah, parsed.ayah)
     }, 0)
     return () => clearTimeout(timer)
-  }, [store, readerStore])
+  }, [setLastReadAction, readerStore])
 
   const handleActiveAyahChange = useCallback(
     (ayahNum: number) => {
       setActiveAyah(ayahNum)
-      store.setLastRead(selectedSurah, ayahNum)
+      setLastReadAction(selectedSurah, ayahNum)
       readerStore.setLastReadPosition(selectedSurah, ayahNum)
     },
-    [selectedSurah, store, readerStore]
+    [selectedSurah, setLastReadAction, readerStore]
   )
 
   const openSurah = useCallback(
@@ -151,12 +164,12 @@ export function QuranTab() {
       setReadingMode('surah')
       setView('reader')
       setPendingScrollAyah(resolvedAyah > 1 ? resolvedAyah : null)
-      store.setLastRead(id, resolvedAyah)
+      setLastReadAction(id, resolvedAyah)
       readerStore.setLastReadPosition(id, resolvedAyah)
-      store.incrementPagesRead(1)
-      store.addXp(5)
+      incrementPagesRead(1)
+      addXpAction(5)
     },
-    [readerStore, store]
+    [readerStore, setLastReadAction, incrementPagesRead, addXpAction]
   )
 
   const goBack = useCallback(() => {
@@ -172,21 +185,21 @@ export function QuranTab() {
         setSelectedSurah(next)
         setActiveAyah(1)
         setPendingScrollAyah(null)
-        store.setLastRead(next, 1)
+        setLastReadAction(next, 1)
         readerStore.setLastReadPosition(next, 1)
         readerScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
       }
     },
-    [selectedSurah, store, readerStore]
+    [selectedSurah, setLastReadAction, readerStore]
   )
 
-  const resumeSurahId = readerStore.lastReadUpdatedAt > 0 ? readerStore.lastReadSurah : (store.lastReadSurah ?? 1)
-  const resumeAyahNum = readerStore.lastReadUpdatedAt > 0 ? readerStore.lastReadAyah : (store.lastReadSurah ? store.lastReadAyah : 1)
-  const resumeSurahName = getSurahName(resumeSurahId)?.nameMs || store.lastReadSurahName || 'Al-Fatihah'
+  const resumeSurahId = readerStore.lastReadUpdatedAt > 0 ? readerStore.lastReadSurah : (lastReadSurah ?? 1)
+  const resumeAyahNum = readerStore.lastReadUpdatedAt > 0 ? readerStore.lastReadAyah : (lastReadSurah ? lastReadAyah : 1)
+  const resumeSurahName = getSurahName(resumeSurahId)?.nameMs || lastReadSurahName || 'Al-Fatihah'
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden px-4 pt-2">
-      {!store.focusMode && view === 'list' && readingMode !== 'mushaf' && (
+      {!focusMode && view === 'list' && readingMode !== 'mushaf' && (
         <>
           <button
             type="button"
@@ -222,7 +235,7 @@ export function QuranTab() {
         </>
       )}
 
-      {!store.focusMode && view !== 'reader' && readingMode !== 'mushaf' && (
+      {!focusMode && view !== 'reader' && readingMode !== 'mushaf' && (
         <QuranHeader
           readingMode={readingMode} setReadingMode={setReadingMode} setView={setView}
           searchQuery={search.searchQuery} setSearchQuery={search.setSearchQuery}
@@ -233,7 +246,7 @@ export function QuranTab() {
           onOpenQuickJump={() => setShowQuickJump(true)}
           onOpenOfflineAudio={() => setShowOfflineManager(true)}
           onOpenUstazAI={() =>
-            store.openUstazWithPrompt(`Saya sedang membaca Surah ${surahInfo?.nameMs || 'Al-Fatihah'}. Boleh terangkan ringkasan tema dan pengajaran utamanya?`)
+            openUstazWithPrompt(`Saya sedang membaca Surah ${surahInfo?.nameMs || 'Al-Fatihah'}. Boleh terangkan ringkasan tema dan pengajaran utamanya?`)
           }
         />
       )}
@@ -248,8 +261,8 @@ export function QuranTab() {
             />
             <QuranSurahList
               filteredSurahs={search.filteredSurahs} openSurah={openSurah}
-              isSurahBookmarked={(id) => store.isSurahBookmarked(id)}
-              toggleSurahBookmark={(id) => store.toggleSurahBookmark(id)}
+              isSurahBookmarked={(id) => isSurahBookmarkedSel(id)}
+              toggleSurahBookmark={(id) => toggleSurahBookmarkAction(id)}
             />
           </>
         )}
@@ -299,7 +312,7 @@ export function QuranTab() {
           <QuranJuzView
             selectedJuz={selectedJuz} setSelectedJuz={setSelectedJuz}
             openSurah={openSurah} getJuzProgress={bookmarksWithVerses.getJuzProgress}
-            onSelectJuzXp={() => store.addXp(3)}
+            onSelectJuzXp={() => addXpAction(3)}
           />
         )}
 
@@ -330,19 +343,19 @@ export function QuranTab() {
               setSelectedSurah(surahId)
               setReadingMode('surah')
               setView('reader')
-              store.setFocusMode(false)
+              setFocusModeAction(false)
             }}
             onBackToList={() => {
               setReadingMode('surah')
               setView('list')
-              store.setFocusMode(false)
+              setFocusModeAction(false)
             }}
             onMarkPageRead={(page) => {
-              const alreadyRead = store.isPageRead(page)
-              store.markPageRead(page)
+              const alreadyRead = isPageReadSel(page)
+              markPageReadAction(page)
               if (!alreadyRead) {
-                store.incrementPagesRead(1)
-                store.addXp(10)
+                incrementPagesRead(1)
+                addXpAction(10)
                 readerStore.logAyahsRead(15)
               }
             }}

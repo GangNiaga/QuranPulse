@@ -83,6 +83,10 @@ export function VersePosterModal({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const renderIdRef = useRef(0)
+  const renderDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const revokeDownloadUrlTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Sync dedication & reset span asynchronously when modal opens with a new payload
   useEffect(() => {
@@ -133,9 +137,12 @@ export function VersePosterModal({
 
   const triggerRender = useCallback(async () => {
     if (!isOpen || !canvasRef.current) return
+    const currentRenderId = ++renderIdRef.current
     setIsRendering(true)
     try {
-      await renderVersePosterToCanvas(canvasRef.current, {
+      const offscreenCanvas =
+        typeof document !== 'undefined' ? document.createElement('canvas') : canvasRef.current
+      await renderVersePosterToCanvas(offscreenCanvas, {
         arabic: resolvedPayload.arabic,
         translationMs: resolvedPayload.translationMs,
         translationEn: resolvedPayload.translationEn,
@@ -150,8 +157,17 @@ export function VersePosterModal({
         customBackgroundUrl: customBgUrl,
         watermarkDomain: DEFAULT_WATERMARK_DOMAIN,
       })
+      if (renderIdRef.current !== currentRenderId || !canvasRef.current) return
+      if (offscreenCanvas !== canvasRef.current) {
+        canvasRef.current.width = offscreenCanvas.width
+        canvasRef.current.height = offscreenCanvas.height
+        const targetCtx = canvasRef.current.getContext('2d')
+        targetCtx?.drawImage(offscreenCanvas, 0, 0)
+      }
     } finally {
-      setIsRendering(false)
+      if (renderIdRef.current === currentRenderId) {
+        setIsRendering(false)
+      }
     }
   }, [
     isOpen,
@@ -170,8 +186,46 @@ export function VersePosterModal({
   ])
 
   useEffect(() => {
-    void triggerRender()
-  }, [triggerRender])
+    if (!isOpen) {
+      if (renderDebounceTimerRef.current !== null) {
+        clearTimeout(renderDebounceTimerRef.current)
+        renderDebounceTimerRef.current = null
+      }
+      renderIdRef.current += 1
+      return
+    }
+
+    if (renderDebounceTimerRef.current !== null) {
+      clearTimeout(renderDebounceTimerRef.current)
+    }
+
+    renderDebounceTimerRef.current = setTimeout(() => {
+      renderDebounceTimerRef.current = null
+      void triggerRender()
+    }, 300)
+
+    return () => {
+      if (renderDebounceTimerRef.current !== null) {
+        clearTimeout(renderDebounceTimerRef.current)
+        renderDebounceTimerRef.current = null
+      }
+    }
+  }, [isOpen, triggerRender])
+
+  useEffect(() => {
+    return () => {
+      renderIdRef.current += 1
+      if (renderDebounceTimerRef.current !== null) {
+        clearTimeout(renderDebounceTimerRef.current)
+      }
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current)
+      }
+      if (revokeDownloadUrlTimerRef.current !== null) {
+        clearTimeout(revokeDownloadUrlTimerRef.current)
+      }
+    }
+  }, [])
 
   const makeFilename = () => {
     const slug = resolvedPayload.reference
@@ -195,7 +249,13 @@ export function VersePosterModal({
     document.body.appendChild(link)
     link.click()
     link.remove()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+    if (revokeDownloadUrlTimerRef.current !== null) {
+      clearTimeout(revokeDownloadUrlTimerRef.current)
+    }
+    revokeDownloadUrlTimerRef.current = setTimeout(() => {
+      revokeDownloadUrlTimerRef.current = null
+      URL.revokeObjectURL(url)
+    }, 1500)
     setStatusMessage('Poster PNG resolusi penuh dimuat turun dengan watermark QuranPulse.')
   }
 
@@ -270,7 +330,13 @@ export function VersePosterModal({
       await navigator.clipboard.writeText(caption)
       setCopied(true)
       setStatusMessage('Teks ayat & kredit QuranPulse disalin.')
-      window.setTimeout(() => setCopied(false), 1800)
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current)
+      }
+      copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current = null
+        setCopied(false)
+      }, 1800)
     } catch {
       setStatusMessage('Gagal menyalin teks ke papan klip.')
     }
@@ -454,7 +520,7 @@ export function VersePosterModal({
                     <button
                       type="button"
                       onClick={() => setCustomBgUrl(null)}
-                      className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-rose-500/35 bg-rose-500/15 px-2 text-rose-500 dark:text-rose-300 cursor-pointer"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-rose-500/35 bg-rose-500/15 px-2 text-rose-500 dark:text-rose-300 cursor-pointer"
                       aria-label="Buang foto latar"
                     >
                       <Trash2 className="h-3.5 w-3.5" />

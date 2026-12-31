@@ -1,6 +1,14 @@
 import { serve } from "bun";
 import path from "path";
 
+// ─── Port configuration ───────────────────────────────────────────
+// PORT 5173 serves the Bun static SPA mini-service.
+// Port matrix (verified — no conflicts):
+//   - Next.js dev server   : 3001  (package.json: "next dev -p 3001")
+//   - Next.js prod (standalone): 3000  (server.js, PORT env; deploy.sh APP_PORT)
+//   - Caddy reverse proxy  : 81    (Caddyfile)
+//   - This mini-service    : 5173  (this file)
+// 5173 !== 3001, so this mini-service does not collide with Next.js dev.
 const PORT = 5173;
 const DIST_DIR = process.env.DIST_DIR || path.join(process.cwd(), "dist");
 

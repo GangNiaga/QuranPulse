@@ -12,7 +12,7 @@ import { loadReciteHistory, type ReciteHistoryEntry } from './tabs/quran/recitat
 type DateRange = '7d' | '30d' | 'all'
 
 export const HafazanAnalytics: React.FC = () => {
-  const store = useQuranPulseStore()
+  const hafazanProgress = useQuranPulseStore((s) => s.hafazanProgress)
   const [range, setRange] = useState<DateRange>('30d')
   const [history] = useState<ReciteHistoryEntry[]>(() => loadReciteHistory())
   const [nowMs] = useState(() => Date.now())
@@ -29,9 +29,9 @@ export const HafazanAnalytics: React.FC = () => {
   }, [history, cutoffMs])
 
   const filteredHafazan = useMemo(() => {
-    if (cutoffMs === 0) return store.hafazanProgress
-    return store.hafazanProgress.filter(p => p.lastReviewed >= cutoffMs)
-  }, [store.hafazanProgress, cutoffMs])
+    if (cutoffMs === 0) return hafazanProgress
+    return hafazanProgress.filter(p => p.lastReviewed >= cutoffMs)
+  }, [hafazanProgress, cutoffMs])
 
   const totalSessions = filteredHistory.length + filteredHafazan.length
 
@@ -106,7 +106,7 @@ export const HafazanAnalytics: React.FC = () => {
       .slice(0, 8)
   }, [filteredHistory, filteredHafazan])
 
-  const masteredCount = store.hafazanProgress.filter(p => p.level === 'mastered').length
+  const masteredCount = hafazanProgress.filter(p => p.level === 'mastered').length
   const totalWordsMistakes = filteredHistory.reduce((acc, h) => acc + h.wrongCount + h.skippedCount, 0)
 
   // Real error trend across 4 quarters of the selected history
@@ -127,6 +127,7 @@ export const HafazanAnalytics: React.FC = () => {
   const maxTrendMistake = Math.max(1, ...mistakeTrend.map(t => t.mistakes))
 
   const handleExportJson = () => {
+    const { streak, xp, khatamPages } = useQuranPulseStore.getState()
     const payload = {
       exportedAt: new Date().toISOString(),
       range,
@@ -136,9 +137,9 @@ export const HafazanAnalytics: React.FC = () => {
         masteredVerses: masteredCount,
         overallFluencyPct: overallFluency,
         totalWordsMistakes,
-        streak: store.streak,
-        xp: store.xp,
-        khatamPagesRead: store.khatamPages.length,
+        streak,
+        xp,
+        khatamPagesRead: khatamPages.length,
       },
       weakAyahs,
       reciteHistory: filteredHistory,

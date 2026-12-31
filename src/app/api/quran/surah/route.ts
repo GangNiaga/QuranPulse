@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { quranService } from '@/lib/quran-service'
+import { ALLOWED_EDITIONS, quranService } from '@/lib/quran-service'
 import { logger } from '@/lib/logger'
 import { getRateLimitResponse } from '@/lib/api-auth'
 
@@ -13,7 +13,14 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl
     const numberParam = searchParams.get('number')
-    const edition = searchParams.get('edition') || undefined
+    const rawEdition = searchParams.get('edition')
+    if (rawEdition !== null && !ALLOWED_EDITIONS.has(rawEdition)) {
+      return NextResponse.json(
+        { success: false, error: 'Parameter "edition" tidak sah.' },
+        { status: 400 }
+      )
+    }
+    const edition = rawEdition || undefined
 
     logger.logDev('GET /api/quran/surah params:', { numberParam, edition })
 
@@ -31,7 +38,7 @@ export async function GET(request: NextRequest) {
     const surahNumber = parseInt(numberParam, 10)
     if (isNaN(surahNumber) || surahNumber < 1 || surahNumber > 114) {
       return NextResponse.json(
-        { success: false, error: 'Surah number must be between 1 and 114' },
+        { success: false, error: 'Nombor surah mestilah antara 1 hingga 114' },
         { status: 400 }
       )
     }
@@ -54,10 +61,13 @@ export async function GET(request: NextRequest) {
       }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch surah'
-    logger.logDev('Quran Surah API Error:', error)
+    logger.error('quran:surah:unhandled', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
-      { success: false, error: message, isFallback: true },
+      {
+        success: false,
+        error: 'Ralat pelayan dalaman. Sila cuba sebentar lagi.',
+        isFallback: true,
+      },
       { status: 500 }
     )
   }

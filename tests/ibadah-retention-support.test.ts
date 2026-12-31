@@ -99,7 +99,7 @@ describe('Sprint B.1 — Mod Uzur/Haid, Qadha Puasa, Doa Playlist & Sokong Berad
     expect(blocked.allowed).toBe(false)
     expect(blocked.remaining).toBe(0)
 
-    store.setPenyokongTier('penyokong-pro')
+    store.setPenyokongTier('penyokong')
     const proRes = store.recordDailyAiUsage()
     expect(proRes.allowed).toBe(true)
   })

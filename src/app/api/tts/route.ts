@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getDistributedRateLimitResponse } from '@/lib/api-auth'
+import { getDailyQuotaResponse, getDistributedRateLimitResponse } from '@/lib/api-auth'
 import { logger } from '@/lib/logger'
 
 export const maxDuration = 30
@@ -8,15 +8,27 @@ export async function POST(req: NextRequest) {
   const rateLimitResponse = await getDistributedRateLimitResponse(req, 20, 60000)
   if (rateLimitResponse) return rateLimitResponse
 
+  const dailyQuota = await getDailyQuotaResponse(req, 50, 'tts-daily')
+  if (dailyQuota) return dailyQuota
+
+  // Reject oversized requests early (1MB limit)
+  const contentLength = req.headers.get('content-length')
+  if (contentLength && parseInt(contentLength, 10) > 1_000_000) {
+    return NextResponse.json(
+      { success: false, error: 'Request body terlalu besar (maksimum 1MB)' },
+      { status: 413 }
+    )
+  }
+
   try {
     let body: unknown
     try {
       body = await req.json()
     } catch {
-      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+      return NextResponse.json({ error: 'Badan JSON tidak sah' }, { status: 400 })
     }
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+      return NextResponse.json({ error: 'Badan JSON tidak sah' }, { status: 400 })
     }
 
     const { text, voice, speed } = body as {
@@ -71,7 +83,7 @@ export async function POST(req: NextRequest) {
           speed: clampedSpeed,
           response_format: 'mp3',
         }),
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(20000),
       })
     } catch (err) {
       logger.error('TTS upstream network error:', err instanceof Error ? err.message : String(err))
@@ -82,8 +94,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (!upstream.ok) {
+      logger.error('tts:upstream-status', upstream.status)
       return NextResponse.json(
-        { success: false, error: `TTS upstream gagal: HTTP ${upstream.status}` },
+        { success: false, error: 'Perkhidmatan audio suara gagal memproses permintaan buat masa ini.' },
         { status: 502 }
       )
     }
@@ -97,13 +110,13 @@ export async function POST(req: NextRequest) {
       headers: {
         'Content-Type': contentType,
         'Content-Length': buffer.length.toString(),
-        'Cache-Control': 'no-cache',
+        'Cache-Control': 'no-store',
       },
     })
-  } catch (error) {
-    logger.error('TTS API Error:', error instanceof Error ? error.message : String(error))
+  } catch (error: unknown) {
+    logger.error('tts:unhandled', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
-      { success: false, error: 'Gagal menjana audio' },
+      { success: false, error: 'Ralat pelayan dalaman. Sila cuba sebentar lagi.' },
       { status: 500 }
     )
   }

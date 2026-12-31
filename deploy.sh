@@ -5,10 +5,10 @@
 # Automates full deployment to Ubuntu/Debian VPS.
 # Idempotent — safe to run multiple times.
 #
-# VPS:  76.13.176.142
-# Repo: https://github.com/thisisniagahub/QuranPulseBeta7.git
+# Host: ${DEPLOY_HOST:-localhost}
+# Repo: https://github.com/GangNiaga/QuranPulse.git
 # App:  Next.js 16 standalone on port 3000
-# Proxy: Caddy port 81 → localhost:3000
+# Proxy: Caddy (${DEPLOY_DOMAIN:-:81}) → localhost:3000
 # =============================================================================
 set -euo pipefail
 
@@ -16,7 +16,9 @@ set -euo pipefail
 # Constants
 # ---------------------------------------------------------------------------
 APP_DIR="/opt/quranpulse"
-REPO_URL="https://github.com/thisisniagahub/QuranPulseBeta7.git"
+DEPLOY_HOST="${DEPLOY_HOST:-localhost}"
+DEPLOY_DOMAIN="${DEPLOY_DOMAIN:-}"
+REPO_URL="${DEPLOY_REPO_URL:-https://github.com/GangNiaga/QuranPulse.git}"
 REPO_BRANCH="main"
 APP_PORT=3000
 CADDY_PORT=81
@@ -50,7 +52,8 @@ ensure_log_file() {
   if [ ! -f "$LOG_FILE" ]; then
     sudo mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || true
     sudo touch "$LOG_FILE" 2>/dev/null || true
-    sudo chmod 666 "$LOG_FILE" 2>/dev/null || true
+    sudo chown "$(whoami)":"$(id -gn)" "$LOG_FILE" 2>/dev/null || true
+    sudo chmod 640 "$LOG_FILE" 2>/dev/null || true
   fi
 }
 
@@ -59,7 +62,7 @@ ensure_log_file() {
 # ---------------------------------------------------------------------------
 ensure_log_file
 log "QuranPulse Deployment Script — $(date)"
-log "VPS: 76.13.176.142 | Repo: $REPO_URL"
+log "Host: ${DEPLOY_HOST:-localhost} | Repo: $REPO_URL"
 
 # ===========================================================================
 # 1. ENVIRONMENT SETUP (idempotent)
@@ -126,9 +129,6 @@ else
   log "App directory created"
 fi
 
-# Ensure db sub-directory exists
-mkdir -p "$APP_DIR/db"
-
 # ===========================================================================
 # 2. APPLICATION DEPLOYMENT
 # ===========================================================================
@@ -168,18 +168,29 @@ fi
 if [ ! -f "$APP_DIR/.env" ]; then
   if [ -f "$APP_DIR/.env.example" ]; then
     cp "$APP_DIR/.env.example" "$APP_DIR/.env"
+    chmod 600 "$APP_DIR/.env" 2>/dev/null || true
     warn ".env created from .env.example — PLEASE review and set real values!"
     warn "Run: nano $APP_DIR/.env"
   else
     warn "No .env.example found. Creating minimal .env..."
     cat > "$APP_DIR/.env" << 'ENVEOF'
-DATABASE_URL=file:/opt/quranpulse/db/quranpulse.db
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3000
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-Z_AI_API_KEY=
-TTS_API_URL=
+GROQ_API_KEY=
+OPENAI_API_KEY=
+OPENAI_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4o-mini
+TTS_API_KEY=
+TTS_BASE_URL=https://api.openai.com/v1
+TTS_MODEL=tts-1
+TTS_VOICE=alloy
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
 ENVEOF
+    chmod 600 "$APP_DIR/.env" 2>/dev/null || true
     warn ".env created with placeholders — PLEASE review and set real values!"
   fi
 else
@@ -205,34 +216,81 @@ else
     warn "Rolling back to previous build: $LATEST_BACKUP"
     rm -rf "$APP_DIR/.next"
     cp -r "$BACKUP_DIR/$LATEST_BACKUP" "$APP_DIR/.next"
+    if [ -d "$APP_DIR/.next/standalone" ] && [ -f "$APP_DIR/.env" ]; then
+      cp "$APP_DIR/.env" "$APP_DIR/.next/standalone/.env"
+      chmod 600 "$APP_DIR/.next/standalone/.env" 2>/dev/null || true
+    fi
     log "Rollback complete. Attempting to restart with previous build..."
     # Restart PM2 with old build
     if pm2 describe quranpulse &>/dev/null; then
-      pm2 restart quranpulse
+      pm2 restart quranpulse --update-env
     fi
   fi
   error "Deployment aborted due to build failure. Previous build restored if available."
   exit 1
 fi
 
-# --- Push Prisma schema ---
-info "Pushing database schema..."
-cd "$APP_DIR"
-bun run db:push 2>/dev/null || npx prisma db push 2>/dev/null || warn "Prisma db:push failed — schema may need manual migration"
+# --- Prepare Next.js standalone static assets & runtime .env ---
+info "Copying static assets and runtime .env into .next/standalone..."
+mkdir -p "$APP_DIR/.next/standalone/.next"
+
+if [ -d "$APP_DIR/public" ]; then
+  rm -rf "$APP_DIR/.next/standalone/public"
+  cp -r "$APP_DIR/public" "$APP_DIR/.next/standalone/public"
+fi
+
+if [ -d "$APP_DIR/.next/static" ]; then
+  rm -rf "$APP_DIR/.next/standalone/.next/static"
+  cp -r "$APP_DIR/.next/static" "$APP_DIR/.next/standalone/.next/static"
+fi
+
+if [ -f "$APP_DIR/.env" ]; then
+  cp "$APP_DIR/.env" "$APP_DIR/.next/standalone/.env"
+  chmod 600 "$APP_DIR/.next/standalone/.env" 2>/dev/null || true
+fi
+log "Standalone assets and runtime .env prepared"
 
 # --- Start / Restart with PM2 ---
 info "Configuring PM2..."
 
-# Create ecosystem.config.js if it doesn't exist
-if [ ! -f "$APP_DIR/ecosystem.config.js" ]; then
-  cat > "$APP_DIR/ecosystem.config.js" << 'ECOEOF'
+cat > "$APP_DIR/ecosystem.config.js" << 'ECOEOF'
+const fs = require('fs');
+const path = require('path');
+
+function loadEnvFile(filePath) {
+  const env = {};
+  if (!fs.existsSync(filePath)) return env;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq === -1) continue;
+    const key = line.slice(0, eq).trim();
+    let val = line.slice(eq + 1).trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"')) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    if (key) env[key] = val;
+  }
+  return env;
+}
+
+const standaloneEnvPath = '/opt/quranpulse/.next/standalone/.env';
+const dotenvVars = loadEnvFile(standaloneEnvPath);
+
 module.exports = {
   apps: [
     {
       name: 'quranpulse',
       script: 'server.js',
       cwd: '/opt/quranpulse/.next/standalone',
+      env_file: standaloneEnvPath,
       env: {
+        ...dotenvVars,
         NODE_ENV: 'production',
         PORT: 3000,
         HOSTNAME: '0.0.0.0',
@@ -256,18 +314,17 @@ module.exports = {
   ],
 };
 ECOEOF
-  log "ecosystem.config.js created"
-fi
+log "ecosystem.config.js updated"
 
 # Ensure log directory
 mkdir -p "$APP_DIR/logs"
 
 if pm2 describe quranpulse &>/dev/null; then
   info "Restarting quranpulse via PM2..."
-  pm2 restart quranpulse
+  pm2 startOrReload "$APP_DIR/ecosystem.config.js" --update-env || pm2 restart quranpulse --update-env
 else
   info "Starting quranpulse via PM2..."
-  pm2 start "$APP_DIR/ecosystem.config.js"
+  pm2 start "$APP_DIR/ecosystem.config.js" --update-env
 fi
 
 # Save PM2 process list for auto-resurrection
@@ -282,60 +339,65 @@ step "3. Caddy Configuration"
 
 CADDYFILE_PATH="/etc/caddy/Caddyfile"
 
-info "Generating Caddyfile..."
+info "Generating Caddyfile (${DEPLOY_DOMAIN:-:$CADDY_PORT})..."
 
 sudo tee "$CADDYFILE_PATH" > /dev/null << CADDYEOF
 # QuranPulse Caddy Reverse Proxy
-# Port $CADDY_PORT → localhost:$APP_PORT
+# Site ${DEPLOY_DOMAIN:-:$CADDY_PORT} → localhost:$APP_PORT
 
-:$CADDY_PORT {
-    # Reverse proxy to Next.js standalone
-    reverse_proxy localhost:$APP_PORT {
-        header_up Host {host}
-        header_up X-Forwarded-For {remote_host}
-        header_up X-Forwarded-Proto {scheme}
-        header_up X-Real-IP {remote_host}
+${DEPLOY_DOMAIN:-:$CADDY_PORT} {
+    # Transport hardening headers (authoritative CSP & Permissions-Policy served by Next.js next.config.ts)
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Frame-Options "DENY"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
 
-        # WebSocket support
-        header_up Connection {>Connection}
-        header_up Upgrade {>Upgrade}
+    # Compression
+    encode gzip zstd
 
-        # Timeouts
-        transport http {
-            read_timeout 300s
-            write_timeout 300s
-            dial_timeout 30s
+    # Service worker must never be cached immutably
+    @sw path /sw.js
+    header @sw Cache-Control "no-cache, no-store, must-revalidate"
+
+    # Static assets caching (excluding /sw.js)
+    @static {
+        path *.js *.css *.png *.jpg *.jpeg *.gif *.svg *.ico *.woff *.woff2 *.ttf *.eot *.webp
+        not path /sw.js
+    }
+    header @static Cache-Control "public, max-age=31536000, immutable"
+
+    # Health check endpoint (proxies to Next.js /api so a dead server is detected)
+    handle /health {
+        rewrite * /api
+        reverse_proxy localhost:$APP_PORT {
+            header_up Host {host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Real-IP {remote_host}
         }
     }
 
-    # Security headers
-    header {
-        # Prevent clickjacking
-        X-Frame-Options "DENY"
-        # Prevent MIME-type sniffing
-        X-Content-Type-Options "nosniff"
-        # Referrer policy
-        Referrer-Policy "strict-origin-when-cross-origin"
-        # XSS protection (legacy browsers)
-        X-XSS-Protection "1; mode=block"
-        # Permissions policy
-        Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
-        # HSTS (only if using HTTPS — uncomment when TLS is configured)
-        # Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        # CSP — allow self, inline scripts/styles (Next.js needs them), fonts
-        Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' blob: https:; worker-src 'self' blob:;"
-    }
+    # Reverse proxy all other traffic to Next.js standalone
+    handle {
+        reverse_proxy localhost:$APP_PORT {
+            header_up Host {host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+            header_up X-Real-IP {remote_host}
 
-    # Gzip compression
-    encode gzip zstd
+            # WebSocket support
+            header_up Connection {>Connection}
+            header_up Upgrade {>Upgrade}
 
-    # Static assets caching
-    @static path *.js *.css *.png *.jpg *.jpeg *.gif *.svg *.ico *.woff *.woff2 *.ttf *.eot *.webp
-    header @static Cache-Control "public, max-age=31536000, immutable"
-
-    # Health check endpoint (proxies to Next.js /api/health)
-    handle /health {
-        respond "OK" 200
+            # Timeouts
+            transport http {
+                read_timeout 300s
+                write_timeout 300s
+                dial_timeout 30s
+            }
+        }
     }
 
     # Logging
@@ -371,7 +433,7 @@ else
   sudo systemctl enable caddy
 fi
 
-log "Caddy proxying port $CADDY_PORT → localhost:$APP_PORT"
+log "Caddy proxying ${DEPLOY_DOMAIN:-:$CADDY_PORT} → localhost:$APP_PORT"
 
 # ===========================================================================
 # 4. PM2 STARTUP (auto-restart on reboot)
@@ -379,7 +441,7 @@ log "Caddy proxying port $CADDY_PORT → localhost:$APP_PORT"
 step "4. PM2 Startup Configuration"
 
 if pm2 startup systemd -u "$(whoami)" --hp "$HOME" 2>/dev/null | sudo tee /dev/null; then
-  info "PM2 startup script configured"
+  info "PM2 startup script checked"
 else
   warn "PM2 startup may need manual configuration. Run: pm2 startup"
 fi
@@ -418,8 +480,8 @@ check_var() {
       warn "  ⚠ $name is not set (optional)"
     fi
   else
-    # Check if value looks like a placeholder
-    if echo "$value" | grep -qiE '^(your-|placeholder|changeme|xxx|sk-xxx|https://.*\.supabase\.co$)'; then
+    # Check if value looks like an actual placeholder (do NOT flag real *.supabase.co URLs)
+    if echo "$value" | grep -qiE '(^your-|^placeholder$|^changeme$|^xxx+$|^sk-xxx|your-project\.supabase\.co|example\.supabase\.co|<project-ref>\.supabase\.co)'; then
       WARN_VARS+=("$name")
       warn "  ⚠ $name appears to contain a placeholder value"
     else
@@ -430,27 +492,34 @@ check_var() {
 }
 
 info "Checking critical environment variables..."
-check_var "Z_AI_API_KEY" "required"
 check_var "NEXT_PUBLIC_SUPABASE_URL" "required"
 check_var "NEXT_PUBLIC_SUPABASE_ANON_KEY" "required"
 check_var "SUPABASE_SERVICE_ROLE_KEY" "required"
 
 info "Checking optional environment variables..."
-check_var "DATABASE_URL" "optional"
-check_var "TTS_API_URL" "optional"
+check_var "GROQ_API_KEY" "optional"
+check_var "OPENAI_API_KEY" "optional"
+check_var "OPENAI_BASE_URL" "optional"
+check_var "LLM_MODEL" "optional"
+check_var "TTS_API_KEY" "optional"
+check_var "TTS_BASE_URL" "optional"
+check_var "TTS_MODEL" "optional"
+check_var "TTS_VOICE" "optional"
+check_var "UPSTASH_REDIS_REST_URL" "optional"
+check_var "UPSTASH_REDIS_REST_TOKEN" "optional"
 
 if [ ${#MISSING_VARS[@]} -gt 0 ]; then
   error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
   error "MISSING REQUIRED VARIABLES: ${MISSING_VARS[*]}"
   error "The app will NOT function correctly without them."
   error "Edit: nano $APP_DIR/.env"
-  error "Then restart: pm2 restart quranpulse"
+  error "Then restart: pm2 restart quranpulse --update-env"
   error "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 fi
 
 if [ ${#WARN_VARS[@]} -gt 0 ]; then
-  warn "Variables with issues: ${WARN_VARS[*]}"
-  warn "Please verify values in: $APP_DIR/.env"
+  warn "Optional/placeholder variables to review: ${WARN_VARS[*]}"
+  warn "Verify values in: $APP_DIR/.env"
 fi
 
 # ===========================================================================
@@ -462,12 +531,15 @@ sleep 5  # Wait for the app to start
 
 HEALTH_OK=false
 
-# Try direct port first
-if curl -sf -o /dev/null "http://localhost:$APP_PORT" 2>/dev/null; then
-  log "App is responding on port $APP_PORT ✓"
+# Try direct Next.js /api endpoint first, then Caddy /health proxy
+if curl -sf -o /dev/null "http://localhost:$APP_PORT/api" 2>/dev/null; then
+  log "App /api is responding on port $APP_PORT ✓"
   HEALTH_OK=true
-elif curl -sf -o /dev/null "http://localhost:$CADDY_PORT" 2>/dev/null; then
-  log "App is responding via Caddy on port $CADDY_PORT ✓"
+elif [ -z "${DEPLOY_DOMAIN:-}" ] && curl -sf -o /dev/null "http://localhost:$CADDY_PORT/health" 2>/dev/null; then
+  log "App /health is responding via Caddy on port $CADDY_PORT ✓"
+  HEALTH_OK=true
+elif [ -n "${DEPLOY_DOMAIN:-}" ] && curl -sf -o /dev/null "https://${DEPLOY_DOMAIN}/health" 2>/dev/null; then
+  log "App /health is responding via Caddy TLS on https://${DEPLOY_DOMAIN} ✓"
   HEALTH_OK=true
 else
   warn "App not yet responding — it may still be starting up."
@@ -490,6 +562,12 @@ fi
 # ===========================================================================
 step "7. Deployment Summary"
 
+if [ -n "${DEPLOY_DOMAIN:-}" ]; then
+  ACCESS_URL="https://${DEPLOY_DOMAIN}"
+else
+  ACCESS_URL="http://${DEPLOY_HOST:-localhost}:$CADDY_PORT"
+fi
+
 echo ""
 log "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 log "  QuranPulse Deployment Complete!"
@@ -497,18 +575,18 @@ log "━━━━━━━━━━━━━━━━━━━━━━━━━
 log ""
 log "  App Directory:  $APP_DIR"
 log "  App Port:       $APP_PORT"
-log "  Caddy Port:     $CADDY_PORT"
+log "  Caddy Site:     ${DEPLOY_DOMAIN:-:$CADDY_PORT}"
 log "  PM2 Process:    quranpulse"
-log "  VPS IP:         76.13.176.142"
-log "  Access URL:     http://76.13.176.142:$CADDY_PORT"
+log "  Deploy Host:    ${DEPLOY_HOST:-localhost}"
+log "  Access URL:     $ACCESS_URL"
 log ""
 log "  Useful Commands:"
-log "    pm2 logs quranpulse          # View application logs"
-log "    pm2 restart quranpulse       # Restart the app"
-log "    pm2 stop quranpulse          # Stop the app"
-log "    pm2 monit                    # Monitor CPU/Memory"
-log "    sudo systemctl status caddy  # Check Caddy status"
-log "    nano $APP_DIR/.env           # Edit environment variables"
+log "    pm2 logs quranpulse                 # View application logs"
+log "    pm2 restart quranpulse --update-env # Restart the app with updated .env"
+log "    pm2 stop quranpulse                 # Stop the app"
+log "    pm2 monit                           # Monitor CPU/Memory"
+log "    sudo systemctl status caddy         # Check Caddy status"
+log "    nano $APP_DIR/.env                  # Edit environment variables"
 log ""
 if [ "$HEALTH_OK" = true ]; then
   log "  Status: ✅ HEALTHY — App is running and responding"

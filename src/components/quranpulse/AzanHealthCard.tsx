@@ -506,7 +506,7 @@ export function AzanHealthCard({
           aria-checked={respectSilentDnd}
           aria-label="Hormat Mod Senyap dan DND"
           onClick={handleToggleRespectSilentDnd}
-          className="relative inline-flex h-7 w-12 min-w-[48px] shrink-0 items-center rounded-full border transition cursor-pointer"
+          className="relative inline-flex min-h-[44px] h-11 w-12 min-w-[48px] shrink-0 items-center rounded-full border transition cursor-pointer"
           style={{
             borderColor: respectSilentDnd
               ? 'var(--qp-emerald-border, rgba(16,185,129,0.6))'
@@ -544,7 +544,7 @@ export function AzanHealthCard({
           aria-checked={Boolean(health?.shortAzan)}
           aria-label="Aktifkan Azan Ringkas Mod Pejabat"
           onClick={handleToggleShortAzan}
-          className="relative inline-flex h-7 w-12 min-w-[48px] shrink-0 items-center rounded-full border transition cursor-pointer"
+          className="relative inline-flex min-h-[44px] h-11 w-12 min-w-[48px] shrink-0 items-center rounded-full border transition cursor-pointer"
           style={{
             borderColor: health?.shortAzan
               ? 'var(--qp-emerald-border, rgba(16,185,129,0.6))'

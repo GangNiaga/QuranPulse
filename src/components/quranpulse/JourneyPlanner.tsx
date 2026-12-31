@@ -250,7 +250,7 @@ export const JourneyPlanner: React.FC = () => {
             <button
               type="button"
               onClick={() => setDurationDays(d => Math.max(1, d - 1))}
-              className="min-h-[40px] min-w-[40px] rounded-md font-bold qp-press cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-md font-bold qp-press cursor-pointer"
               style={{ color: 'var(--qp-text, #f4f4f5)' }}
               aria-label="Kurangkan hari"
             >
@@ -267,7 +267,7 @@ export const JourneyPlanner: React.FC = () => {
             <button
               type="button"
               onClick={() => setDurationDays(d => Math.min(365, d + 1))}
-              className="min-h-[40px] min-w-[40px] rounded-md font-bold qp-press cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-md font-bold qp-press cursor-pointer"
               style={{ color: 'var(--qp-text, #f4f4f5)' }}
               aria-label="Tambah hari"
             >

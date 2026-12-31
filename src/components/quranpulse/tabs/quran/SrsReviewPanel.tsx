@@ -80,7 +80,8 @@ interface SrsReviewPanelProps {
 }
 
 export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
-  const store = useQuranPulseStore()
+  const updateHafazanVerse = useQuranPulseStore((s) => s.updateHafazanVerse)
+  const addXp = useQuranPulseStore((s) => s.addXp)
   const [items, setItems] = useState<SrsVerseItem[]>(() => loadSrsRecords())
   const [activeCat, setActiveCat] = useState<SrsCategory | 'all'>('all')
   const [addSurah, setAddSurah] = useState(112)
@@ -132,8 +133,8 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
       }
     })
     persist(next)
-    store.updateHafazanVerse(surahId, verseNumber, quality >= 3)
-    if (quality >= 3) store.addXp(5)
+    updateHafazanVerse(surahId, verseNumber, quality >= 3)
+    if (quality >= 3) addXp(5)
   }
 
   const handleRemove = (surahId: number, verseNumber: number) => {
@@ -313,7 +314,7 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
                     <button
                       type="button"
                       onClick={() => handleRemove(item.surahId, item.verseNumber)}
-                      className="min-h-[36px] min-w-[36px] flex items-center justify-center hover:text-red-500 cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:text-red-500 cursor-pointer"
                       style={{ color: 'var(--qp-text-muted, #71717a)' }}
                       aria-label="Buang daripada senarai SRS"
                     >
@@ -334,7 +335,7 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
                       key={opt.score}
                       type="button"
                       onClick={() => handleRate(item.surahId, item.verseNumber, opt.score)}
-                      className={`flex-1 min-h-[36px] rounded-md border py-1 text-[10px] font-medium transition-colors cursor-pointer ${opt.color}`}
+                      className={`flex-1 min-h-[44px] rounded-md border py-1 text-[10px] font-medium transition-colors cursor-pointer ${opt.color}`}
                       title={`Skor SM-2: ${opt.score}/5`}
                     >
                       {opt.label}

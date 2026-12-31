@@ -7,7 +7,8 @@ import { compareArabicRecitation, appendReciteHistory } from './recitation-utils
 import type { ReciteResult, VerseData } from './types'
 
 export function useQuranRecite(selectedSurah: number, verses: VerseData[]) {
-  const store = useQuranPulseStore()
+  const addXp = useQuranPulseStore((s) => s.addXp)
+  const updateHafazanVerse = useQuranPulseStore((s) => s.updateHafazanVerse)
   const [isRecording, setIsRecording] = useState(false)
   const [isTranscribing, setIsTranscribing] = useState(false)
   const [reciteError, setReciteError] = useState<string | null>(null)
@@ -33,8 +34,8 @@ export function useQuranRecite(selectedSurah: number, verses: VerseData[]) {
 
       const cmp = compareArabicRecitation(verse.arabic, transcribed)
       const xpEarned = Math.floor(cmp.accuracy / 10) * 5
-      if (xpEarned > 0) store.addXp(xpEarned)
-      store.updateHafazanVerse(selectedSurah, verse.verseNumber, cmp.accuracy >= 70)
+      if (xpEarned > 0) addXp(xpEarned)
+      updateHafazanVerse(selectedSurah, verse.verseNumber, cmp.accuracy >= 70)
 
       appendReciteHistory({
         surahId: selectedSurah,
@@ -61,7 +62,7 @@ export function useQuranRecite(selectedSurah: number, verses: VerseData[]) {
         xpEarned,
       })
     },
-    [verses, reciteVerseIdx, selectedSurah, store]
+    [verses, reciteVerseIdx, selectedSurah, addXp, updateHafazanVerse]
   )
 
   const stopRecording = useCallback(() => {

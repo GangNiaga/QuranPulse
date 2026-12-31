@@ -51,6 +51,11 @@ export function KalendarView() {
 
   const currentMonth = calendarData[selectedMonth]
   const notableDays = currentMonth?.notableDays || []
+  // Hijri months alternate 29/30 days — derive from the service instead of hardcoding 30.
+  const hijriDaysInMonth =
+    currentMonth?.hijriYear != null
+      ? jakimService.getHijriDaysInMonth(currentMonth.hijriYear, selectedMonth + 1)
+      : 30
   const dayNames = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab']
   const gregorianTodayFull = getMalaysiaDateParts().gregorianLabel
   const gregorianTodayShort = new Intl.DateTimeFormat('ms-MY', {
@@ -147,7 +152,7 @@ export function KalendarView() {
               />
             </div>
           ) : (
-            Array.from({ length: 30 }).map((_, i) => {
+            Array.from({ length: hijriDaysInMonth }).map((_, i) => {
               const day = i + 1
               const isToday =
                 hijriDate && day === hijriDate.day && selectedMonth === hijriDate.month - 1

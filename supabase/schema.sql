@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS profiles (
   UNIQUE(user_id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON public.profiles (user_id);
+
 -- ─── Bookmarked Verses ────────────────────────────────────
 CREATE TABLE IF NOT EXISTS bookmarked_verses (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -30,6 +32,8 @@ CREATE TABLE IF NOT EXISTS bookmarked_verses (
   UNIQUE(user_id, surah_id, verse_number)
 );
 
+CREATE INDEX IF NOT EXISTS idx_bookmarked_verses_user_id ON public.bookmarked_verses (user_id);
+
 -- ─── Bookmarked Surahs ────────────────────────────────────
 CREATE TABLE IF NOT EXISTS bookmarked_surahs (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -38,6 +42,8 @@ CREATE TABLE IF NOT EXISTS bookmarked_surahs (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(user_id, surah_id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_bookmarked_surahs_user_id ON public.bookmarked_surahs (user_id);
 
 -- ─── Reading Progress ─────────────────────────────────────
 CREATE TABLE IF NOT EXISTS reading_progress (
@@ -51,6 +57,8 @@ CREATE TABLE IF NOT EXISTS reading_progress (
   UNIQUE(user_id)
 );
 
+CREATE INDEX IF NOT EXISTS idx_reading_progress_user_id ON public.reading_progress (user_id);
+
 -- ─── Tasbih Sessions ──────────────────────────────────────
 CREATE TABLE IF NOT EXISTS tasbih_sessions (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -62,6 +70,8 @@ CREATE TABLE IF NOT EXISTS tasbih_sessions (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_tasbih_sessions_user_id ON public.tasbih_sessions (user_id);
 
 -- ─── Iqra Progress ────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS iqra_progress (
@@ -75,6 +85,8 @@ CREATE TABLE IF NOT EXISTS iqra_progress (
   UNIQUE(user_id, book_number, page_number)
 );
 
+CREATE INDEX IF NOT EXISTS idx_iqra_progress_user_id ON public.iqra_progress (user_id);
+
 -- ─── Chat History (Ustaz AI) ─────────────────────────────
 CREATE TABLE IF NOT EXISTS chat_messages (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -84,6 +96,8 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE INDEX IF NOT EXISTS idx_chat_messages_user_id ON public.chat_messages (user_id);
+
 -- ─── XP Log ──────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS xp_log (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -92,6 +106,8 @@ CREATE TABLE IF NOT EXISTS xp_log (
   source TEXT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_xp_log_user_id ON public.xp_log (user_id);
 
 -- ─── Anonymous User Sessions (server/service-role only) ───
 CREATE TABLE IF NOT EXISTS anonymous_sessions (

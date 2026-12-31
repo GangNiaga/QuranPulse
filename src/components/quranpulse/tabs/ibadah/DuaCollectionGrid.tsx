@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   BookOpen,
@@ -74,6 +74,15 @@ export function DuaCollectionGrid() {
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false)
   const [favoriteIds, setFavoriteIds] = useState<string[]>([])
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) {
+        clearTimeout(copiedTimerRef.current)
+      }
+    }
+  }, [])
 
   const [semanticState, setSemanticState] = useState<{
     status: 'idle' | 'loading' | 'ready' | 'error'
@@ -140,7 +149,11 @@ export function DuaCollectionGrid() {
     try {
       await navigator.clipboard.writeText(text)
       setCopiedId(entry.id)
-      window.setTimeout(() => {
+      if (copiedTimerRef.current !== null) {
+        clearTimeout(copiedTimerRef.current)
+      }
+      copiedTimerRef.current = setTimeout(() => {
+        copiedTimerRef.current = null
         setCopiedId((current) => (current === entry.id ? null : current))
       }, 1800)
     } catch {

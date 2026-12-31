@@ -15,12 +15,16 @@ const CARD_STYLE = {
 }
 
 export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
-  const store = useQuranPulseStore()
+  const bookmarkedSurahsState = useQuranPulseStore((s) => s.bookmarkedSurahs)
+  const bookmarkedVersesList = useQuranPulseStore((s) => s.bookmarkedVerses)
+  const toggleSurahBookmark = useQuranPulseStore((s) => s.toggleSurahBookmark)
+  const toggleVerseBookmark = useQuranPulseStore((s) => s.toggleVerseBookmark)
   const ayahNotes = useQuranReaderStore((s) => s.ayahNotes)
   const deleteAyahNote = useQuranReaderStore((s) => s.deleteAyahNote)
 
-  const bookmarkedSurahs = SURAH_LIST.filter((s) => store.isSurahBookmarked(s.id))
-  const bookmarkedVersesList = store.bookmarkedVerses
+  const bookmarkedSurahs = SURAH_LIST.filter((s) =>
+    bookmarkedSurahsState.some((b) => b.surahId === s.id)
+  )
   const notesList = Object.values(ayahNotes).sort((a, b) => b.updatedAt - a.updatedAt)
 
   return (
@@ -113,7 +117,7 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => store.toggleSurahBookmark(surah.id)}
+                  onClick={() => toggleSurahBookmark(surah.id)}
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl cursor-pointer"
                   aria-label={`Buang tanda Surah ${surah.nameMs}`}
                 >
@@ -158,7 +162,7 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => store.toggleVerseBookmark(bv.surahId, bv.verseNumber)}
+                    onClick={() => toggleVerseBookmark(bv.surahId, bv.verseNumber)}
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl cursor-pointer"
                     aria-label={`Buang tanda Ayat ${bv.surahId}:${bv.verseNumber}`}
                   >

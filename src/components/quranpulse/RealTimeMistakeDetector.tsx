@@ -80,14 +80,19 @@ export default function RealTimeMistakeDetector({
     activeTargetRef.current = activeTargetText
   }, [activeTargetText])
 
-  // Fetch real Surah text from API only when not bundled locally (setState strictly inside async callbacks)
+  // Fetch real Surah text from API only when not bundled locally
   useEffect(() => {
     if (propTargetText || localAyahs.length > 0 || fetchedAyahsBySurah[selectedSurahId]?.length) return
     const controller = new AbortController()
     const targetId = selectedSurahId
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mark loading before fetch (TUGAS-20g)
+    setLoadingSurahId(targetId)
+
     fetch(apiUrl(`/api/quran/surah?number=${targetId}`), { signal: controller.signal })
       .then(res => res.json())
       .then(json => {
+        if (controller.signal.aborted) return
         if (json.success && Array.isArray(json.data?.ayahs) && json.data.ayahs.length > 0) {
           const mapped = json.data.ayahs.map((a: { numberInSurah: number; text: string }) => ({
             verseNumber: a.numberInSurah,
@@ -104,12 +109,14 @@ export default function RealTimeMistakeDetector({
         }
       })
       .catch(err => {
-        if ((err as { name?: string })?.name !== 'AbortError') {
+        if (!controller.signal.aborted && (err as { name?: string })?.name !== 'AbortError') {
           setLoadErrorBySurah(prev => ({ ...prev, [targetId]: 'Tidak dapat menghubungi /api/quran/surah.' }))
         }
       })
       .finally(() => {
-        setLoadingSurahId(prev => (prev === targetId ? null : prev))
+        if (!controller.signal.aborted) {
+          setLoadingSurahId(prev => (prev === targetId ? null : prev))
+        }
       })
     return () => controller.abort()
   }, [selectedSurahId, propTargetText, localAyahs.length, fetchedAyahsBySurah])
@@ -288,13 +295,19 @@ export default function RealTimeMistakeDetector({
           <select
             value={selectedSurahId}
             onChange={e => {
+              const nextId = parseInt(e.target.value, 10)
               stopListening()
-              setSelectedSurahId(parseInt(e.target.value, 10))
+              setSelectedSurahId(nextId)
               setSelectedAyahNum(1)
               setComparison(null)
               setTranscript('')
+              if (!propTargetText && getSurahVerses(nextId).length === 0 && !fetchedAyahsBySurah[nextId]?.length) {
+                setLoadingSurahId(nextId)
+              } else {
+                setLoadingSurahId(null)
+              }
             }}
-            className="min-h-[42px] flex-1 min-w-[150px] rounded-lg border px-2.5 py-1.5 text-xs outline-none"
+            className="min-h-[44px] flex-1 min-w-[150px] rounded-lg border px-2.5 py-1.5 text-xs outline-none"
             style={{
               borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
               background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
@@ -319,7 +332,7 @@ export default function RealTimeMistakeDetector({
               setComparison(null)
               setTranscript('')
             }}
-            className="min-h-[42px] w-20 rounded-lg border px-2 py-1.5 text-xs text-center outline-none"
+            className="min-h-[44px] w-20 rounded-lg border px-2 py-1.5 text-xs text-center outline-none"
             style={{
               borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
               background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',

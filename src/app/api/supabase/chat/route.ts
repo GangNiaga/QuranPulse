@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { logger } from '@/lib/logger'
 import { getAuthenticatedUser } from '@/lib/supabase/auth'
 import { getRateLimitResponse } from '@/lib/api-auth'
+
+const SAFE_CLOUD_ERROR = 'Penyegerakan awan tidak tersedia. Data anda disimpan secara tempatan pada peranti ini.'
 
 // GET /api/supabase/chat?limit=50
 export async function GET(request: NextRequest) {
@@ -25,12 +28,13 @@ export async function GET(request: NextRequest) {
       .limit(limit)
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: SAFE_CLOUD_ERROR }, { status: 500 })
     }
 
     return NextResponse.json({ messages: data })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'An unexpected error occurred'
+    logger.error('api:supabase:unhandled', error instanceof Error ? error.message : String(error))
+    const message = SAFE_CLOUD_ERROR
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
@@ -39,6 +43,15 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const rateLimitResponse = getRateLimitResponse(request, 30, 60000)
   if (rateLimitResponse) return rateLimitResponse
+
+  // Reject oversized requests early (1MB limit)
+  const contentLength = request.headers.get('content-length')
+  if (contentLength && parseInt(contentLength, 10) > 1_000_000) {
+    return NextResponse.json(
+      { success: false, error: 'Request body terlalu besar (maksimum 1MB)' },
+      { status: 413 }
+    )
+  }
 
   try {
     const { user, error: authError, supabase } = await getAuthenticatedUser(request)
@@ -63,12 +76,13 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: SAFE_CLOUD_ERROR }, { status: 500 })
     }
 
     return NextResponse.json({ message: data })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'An unexpected error occurred'
+    logger.error('api:supabase:unhandled', error instanceof Error ? error.message : String(error))
+    const message = SAFE_CLOUD_ERROR
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
@@ -90,12 +104,13 @@ export async function DELETE(request: NextRequest) {
       .eq('user_id', user.id)
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      return NextResponse.json({ error: SAFE_CLOUD_ERROR }, { status: 500 })
     }
 
     return NextResponse.json({ success: true })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'An unexpected error occurred'
+    logger.error('api:supabase:unhandled', error instanceof Error ? error.message : String(error))
+    const message = SAFE_CLOUD_ERROR
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useState } from 'react'
+import { Fragment, memo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Bookmark, CheckCircle2, Loader2, MessageCircle,
@@ -40,19 +40,26 @@ interface QuranVerseCardProps {
   setAyahRef: (verseNumber: number, el: HTMLDivElement | null) => void
 }
 
-export function QuranVerseCard({
+export const QuranVerseCard = memo(function QuranVerseCard({
   selectedSurah, surahInfo, verse, isPlayingAyah, isHighlightedAyah, isAudioLoading,
   isSajda, sajdaType, showTranslation, showEnTranslation, showTajwid, showWordByWord,
   selectedWord, setSelectedWord, currentWordIndex, togglePlay, openTafsir,
   handleShareVerse, onShareStudyLink, onSelectAyah, isRead, onToggleRead, setAyahRef,
 }: QuranVerseCardProps) {
-  const store = useQuranPulseStore()
+  // Narrow selectors (TUGAS-15): each card subscribes only to the two values it
+  // renders, so a store change elsewhere cannot re-render every ayah card.
+  const isBookmarked = useQuranPulseStore((s) =>
+    s.isVerseBookmarked(selectedSurah, verse.verseNumber)
+  )
+  const arabicSizeClass = getArabicFontClass(
+    useQuranPulseStore((s) => s.arabicFontSize),
+    useQuranPulseStore((s) => s.elderlyMode)
+  )
+  const toggleVerseBookmark = useQuranPulseStore((s) => s.toggleVerseBookmark)
+  const openUstazWithPrompt = useQuranPulseStore((s) => s.openUstazWithPrompt)
   const hasNote = useQuranReaderStore((s) => Boolean(s.ayahNotes[makeAyahNoteKey(selectedSurah, verse.verseNumber)]))
   const [editingNote, setEditingNote] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
-
-  const isBookmarked = store.isVerseBookmarked(selectedSurah, verse.verseNumber)
-  const arabicSizeClass = getArabicFontClass(store.arabicFontSize, store.elderlyMode)
 
   const renderTajwidWord = (word: string) =>
     segmentTajweedText(word).map((tok, ti) => (
@@ -238,7 +245,7 @@ export function QuranVerseCard({
               type="button"
               className="qp-press min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl cursor-pointer"
               style={btnStyle}
-              onClick={() => store.toggleVerseBookmark(selectedSurah, verse.verseNumber)}
+              onClick={() => toggleVerseBookmark(selectedSurah, verse.verseNumber)}
               aria-label={`Tanda ayat ${verse.verseNumber}`}
             >
               <Bookmark
@@ -283,7 +290,7 @@ export function QuranVerseCard({
               style={{ background: 'rgba(212, 175, 55, 0.12)', border: '1px solid rgba(212, 175, 55, 0.35)', color: 'var(--qp-gold, #d4af37)' }}
               onClick={() => {
                 setMoreOpen(false)
-                store.openUstazWithPrompt(
+                openUstazWithPrompt(
                   `Terangkan maksud, pengajaran dan tafsir ringkas Surah ${surahInfo?.nameMs || selectedSurah} (${selectedSurah}:${verse.verseNumber}): "${verse.translation || ''}"`
                 )
               }}
@@ -343,4 +350,4 @@ export function QuranVerseCard({
       </div>
     </motion.div>
   )
-}
+})

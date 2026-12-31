@@ -15,6 +15,7 @@
 [![Bun Test](https://img.shields.io/badge/Bun_Test-252_Pass_(40_Files)-f472b6?logo=bun)](https://bun.sh/)
 [![Capacitor 6 SDK 35](https://img.shields.io/badge/Capacitor-6_Android_SDK_35_%2F_iOS-119eff?logo=capacitor)](https://capacitorjs.com/)
 [![Vercel sin1](https://img.shields.io/badge/Live-quranpulse.gangniaga.my-d4af37?logo=vercel)](https://quranpulse.gangniaga.my)
+[![Security Beta 7](https://img.shields.io/badge/Security-Beta_7_Hardened-success?logo=securityscorecard)](./SECURITY.md)
 
 </div>
 
@@ -66,6 +67,31 @@ Antaramuka teras dikawal oleh `src/components/quranpulse/AppShell.tsx` dengan **
 
 ### 5. Tetapan (`TetapanTab.tsx`)
 - Pemilih Zon Dinamik JAKIM (GPS hanya mencadangkan, pengguna mengesahkan), **Kesihatan Azan** (`AzanHealthCard.tsx` + ujian bunyi & Azan Ringkas), **`AiEdgeSettingsView`** (pengesan WebGPU/WebNN/RAM, 4 model opt-in *tidak* dibundel dalam APK/JS, penanda aras perkakasan), **Pelaras Saiz Fon Arab dengan pratonton langsung**, **Mod Warga Emas** (`.qp-elderly`), Bahasa, Tema (`Raudhah V2027` / `Calm OLED` / `Auto-Solat MYT`), Eksport/Import JSON lokal, **Tentang & Pematuhan** (penafian bebas JAKIM, pautan HTTPS rasmi, ruang nombor perakuan LPPPQ KDN Akta 326), Polisi Privasi (`/privacy`), dan **Aliran Kali Pertama 3-Langkah** boleh langkau
+
+---
+
+## 🔒 Security Features (Beta 7 Hardened)
+
+QuranPulse Beta 7 introduces a multi-layer security architecture to protect the sanctity of digital Islamic content and user privacy.
+
+| Feature | Implementation | Notes |
+|---|---|---|
+| **Rate Limiting** | Upstash Redis + In-Memory Fallback | Prevents API abuse and brute-force attacks. |
+| **IP Spoofing Protection** | Header trust validation & Geo-fencing | Restricts non-authentic origin requests. |
+| **Request Size Limits** | 1MB hard cap on all JSON payloads | Protects against Payload Large attacks. |
+| **Input Validation** | Zod strict schema enforcement | Zero-trust parsing for all external inputs. |
+| **Security Headers** | HSTS, CSP (Strict), X-Frame-Options | Prevents XSS, Clickjacking, and MitM. |
+| **Cache Policies** | `Cache-Control` immutable + SWR v1.4.0 | Secure content delivery with valid integrity. |
+| **Error Handling** | Sanitized Production Errors | Prevents sensitive stack-trace leakage. |
+| **Auth & Authz** | Stateless Token-based authorization | Secure access to protected API routes. |
+| **Timeout Protection** | 10s Execution Limit | Prevents server-side hang and resource exhaustion. |
+| **Content Policy** | JAKIM 2024 Compliance Gate | Automated audit for KDN Akta 326 (0 Rumi). |
+
+## 🛡️ Security Documentation
+
+For detailed security audits and testing procedures, refer to:
+- [SECURITY.md](./SECURITY.md) — Comprehensive security guide and vulnerability reporting.
+- `scripts/security-test.ts` — Automated security test suite (Run with `bun scripts/security-test.ts`).
 
 ---
 
@@ -149,6 +175,12 @@ LLM_MODEL=gpt-4o-mini
 
 - **Lesen:** MIT License untuk kod sumber asli (lihat [LICENSE](./LICENSE)), dengan pengecualian jelas bagi teks Al-Quran (Akta 326 KDN) dan bahan pihak ketiga dalam [WAQF.md](./WAQF.md).
 - **Penghargaan:** Portal rasmi JAKIM (`e-solat.gov.my`, `myhadith.islam.gov.my`, `e-smaf.islam.gov.my`, `islam.gov.my`), Pejabat Mufti Wilayah Persekutuan (`muftiwp.gov.my`), `waktusolat.app`, `alquran.cloud`, `cdn.islamic.network`, dan komuniti sumber terbuka Malaysia.
+
+---
+
+## 🕌 Nadi 60 — Dedikasi Rasmi
+
+Didedikasikan kepada **Almarhum Ab Shukor bin Nawi (30 Ogos 1941 – 23 Disember 2026)**, pengasas idea Nadi 60. Dibangunkan oleh **Megat Shazree Zainal bin Shukor**.
 
 ---
 

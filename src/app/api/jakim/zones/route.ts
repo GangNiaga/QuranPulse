@@ -11,6 +11,12 @@ export async function GET(request: NextRequest) {
 
   try {
     const forceRefresh = request.nextUrl.searchParams.get('refresh') === '1'
+
+    // Stricter rate limit for refresh operations (max 5 per minute)
+    if (forceRefresh) {
+      const refreshRateLimit = getRateLimitResponse(request, 5, 60000, 'zones-refresh')
+      if (refreshRateLimit) return refreshRateLimit
+    }
     const { zones, source, isStaticFallback, updatedAt } =
       await jakimService.fetchZonesWithMeta({ forceRefresh })
 
@@ -35,7 +41,7 @@ export async function GET(request: NextRequest) {
       }
     )
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to fetch zones'
+    const message = error instanceof Error ? error.message : 'Gagal mendapatkan senarai zon'
     return NextResponse.json(
       { success: false, error: message },
       { status: 500 }

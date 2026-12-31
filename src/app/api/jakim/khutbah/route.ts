@@ -14,14 +14,14 @@ export async function GET(request: NextRequest) {
 
     if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return NextResponse.json(
-        { success: false, data: [], error: 'Date must be in YYYY-MM-DD format', isFallback: false },
+        { success: false, data: [], error: 'Tarikh mestilah dalam format YYYY-MM-DD', isFallback: false },
         { status: 400 }
       )
     }
 
     const result = await jakimService.getKhutbah(date)
     const cacheControl = result.isFallback
-      ? 'public, s-maxage=60, stale-while-revalidate=300'
+      ? 'no-store'  // Never cache fallback data
       : 'public, s-maxage=3600, stale-while-revalidate=86400'
 
     return NextResponse.json(

@@ -13,13 +13,13 @@
 - **Atmosfera:** Permukaan kaca adaptif `.glass-v7` dan corak titik geometri halus `.bg-pattern-dots-raudhah` tanpa gangguan visual pada ayat Al-Quran.
 
 ## 2. Color Palette & Semantic Roles
-| Tema | `--qp-bg-deep` | `--qp-bg-medium` | `--qp-accent` | `--qp-gold` | `--qp-text` | `color-scheme` |
-|---|---|---|---|---|---|---|
-| `oled` *(Dark Default)* | `#000000` | `#0a0a0a` | `#d4af37` | `#d4af37` | `#f4f4f5` | `dark` |
-| `raudhah` *(V2027 Light)* | `#FAFAF5` | `#F5F0E8` | `#1B6B5A` | `#9A7417` (`#C4972A` bright) | `#2D2A26` | `light` |
-| `parchment` *(Light)* | `#fbf7ee` | `#f2e9d8` | `#b45309` | `#92400e` | `#1c1917` | `light` |
-| `navy` *(Dark)* | `#060913` | `#111628` | `#3b82f6` | `#fbbf24` | `#ffffff` | `dark` |
-| `sapphire` *(Dark)* | `#050b1e` | `#0c1738` | `#6366f1` | `#fbbf24` | `#ffffff` | `dark` |
+| Tema | `--qp-bg-deep` | `--qp-bg-medium` | `--qp-bg-light` | `--qp-accent` | `--qp-accent-light` | `--qp-gold` | `--qp-gold-bright` | `--qp-text` | `--qp-text-secondary` | `--qp-text-muted` | `color-scheme` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `oled` *(Dark Default)* | `#000000` | `#0a0a0a` | `#141414` | `#d4af37` | `#f3e5ab` | `#d4af37` | `#f3e5ab` | `#f4f4f5` | `#d4d4d8` | `#a1a1aa` | `dark` |
+| `raudhah` *(V2027 Light)* | `#FAFAF5` | `#F5F0E8` | `#EBE4D5` | `#1B6B5A` | `#268E76` | `#9A7417` | `#C4972A` | `#2D2A26` | `#4A453F` | `#767067` | `light` |
+| `parchment` *(Light)* | `#fbf7ee` | `#f2e9d8` | `#e5d6be` | `#b45309` | `#d97706` | `#92400e` | `#b45309` | `#1c1917` | `#44403c` | `#57534e` | `light` |
+| `navy` *(Dark)* | `#060913` | `#111628` | `#1b223c` | `#3b82f6` | `#60a5fa` | `#fbbf24` | `#fbbf24` | `#ffffff` | `#e2e8f0` | `#94a3b8` | `dark` |
+| `sapphire` *(Dark)* | `#050b1e` | `#0c1738` | `#162552` | `#6366f1` | `#818cf8` | `#fbbf24` | `#fbbf24` | `#ffffff` | `#e2e8f0` | `#94a3b8` | `dark` |
 
 - **Peraturan Kontras Keras:** Dilarang meletakkan teks gelap di atas scrim gelap atau warna statik `bg-[#0a0a0a]` / `text-zinc-100` pada komponen kongsi; wajib gunakan CSS variables `var(--qp-*)`.
 

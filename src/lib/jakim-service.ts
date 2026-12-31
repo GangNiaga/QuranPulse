@@ -589,6 +589,9 @@ interface StoredZonesPayload {
   updatedAt: number
 }
 
+// Bounded LRU in-memory cache: prevents unbounded growth during long-lived sessions
+// and multi-day / multi-zone browsing (TUGAS-20a).
+export const JAKIM_CACHE_MAX_ENTRIES = 500
 const cache = new Map<string, CacheEntry<unknown>>()
 
 function getCached<T>(key: string): T | null {
@@ -598,10 +601,21 @@ function getCached<T>(key: string): T | null {
     cache.delete(key)
     return null
   }
+  // Refresh insertion order so eviction is true least-recently-used
+  cache.delete(key)
+  cache.set(key, entry)
   return entry.data as T
 }
 
 function setCache<T>(key: string, data: T, ttlMs: number): void {
+  if (cache.has(key)) {
+    cache.delete(key)
+  }
+  while (cache.size >= JAKIM_CACHE_MAX_ENTRIES) {
+    const oldestKey = cache.keys().next().value
+    if (oldestKey === undefined) break
+    cache.delete(oldestKey)
+  }
   cache.set(key, { data, expiry: Date.now() + ttlMs })
 }
 
@@ -662,7 +676,7 @@ class JakimService {
   private readonly API_BASE = 'https://api.waktusolat.app'
   private readonly CACHE_TTL = 3600000 // 1 hour
 
-  private async fetchWithTimeout(url: string, timeoutMs = 10000): Promise<Response> {
+  private async fetchWithTimeout(url: string, timeoutMs = 15000): Promise<Response> {
     return fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
   }
 
@@ -1190,6 +1204,39 @@ class JakimService {
       monthName: monthInfo.name,
       monthNameMs: monthInfo.nameMs,
     }
+  }
+
+  // ─── Hijri month length (29/30), consistent with the Malaysia-aligned
+  // linear-epoch converter above so KalendarView never hardcodes 30 days. ───
+  getHijriDaysInMonth(year: number, month: number): number {
+    if (!Number.isFinite(year) || !Number.isFinite(month)) return 30
+    const normalizedMonth = Math.min(Math.max(Math.floor(month), 1), 12)
+    const monthInfo = HIJRI_MONTHS[normalizedMonth - 1]
+    const start = this.hijriToGregorian({
+      year: Math.floor(year),
+      month: normalizedMonth,
+      day: 1,
+      monthName: monthInfo.name,
+      monthNameMs: monthInfo.nameMs,
+    })
+    const next =
+      normalizedMonth === 12
+        ? this.hijriToGregorian({
+            year: Math.floor(year) + 1,
+            month: 1,
+            day: 1,
+            monthName: HIJRI_MONTHS[0].name,
+            monthNameMs: HIJRI_MONTHS[0].nameMs,
+          })
+        : this.hijriToGregorian({
+            year: Math.floor(year),
+            month: normalizedMonth + 1,
+            day: 1,
+            monthName: HIJRI_MONTHS[normalizedMonth].name,
+            monthNameMs: HIJRI_MONTHS[normalizedMonth].nameMs,
+          })
+    const days = Math.round((next.getTime() - start.getTime()) / (24 * 60 * 60 * 1000))
+    return days >= 30 ? 30 : 29
   }
 
   // ─── Hijri to Gregorian (Malaysia-aligned epoch 622-07-19) ────

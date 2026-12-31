@@ -143,6 +143,9 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
     const checkSchedule = () => {
       const now = new Date()
       const today = getTodayIsoDate()
+      // Post-midnight guard: never fire azan/berbuka from yesterday's snapshot
+      // (the shared client refetches at midnight MYT; until then, skip).
+      if (sharedPrayer.data?.date && sharedPrayer.data.date !== today) return
       const currentTotal = now.getHours() * 60 + now.getMinutes()
 
       if (azanSettings.enabled) {
@@ -150,7 +153,14 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
         for (const key of keys) {
           const pMin = parseTimeToMinutes(prayerTimes[key])
           const dedup = `${today}:${key}`
-          if (pMin !== null && pMin === currentTotal && !triggeredKeysRef.current.has(dedup)) {
+          // Window of up to 2 minutes so a missed 15s tick (backgrounded tab)
+          // still triggers the azan; dedup key prevents repeat notifications.
+          if (
+            pMin !== null &&
+            currentTotal >= pMin &&
+            currentTotal <= pMin + 2 &&
+            !triggeredKeysRef.current.has(dedup)
+          ) {
             triggeredKeysRef.current.add(dedup)
             triggerAzan(key)
           }
@@ -160,13 +170,18 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
       if (azanSettings.berbukaAlert && prayerTimes.maghrib) {
         const maghribMin = parseTimeToMinutes(prayerTimes.maghrib)
         const berbukaDedup = `${today}:berbuka`
-        if (
-          maghribMin !== null &&
-          currentTotal === maghribMin - 20 &&
-          !triggeredKeysRef.current.has(berbukaDedup)
-        ) {
-          triggeredKeysRef.current.add(berbukaDedup)
-          triggerFastingReminder(prayerTimes.maghrib)
+        // Null-guard first (TS18047): compute the window only when maghribMin exists.
+        if (maghribMin !== null) {
+          const windowStart = maghribMin - 20
+          const windowEnd = maghribMin - 18 // tolerance of up to 2 minutes
+          if (
+            currentTotal >= windowStart &&
+            currentTotal < windowEnd &&
+            !triggeredKeysRef.current.has(berbukaDedup)
+          ) {
+            triggeredKeysRef.current.add(berbukaDedup)
+            triggerFastingReminder(prayerTimes.maghrib)
+          }
         }
       }
     }
@@ -302,7 +317,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
                           }
                         : {
                             background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
-                            color: 'var(--qp-text-muted, #71717a)',
+                            color: 'var(--qp-text-muted)',
                           }
                     }
                   >
@@ -312,7 +327,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
                     <div className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                       Peringatan Solat
                     </div>
-                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted)' }}>
                       Ikut zon {selectedZone}
                     </div>
                   </div>
@@ -350,7 +365,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
                           }
                         : {
                             background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
-                            color: 'var(--qp-text-muted, #71717a)',
+                            color: 'var(--qp-text-muted)',
                           }
                     }
                   >
@@ -360,7 +375,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
                     <div className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                       Nada Loceng Lembut
                     </div>
-                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted)' }}>
                       Audio sintesis tempatan
                     </div>
                   </div>
@@ -396,7 +411,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
                           }
                         : {
                             background: 'var(--qp-surface-subtle, rgba(255,255,255,0.05))',
-                            color: 'var(--qp-text-muted, #71717a)',
+                            color: 'var(--qp-text-muted)',
                           }
                     }
                   >
@@ -406,7 +421,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
                     <div className="text-xs font-medium" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
                       Peringatan Berbuka
                     </div>
-                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                    <div className="text-[10px]" style={{ color: 'var(--qp-text-muted)' }}>
                       {prayerTimes?.maghrib ? `20 min sebelum ${prayerTimes.maghrib}` : 'Ikut waktu Maghrib'}
                     </div>
                   </div>
@@ -448,7 +463,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
                   <div className="grid grid-cols-5 gap-1 text-center font-mono qp-tabular">
                     {(['subuh', 'zohor', 'asar', 'maghrib', 'isyak'] as Array<keyof SolatTimesMap>).map((k) => (
                       <div key={k}>
-                        <div className="text-[9px]" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                        <div className="text-[9px]" style={{ color: 'var(--qp-text-muted)' }}>
                           {PRAYER_LABELS[k].slice(0, 3)}
                         </div>
                         <div className="text-[10px] font-semibold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
@@ -547,7 +562,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
               type="button"
               onClick={() => setActiveNotification(null)}
               className="flex h-10 w-10 items-center justify-center rounded-lg qp-press cursor-pointer"
-              style={{ color: 'var(--qp-text-muted, #71717a)' }}
+              style={{ color: 'var(--qp-text-muted)' }}
               aria-label="Tutup notifikasi"
             >
               <X className="h-4 w-4" />

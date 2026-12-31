@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { searchFatwaDB, formatFatwaContext, type FatwaItem } from '@/lib/fatwa-db'
 import { logger } from '@/lib/logger'
-import { getDistributedRateLimitResponse } from '@/lib/api-auth'
+import { sanitizeAiOutput, sanitizeErrorMessage } from '@/lib/ai-sanitize'
+import { getDailyQuotaResponse, getDistributedRateLimitResponse } from '@/lib/api-auth'
 import { JAKIM_2024_SYSTEM_GUARDRAILS, checkIslamicMediaPolicy } from '@/lib/jakim-content-policy'
 
 export const maxDuration = 30
@@ -109,8 +110,22 @@ function toStructuredCitations(fatwas: FatwaItem[]): StructuredCitation[] {
 }
 
 export async function POST(req: NextRequest) {
+  // Check the daily quota first so every attempt consumes the daily bucket;
+  // otherwise a 15/min burst would return before the 50/day limit is ever reached.
+  const dailyQuota = await getDailyQuotaResponse(req, 50, 'ustaz-ai-daily')
+  if (dailyQuota) return dailyQuota
+
   const rateLimitResponse = await getDistributedRateLimitResponse(req, 15, 60000)
   if (rateLimitResponse) return rateLimitResponse
+
+  // Reject oversized requests early (1MB limit)
+  const contentLength = req.headers.get('content-length')
+  if (contentLength && parseInt(contentLength, 10) > 1_000_000) {
+    return NextResponse.json(
+      { success: false, error: 'Request body terlalu besar (maksimum 1MB)' },
+      { status: 413 }
+    )
+  }
 
   try {
     let body: unknown
@@ -172,6 +187,8 @@ export async function POST(req: NextRequest) {
     }
 
     // 1. Lightweight RAG grounding against local fatwa-db.json (ONLY matched items — never unrelated defaults!)
+    // TODO: semantic search fallback (vector similarity over fatwa embeddings) —
+    // terlalu besar untuk lane remediation ini; jadwalkan di lane berikutnya.
     const matchedFatwas: FatwaItem[] =
       enableFatwaDB !== false ? searchFatwaDB(cleanMessage, 3) : []
     const fatwaContext = matchedFatwas.length > 0 ? formatFatwaContext(matchedFatwas) : ''
@@ -245,10 +262,10 @@ export async function POST(req: NextRequest) {
           temperature: 0.3,
           max_tokens: depthTier === 'ringkas' ? 400 : depthTier === 'konteks' ? 750 : 1200,
         }),
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(15000),
       })
     } catch (err) {
-      logger.error('Ustaz AI upstream error:', err instanceof Error ? err.message : String(err))
+      logger.error('Ustaz AI upstream error:', sanitizeErrorMessage(err))
       return buildLocalFatwaFallbackResponse(matchedFatwas, structuredCitations, depthTier, personaKey)
     }
 
@@ -295,22 +312,22 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      response: responseText,
+      response: sanitizeAiOutput(responseText),
       persona: personaKey,
       depth: depthTier,
       provider: llmConfig.provider,
-      model: llmConfig.model,
+      ...(process.env.NODE_ENV !== 'production' && { model: llmConfig.model }),
       citations: structuredCitations,
       fatwaReferences: matchedFatwas,
       fatwaDbSearched: matchedFatwas.length > 0,
       isFallback: false,
     })
-  } catch (error) {
-    logger.error('Ustaz AI API Error:', error instanceof Error ? error.message : String(error))
+  } catch (error: unknown) {
+    logger.error('ustaz-ai:unhandled', error instanceof Error ? error.message : String(error))
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Ralat dalaman Ustaz AI.',
+        error: 'Ralat pelayan dalaman. Sila cuba sebentar lagi.',
         isFallback: true,
       },
       { status: 500 }

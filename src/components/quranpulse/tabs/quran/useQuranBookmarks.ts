@@ -11,11 +11,16 @@ interface UseQuranBookmarksParams {
 }
 
 export function useQuranBookmarks({ selectedSurah, verses }: UseQuranBookmarksParams) {
-  const store = useQuranPulseStore()
+  // Narrow selectors (TUGAS-15): subscribe only to khatam data + actions so
+  // unrelated store changes cannot recompute bookmark derivations.
+  const khatamMarkedVersesRaw = useQuranPulseStore((s) => s.khatamMarkedVerses)
+  const toggleKhatamVerse = useQuranPulseStore((s) => s.toggleKhatamVerse)
+  const markKhatamVersesAction = useQuranPulseStore((s) => s.markKhatamVerses)
+  const addXpAction = useQuranPulseStore((s) => s.addXp)
 
   const khatamMarkedVerses = useMemo(
-    () => new Set<string>(store.khatamMarkedVerses),
-    [store.khatamMarkedVerses]
+    () => new Set<string>(khatamMarkedVersesRaw),
+    [khatamMarkedVersesRaw]
   )
 
   const totalQuranVerses = 6236
@@ -28,8 +33,8 @@ export function useQuranBookmarks({ selectedSurah, verses }: UseQuranBookmarksPa
   }, [khatamMarkedVerses, totalQuranVerses])
 
   const toggleVerseRead = useCallback((surahId: number, verseNumber: number) => {
-    store.toggleKhatamVerse(`${surahId}-${verseNumber}`)
-  }, [store])
+    toggleKhatamVerse(`${surahId}-${verseNumber}`)
+  }, [toggleKhatamVerse])
 
   const isVerseRead = useCallback((surahId: number, verseNumber: number) => {
     return khatamMarkedVerses.has(`${surahId}-${verseNumber}`)
@@ -41,9 +46,9 @@ export function useQuranBookmarks({ selectedSurah, verses }: UseQuranBookmarksPa
       .map(v => `${selectedSurah}-${v.verseNumber}`)
       .filter(k => !khatamMarkedVerses.has(k))
     if (newKeys.length === 0) return
-    store.markKhatamVerses(newKeys)
-    store.addXp(newKeys.length * 2)
-  }, [verses, selectedSurah, khatamMarkedVerses, store])
+    markKhatamVersesAction(newKeys)
+    addXpAction(newKeys.length * 2)
+  }, [verses, selectedSurah, khatamMarkedVerses, markKhatamVersesAction, addXpAction])
 
   // Completed juz where all verses in every surah mapped to the juz are marked read
   const khatamJuzCompleted = useMemo(() => {
