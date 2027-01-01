@@ -12,7 +12,7 @@
 [![React 19](https://img.shields.io/badge/React-19-149eca?logo=react)](https://react.dev/)
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5_Strict-3178c6?logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
-[![Bun Test](https://img.shields.io/badge/Bun_Test-252_Pass_(40_Files)-f472b6?logo=bun)](https://bun.sh/)
+[![Bun Test](https://img.shields.io/badge/Bun_Test-266_Pass_(42_Files)-f472b6?logo=bun)](https://bun.sh/)
 [![Capacitor 6 SDK 35](https://img.shields.io/badge/Capacitor-6_Android_SDK_35_%2F_iOS-119eff?logo=capacitor)](https://capacitorjs.com/)
 [![Vercel sin1](https://img.shields.io/badge/Live-quranpulse.gangniaga.my-d4af37?logo=vercel)](https://quranpulse.gangniaga.my)
 [![Security Beta 7](https://img.shields.io/badge/Security-Beta_7_Hardened-success?logo=securityscorecard)](./SECURITY.md)
@@ -31,7 +31,9 @@
 
 - **Repositori Aktif:** [github.com/GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`)
 - **Produksi Live:** [quranpulse.gangniaga.my](https://quranpulse.gangniaga.my) (Vercel rantau `sin1` Singapura)
-- **Liputan Ujian Unit:** `bun test` — **252 ujian lulus** merentas **40 fail ujian** (`tests/*.test.ts`)
+- **Liputan Ujian Unit:** `bun test` — **266 ujian lulus** merentas **42 fail ujian** (`tests/*.test.ts`)
+- **Akaun & Penyegerakan Awan (pilihan):** E-mel/kata laluan **dan** Log Masuk Google (OAuth via Supabase PKCE, branding GCP "QuranPulse" tersahih) — data pilihan (profil, penanda buku, bacaan terakhir, tasbih, XP, sejarah Ustaz AI) disegerakkan ke awan dilindungi RLS; data tempatan kekal di peranti. **0 Log Masuk Wajib** — akaun sepenuhnya pilihan.
+- **Ustaz AI Live (Groq):** `/api/ustaz-ai` berjalan atas `openai/gpt-oss-120b` (Groq) dengan fallback jujur e-Fatwa tempatan (11 entri) apabila luar talian.
 - **Binaan Mudah Alih:** Capacitor 6 (`appName: "QuranPulse Malaysia"`, Android `targetSdkVersion >= 35`, enjin Azan natif Foreground Service, plugin natif `LiteRtLmPlugin.java`, 0 `AD_ID`)
 - **Al-Quran Luar Talian:** 114 Surah (6,236 ayat Rasm Uthmani + terjemahan BM, 604 halaman Mushaf, **duplikat Bismillah dibersihkan merentas 112 surah**, jarak *word highlight* audio dibaiki, **sifar tulisan Rumi** patuh KDN Akta 326 & Muzakarah MKI)
 - **Google AI Edge (Fasa 1–3, Edge-First Cloud-Fallback):** 16 modul di `src/lib/ai-edge/` untuk *local parsing*, carian semantik BM/Arab, `decision-guard` ASWJ/Tabayyun sifar token, fallback RAG offline `UstazAIChat`, imbasan Mushaf & kad kosa kata Arab↔BM, `ShazamQuranCard`, `TadabburForesightCard`, dan `EloquentDictatePanel`. Model `.litertlm`/`.tflite` pada peranti adalah **opt-in / luaran** dan **TIDAK dibundel** dalam APK atau JS.
@@ -119,7 +121,7 @@ For detailed security audits and testing procedures, refer to:
 | **Gayaan** | Tailwind CSS + `tw-animate-css` | `^4` |
 | **Komponen & Ikon** | Radix UI + shadcn/ui + Lucide React | SVG sahaja |
 | **Pengurusan Negeri** | Zustand (`persist` + `localStorage` + `IndexedDB`) | `^5.0.6` |
-| **Ujian** | Bun Test (`bun test`) | `252 pass` (`40` fail) |
+| **Ujian** | Bun Test (`bun test`) | `266 pass` (`42` fail) |
 | **Binaan Mudah Alih** | Capacitor (Android `targetSdk >= 35` & iOS) | `^6.2.1` |
 | **Rate Limit** | Upstash Redis REST (dengan sandaran in-memory) | Zero dep baharu |
 | **Hosting Produksi** | Vercel (rantau `sin1`) | `quranpulse.gangniaga.my` |
@@ -166,7 +168,11 @@ UPSTASH_REDIS_REST_TOKEN=
 GROQ_API_KEY=
 OPENAI_API_KEY=
 OPENAI_BASE_URL=https://api.openai.com/v1
-LLM_MODEL=gpt-4o-mini
+LLM_MODEL=openai/gpt-oss-120b
+
+# Supabase (akaun pilihan + cloud sync; jangan set SERVICE_ROLE di produksi tanpa call site)
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
 ---
@@ -191,4 +197,3 @@ Didedikasikan kepada **Almarhum Ab Shukor bin Nawi (30 Ogos 1941 – 23 Disember
 **QuranPulse Malaysia** — *Tiada iklan. Tiada akaun. Tiada penjejakan.*
 
 </div>
-

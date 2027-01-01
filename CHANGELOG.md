@@ -6,6 +6,23 @@ Format fail ini mematuhi [Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ---
 
+## [Unreleased] - 2027-01-02
+
+### ✨ Added
+
+#### Akaun & Penyegerakan Awan (Pilihan)
+- **Auth UI e-mel/kata laluan** (`c401f2a`): tab `Tetapan → Akaun & Penyegerakan Awan` (log masuk, daftar, log keluar), profil auto-creat, cloud sync RLS Supabase untuk penanda buku, bacaan terakhir, tasbih, XP & sejarah perbualan Ustaz AI. Akaun sepenuhnya pilihan — prinsip `0 Log Masuk Wajib` kekal.
+- **Log Masuk Google (OAuth)** (`bd183ab`): butang "Log masuk dengan Google" (`AccountSettingsView.tsx`) + route `src/app/auth/callback/route.ts` — PKCE `exchangeCodeForSession`, parameter `next` disanitasi (relative-only, lalai `/`), ralat → `/?auth_error=missing_code|exchange_failed|unexpected`. OAuth client GCP `quranpulse`, redirect URI = callback Supabase sahaja. **E2E disahkan live**: chooser → consent → code exchange → profil auto-creat → reload persist → log keluar → `401`.
+- **Branding OAuth Google tersahih** (`7816dcc`): logo 120×120 + nama **"QuranPulse"** pada consent screen (sebelum ini papar domain Supabase). Termasuk fail verification Google Search Console `public/googlee94ac1f80ae97c52.html` — **jangan padam**.
+- **Ustaz AI live Groq**: `GROQ_API_KEY` + `LLM_MODEL=openai/gpt-oss-120b` ditetapkan di Vercel — `/api/ustaz-ai` verified `provider:"groq"`, `isFallback:false`; fallback e-Fatwa tempatan (11 entri) kekal safety net.
+- **AGENTS.md**: pintu masuk kanonikal untuk ejen pembangunan (fakta semasa, perintah wajib, peta fail, gotcha, senarai NOT TESTED).
+
+### 🔒 Security
+- Client secret OAuth lama (`****0MSx`) **disabled** di GCP; satu secret aktif sahaja (`****8Dfr`) dalam use oleh Supabase.
+- Kunci `SUPABASE_SERVICE_ROLE_KEY` kekal unset (tiada call site `createServiceRoleClient()`).
+
+---
+
 ## [Beta 7] - 2026-12-31
 
 ### 🔒 Security Hardening
@@ -114,4 +131,3 @@ Format fail ini mematuhi [Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 | `523d70b` | 2026-12-27 | `feat(brand): implement Brand Guidelines v2.0 (Nadi 60 SVG/ICO/OG, Outfit+Reem Kufi, Calm OLED SplashScreen)` |
 | `2aa57fe` | 2026-12-27 | `feat: upgrade QuranPulseBeta7 (2027 suite, Wakaf Laluan A, Vercel & iOS/Android readiness)` |
 | `07cc514` | 2026-12-25 | `feat(assets): add public icons and bento media (part 7)` |
-
