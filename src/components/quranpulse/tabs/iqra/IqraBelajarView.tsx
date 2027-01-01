@@ -111,7 +111,7 @@ export function IqraBelajarView({
   const currentBook = ([
     { id: 1, title: 'Iqra 1', desc: 'Huruf Hijaiyah', icon: '', color: '#4a4aa6', pages: 28, letters: 29 },
     { id: 2, title: 'Iqra 2', desc: 'Harakat (Baris)', icon: '', color: '#6a6ab6', pages: 28, letters: 0 },
-    { id: 3, title: 'Iqra 3', desc: 'Tanwin & Mad', icon: '〰', color: '#d4af37', pages: 28, letters: 0 },
+    { id: 3, title: 'Iqra 3', desc: 'Tanwin & Mad', icon: '〰', color: 'var(--qp-gold)', pages: 28, letters: 0 },
     { id: 4, title: 'Iqra 4', desc: 'Tajwid Lanjutan', icon: '', color: '#e0c060', pages: 28, letters: 0 },
     { id: 5, title: 'Iqra 5', desc: 'Waqaf & Ibtida', icon: '', color: '#3a3a8a', pages: 28, letters: 0 },
     { id: 6, title: 'Iqra 6', desc: 'Bacaan Al-Quran', icon: '', color: '#2a2a6a', pages: 28, letters: 0 },
@@ -432,13 +432,13 @@ function renderIqraContent(
     return (
       <div className="w-full">
         <div className="text-center mb-3">
-          <span className="text-xs px-2 py-1 rounded-full" style={{ background: 'rgba(212,175,55,0.1)', color: '#d4af37' }}>Tanwin & Mad</span>
+          <span className="text-xs px-2 py-1 rounded-full" style={{ background: 'color-mix(in srgb, var(--qp-gold) 10%, transparent)', color: 'var(--qp-gold)' }}>Tanwin & Mad</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {TANWIN_MAD_DATA.map(item => (
-            <div key={item.id} className="rounded-xl p-2.5 text-center" style={{ background: 'rgba(212,175,55,0.04)', border: '1px solid rgba(212,175,55,0.1)' }}>
+            <div key={item.id} className="rounded-xl p-2.5 text-center" style={{ background: 'color-mix(in srgb, var(--qp-gold) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 10%, transparent)' }}>
               <div className="text-xl font-arabic" style={{ color: 'var(--qp-text, #ffffff)' }}>{item.symbol}</div>
-              <div className="text-xs font-medium mt-1" style={{ color: '#d4af37' }}>{item.name}</div>
+              <div className="text-xs font-medium mt-1" style={{ color: 'var(--qp-gold)' }}>{item.name}</div>
               <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>{item.desc}</div>
             </div>
           ))}

@@ -775,3 +775,8 @@ body[data-theme] {
   min-height: var(--qp-touch-min);
 }
 
+/* ─── Keyboard Inset Fix (soft-keyboard lift) ─── */
+.qp-kb-lift {
+  transform: translateY(calc(-1 * var(--keyboard-height, 0px)));
+  transition: transform 0.15s ease-out;
+}

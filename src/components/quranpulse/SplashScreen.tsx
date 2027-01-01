@@ -27,12 +27,12 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
         >
           {/* Subtle Gold Grid Atmosphere (100% CSS, offline-safe) */}
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="absolute inset-0 opacity-[0.04] bg-[linear-gradient(to_right,#D4AF37_1px,transparent_1px),linear-gradient(to_bottom,#D4AF37_1px,transparent_1px)] bg-[size:48px_48px]" />
+            <div className="absolute inset-0 opacity-[0.04] bg-[linear-gradient(to_right,var(--qp-gold)_1px,transparent_1px),linear-gradient(to_bottom,var(--qp-gold)_1px,transparent_1px)] bg-[size:48px_48px]" />
             <div
               className="absolute inset-0 opacity-20"
               style={{
                 backgroundImage:
-                  'radial-gradient(rgba(212,175,55,0.18) 0.5px, transparent 0.5px)',
+                  'radial-gradient(color-mix(in srgb, var(--qp-gold) 18%, transparent) 0.5px, transparent 0.5px)',
                 backgroundSize: '24px 24px',
               }}
             />
@@ -50,9 +50,9 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
             <div className="relative mb-6 flex h-36 w-36 items-center justify-center">
               <motion.div
                 aria-hidden="true"
-                className="absolute h-28 w-28 rounded-full border border-[#D4AF37]/40"
+                className="absolute h-28 w-28 rounded-full border border-[var(--qp-gold)]/40"
                 style={{
-                  boxShadow: '0 0 36px rgba(212, 175, 55, 0.14)',
+                  boxShadow: '0 0 36px color-mix(in srgb, var(--qp-gold) 14%, transparent)',
                 }}
                 animate={
                   prefersReducedMotion
@@ -75,7 +75,7 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
 
               <div
                 aria-hidden="true"
-                className="absolute h-24 w-24 rounded-full bg-[#D4AF37]/10 blur-2xl"
+                className="absolute h-24 w-24 rounded-full bg-[var(--qp-gold)]/10 blur-2xl"
               />
 
               <Image
@@ -100,7 +100,7 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
               }}
               className="font-logo text-[34px] font-bold leading-[1.1] tracking-[-0.02em] text-[#F4F4F5]"
             >
-              QURAN <span className="text-[#D4AF37]">PULSE</span>
+              QURAN <span className="text-[var(--qp-gold)]">PULSE</span>
             </motion.h1>
 
             {/* Arabic Wordmark Accent (Reem Kufi) */}
@@ -128,7 +128,7 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
                 duration: prefersReducedMotion ? 0.2 : 0.55,
                 ease: 'easeOut',
               }}
-              className="mx-auto mt-3.5 h-px w-36 bg-gradient-to-r from-transparent via-[#D4AF37]/70 to-transparent"
+              className="mx-auto mt-3.5 h-px w-36 bg-gradient-to-r from-transparent via-[var(--qp-gold)]/70 to-transparent"
             />
 
             {/* Tagline */}
@@ -155,9 +155,9 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
               <defs>
                 <linearGradient id="qp-splash-gold-pulse" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="transparent" />
-                  <stop offset="35%" stopColor="#D4AF37" />
+                  <stop offset="35%" stopColor="var(--qp-gold)" />
                   <stop offset="50%" stopColor="#F3E5AB" />
-                  <stop offset="65%" stopColor="#D4AF37" />
+                  <stop offset="65%" stopColor="var(--qp-gold)" />
                   <stop offset="100%" stopColor="transparent" />
                 </linearGradient>
               </defs>
@@ -165,7 +165,7 @@ export function SplashScreen({ isVisible }: SplashScreenProps) {
               <path
                 d="M 0,24 L 84,24 L 96,10 L 108,38 L 120,6 L 132,34 L 144,18 L 154,24 L 240,24"
                 fill="none"
-                stroke="rgba(212,175,55,0.18)"
+                stroke="color-mix(in srgb, var(--qp-gold) 18%, transparent)"
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"

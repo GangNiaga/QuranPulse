@@ -107,8 +107,8 @@ export function IqraProgressTracker({
           </div>
           <div className="text-xs mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>Uji tahap anda untuk melangkau kandungan yang sudah dikuasai</div>
           {assessmentDone && assessmentLetters.length > 0 && (
-            <div className="rounded-lg p-2.5 mb-2" style={{ background: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.12)' }}>
-              <div className="text-xs font-semibold" style={{ color: '#d4af37' }}>
+            <div className="rounded-lg p-2.5 mb-2" style={{ background: 'color-mix(in srgb, var(--qp-gold) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 12%, transparent)' }}>
+              <div className="text-xs font-semibold" style={{ color: 'var(--qp-gold)' }}>
                 Anda mengenali {assessmentScore}/5 huruf. Tahap: {assessmentScore >= 4 ? 'Lanjutan' : assessmentScore >= 2 ? 'Pertengahan' : 'Pemula'}
               </div>
               <div className="text-xs mt-1" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>
@@ -246,7 +246,7 @@ export function IqraProgressTracker({
           <div className="text-xs mb-2" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.6))' }}>{dailyChallenge.instruction}</div>
           {dailyChallenge.type === 'sebut' ? (
             <>
-              <div className="text-5xl font-arabic mb-2" style={{ color: '#d4af37' }}>{dailyItem}</div>
+              <div className="text-5xl font-arabic mb-2" style={{ color: 'var(--qp-gold)' }}>{dailyItem}</div>
               <button
                 type="button"
                 className="flex min-h-[40px] items-center gap-1.5 mx-auto px-3.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer"
@@ -270,7 +270,7 @@ export function IqraProgressTracker({
             </div>
           )}
         </div>
-        {challengeXp > 0 && <div className="text-xs mt-1.5 text-right" style={{ color: '#d4af37' }}>+{challengeXp} XP hari ini</div>}
+        {challengeXp > 0 && <div className="text-xs mt-1.5 text-right" style={{ color: 'var(--qp-gold)' }}>+{challengeXp} XP hari ini</div>}
       </div>
 
       {/* Progress Analytics */}
@@ -285,10 +285,10 @@ export function IqraProgressTracker({
             <div key={i} className="flex-1 flex flex-col items-center gap-0.5">
               <motion.div
                 className="w-full rounded-t"
-                style={{ background: i === 6 ? '#d4af37' : 'rgba(74,74,166,0.4)', minHeight: 2 }}
+                style={{ background: i === 6 ? 'var(--qp-gold)' : 'rgba(74,74,166,0.4)', minHeight: 2 }}
                 animate={{ height: `${Math.max(4, (val / 100) * 48)}px` }}
               />
-              <span className="text-xs" style={{ color: i === 6 ? '#d4af37' : 'var(--qp-text-muted, rgba(204,204,204,0.35))' }}>{dayNames[i]}</span>
+              <span className="text-xs" style={{ color: i === 6 ? 'var(--qp-gold)' : 'var(--qp-text-muted, rgba(204,204,204,0.35))' }}>{dayNames[i]}</span>
             </div>
           ))}
         </div>
@@ -301,12 +301,12 @@ export function IqraProgressTracker({
             <div className="text-xs font-medium" style={{ color: '#4a4aa6' }}>{strongest.name}</div>
             <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{strongest.score}%</div>
           </div>
-          <div className="rounded-lg p-2" style={{ background: 'rgba(212,175,55,0.04)', border: '1px solid rgba(212,175,55,0.08)' }}>
+          <div className="rounded-lg p-2" style={{ background: 'color-mix(in srgb, var(--qp-gold) 4%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 8%, transparent)' }}>
             <div className="flex items-center gap-1 mb-0.5">
-              <Target className="h-2.5 w-2.5" style={{ color: '#d4af37' }} />
+              <Target className="h-2.5 w-2.5" style={{ color: 'var(--qp-gold)' }} />
               <span className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Perlu Latihan</span>
             </div>
-            <div className="text-xs font-medium" style={{ color: '#d4af37' }}>{weakest.name}</div>
+            <div className="text-xs font-medium" style={{ color: 'var(--qp-gold)' }}>{weakest.name}</div>
             <div className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>{weakest.score}%</div>
           </div>
         </div>
@@ -336,14 +336,14 @@ export function IqraProgressTracker({
       {/* Progress Overview */}
       <div
         className="rounded-xl p-3 mb-3"
-        style={{ background: 'linear-gradient(135deg, rgba(74,74,166,0.1), rgba(212,175,55,0.05))', border: '1px solid rgba(74,74,166,0.12)' }}
+        style={{ background: 'linear-gradient(135deg, rgba(74,74,166,0.1), color-mix(in srgb, var(--qp-gold) 5%, transparent))', border: '1px solid rgba(74,74,166,0.12)' }}
       >
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-xs font-medium" style={{ color: 'var(--qp-text, #ffffff)' }}>Progres Keseluruhan</span>
           <span className="text-xs" style={{ color: '#4a4aa6' }}>{overallProgress}%</span>
         </div>
         <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(74,74,166,0.1)' }}>
-          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, #4a4aa6, #d4af37)' }} animate={{ width: `${overallProgress}%` }} />
+          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, #4a4aa6, var(--qp-gold))' }} animate={{ width: `${overallProgress}%` }} />
         </div>
         <div className="flex justify-between mt-2">
           <div className="text-center">
@@ -351,7 +351,7 @@ export function IqraProgressTracker({
             <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Halaman</div>
           </div>
           <div className="text-center">
-            <div className="text-xs font-bold" style={{ color: '#d4af37' }}>{tajwidMastered.size}/{totalTajwidRules}</div>
+            <div className="text-xs font-bold" style={{ color: 'var(--qp-gold)' }}>{tajwidMastered.size}/{totalTajwidRules}</div>
             <div className="text-xs" style={{ color: 'var(--qp-text-muted, rgba(204,204,204,0.4))' }}>Tajwid</div>
           </div>
           <div className="text-center">

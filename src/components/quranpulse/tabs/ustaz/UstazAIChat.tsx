@@ -21,6 +21,7 @@ import {
 import { getAllFatwas, type FatwaItem } from '@/lib/fatwa-db'
 import { generateOfflineUstazAnswer } from '@/lib/ai-edge/ustaz-offline-rag'
 import { apiUrl } from '@/lib/api-client'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import {
   getSupportedAudioMimeType,
   createSafeAudioBlob,
@@ -96,6 +97,8 @@ export function UstazAIChat({
   const { streamRef, mediaRecorderRef, stopTracks } = useMediaStreamGuard()
 
   const addXp = useQuranPulseStore((s) => s.addXp)
+
+  useKeyboardInset()
 
   useEffect(() => {
     return () => {
@@ -1021,7 +1024,7 @@ export function UstazAIChat({
 
       {/* ─── INPUT BAR (Safe-area padded, zero dock overlap) ─── */}
       <div
-        className="px-3 pt-3"
+        className="px-3 pt-3 qp-kb-lift"
         style={{
           borderTop: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
           background: 'var(--qp-bg-medium, #09090d)',
@@ -1210,4 +1213,3 @@ export function UstazAIChat({
     </div>
   )
 }
-

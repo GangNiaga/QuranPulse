@@ -182,6 +182,33 @@ public class AzanPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setDhikrPreferences(PluginCall call) {
+        Context ctx = getContext();
+        Boolean enabled = call.getBoolean("enabled");
+        String time = call.getString("time");
+        String frequency = call.getString("frequency");
+
+        if (enabled != null) {
+            AzanPreferences.setDhikrEnabled(ctx, enabled);
+        }
+        if (time != null && !time.trim().isEmpty()) {
+            AzanPreferences.setDhikrTime(ctx, time);
+        }
+        if (frequency != null && !frequency.trim().isEmpty()) {
+            AzanPreferences.setDhikrFrequency(ctx, frequency);
+        }
+
+        AzanScheduler.scheduleDhikrAlarm(ctx);
+        AzanWidgetProvider.updateAllWidgets(ctx);
+        call.resolve(buildDhikrJson(ctx));
+    }
+
+    @PluginMethod
+    public void getDhikrPreferences(PluginCall call) {
+        call.resolve(buildDhikrJson(getContext()));
+    }
+
+    @PluginMethod
     public void getPreferences(PluginCall call) {
         call.resolve(buildPreferencesJson(getContext()));
     }
@@ -194,6 +221,17 @@ public class AzanPlugin extends Plugin {
         ret.put("zone", AzanPreferences.getZone(ctx));
         ret.put("lastRefreshYearMonth", AzanPreferences.getLastRefreshYearMonth(ctx));
         ret.put("scheduledCount", AzanPreferences.getScheduledCount(ctx));
+        ret.put("dhikrEnabled", AzanPreferences.isDhikrEnabled(ctx));
+        ret.put("dhikrTime", AzanPreferences.getDhikrTime(ctx));
+        ret.put("dhikrFrequency", AzanPreferences.getDhikrFrequency(ctx));
+        return ret;
+    }
+
+    private JSObject buildDhikrJson(Context ctx) {
+        JSObject ret = new JSObject();
+        ret.put("dhikrEnabled", AzanPreferences.isDhikrEnabled(ctx));
+        ret.put("dhikrTime", AzanPreferences.getDhikrTime(ctx));
+        ret.put("dhikrFrequency", AzanPreferences.getDhikrFrequency(ctx));
         return ret;
     }
 

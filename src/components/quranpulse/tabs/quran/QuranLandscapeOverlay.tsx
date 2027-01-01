@@ -29,8 +29,8 @@ const BTN_NEUTRAL = {
 }
 
 const BTN_GOLD = {
-  background: 'rgba(212, 175, 55, 0.16)',
-  border: '1px solid rgba(212, 175, 55, 0.45)',
+  background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)',
   color: 'var(--qp-gold, #d4af37)',
 }
 
@@ -162,7 +162,7 @@ export function QuranLandscapeOverlay({
             className="rounded-2xl p-5"
             style={{
               background: 'var(--qp-card-bg, #0a0a0a)',
-              border: '1px solid rgba(212, 175, 55, 0.45)',
+              border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)',
             }}
           >
             <div className="mb-2 flex items-center justify-between text-xs" style={{ color: 'var(--qp-gold, #d4af37)' }}>
@@ -204,7 +204,7 @@ export function QuranLandscapeOverlay({
                 <div className="flex items-start justify-between gap-3">
                   <span
                     className="shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold"
-                    style={{ background: 'rgba(212, 175, 55, 0.14)', color: 'var(--qp-gold, #d4af37)' }}
+                    style={{ background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
                   >
                     {v.verseNumber}
                   </span>
@@ -259,4 +259,3 @@ export function QuranLandscapeOverlay({
     </div>
   )
 }
-

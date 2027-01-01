@@ -32,8 +32,8 @@ const CARD_STYLE = {
 }
 
 const GOLD_CHIP = {
-  background: 'rgba(212, 175, 55, 0.16)',
-  border: '1px solid rgba(212, 175, 55, 0.4)',
+  background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--qp-gold) 40%, transparent)',
   color: 'var(--qp-gold, #d4af37)',
 }
 
@@ -125,8 +125,8 @@ export function QuranReciteView({
               recite.isRecording
                 ? undefined
                 : {
-                    background: 'rgba(212, 175, 55, 0.16)',
-                    borderColor: 'rgba(212, 175, 55, 0.5)',
+                    background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)',
+                    borderColor: 'color-mix(in srgb, var(--qp-gold) 50%, transparent)',
                     color: 'var(--qp-gold, #d4af37)',
                   }
             }
@@ -181,7 +181,7 @@ export function QuranReciteView({
                 recite.reciteResult.accuracy >= 70
                   ? { background: 'rgba(27,107,90,0.08)', border: '1px solid rgba(27,107,90,0.35)' }
                   : recite.reciteResult.accuracy >= 40
-                    ? { background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.35)' }
+                    ? { background: 'color-mix(in srgb, var(--qp-gold) 8%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)' }
                     : { background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.35)' }
               }
               initial={{ opacity: 0, y: 10 }}
@@ -218,7 +218,7 @@ export function QuranReciteView({
                     status === 'correct'
                       ? { background: 'rgba(27,107,90,0.16)', color: 'var(--qp-accent, #10b981)', borderBottom: '2px solid var(--qp-accent, #10b981)' }
                       : status === 'partial'
-                        ? { background: 'rgba(212,175,55,0.18)', color: 'var(--qp-gold, #d4af37)', borderBottom: '2px solid var(--qp-gold, #d4af37)' }
+                        ? { background: 'color-mix(in srgb, var(--qp-gold) 18%, transparent)', color: 'var(--qp-gold, #d4af37)', borderBottom: '2px solid var(--qp-gold, #d4af37)' }
                         : status === 'wrong'
                           ? { background: 'rgba(239,68,68,0.16)', color: '#ef4444', borderBottom: '2px solid #ef4444' }
                           : { background: 'var(--qp-surface-subtle, rgba(255,255,255,0.08))', color: 'var(--qp-text-secondary, #a1a1aa)', borderBottom: '2px solid var(--qp-border)' }
@@ -252,7 +252,7 @@ export function QuranReciteView({
             {aiTajweedFeedback && (
               <div
                 className="rounded-xl p-4"
-                style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid rgba(212,175,55,0.35)' }}
+                style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)' }}
               >
                 <div className="flex items-center gap-1.5 mb-2">
                   <Brain className="h-4 w-4" style={{ color: 'var(--qp-gold, #d4af37)' }} />
@@ -344,7 +344,7 @@ export function QuranReciteView({
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg text-xs font-bold"
-                    style={{ background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }}
+                    style={{ background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
                   >
                     {surah.id}
                   </div>

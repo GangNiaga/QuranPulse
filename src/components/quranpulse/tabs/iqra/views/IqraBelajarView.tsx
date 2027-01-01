@@ -54,7 +54,7 @@ interface IqraBelajarViewProps {
 }
 
 function getHarakatColor(type?: string): string {
-  if (!type) return '#d4af37'
+  if (!type) return 'var(--qp-gold)'
   const map: Record<string, string> = {
     fathah: HARAKAT_COLORS.fathah,
     kasrah: HARAKAT_COLORS.kasrah,
@@ -65,7 +65,7 @@ function getHarakatColor(type?: string): string {
     'tanwin-kasr': HARAKAT_COLORS.tanwinKasr,
     'tanwin-dham': HARAKAT_COLORS.tanwinDham,
   }
-  return map[type] || '#d4af37'
+  return map[type] || 'var(--qp-gold)'
 }
 
 function getIqraAudioText(iqraBook: number, iqraPage: number): string {
@@ -98,7 +98,7 @@ function renderIqraContent(iqraBook: number, iqraPage: number, playAudio: (text:
 
         {pageData.ruleFocus && (
           <div className="text-center mb-2">
-            <span className="text-xs px-2.5 py-0.5 rounded-full inline-flex items-center gap-1" style={{ background: 'rgba(212,175,55,0.1)', color: '#d4af37', border: '1px solid rgba(212,175,55,0.2)' }}>
+            <span className="text-xs px-2.5 py-0.5 rounded-full inline-flex items-center gap-1" style={{ background: 'color-mix(in srgb, var(--qp-gold) 10%, transparent)', color: 'var(--qp-gold)', border: '1px solid color-mix(in srgb, var(--qp-gold) 20%, transparent)' }}>
               {pageData.ruleFocus}
             </span>
           </div>
@@ -278,7 +278,7 @@ export function IqraBelajarView({
 
   // JAKIM skill level
   const overallMastery = Math.round((overallProgress + (tajwidMasteredSize / totalTajwidRules) * 100 + (hafazanVersesDone / totalHafazanVerses) * 100) / 3)
-  const jakimLevel: { level: string; color: string } = overallMastery >= 75 ? { level: 'Lanjutan (Advanced)', color: '#d4af37' } : overallMastery >= 40 ? { level: 'Pertengahan (Intermediate)', color: '#d4af37' } : { level: 'Pemula (Beginner)', color: '#6a6ab6' }
+  const jakimLevel: { level: string; color: string } = overallMastery >= 75 ? { level: 'Lanjutan (Advanced)', color: 'var(--qp-gold)' } : overallMastery >= 40 ? { level: 'Pertengahan (Intermediate)', color: 'var(--qp-gold)' } : { level: 'Pemula (Beginner)', color: '#6a6ab6' }
 
   if (view === 'reader') {
     return (
@@ -422,7 +422,7 @@ export function IqraBelajarView({
         {letterFilter === 'harakat' && (
           <div className="grid grid-cols-2 gap-2.5">
             {[...HARAKAT_DATA, { id: 'sukun', name: 'Sukun', nameAr: 'سُكُون', symbol: 'ْ', desc: 'Tanpa baris — huruf mati', example: 'بْ (b)', color: HARAKAT_COLORS.sukun }, { id: 'shaddah', name: 'Syaddah', nameAr: 'شَدَّة', symbol: 'ّ', desc: 'Gandaan — bunyi berulang', example: 'بّ (bb)', color: HARAKAT_COLORS.shaddah }].map(h => {
-              const hColor = h.id === 'fathah' ? HARAKAT_COLORS.fathah : h.id === 'kasrah' ? HARAKAT_COLORS.kasrah : h.id === 'dhammah' ? HARAKAT_COLORS.dhammah : (h as { color?: string }).color || '#d4af37'
+              const hColor = h.id === 'fathah' ? HARAKAT_COLORS.fathah : h.id === 'kasrah' ? HARAKAT_COLORS.kasrah : h.id === 'dhammah' ? HARAKAT_COLORS.dhammah : (h as { color?: string }).color || 'var(--qp-gold)'
               return (
                 <motion.button
                   key={h.id}
@@ -713,4 +713,3 @@ export function IqraBelajarView({
     </div>
   )
 }
-

@@ -50,7 +50,7 @@ export function HomeQuickCards({
             <span
               className="flex h-10 w-10 items-center justify-center rounded-2xl"
               style={{
-                background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                 color: 'var(--qp-accent, #d4af37)',
               }}
             >
@@ -76,7 +76,7 @@ export function HomeQuickCards({
           <span
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
             style={{
-              background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+              background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
               color: 'var(--qp-accent, #d4af37)',
             }}
           >
@@ -94,7 +94,7 @@ export function HomeQuickCards({
                 <span
                   className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold qp-tabular"
                   style={{
-                    background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                    background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                     color: 'var(--qp-accent, #d4af37)',
                   }}
                 >

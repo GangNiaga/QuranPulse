@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await supabase
       .from('reading_progress')
-      .select('*')
+      .select('id, user_id, surah_id, verse_number, surah_name, created_at, updated_at')
       .eq('user_id', user.id)
       .single()
 
@@ -92,4 +92,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
-

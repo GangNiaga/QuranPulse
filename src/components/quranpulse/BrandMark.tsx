@@ -36,7 +36,7 @@ export function BrandMark({
         <span className="flex flex-col leading-none">
           {showWordmark && (
             <span className="font-logo text-base font-bold tracking-[-0.02em] text-[#F4F4F5]">
-              QURAN<span className="text-[#D4AF37]">PULSE</span>
+              QURAN<span className="text-[var(--qp-gold)]">PULSE</span>
             </span>
           )}
           {showArabic && (

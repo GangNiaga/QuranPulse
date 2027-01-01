@@ -272,8 +272,8 @@ export function AppShell() {
             <span
               className="rounded-full border px-2 py-0.5 text-[10px] font-semibold"
               style={{
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.38))',
-                background: 'var(--qp-accent-soft, rgba(212,175,55,0.14))',
+                borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 38%, transparent))',
+                background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 14%, transparent))',
                 color: 'var(--qp-gold, #d4af37)',
               }}
             >
@@ -303,10 +303,10 @@ export function AppShell() {
             className="flex min-h-[40px] min-w-[40px] h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer qp-focus-ring"
             style={{
               background: showQuickActions
-                ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
+                ? 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))'
                 : 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
               borderColor: showQuickActions
-                ? 'var(--qp-accent-border, rgba(212,175,55,0.55))'
+                ? 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 55%, transparent))'
                 : 'var(--qp-border, rgba(255,255,255,0.10))',
               color: 'var(--qp-gold, #d4af37)',
             }}
@@ -322,10 +322,10 @@ export function AppShell() {
             className="flex h-11 w-11 items-center justify-center rounded-xl border qp-press cursor-pointer qp-focus-ring"
             style={{
               background: effectiveFocusMode
-                ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
+                ? 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))'
                 : 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
               borderColor: effectiveFocusMode
-                ? 'var(--qp-accent-border, rgba(212,175,55,0.55))'
+                ? 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 55%, transparent))'
                 : 'var(--qp-border, rgba(255,255,255,0.10))',
               color: effectiveFocusMode
                 ? 'var(--qp-gold, #d4af37)'
@@ -420,8 +420,8 @@ export function AppShell() {
                   <div
                     className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border"
                     style={{
-                      borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
-                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                      borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 40%, transparent))',
+                      background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                     }}
                   >
                     <img
@@ -504,8 +504,8 @@ export function AppShell() {
                       layoutId="activeTabIndicator"
                       className="pointer-events-none absolute inset-0.5 rounded-[1.35rem] border"
                       style={{
-                        background: 'var(--qp-accent-soft, rgba(212, 175, 55, 0.14))',
-                        borderColor: 'var(--qp-accent-border, rgba(212, 175, 55, 0.42))',
+                        background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 14%, transparent))',
+                        borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 42%, transparent))',
                       }}
                       transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
                     />
@@ -545,4 +545,3 @@ export function AppShell() {
     </div>
   )
 }
-

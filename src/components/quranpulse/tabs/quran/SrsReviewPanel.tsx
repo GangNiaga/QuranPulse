@@ -8,19 +8,19 @@ import {
   calculateNextReview,
   type SRSRecord,
 } from '@/lib/srs-engine'
+import {
+  SRS_STORAGE_KEY,
+  type SrsRecord,
+  loadSrsRecords as loadBaseSrsRecords,
+  saveSrsRecords as saveBaseSrsRecords,
+} from '@/lib/srs-records'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 
 export type SrsCategory = 'sabaq' | 'sabqi' | 'manzil'
 
-export interface SrsVerseItem extends SRSRecord {
-  surahId: number
-  verseNumber: number
-  nextReviewDate: string // ISO string
-  lastReviewed: string | null
+export interface SrsVerseItem extends SrsRecord {
   category: SrsCategory
 }
-
-const SRS_STORAGE_KEY = 'qp-srs-records'
 
 function classifyCategory(record: SRSRecord): SrsCategory {
   if (record.repetition === 0 || record.interval <= 1) return 'sabaq'
@@ -29,24 +29,15 @@ function classifyCategory(record: SRSRecord): SrsCategory {
 }
 
 function loadSrsRecords(): SrsVerseItem[] {
-  if (typeof window === 'undefined') return []
-  try {
-    const raw = window.localStorage.getItem(SRS_STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+  const base = loadBaseSrsRecords()
+  return base.map(r => ({
+    ...r,
+    category: classifyCategory(r),
+  }))
 }
 
 function saveSrsRecords(items: SrsVerseItem[]) {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(SRS_STORAGE_KEY, JSON.stringify(items))
-  } catch {
-    // ignore storage quota errors
-  }
+  saveBaseSrsRecords(items)
 }
 
 const CATEGORY_META: Record<SrsCategory, { label: string; desc: string; badgeClass: string }> = {
@@ -350,4 +341,3 @@ export function SrsReviewPanel({ onPracticeVerse }: SrsReviewPanelProps) {
     </div>
   )
 }
-

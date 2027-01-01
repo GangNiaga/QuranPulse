@@ -168,8 +168,8 @@ export function QuranQuickJumpModal({
                       onMouseEnter={() => setSelectedIndex(idx)}
                       className="qp-press flex min-h-[52px] w-full items-center justify-between gap-3 rounded-2xl px-3 py-2 text-left transition-colors cursor-pointer"
                       style={{
-                        background: isFocused ? 'rgba(212, 175, 55, 0.14)' : 'transparent',
-                        border: isFocused ? '1px solid rgba(212, 175, 55, 0.45)' : '1px solid transparent',
+                        background: isFocused ? 'color-mix(in srgb, var(--qp-gold) 14%, transparent)' : 'transparent',
+                        border: isFocused ? '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)' : '1px solid transparent',
                       }}
                     >
                       <div className="flex min-w-0 items-center gap-3">

@@ -27,6 +27,15 @@ export interface AzanNativePreferences {
   lastRefreshYearMonth: string
   cachedMonths: string[]
   scheduledCount: number
+  dhikrEnabled: boolean
+  dhikrTime: string
+  dhikrFrequency: string
+}
+
+export interface DhikrSettings {
+  dhikrEnabled: boolean
+  dhikrTime: string
+  dhikrFrequency: string
 }
 
 export type DeviceRingerMode = 'normal' | 'vibrate' | 'silent' | 'unknown'
@@ -85,6 +94,16 @@ interface AzanNativePluginInterface {
     options: Partial<Pick<AzanNativePreferences, 'enabled' | 'shortAzan' | 'respectSilentDnd' | 'zone'>>
   ): Promise<AzanNativePreferences>
   getPreferences(): Promise<AzanNativePreferences>
+  setDhikrPreferences(options: {
+    enabled?: boolean
+    time?: string
+    frequency?: string
+  }): Promise<{ dhikrEnabled: boolean; dhikrTime: string; dhikrFrequency: string }>
+  getDhikrPreferences(): Promise<{
+    dhikrEnabled: boolean
+    dhikrTime: string
+    dhikrFrequency: string
+  }>
 }
 
 const AzanNativePlugin = registerPlugin<AzanNativePluginInterface>('AzanNative')
@@ -105,6 +124,9 @@ const DEFAULT_PREFS: AzanNativePreferences = {
   lastRefreshYearMonth: '',
   cachedMonths: [],
   scheduledCount: 0,
+  dhikrEnabled: false,
+  dhikrTime: '',
+  dhikrFrequency: 'daily',
 }
 
 let activeWebAudioCtx: AudioContext | null = null
@@ -316,6 +338,10 @@ export function loadPersistedAzanPreferences(): AzanNativePreferences {
       scheduledCount: typeof parsed.scheduledCount === 'number' && Number.isFinite(parsed.scheduledCount)
         ? parsed.scheduledCount
         : 0,
+      dhikrEnabled: typeof parsed.dhikrEnabled === 'boolean' ? parsed.dhikrEnabled : DEFAULT_PREFS.dhikrEnabled,
+      dhikrTime: typeof parsed.dhikrTime === 'string' ? parsed.dhikrTime : DEFAULT_PREFS.dhikrTime,
+      dhikrFrequency:
+        typeof parsed.dhikrFrequency === 'string' ? parsed.dhikrFrequency : DEFAULT_PREFS.dhikrFrequency,
     }
   } catch {
     return { ...DEFAULT_PREFS }
@@ -606,6 +632,37 @@ export async function getAzanNativePreferences(): Promise<AzanNativePreferences>
     try {
       const nativePrefs = await AzanNativePlugin.getPreferences()
       return savePersistedAzanPreferences(nativePrefs)
+    } catch {
+      return loadPersistedAzanPreferences()
+    }
+  }
+  return loadPersistedAzanPreferences()
+}
+
+export async function setDhikrNativePreferences(
+  opts: Partial<Pick<DhikrSettings, 'dhikrEnabled' | 'dhikrTime' | 'dhikrFrequency'>>
+): Promise<DhikrSettings> {
+  const saved = savePersistedAzanPreferences(opts as Partial<AzanNativePreferences>)
+  if (isNativeAndroidPlatform()) {
+    try {
+      const nativePrefs = await AzanNativePlugin.setDhikrPreferences({
+        enabled: opts.dhikrEnabled,
+        time: opts.dhikrTime,
+        frequency: opts.dhikrFrequency,
+      })
+      return savePersistedAzanPreferences(nativePrefs as Partial<AzanNativePreferences>)
+    } catch {
+      return saved
+    }
+  }
+  return saved
+}
+
+export async function getDhikrNativePreferences(): Promise<DhikrSettings> {
+  if (isNativeAndroidPlatform()) {
+    try {
+      const nativePrefs = await AzanNativePlugin.getDhikrPreferences()
+      return savePersistedAzanPreferences(nativePrefs as Partial<AzanNativePreferences>)
     } catch {
       return loadPersistedAzanPreferences()
     }

@@ -37,7 +37,7 @@ const SCROLL_SPEEDS: Array<{ id: AutoScrollSpeed; label: string }> = [
 ]
 const REPEAT_QUICK = [1, 3, 5, 10, 20]
 
-const GOLD_ACTIVE = { background: 'rgba(212,175,55,0.18)', border: '1px solid rgba(212,175,55,0.5)', color: 'var(--qp-gold, #d4af37)' }
+const GOLD_ACTIVE = { background: 'color-mix(in srgb, var(--qp-gold) 18%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 50%, transparent)', color: 'var(--qp-gold, #d4af37)' }
 const TEAL_ACTIVE = { background: 'rgba(27,107,90,0.18)', border: '1px solid rgba(27,107,90,0.45)', color: 'var(--qp-accent, #10b981)' }
 const BASE_CARD = { background: 'var(--qp-bg-medium, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))', color: 'var(--qp-text, #f4f4f5)' }
 const SUB_PILL = { background: 'var(--qp-bg-light, #141417)', border: '1px solid var(--qp-border, rgba(255,255,255,0.08))', color: 'var(--qp-text-secondary, #a1a1aa)' }

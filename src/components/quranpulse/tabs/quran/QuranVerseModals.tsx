@@ -147,8 +147,8 @@ export function QuranVerseModals(props: QuranVerseModalsProps) {
                       <div
                         className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs"
                         style={{
-                          background: 'rgba(212, 175, 55, 0.12)',
-                          border: '1px solid rgba(212, 175, 55, 0.35)',
+                          background: 'color-mix(in srgb, var(--qp-gold) 12%, transparent)',
+                          border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)',
                           color: 'var(--qp-gold, #d4af37)',
                         }}
                       >

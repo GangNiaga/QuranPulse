@@ -79,7 +79,7 @@ export function QuranJuzView({
               <div className="flex items-center gap-3 min-w-0">
                 <div
                   className="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg text-xs font-bold"
-                  style={{ background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }}
+                  style={{ background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
                 >
                   {surah.id}
                 </div>
@@ -125,7 +125,7 @@ export function QuranJuzView({
             <div className="flex items-center gap-2 mb-2">
               <div
                 className="h-7 w-7 rounded-lg flex items-center justify-center text-xs font-bold"
-                style={{ background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }}
+                style={{ background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
               >
                 {juz}
               </div>
@@ -159,4 +159,3 @@ export function QuranJuzView({
     </div>
   )
 }
-

@@ -23,6 +23,39 @@ public final class AzanPreferences {
     private static final String KEY_NEXT_AZAN_LABEL = "azan_next_label";
     private static final String KEY_NEEDS_REFRESH = "azan_needs_refresh";
 
+    // Dhikr reminder keys
+    private static final String KEY_DHIKR_ENABLED = "dhikr_enabled";
+    private static final String KEY_DHIKR_TIME = "dhikr_time"; // e.g. "09:00"
+    private static final String KEY_DHIKR_FREQUENCY = "dhikr_frequency"; // "daily" or "weekly"
+
+    public static boolean isDhikrEnabled(Context context) {
+        return prefs(context).getBoolean(KEY_DHIKR_ENABLED, false);
+    }
+
+    public static void setDhikrEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(KEY_DHIKR_ENABLED, enabled).apply();
+    }
+
+    public static String getDhikrTime(Context context) {
+        String t = prefs(context).getString(KEY_DHIKR_TIME, "09:00");
+        return (t == null || t.trim().isEmpty()) ? "09:00" : t.trim();
+    }
+
+    public static void setDhikrTime(Context context, String time) {
+        if (time == null || time.trim().isEmpty()) return;
+        prefs(context).edit().putString(KEY_DHIKR_TIME, time.trim()).apply();
+    }
+
+    public static String getDhikrFrequency(Context context) {
+        String f = prefs(context).getString(KEY_DHIKR_FREQUENCY, "daily");
+        return (f == null || f.trim().isEmpty()) ? "daily" : f.trim().toLowerCase();
+    }
+
+    public static void setDhikrFrequency(Context context, String freq) {
+        if (freq == null || freq.trim().isEmpty()) return;
+        prefs(context).edit().putString(KEY_DHIKR_FREQUENCY, freq.trim().toLowerCase()).apply();
+    }
+
     public static final String DEFAULT_ZONE = "WLY01";
 
     private AzanPreferences() {}

@@ -203,7 +203,7 @@ export function QuranVerseView(props: QuranVerseViewProps) {
           <motion.div
             initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
             className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] max-w-[90vw] px-4 py-2.5 rounded-xl text-xs shadow-xl"
-            style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-text, #f4f4f5)' }}
+            style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)', color: 'var(--qp-text, #f4f4f5)' }}
           >
             {toastMsg}
           </motion.div>
@@ -234,13 +234,13 @@ export function QuranVerseView(props: QuranVerseViewProps) {
       )}
 
       {showWordByWord && (
-        <div className="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-xl text-xs" style={{ background: 'rgba(212,175,55,0.12)', border: '1px solid rgba(212,175,55,0.3)', color: 'var(--qp-gold, #d4af37)' }}>
+        <div className="flex items-center gap-2 mb-3 px-3 py-2.5 rounded-xl text-xs" style={{ background: 'color-mix(in srgb, var(--qp-gold) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 30%, transparent)', color: 'var(--qp-gold, #d4af37)' }}>
           <Sparkles className="h-4 w-4 shrink-0" />
           <span>Mod Kata Demi Kata BM — Ketik perkataan Arab untuk glos Bahasa Melayu (tanpa Rumi).</span>
         </div>
       )}
 
-      <div className="glass-v7 rounded-2xl p-4 mb-3 text-center" style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid rgba(212,175,55,0.3)' }}>
+      <div className="glass-v7 rounded-2xl p-4 mb-3 text-center" style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid color-mix(in srgb, var(--qp-gold) 30%, transparent)' }}>
         <div className="text-3xl font-arabic mb-1" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{surahInfo?.name}</div>
         <div className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
           {surahInfo?.nameEn} · {surahInfo?.versesCount} Ayat · {surahInfo?.revelationType === 'Meccan' ? 'Makkiyah' : 'Madaniyyah'} · Juz {surahInfo?.juz.join(', ')}
@@ -352,4 +352,3 @@ export function QuranVerseView(props: QuranVerseViewProps) {
     </>
   )
 }
-

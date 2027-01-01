@@ -232,7 +232,7 @@ export function DigitalMushafView({
         className="glass-v7 w-full rounded-2xl p-5 min-h-[380px] shadow-inner"
         style={{
           background: 'var(--qp-card-bg, #050505)',
-          border: '1px solid rgba(212, 175, 55, 0.25)',
+          border: '1px solid color-mix(in srgb, var(--qp-gold) 25%, transparent)',
         }}
         dir="rtl"
       >
@@ -257,7 +257,7 @@ export function DigitalMushafView({
                     className="rounded-xl px-4 py-2 text-center"
                     style={{
                       background: 'var(--qp-bg-medium, #0a0a0a)',
-                      border: '1px solid rgba(212, 175, 55, 0.3)',
+                      border: '1px solid color-mix(in srgb, var(--qp-gold) 30%, transparent)',
                     }}
                   >
                     <div className="font-arabic text-xl" style={{ color: 'var(--qp-gold, #d4af37)' }}>{section.surahNameAr}</div>
@@ -284,7 +284,7 @@ export function DigitalMushafView({
                       <span
                         key={key}
                         onClick={hideMode ? () => toggleRevealKey(key) : undefined}
-                        className={`inline rounded transition-all duration-200 ${hideMode ? 'cursor-pointer hover:bg-[#d4af37]/10' : ''} ${isBlurred ? 'blur-[6px] opacity-40 select-none' : ''}`}
+                        className={`inline rounded transition-all duration-200 ${hideMode ? 'cursor-pointer hover:bg-[var(--qp-gold)]/10' : ''} ${isBlurred ? 'blur-[6px] opacity-40 select-none' : ''}`}
                       >
                         {showTajwid && !isBlurred
                           ? segmentTajweedText(ayah.text).map((tok, idx) => (
@@ -322,7 +322,7 @@ export function DigitalMushafView({
                 setMushafPage(parseInt(e.target.value, 10))
                 setRevealedKeys(new Set())
               }}
-              className="flex-1 h-2 rounded-full appearance-none cursor-pointer accent-[#d4af37]"
+              className="flex-1 h-2 rounded-full appearance-none cursor-pointer accent-[var(--qp-gold)]"
               style={{ background: 'var(--qp-bg-light, #141417)' }}
               aria-label="Pilih muka surat Mushaf"
             />
@@ -350,4 +350,3 @@ export function DigitalMushafView({
     </div>
   )
 }
-

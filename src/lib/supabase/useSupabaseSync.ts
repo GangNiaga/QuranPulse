@@ -83,8 +83,16 @@ export function syncTasbihToSupabase(count: number, target: number, total: numbe
   })
 }
 
-export function addXpToSupabase(amount: number, source: string) {
-  return postJson('/api/supabase/xp', 'POST', { amount, source })
+export async function addXpToSupabase(amount: number, source: string) {
+  const res = await postJson('/api/supabase/xp', 'POST', { amount, source })
+  
+  // Fix 1: Retry once on HTTP 409 Conflict (Optimistic Concurrency Race).
+  // If the retry also fails, we return the result cleanly without throwing.
+  if (res.status === 409) {
+    return postJson('/api/supabase/xp', 'POST', { amount, source })
+  }
+  
+  return res
 }
 
 /**

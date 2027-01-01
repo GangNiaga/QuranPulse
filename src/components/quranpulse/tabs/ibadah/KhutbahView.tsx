@@ -14,7 +14,7 @@ type ExtendedKhutbahEntry = Omit<KhutbahEntry, 'isFallback'> & {
 }
 
 const TYPE_LABELS: Record<KhutbahEntry['type'], { label: string; color: string }> = {
-  friday: { label: 'Jumaat', color: '#c4972a' },
+  friday: { label: 'Jumaat', color: 'var(--qp-gold-bright)' },
   eid: { label: 'Hari Raya', color: '#10b981' },
   ramadan: { label: 'Ramadan', color: '#6366f1' },
 }

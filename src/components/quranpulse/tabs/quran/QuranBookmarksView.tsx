@@ -102,7 +102,7 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
                 >
                   <div
                     className="h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold"
-                    style={{ background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }}
+                    style={{ background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
                   >
                     {surah.id}
                   </div>
@@ -177,4 +177,3 @@ export function QuranBookmarksView({ openSurah }: QuranBookmarksViewProps) {
     </div>
   )
 }
-

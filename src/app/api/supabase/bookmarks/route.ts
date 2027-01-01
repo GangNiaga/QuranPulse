@@ -26,9 +26,10 @@ export async function GET(request: NextRequest) {
     }
 
     const table = rawType === 'surahs' ? 'bookmarked_surahs' : 'bookmarked_verses'
+    const columns = rawType === 'surahs' ? 'id, user_id, surah_id, created_at' : 'id, user_id, surah_id, verse_number, created_at'
     const { data, error } = await supabase
       .from(table)
-      .select('*')
+      .select(columns)
       .eq('user_id', user.id)
 
     if (error) {
@@ -166,4 +167,3 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
-

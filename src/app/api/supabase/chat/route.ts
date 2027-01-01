@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await supabase
       .from('chat_messages')
-      .select('*')
+      .select('id, user_id, role, content, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: true })
       .limit(limit)
@@ -114,4 +114,3 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
-

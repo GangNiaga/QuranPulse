@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Save, StickyNote, Trash2 } from 'lucide-react'
 import { useQuranReaderStore, makeAyahNoteKey } from '@/stores/quran-reader-store'
+import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 
 interface QuranAyahNoteBoxProps {
   surahId: number
@@ -23,15 +24,17 @@ export function QuranAyahNoteBox({
   const deleteAyahNote = useQuranReaderStore((s) => s.deleteAyahNote)
   const [draft, setDraft] = useState(savedNote?.text ?? '')
 
+  useKeyboardInset()
+
   if (!editing && !savedNote) return null
 
   if (!editing && savedNote) {
     return (
       <div
-        className="mt-2.5 rounded-xl p-2.5"
+        className="mt-2.5 rounded-xl p-2.5 qp-kb-lift"
         style={{
           background: 'var(--qp-bg-medium, #0a0a0a)',
-          border: '1px solid rgba(212, 175, 55, 0.3)',
+          border: '1px solid color-mix(in srgb, var(--qp-gold) 30%, transparent)',
         }}
       >
         <div className="mb-1 flex items-center justify-between gap-2">
@@ -66,10 +69,10 @@ export function QuranAyahNoteBox({
 
   return (
     <div
-      className="mt-2.5 space-y-2 rounded-xl p-3"
+      className="mt-2.5 space-y-2 rounded-xl p-3 qp-kb-lift"
       style={{
         background: 'var(--qp-bg-medium, #0a0a0a)',
-        border: '1px solid rgba(212, 175, 55, 0.4)',
+        border: '1px solid color-mix(in srgb, var(--qp-gold) 40%, transparent)',
       }}
       onClick={(e) => e.stopPropagation()}
     >

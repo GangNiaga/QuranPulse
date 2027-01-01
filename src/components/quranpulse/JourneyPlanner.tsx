@@ -201,8 +201,8 @@ export const JourneyPlanner: React.FC = () => {
                   style={
                     active
                       ? {
-                          borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.5))',
-                          background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                          borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 50%, transparent))',
+                          background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                           color: 'var(--qp-accent, #d4af37)',
                         }
                       : {
@@ -368,8 +368,8 @@ export const JourneyPlanner: React.FC = () => {
               onClick={handleSaveJourney}
               className="flex min-h-[40px] items-center gap-1.5 text-[11px] border px-3 py-1.5 rounded-lg font-medium qp-press cursor-pointer"
               style={{
-                background: 'var(--qp-accent-soft, rgba(212,175,55,0.18))',
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
+                background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 18%, transparent))',
+                borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 40%, transparent))',
                 color: 'var(--qp-accent, #d4af37)',
               }}
             >
@@ -444,4 +444,3 @@ export const JourneyPlanner: React.FC = () => {
 }
 
 export default JourneyPlanner
-

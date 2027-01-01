@@ -79,7 +79,7 @@ const getGroupColor = (group: string): string => {
     case 'Halqi': return '#ef4444'
     case 'Syafawi': return '#3b82f6'
     case 'Lisan': return '#22c55e'
-    default: return '#d4af37'
+    default: return 'var(--qp-gold)'
   }
 }
 

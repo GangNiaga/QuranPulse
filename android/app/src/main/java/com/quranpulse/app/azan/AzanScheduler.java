@@ -39,12 +39,14 @@ public final class AzanScheduler {
     private static final String TAG = "QuranPulseAzan";
     public static final String ACTION_TRIGGER_AZAN = "com.quranpulse.app.azan.ACTION_TRIGGER_AZAN";
     public static final String ACTION_REFRESH_MONTHLY_CACHE = "com.quranpulse.app.azan.ACTION_REFRESH_MONTHLY_CACHE";
+    public static final String ACTION_TRIGGER_DHIKR = "com.quranpulse.app.azan.ACTION_TRIGGER_DHIKR";
 
     public static final String EXTRA_PRAYER_NAME = "prayer_name";
     public static final String EXTRA_PRAYER_TIME = "prayer_time";
     public static final String EXTRA_ZONE = "zone";
 
     private static final int PRAYER_REQUEST_CODE_BASE = 10000;
+    private static final int DHIKR_REQUEST_CODE = 999950;
     private static final int MAX_DAYS_TO_SCHEDULE = 30;
     private static final int REFRESH_ALARM_REQUEST_CODE = 990025;
     private static final int AUTO_REFRESH_DAY_OF_MONTH = 24; // Before day 25
@@ -133,6 +135,19 @@ public final class AzanScheduler {
                 pi.cancel();
             }
         }
+        // Also cancel dhikr alarm
+        Intent dhikrIntent = new Intent(context, AzanAlarmReceiver.class);
+        dhikrIntent.setAction(ACTION_TRIGGER_DHIKR);
+        PendingIntent dhikrPi = PendingIntent.getBroadcast(
+            context,
+            DHIKR_REQUEST_CODE,
+            dhikrIntent,
+            pendingIntentFlags(PendingIntent.FLAG_NO_CREATE)
+        );
+        if (dhikrPi != null) {
+            am.cancel(dhikrPi);
+            dhikrPi.cancel();
+        }
     }
 
     /**
@@ -212,9 +227,60 @@ public final class AzanScheduler {
 
         AzanPreferences.saveScheduleSummary(context, scheduled, nextEpoch, nextPrayer, nextLabel);
         scheduleNextMonthRefreshAlarm(context);
+        scheduleDhikrAlarm(context);
         AzanWidgetProvider.updateAllWidgets(context);
 
         return new ScheduleResult(scheduled, nextEpoch, nextPrayer, nextLabel);
+    }
+
+    public static void scheduleDhikrAlarm(Context context) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+
+        Intent intent = new Intent(context, AzanAlarmReceiver.class);
+        intent.setAction(ACTION_TRIGGER_DHIKR);
+        PendingIntent pi = PendingIntent.getBroadcast(
+            context,
+            DHIKR_REQUEST_CODE,
+            intent,
+            pendingIntentFlags(PendingIntent.FLAG_UPDATE_CURRENT)
+        );
+
+        if (!AzanPreferences.isDhikrEnabled(context)) {
+            am.cancel(pi);
+            pi.cancel();
+            return;
+        }
+
+        String timeStr = AzanPreferences.getDhikrTime(context); // e.g. "09:00"
+        String[] parts = timeStr.split(":");
+        int hour = 9;
+        int minute = 0;
+        if (parts.length >= 2) {
+            try {
+                hour = Integer.parseInt(parts[0].trim());
+                minute = Integer.parseInt(parts[1].trim());
+            } catch (Exception ignored) {}
+        }
+
+        Calendar now = Calendar.getInstance(MALAYSIA_TZ);
+        Calendar target = Calendar.getInstance(MALAYSIA_TZ);
+        target.set(Calendar.HOUR_OF_DAY, hour);
+        target.set(Calendar.MINUTE, minute);
+        target.set(Calendar.SECOND, 0);
+        target.set(Calendar.MILLISECOND, 0);
+
+        if (target.getTimeInMillis() <= now.getTimeInMillis()) {
+            String freq = AzanPreferences.getDhikrFrequency(context);
+            if ("weekly".equals(freq)) {
+                target.add(Calendar.DAY_OF_YEAR, 7);
+            } else {
+                target.add(Calendar.DAY_OF_YEAR, 1);
+            }
+        }
+
+        boolean exactAllowed = canScheduleExactAlarms(context);
+        scheduleSingleAlarm(context, am, target.getTimeInMillis(), pi, exactAllowed);
     }
 
     private static void scheduleSingleAlarm(

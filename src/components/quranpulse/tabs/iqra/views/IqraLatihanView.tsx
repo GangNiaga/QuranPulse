@@ -251,7 +251,7 @@ function SebutView({
   const circumference = 2 * Math.PI * 36
   const scorePct = asrScore ? Math.round((asrScore.correct / asrScore.total) * 100) : 0
   const scoreOffset = asrScore ? circumference - (scorePct / 100) * circumference : circumference
-  const scoreColor = scorePct >= 80 ? '#22c55e' : scorePct >= 50 ? '#d4af37' : '#ef4444'
+  const scoreColor = scorePct >= 80 ? '#22c55e' : scorePct >= 50 ? 'var(--qp-gold)' : '#ef4444'
 
   return (
     <div className="flex flex-col gap-4">
@@ -327,12 +327,12 @@ function SebutView({
             background: asrRecording
               ? 'linear-gradient(135deg, #ef4444, #dc2626)'
               : asrProcessing
-                ? 'linear-gradient(135deg, #d4af37, #b8941f)'
-                : 'linear-gradient(135deg, #d4af37, #1b6b5a)',
+                ? 'linear-gradient(135deg, var(--qp-gold), #b8941f)'
+                : 'linear-gradient(135deg, var(--qp-gold), #1b6b5a)',
             boxShadow: asrRecording
               ? '0 0 20px rgba(239,68,68,0.4)'
               : asrProcessing
-                ? '0 0 20px rgba(212,175,55,0.4)'
+                ? '0 0 20px color-mix(in srgb, var(--qp-gold) 40%, transparent)'
                 : '0 0 15px rgba(27,107,90,0.3)',
             color: '#ffffff',
           }}
@@ -408,9 +408,9 @@ function SebutView({
       <AnimatePresence>
         {asrProcessing && (
           <motion.div className="text-center" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: 'rgba(212,175,55,0.1)', border: '1px solid rgba(212,175,55,0.2)' }}>
-              <motion.div className="h-2 w-2 rounded-full" style={{ background: '#d4af37' }} animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 0.6, repeat: Infinity }} />
-              <span className="text-xs" style={{ color: '#d4af37' }}>Menganalisis sebutan...</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full" style={{ background: 'color-mix(in srgb, var(--qp-gold) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 20%, transparent)' }}>
+              <motion.div className="h-2 w-2 rounded-full" style={{ background: 'var(--qp-gold)' }} animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 0.6, repeat: Infinity }} />
+              <span className="text-xs" style={{ color: 'var(--qp-gold)' }}>Menganalisis sebutan...</span>
             </div>
           </motion.div>
         )}

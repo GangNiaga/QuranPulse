@@ -390,8 +390,8 @@ export function VersePosterModal({
               <div
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border"
                 style={{
-                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
-                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                  borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))',
+                  background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                   color: 'var(--qp-accent, #d4af37)',
                 }}
               >
@@ -432,10 +432,10 @@ export function VersePosterModal({
                   ref={canvasRef}
                   aria-label="Pratonton poster ayat Al-Quran dengan watermark QuranPulse"
                   className="max-h-[300px] w-auto max-w-full rounded-xl border shadow-2xl"
-                  style={{ borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))' }}
+                  style={{ borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 30%, transparent))' }}
                 />
                 {isRendering && (
-                  <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/50 text-xs text-[#d4af37]">
+                  <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/50 text-xs text-[var(--qp-gold)]">
                     Menjana poster...
                   </div>
                 )}
@@ -472,8 +472,8 @@ export function VersePosterModal({
                       style={
                         active
                           ? {
-                              borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.6))',
-                              background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                              borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 60%, transparent))',
+                              background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                               color: 'var(--qp-accent, #d4af37)',
                             }
                           : {
@@ -540,11 +540,11 @@ export function VersePosterModal({
                         setThemeId(t.id)
                       }}
                       className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl border p-1.5 transition-all cursor-pointer ${
-                        active ? 'ring-1 ring-[#d4af37]' : ''
+                        active ? 'ring-1 ring-[var(--qp-gold)]' : ''
                       }`}
                       style={{
                         background: t.bgStart,
-                        borderColor: active ? '#d4af37' : 'var(--qp-border, rgba(255,255,255,0.15))',
+                        borderColor: active ? 'var(--qp-gold)' : 'var(--qp-border, rgba(255,255,255,0.15))',
                       }}
                     >
                       <span
@@ -650,9 +650,9 @@ export function VersePosterModal({
                     style={
                       showTranslationMs
                         ? {
-                            background: 'var(--qp-accent-soft, rgba(212,175,55,0.18))',
+                            background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 18%, transparent))',
                             color: 'var(--qp-accent, #d4af37)',
-                            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
+                            borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 40%, transparent))',
                           }
                         : {
                             background: 'var(--qp-bg-medium, #0a0a0a)',
@@ -676,8 +676,8 @@ export function VersePosterModal({
                 style={
                   showTranslationMs
                     ? {
-                        borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.45))',
-                        background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                        borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 45%, transparent))',
+                        background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                         color: 'var(--qp-accent, #d4af37)',
                       }
                     : {
@@ -697,8 +697,8 @@ export function VersePosterModal({
                   style={
                     showTranslationEn
                       ? {
-                          borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.45))',
-                          background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                          borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 45%, transparent))',
+                          background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                           color: 'var(--qp-accent, #d4af37)',
                         }
                       : {
@@ -739,8 +739,8 @@ export function VersePosterModal({
               <div
                 className="rounded-xl border px-3 py-2 text-[11px]"
                 style={{
-                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
-                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                  borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 30%, transparent))',
+                  background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                   color: 'var(--qp-text, #f4f4f5)',
                 }}
               >
@@ -821,4 +821,3 @@ export function VersePosterModal({
     </AnimatePresence>
   )
 }
-

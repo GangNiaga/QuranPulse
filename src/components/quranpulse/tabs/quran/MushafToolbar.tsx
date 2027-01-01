@@ -76,7 +76,7 @@ export function MushafToolbar({
                 className="qp-press min-h-[44px] flex items-center gap-1 px-3 rounded-xl text-xs cursor-pointer"
                 style={
                   hideMode
-                    ? { background: 'rgba(212,175,55,0.15)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-gold, #d4af37)' }
+                    ? { background: 'color-mix(in srgb, var(--qp-gold) 15%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)', color: 'var(--qp-gold, #d4af37)' }
                     : chipStyle
                 }
               >
@@ -88,8 +88,8 @@ export function MushafToolbar({
                 onClick={toggleFocus}
                 className="qp-press min-h-[44px] flex items-center gap-1 px-3 rounded-xl text-xs font-semibold cursor-pointer"
                 style={{
-                  background: 'rgba(212,175,55,0.14)',
-                  border: '1px solid rgba(212,175,55,0.45)',
+                  background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)',
                   color: 'var(--qp-gold, #d4af37)',
                 }}
               >
@@ -154,7 +154,7 @@ export function MushafToolbar({
               className="qp-press flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-2.5 text-xs font-semibold cursor-pointer"
               style={
                 toolsOpen || activeToolCount > 0
-                  ? { background: 'rgba(212,175,55,0.16)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-gold, #d4af37)' }
+                  ? { background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)', color: 'var(--qp-gold, #d4af37)' }
                   : chipStyle
               }
               aria-expanded={toolsOpen}
@@ -192,7 +192,7 @@ export function MushafToolbar({
             className="qp-press min-h-[44px] flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-medium cursor-pointer"
             style={
               hideMode
-                ? { background: 'rgba(212,175,55,0.16)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-gold, #d4af37)' }
+                ? { background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)', color: 'var(--qp-gold, #d4af37)' }
                 : chipStyle
             }
           >
@@ -247,8 +247,8 @@ export function MushafToolbar({
         <div
           className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs"
           style={{
-            border: '1px solid rgba(212, 175, 55, 0.35)',
-            background: 'rgba(212, 175, 55, 0.08)',
+            border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)',
+            background: 'color-mix(in srgb, var(--qp-gold) 8%, transparent)',
             color: 'var(--qp-gold, #d4af37)',
           }}
         >

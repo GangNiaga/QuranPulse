@@ -20,9 +20,9 @@ interface LamJalalahExample {
 }
 
 const LAM_JALALAH_EXAMPLES: LamJalalahExample[] = [
-  { text: 'اَللَّهُ', type: 'tebal', reason: 'Selepas Fathah', color: '#d4af37' },
+  { text: 'اَللَّهُ', type: 'tebal', reason: 'Selepas Fathah', color: 'var(--qp-gold)' },
   { text: 'اَللَّهِ', type: 'nipis', reason: 'Selepas Kasrah', color: '#4a4aa6' },
-  { text: 'اَللَّهُمَ', type: 'tebal', reason: 'Selepas Dhammah', color: '#d4af37' },
+  { text: 'اَللَّهُمَ', type: 'tebal', reason: 'Selepas Dhammah', color: 'var(--qp-gold)' },
 ]
 
 const QUIZ_QUESTIONS = [
@@ -84,7 +84,7 @@ export function IqraLamJalalahPractice({ playAudio, addXp, playingAudio }: IqraL
     generateQuizQuestion()
   }, [questionNumber, generateQuizQuestion])
 
-  const TEBAL_COLOR = '#d4af37'
+  const TEBAL_COLOR = 'var(--qp-gold)'
   const NIPIS_COLOR = '#4a4aa6'
 
   return (
@@ -403,7 +403,7 @@ export function IqraLamJalalahPractice({ playAudio, addXp, playingAudio }: IqraL
               exit={{ scale: 0, opacity: 0 }}
               transition={{ duration: 0.8, ease: 'easeOut' }}
             >
-              <Star className="h-20 w-20" style={{ color: '#d4af37', filter: 'drop-shadow(0 0 12px rgba(212,175,55,0.6))' }} fill="#d4af37" />
+              <Star className="h-20 w-20" style={{ color: 'var(--qp-gold)', filter: 'drop-shadow(0 0 12px color-mix(in srgb, var(--qp-gold) 60%, transparent))' }} fill="var(--qp-gold)" />
             </motion.div>
           </motion.div>
         )}

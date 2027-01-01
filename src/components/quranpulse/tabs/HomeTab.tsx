@@ -249,12 +249,12 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
           type="button"
           onClick={handleResumeQuran}
           className="flex min-h-[76px] w-full items-center justify-between gap-3 rounded-2xl glass-v7 p-4 text-left qp-press cursor-pointer"
-          style={{ borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))' }}
+          style={{ borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 40%, transparent))' }}
         >
           <div className="flex items-center gap-3 min-w-0">
             <div
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-              style={{ background: 'var(--qp-accent-soft, rgba(212,175,55,0.14))', color: 'var(--qp-accent, #d4af37)' }}
+              style={{ background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 14%, transparent))', color: 'var(--qp-accent, #d4af37)' }}
             >
               <BookOpen className="h-6 w-6" />
             </div>
@@ -334,7 +334,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
             type="button"
             onClick={() => setShowZoneSplitPicker((v) => !v)}
             className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold qp-press cursor-pointer"
-            style={{ background: 'var(--qp-accent-soft, rgba(212,175,55,0.16))', borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))', color: 'var(--qp-text, #f4f4f5)' }}
+            style={{ background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 16%, transparent))', borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 40%, transparent))', color: 'var(--qp-text, #f4f4f5)' }}
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             {showZoneSplitPicker ? 'Tutup Daerah' : 'Sahkan Daerah 2027'}
@@ -361,7 +361,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
       {mounted && !effectiveOnboardingCompleted && onOpenOnboarding && (
         <div
           className="flex items-center justify-between gap-2 rounded-2xl border px-3 py-1"
-          style={{ borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))', background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))' }}
+          style={{ borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))', background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))' }}
         >
           <button
             type="button"
@@ -449,4 +449,3 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
     </div>
   )
 }
-

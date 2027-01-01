@@ -21,6 +21,8 @@ import android.os.Vibrator;
 import android.os.VibratorManager;
 import android.util.Log;
 
+import java.util.Random;
+
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -47,6 +49,8 @@ public class AzanForegroundService extends Service {
 
     public static final String ACTION_PLAY_AZAN = "com.quranpulse.app.azan.ACTION_PLAY_AZAN";
     public static final String ACTION_STOP_AZAN = "com.quranpulse.app.azan.ACTION_STOP_AZAN";
+    public static final String ACTION_SHOW_DHIKR = "com.quranpulse.app.azan.ACTION_SHOW_DHIKR";
+    public static final String ACTION_OFF_DHIKR = "com.quranpulse.app.azan.ACTION_OFF_DHIKR";
 
     public static final String EXTRA_PRAYER_NAME = "prayer_name";
     public static final String EXTRA_ZONE = "zone";
@@ -54,6 +58,16 @@ public class AzanForegroundService extends Service {
     public static final String EXTRA_IS_TEST = "is_test";
 
     private static volatile boolean activePlayback = false;
+
+    // Calm dhikr reminder phrases — Arabic script with casual Malay lowercase label.
+    // No Quran verses, no prophecy/angel imagery — JAKIM 2024 compliant.
+    private static final String[][] DHIKR_PHRASES = new String[][] {
+        { "سُبْحَانَ اللَّهِ", "ingat allah sekejap" },
+        { "اَلْحَمْدُ لِلَّهِ", "syukur kepada allah" },
+        { "اللَّهُ أَكْبَرُ", "allah agung" },
+        { "لَآ اِلَہَ اِلَّا اَلَّهُ", "tiada tuhan selain allah" },
+        { "اَسْتَغْفِرُ اللَّهَ", "minta maaf kepada allah" },
+    };
 
     private MediaPlayer mediaPlayer;
     private PowerManager.WakeLock wakeLock;
@@ -180,6 +194,21 @@ public class AzanForegroundService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP_AZAN.equals(intent.getAction())) {
             stopPlaybackAndSelf();
+            return START_NOT_STICKY;
+        }
+
+        if (intent != null && ACTION_OFF_DHIKR.equals(intent.getAction())) {
+            AzanPreferences.setDhikrEnabled(this, false);
+            AzanScheduler.scheduleDhikrAlarm(this);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
+        if (intent != null && ACTION_SHOW_DHIKR.equals(intent.getAction())) {
+            ensureNotificationChannel();
+            showDhikrNotification(this);
+            // Re-arm the next dhikr occurrence (daily or weekly)
+            AzanScheduler.scheduleDhikrAlarm(this);
             return START_NOT_STICKY;
         }
 
@@ -352,6 +381,60 @@ public class AzanForegroundService extends Service {
             .setContentIntent(openPi)
             .addAction(0, "Hentikan Azan", stopPi)
             .build();
+    }
+
+    /**
+     * Shows a calm dhikr reminder notification: Arabic phrase + casual Malay lowercase label.
+     * One-tap to dismiss; an "Matikan" action turns the reminder off.
+     */
+    private void showDhikrNotification(Context ctx) {
+        String[] phrase = pickRandomDhikr();
+        String arabic = phrase[0];
+        String label = phrase[1];
+
+        Intent dismissIntent = new Intent(this, AzanForegroundService.class);
+        dismissIntent.setAction(ACTION_OFF_DHIKR);
+        PendingIntent offPi = PendingIntent.getService(
+            this,
+            105,
+            dismissIntent,
+            AzanScheduler.pendingIntentFlags(PendingIntent.FLAG_UPDATE_CURRENT)
+        );
+
+        Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent openPi = PendingIntent.getActivity(
+            this,
+            106,
+            openIntent,
+            AzanScheduler.pendingIntentFlags(PendingIntent.FLAG_UPDATE_CURRENT)
+        );
+
+        Notification dhikrNotification = new NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(arabic)
+            .setContentText(label)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setSilent(true)
+            .setContentIntent(openPi)
+            .addAction(0, "Matikan", offPi)
+            .build();
+
+        try {
+            if (AzanScheduler.isNotificationAllowed(this)) {
+                NotificationManagerCompat.from(this).notify(77103, dhikrNotification);
+            }
+        } catch (SecurityException se) {
+            Log.w(TAG, "Notification permission unavailable for dhikr reminder", se);
+        }
+    }
+
+    private String[] pickRandomDhikr() {
+        Random rnd = new Random();
+        return DHIKR_PHRASES[rnd.nextInt(DHIKR_PHRASES.length)];
     }
 
     private AudioAttributes buildAlarmAudioAttributes() {

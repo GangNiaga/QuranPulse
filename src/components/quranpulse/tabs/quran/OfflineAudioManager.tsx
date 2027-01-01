@@ -37,7 +37,7 @@ const AUDIO_RECITERS: Array<{ id: string; label: string }> = [
 const CARD_STYLE = { background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }
 const PANEL_STYLE = { background: 'var(--qp-bg-medium, #0e0e11)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))' }
 const INPUT_STYLE = { background: 'var(--qp-bg-light, #141417)', border: '1px solid var(--qp-border, rgba(255,255,255,0.1))', color: 'var(--qp-text, #f4f4f5)' }
-const TAB_ACTIVE = { background: 'rgba(212, 175, 55, 0.16)', border: '1px solid rgba(212, 175, 55, 0.4)', color: 'var(--qp-gold, #d4af37)' }
+const TAB_ACTIVE = { background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 40%, transparent)', color: 'var(--qp-gold, #d4af37)' }
 const TAB_IDLE = { border: '1px solid transparent', color: 'var(--qp-text-secondary, #a1a1aa)' }
 
 export interface OfflineAudioManagerProps {
@@ -280,7 +280,7 @@ export function OfflineAudioManager({
         </div>
 
         {activeProgress && (
-          <div className="rounded-lg p-3 space-y-2" style={{ background: 'rgba(212, 175, 55, 0.12)', border: '1px solid rgba(212, 175, 55, 0.4)' }}>
+          <div className="rounded-lg p-3 space-y-2" style={{ background: 'color-mix(in srgb, var(--qp-gold) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 40%, transparent)' }}>
             <div className="flex items-center justify-between gap-2 text-xs" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
               <span className="font-medium truncate">
                 Memuat turun {activeProgress.kind === 'surah' ? 'Surah' : 'Juzuk'}{' '}
@@ -298,7 +298,7 @@ export function OfflineAudioManager({
               </button>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ background: 'var(--qp-surface-subtle, rgba(255,255,255,0.08))' }}>
-              <div className="h-full bg-[#d4af37] transition-all duration-200" style={{ width: `${activeProgress.percent}%` }} />
+              <div className="h-full bg-[var(--qp-gold)] transition-all duration-200" style={{ width: `${activeProgress.percent}%` }} />
             </div>
           </div>
         )}

@@ -105,13 +105,13 @@ export function QuranToolsSheet({
                     className="qp-press flex min-h-[54px] w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left cursor-pointer"
                     style={
                       active
-                        ? { border: '1px solid rgba(212, 175, 55, 0.5)', background: 'rgba(212, 175, 55, 0.14)' }
+                        ? { border: '1px solid color-mix(in srgb, var(--qp-gold) 50%, transparent)', background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)' }
                         : { border: '1px solid var(--qp-border, rgba(255,255,255,0.1))', background: 'var(--qp-bg-medium, #0a0a0a)' }
                     }
                   >
                     <span
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                      style={{ background: 'rgba(212, 175, 55, 0.14)', color: 'var(--qp-gold, #d4af37)' }}
+                      style={{ background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
                     >
                       {item.icon}
                     </span>
@@ -139,7 +139,7 @@ export function QuranToolsSheet({
                     type="button"
                     onClick={() => { onClose(); onOpenUstazAI() }}
                     className="qp-press flex min-h-[48px] items-center justify-center gap-1.5 rounded-2xl px-3 text-xs font-semibold cursor-pointer"
-                    style={{ border: '1px solid rgba(212, 175, 55, 0.35)', background: 'rgba(212, 175, 55, 0.12)', color: 'var(--qp-gold, #d4af37)' }}
+                    style={{ border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)', background: 'color-mix(in srgb, var(--qp-gold) 12%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
                   >
                     <Sparkles className="h-4 w-4" /> Tanya Ayat
                   </button>
@@ -165,7 +165,7 @@ export function QuranToolsSheet({
                           className="qp-press min-h-[44px] rounded-xl px-2 text-xs font-medium cursor-pointer"
                           style={
                             active
-                              ? { border: '1px solid rgba(212, 175, 55, 0.5)', background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }
+                              ? { border: '1px solid color-mix(in srgb, var(--qp-gold) 50%, transparent)', background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', color: 'var(--qp-gold, #d4af37)' }
                               : { border: '1px solid var(--qp-border, rgba(255,255,255,0.1))', background: 'var(--qp-card-bg, #0a0a0a)', color: 'var(--qp-text-secondary, #a1a1aa)' }
                           }
                         >

@@ -73,7 +73,7 @@ export function HomePrayerHero({
       aria-label="Waktu Solat Rasmi"
       className="rounded-[1.75rem] glass-v7 px-4 py-3.5 transition-colors"
       style={{
-        borderColor: 'var(--qp-accent-border, rgba(212, 175, 55, 0.35))',
+        borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))',
       }}
     >
       {/* Polite SR-only announcement that only updates on prayer window or 5-min threshold */}
@@ -214,8 +214,8 @@ export function HomePrayerHero({
             onClick={onRetryPrayers}
             className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold qp-press cursor-pointer"
             style={{
-              background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
-              borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
+              background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
+              borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 40%, transparent))',
               color: 'var(--qp-text, #f4f4f5)',
             }}
           >
@@ -239,7 +239,7 @@ export function HomePrayerHero({
                   className="flex flex-col items-center justify-center rounded-xl py-1.5 text-center transition-colors"
                   style={{
                     background: isNext
-                      ? 'var(--qp-accent-soft, rgba(212,175,55,0.15))'
+                      ? 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))'
                       : 'transparent',
                   }}
                 >
@@ -295,4 +295,3 @@ export function HomePrayerHero({
     </section>
   )
 }
-

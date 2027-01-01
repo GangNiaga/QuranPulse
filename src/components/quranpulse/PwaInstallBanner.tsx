@@ -108,7 +108,7 @@ export function PwaInstallBanner() {
     <div
       className="mx-4 mt-2 rounded-2xl border px-3 py-2 glass-v7"
       style={{
-        borderColor: 'var(--qp-accent-border, rgba(212, 175, 55, 0.32))',
+        borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 32%, transparent))',
       }}
       role="region"
       aria-label="Pasang aplikasi QuranPulse"
@@ -117,7 +117,7 @@ export function PwaInstallBanner() {
         <div
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
           style={{
-            background: 'var(--qp-accent-soft, rgba(212, 175, 55, 0.14))',
+            background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 14%, transparent))',
             color: 'var(--qp-accent, #d4af37)',
           }}
         >

@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('*')
+      .select('id, user_id, username, xp, level, streak, last_streak_date, font_size, created_at, updated_at')
       .eq('user_id', user.id)
       .single()
 
@@ -175,4 +175,3 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 })
   }
 }
-

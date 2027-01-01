@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
-import { Play, Plus, Trash2 } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { Play, Plus, Trash2, Brain } from 'lucide-react'
 import { SURAH_LIST } from '@/lib/quran-data'
 import { useQuranReaderStore } from '@/stores/quran-reader-store'
+import { loadSrsRecords, getDueCount } from '@/lib/srs-records'
 
 interface HafazanGoalsCardProps {
   onResumeGoal: (surahId: number, ayahNumber: number) => void
@@ -14,6 +15,10 @@ export function HafazanGoalsCard({ onResumeGoal }: HafazanGoalsCardProps) {
   const createHafazanGoal = useQuranReaderStore((s) => s.createHafazanGoal)
   const setActiveHafazanGoal = useQuranReaderStore((s) => s.setActiveHafazanGoal)
   const deleteHafazanGoal = useQuranReaderStore((s) => s.deleteHafazanGoal)
+
+  const dueSrsCount = useMemo(() => {
+    return getDueCount(loadSrsRecords())
+  }, [])
 
   const [showGoalCreator, setShowGoalCreator] = useState(false)
   const [goalTitle, setGoalTitle] = useState('')
@@ -45,9 +50,17 @@ export function HafazanGoalsCard({ onResumeGoal }: HafazanGoalsCardProps) {
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
-            Matlamat Hafazan Susunan Bebas
-          </h3>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+              Matlamat Hafazan Susunan Bebas
+            </h3>
+            {dueSrsCount > 0 && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                <Brain className="h-3 w-3" />
+                setengok semula: {dueSrsCount} ayat
+              </span>
+            )}
+          </div>
           <p className="text-xs" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
             Susun surah pilihan sendiri &amp; sambung tepat di ayat terakhir.
           </p>

@@ -170,7 +170,7 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
               style={{
                 color: 'var(--qp-gold)',
                 direction: 'rtl' as const,
-                textShadow: isPlaying ? '0 0 30px rgba(212,175,55,0.4)' : 'none',
+                textShadow: isPlaying ? '0 0 30px color-mix(in srgb, var(--qp-gold) 40%, transparent)' : 'none',
               }}
             >
               {letter.letter}
@@ -300,7 +300,7 @@ export function IqraStrokeAnimation({ writingLetter, setWritingLetter }: IqraStr
             className="h-12 w-12 rounded-full flex items-center justify-center cursor-pointer"
             style={{
               background: isPlaying ? 'var(--qp-accent-soft)' : 'var(--qp-gold-bright)',
-              boxShadow: isPlaying ? 'none' : '0 4px 15px rgba(212,175,55,0.3)',
+              boxShadow: isPlaying ? 'none' : '0 4px 15px color-mix(in srgb, var(--qp-gold) 30%, transparent)',
               border: isPlaying ? '2px solid var(--qp-gold)' : 'none',
               color: '#141417',
             }}

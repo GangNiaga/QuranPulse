@@ -312,7 +312,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
                     style={
                       azanSettings.enabled
                         ? {
-                            background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                            background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                             color: 'var(--qp-accent, #d4af37)',
                           }
                         : {
@@ -484,7 +484,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
         <div
           className="fixed top-6 left-1/2 z-[70] w-[92%] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border shadow-2xl glass-v7"
           style={{
-            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+            borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))',
             background: 'var(--qp-bg-medium, #0a0a0a)',
             color: 'var(--qp-text, #f4f4f5)',
           }}
@@ -501,7 +501,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
               style={
                 activeNotification.type === 'azan'
                   ? {
-                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                      background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                       color: 'var(--qp-accent, #d4af37)',
                     }
                   : {
@@ -573,4 +573,3 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
     </>
   )
 }
-

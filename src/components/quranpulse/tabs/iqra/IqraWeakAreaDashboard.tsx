@@ -17,16 +17,16 @@ interface IqraWeakAreaDashboardProps {
 const LEVEL_LABELS = [
   { min: 0, max: 20, label: 'Pemula', color: '#71717a' },
   { min: 20, max: 40, label: 'Asas', color: '#6a6ab6' },
-  { min: 40, max: 60, label: 'Pertengahan', color: '#d4af37' },
+  { min: 40, max: 60, label: 'Pertengahan', color: 'var(--qp-gold)' },
   { min: 60, max: 80, label: 'Mahir', color: '#22c55e' },
-  { min: 80, max: 101, label: 'Mumtaz', color: '#d4af37' },
+  { min: 80, max: 101, label: 'Mumtaz', color: 'var(--qp-gold)' },
 ]
 
 function getLevel(score: number) {
   return LEVEL_LABELS.find(l => score >= l.min && score < l.max) || LEVEL_LABELS[0]
 }
 
-function CircularProgress({ value, size = 80, strokeWidth = 6, color = '#d4af37' }: { value: number; size?: number; strokeWidth?: number; color?: string }) {
+function CircularProgress({ value, size = 80, strokeWidth = 6, color = 'var(--qp-gold)' }: { value: number; size?: number; strokeWidth?: number; color?: string }) {
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
   const offset = circumference - (value / 100) * circumference
@@ -108,10 +108,10 @@ export function IqraWeakAreaDashboard({
     {
       id: 'huruf',
       name: 'Huruf Hijaiyah (Iqra 1)',
-      icon: <BookOpen className="h-3.5 w-3.5 text-[#d4af37]" />,
+      icon: <BookOpen className="h-3.5 w-3.5 text-[var(--qp-gold)]" />,
       score: hurufScore,
       detail: `${book1Pages}/${book1Total} halaman`,
-      color: '#d4af37',
+      color: 'var(--qp-gold)',
       hasData: book1Pages > 0,
     },
     {

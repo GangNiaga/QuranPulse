@@ -97,8 +97,8 @@ export function KhatamPlanCard({ onOpenSurah }: KhatamPlanCardProps) {
           onClick={() => logAyahsRead(1, todayKey)}
           className="qp-press flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl px-2.5 text-xs font-semibold cursor-pointer"
           style={{
-            border: '1px solid rgba(212, 175, 55, 0.4)',
-            background: 'rgba(212, 175, 55, 0.14)',
+            border: '1px solid color-mix(in srgb, var(--qp-gold) 40%, transparent)',
+            background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)',
             color: 'var(--qp-gold, #d4af37)',
           }}
           aria-label="Rekod bacaan 1 ayat hari ini"
@@ -184,8 +184,8 @@ export function KhatamPlanCard({ onOpenSurah }: KhatamPlanCardProps) {
                     onClick={() => onOpenSurah(khatamPlan.surahIds[0])}
                     className="qp-press flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold cursor-pointer"
                     style={{
-                      border: '1px solid rgba(212,175,55,0.45)',
-                      background: 'rgba(212,175,55,0.15)',
+                      border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)',
+                      background: 'color-mix(in srgb, var(--qp-gold) 15%, transparent)',
                       color: 'var(--qp-gold, #d4af37)',
                     }}
                   >
@@ -237,7 +237,7 @@ export function KhatamPlanCard({ onOpenSurah }: KhatamPlanCardProps) {
                     className="qp-press flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left transition-colors cursor-pointer"
                     style={
                       active
-                        ? { border: '1px solid rgba(212,175,55,0.5)', background: 'rgba(212,175,55,0.15)' }
+                        ? { border: '1px solid color-mix(in srgb, var(--qp-gold) 50%, transparent)', background: 'color-mix(in srgb, var(--qp-gold) 15%, transparent)' }
                         : { border: '1px solid var(--qp-border, rgba(255,255,255,0.1))', background: 'var(--qp-bg-medium, #0a0a0a)' }
                     }
                   >

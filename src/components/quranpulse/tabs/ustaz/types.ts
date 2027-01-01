@@ -45,7 +45,7 @@ export const PERSONAS = [
     label: 'Ustaz Azhar',
     emoji: '👳🏻‍♂️',
     desc: 'Fiqh & Hukum',
-    color: '#d4af37',
+    color: 'var(--qp-gold)',
     specialization: 'Pakar dalam fiqh mazhab Syafie, hukum halal/haram, dan ibadah',
   },
   {

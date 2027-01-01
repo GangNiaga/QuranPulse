@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, memo, useState } from 'react'
+import { Fragment, memo, useCallback, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Bookmark, CheckCircle2, Loader2, MessageCircle,
@@ -12,6 +12,7 @@ import { useQuranReaderStore, makeAyahNoteKey } from '@/stores/quran-reader-stor
 import { segmentTajweedText, TAJWID_COLOR_MAP } from './tajweed-utils'
 import { getArabicFontClass } from '@/components/quranpulse/malaysia-time'
 import { QuranAyahNoteBox } from './QuranAyahNoteBox'
+import { shareAyahText, buildAyahShareText } from '@/lib/ayah-share'
 import type { VerseData } from './types'
 
 interface QuranVerseCardProps {
@@ -60,6 +61,14 @@ export const QuranVerseCard = memo(function QuranVerseCard({
   const hasNote = useQuranReaderStore((s) => Boolean(s.ayahNotes[makeAyahNoteKey(selectedSurah, verse.verseNumber)]))
   const [editingNote, setEditingNote] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [shareToast, setShareToast] = useState<string | null>(null)
+
+  const handleShareAyah = useCallback(async () => {
+    const reference = `${surahInfo?.nameMs || selectedSurah}:${verse.verseNumber}`
+    const result = await shareAyahText(buildAyahShareText(verse.arabic, reference))
+    setShareToast(result.message)
+    setTimeout(() => setShareToast(null), 2000)
+  }, [verse.arabic, verse.verseNumber, surahInfo?.nameMs, selectedSurah])
 
   const renderTajwidWord = (word: string) =>
     segmentTajweedText(word).map((tok, ti) => (
@@ -83,9 +92,9 @@ export const QuranVerseCard = memo(function QuranVerseCard({
                   className="inline rounded px-1 py-0.5 transition-colors border-b-2 cursor-pointer"
                   style={
                     isSelected
-                      ? { background: 'rgba(212,175,55,0.22)', borderColor: 'var(--qp-gold, #d4af37)' }
+                      ? { background: 'color-mix(in srgb, var(--qp-gold) 22%, transparent)', borderColor: 'var(--qp-gold, #d4af37)' }
                       : isCurrentAudioWord
-                        ? { background: 'rgba(212,175,55,0.18)', borderColor: 'rgba(212,175,55,0.65)', color: 'var(--qp-gold, #d4af37)' }
+                        ? { background: 'color-mix(in srgb, var(--qp-gold) 18%, transparent)', borderColor: 'color-mix(in srgb, var(--qp-gold) 65%, transparent)', color: 'var(--qp-gold, #d4af37)' }
                         : { borderColor: 'transparent' }
                   }
                   onClick={() => {
@@ -112,7 +121,7 @@ export const QuranVerseCard = memo(function QuranVerseCard({
                 style={
                   wi === currentWordIndex
                     ? {
-                        background: 'rgba(212, 175, 55, 0.22)',
+                        background: 'color-mix(in srgb, var(--qp-gold) 22%, transparent)',
                         color: 'var(--qp-gold, #d4af37)',
                         borderRadius: '6px',
                         padding: '0 4px',
@@ -146,11 +155,11 @@ export const QuranVerseCard = memo(function QuranVerseCard({
     <motion.div
       ref={(el) => setAyahRef(verse.verseNumber, el)}
       onClick={() => onSelectAyah(verse.verseNumber)}
-      className="glass-v7 rounded-2xl p-4 transition-all"
+      className="glass-v7 rounded-2xl p-4 transition-all relative"
       style={{
-        background: highlighted ? 'rgba(212, 175, 55, 0.12)' : 'var(--qp-card-bg, #0a0a0a)',
+        background: highlighted ? 'color-mix(in srgb, var(--qp-gold) 12%, transparent)' : 'var(--qp-card-bg, #0a0a0a)',
         border: highlighted
-          ? '1px solid rgba(212, 175, 55, 0.55)'
+          ? '1px solid color-mix(in srgb, var(--qp-gold) 55%, transparent)'
           : '1px solid var(--qp-border, rgba(255,255,255,0.1))',
       }}
       initial={verse.verseNumber <= 8 ? { opacity: 0, y: 6 } : false}
@@ -161,11 +170,23 @@ export const QuranVerseCard = memo(function QuranVerseCard({
           : { duration: 0 }
       }
     >
+      {shareToast && (
+        <div
+          className="absolute top-2 right-2 z-50 rounded-lg px-3 py-1 text-xs font-medium"
+          style={{
+            background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--qp-gold) 40%, transparent)',
+            color: 'var(--qp-gold, #d4af37)',
+          }}
+        >
+          {shareToast}
+        </div>
+      )}
       <div className="flex items-start gap-3">
         <div className="flex flex-col items-center gap-1.5">
           <div
             className="qp-tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
-            style={{ background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }}
+            style={{ background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
           >
             {verse.verseNumber}
           </div>
@@ -260,7 +281,7 @@ export const QuranVerseCard = memo(function QuranVerseCard({
               className="qp-press min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl cursor-pointer"
               style={
                 moreOpen || hasNote || isRead
-                  ? { background: 'rgba(212,175,55,0.14)', border: '1px solid rgba(212,175,55,0.4)', color: 'var(--qp-gold, #d4af37)' }
+                  ? { background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 40%, transparent)', color: 'var(--qp-gold, #d4af37)' }
                   : btnStyle
               }
               onClick={() => setMoreOpen((v) => !v)}
@@ -287,7 +308,7 @@ export const QuranVerseCard = memo(function QuranVerseCard({
             <button
               type="button"
               className="qp-press min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
-              style={{ background: 'rgba(212, 175, 55, 0.12)', border: '1px solid rgba(212, 175, 55, 0.35)', color: 'var(--qp-gold, #d4af37)' }}
+              style={{ background: 'color-mix(in srgb, var(--qp-gold) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
               onClick={() => {
                 setMoreOpen(false)
                 openUstazWithPrompt(
@@ -303,7 +324,7 @@ export const QuranVerseCard = memo(function QuranVerseCard({
             <button
               type="button"
               className="qp-press min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
-              style={hasNote ? { background: 'rgba(212,175,55,0.16)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-gold, #d4af37)' } : btnStyle}
+              style={hasNote ? { background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)', color: 'var(--qp-gold, #d4af37)' } : btnStyle}
               onClick={() => { setEditingNote((v) => !v); setMoreOpen(false) }}
               aria-label={`Nota tadabbur ayat ${verse.verseNumber}`}
             >
@@ -345,10 +366,20 @@ export const QuranVerseCard = memo(function QuranVerseCard({
               <Share2 className="h-4 w-4" />
               <span>Poster</span>
             </button>
+
+            <button
+              type="button"
+              className="qp-press min-h-[44px] px-3 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
+              style={btnStyle}
+              onClick={() => { handleShareAyah(); setMoreOpen(false) }}
+              aria-label={`Kongsi ayat ${verse.verseNumber}`}
+            >
+              <Share2 className="h-4 w-4" />
+              <span>Kongsi</span>
+            </button>
           </div>
         )}
       </div>
     </motion.div>
   )
 })
-

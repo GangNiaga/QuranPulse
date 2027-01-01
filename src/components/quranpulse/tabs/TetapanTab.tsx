@@ -45,6 +45,7 @@ import { THEMES, applyTheme, type AppThemeId } from '../ThemeSwitcherModal'
 import { OnboardingFlow } from '../OnboardingFlow'
 import { AzanHealthCard } from '../AzanHealthCard'
 import { SokongBeradab } from './ibadah/SokongBeradab'
+import { DhikrReminderCard } from './ibadah/DhikrReminderCard'
 import { setAzanNativePreferences } from '@/lib/azan-native'
 import { getArabicFontClass, getMalaysiaDateParts } from '../malaysia-time'
 import { toast } from '@/hooks/use-toast'
@@ -860,6 +861,8 @@ export function TetapanTab() {
               </div>
 
               <AzanHealthCard zone={selectedZone} compact />
+
+              <DhikrReminderCard />
             </div>
           </section>
         )}
@@ -1297,4 +1300,3 @@ export function TetapanTab() {
     </div>
   )
 }
-

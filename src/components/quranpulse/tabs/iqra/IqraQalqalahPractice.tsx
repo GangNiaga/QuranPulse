@@ -348,7 +348,7 @@ export function IqraQalqalahPractice({ playingAudio, playAudio, addXp }: IqraQal
               exit={{ scale: 0, opacity: 0 }}
               transition={{ duration: 0.8, ease: 'easeOut' }}
             >
-              <Star className="h-20 w-20" style={{ color: '#d4af37', filter: 'drop-shadow(0 0 12px rgba(212,175,55,0.6))' }} fill="#d4af37" />
+              <Star className="h-20 w-20" style={{ color: 'var(--qp-gold)', filter: 'drop-shadow(0 0 12px color-mix(in srgb, var(--qp-gold) 60%, transparent))' }} fill="var(--qp-gold)" />
             </motion.div>
           </motion.div>
         )}

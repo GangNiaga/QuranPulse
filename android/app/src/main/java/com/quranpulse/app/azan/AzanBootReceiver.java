@@ -19,6 +19,7 @@ public class AzanBootReceiver extends BroadcastReceiver {
         Context appCtx = context.getApplicationContext();
         Log.i(TAG, "Rescheduling cached Azan alarms and refreshing widgets after event: " + action);
         AzanScheduler.scheduleFromCachedJson(appCtx);
+        AzanScheduler.scheduleDhikrAlarm(appCtx);
         AzanWidgetProvider.updateAllWidgets(appCtx);
     }
 }

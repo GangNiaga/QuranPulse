@@ -451,7 +451,7 @@ export function IqraTajwidExplorer({
               <motion.div
                 key={i}
                 className="rounded-lg p-1.5 text-center"
-                style={{ background: 'rgba(212,175,55,0.1)', border: '1px solid rgba(212,175,55,0.2)' }}
+                style={{ background: 'color-mix(in srgb, var(--qp-gold) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 20%, transparent)' }}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.03 }}
@@ -460,9 +460,9 @@ export function IqraTajwidExplorer({
               </motion.div>
             ))}
           </div>
-          <div className="mt-1.5 rounded-lg px-2.5 py-1.5" style={{ background: 'rgba(212,175,55,0.06)', border: '1px solid rgba(212,175,55,0.1)' }}>
+          <div className="mt-1.5 rounded-lg px-2.5 py-1.5" style={{ background: 'color-mix(in srgb, var(--qp-gold) 6%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 10%, transparent)' }}>
             <span className="text-xs" style={{ color: 'var(--qp-text-secondary, rgba(204,204,204,0.5))' }}>Contoh: </span>
-            <span className="text-sm font-arabic" style={{ color: '#d4af37', direction: 'rtl' as const }}>{AL_SYAMSIYYAH.example}</span>
+            <span className="text-sm font-arabic" style={{ color: 'var(--qp-gold)', direction: 'rtl' as const }}>{AL_SYAMSIYYAH.example}</span>
           </div>
         </div>
 

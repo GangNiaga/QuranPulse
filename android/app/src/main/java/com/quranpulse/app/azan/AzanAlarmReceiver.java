@@ -51,6 +51,25 @@ public class AzanAlarmReceiver extends BroadcastReceiver {
             return;
         }
 
+        if (AzanScheduler.ACTION_TRIGGER_DHIKR.equals(action)) {
+            AzanWidgetProvider.updateAllWidgets(context);
+
+            if (!AzanPreferences.isDhikrEnabled(context)) {
+                Log.i(TAG, "Dhikr reminder disabled by user preference; skipping notification.");
+                return;
+            }
+
+            Intent serviceIntent = new Intent(context, AzanForegroundService.class);
+            serviceIntent.setAction(AzanForegroundService.ACTION_SHOW_DHIKR);
+
+            try {
+                ContextCompat.startForegroundService(context, serviceIntent);
+            } catch (Exception e) {
+                Log.e(TAG, "Unable to start AzanForegroundService for dhikr", e);
+            }
+            return;
+        }
+
         if (AzanScheduler.ACTION_REFRESH_MONTHLY_CACHE.equals(action)) {
             PendingResult pendingResult = goAsync();
             Context appCtx = context.getApplicationContext();

@@ -174,8 +174,8 @@ export function QuranReaderControls({
         <div
           className="flex items-center justify-between gap-2 rounded-2xl px-3 py-2"
           style={{
-            border: '1px solid rgba(212, 175, 55, 0.45)',
-            background: 'rgba(212, 175, 55, 0.12)',
+            border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)',
+            background: 'color-mix(in srgb, var(--qp-gold) 12%, transparent)',
           }}
         >
           <div className="min-w-0">
@@ -191,7 +191,7 @@ export function QuranReaderControls({
             onClick={onDismissStudyMode}
             className="qp-press min-h-[44px] shrink-0 rounded-xl px-3 text-xs font-semibold cursor-pointer"
             style={{
-              border: '1px solid rgba(212, 175, 55, 0.4)',
+              border: '1px solid color-mix(in srgb, var(--qp-gold) 40%, transparent)',
               color: 'var(--qp-gold, #d4af37)',
             }}
           >
@@ -214,7 +214,7 @@ export function QuranReaderControls({
           className="qp-press flex min-h-[44px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold cursor-pointer"
           style={
             isPlaying
-              ? { background: 'rgba(212,175,55,0.2)', border: '1px solid rgba(212,175,55,0.5)', color: 'var(--qp-gold, #d4af37)' }
+              ? { background: 'color-mix(in srgb, var(--qp-gold) 20%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 50%, transparent)', color: 'var(--qp-gold, #d4af37)' }
               : { background: 'var(--qp-bg-medium, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.08))', color: 'var(--qp-text, #f4f4f5)' }
           }
           aria-label={isPlaying ? 'Jeda audio' : 'Main audio'}
@@ -259,7 +259,7 @@ export function QuranReaderControls({
           className="qp-press flex min-h-[44px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold cursor-pointer"
           style={
             studyModeActive || showWordByWord
-              ? { background: 'rgba(212,175,55,0.18)', border: '1px solid rgba(212,175,55,0.45)', color: 'var(--qp-gold, #d4af37)' }
+              ? { background: 'color-mix(in srgb, var(--qp-gold) 18%, transparent)', border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)', color: 'var(--qp-gold, #d4af37)' }
               : { background: 'var(--qp-bg-medium, #0a0a0a)', border: '1px solid var(--qp-border, rgba(255,255,255,0.08))', color: 'var(--qp-text, #f4f4f5)' }
           }
         >
@@ -309,4 +309,3 @@ export function QuranReaderControls({
     </>
   )
 }
-

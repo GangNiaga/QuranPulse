@@ -46,7 +46,7 @@ export function QuranVerseFooter({
               className="qp-press glass-v7 flex min-h-[48px] w-full items-center justify-between rounded-2xl px-4 py-3 text-left cursor-pointer"
               style={{
                 background: 'var(--qp-card-bg, #0a0a0a)',
-                border: '1px solid rgba(212,175,55,0.35)',
+                border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)',
               }}
             >
               <div>
@@ -85,8 +85,8 @@ export function QuranVerseFooter({
           type="button"
           className="qp-press min-h-[44px] flex items-center gap-1 px-4 rounded-xl text-xs font-semibold disabled:opacity-30 cursor-pointer"
           style={{
-            background: 'rgba(212,175,55,0.16)',
-            border: '1px solid rgba(212,175,55,0.35)',
+            background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)',
             color: 'var(--qp-gold, #d4af37)',
           }}
           disabled={selectedSurah >= 114}
@@ -155,4 +155,3 @@ export function QuranVerseFooter({
     </>
   )
 }
-

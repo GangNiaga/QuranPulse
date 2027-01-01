@@ -95,7 +95,7 @@ export function IqraWritingPractice({
     ctx.lineWidth = 6
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#d4af37'
+    ctx.strokeStyle = 'var(--qp-gold)'
     ctx.lineTo(x, y)
     ctx.stroke()
   }, [isDrawing])

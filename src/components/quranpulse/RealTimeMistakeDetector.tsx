@@ -259,9 +259,9 @@ export default function RealTimeMistakeDetector({
                   borderColor: 'rgba(244, 63, 94, 0.4)',
                 }
               : {
-                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                  background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                   color: 'var(--qp-accent, #d4af37)',
-                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                  borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))',
                 }
           }
         >
@@ -482,4 +482,3 @@ export default function RealTimeMistakeDetector({
     </div>
   )
 }
-

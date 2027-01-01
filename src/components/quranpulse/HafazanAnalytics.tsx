@@ -3,11 +3,12 @@
 import React, { useMemo, useState } from 'react'
 import {
   Activity, AlertTriangle, TrendingDown, BarChart2, Calendar,
-  Target, Download, BookOpen,
+  Target, Download, BookOpen, Brain, CheckCircle2,
 } from 'lucide-react'
 import { SURAH_LIST } from '@/lib/quran-data'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { loadReciteHistory, type ReciteHistoryEntry } from './tabs/quran/recitation-utils'
+import { loadSrsRecords, getDueCount, getReviewedTodayCount, getCurrentStreak } from '@/lib/srs-records'
 
 type DateRange = '7d' | '30d' | 'all'
 
@@ -108,6 +109,12 @@ export const HafazanAnalytics: React.FC = () => {
 
   const masteredCount = hafazanProgress.filter(p => p.level === 'mastered').length
   const totalWordsMistakes = filteredHistory.reduce((acc, h) => acc + h.wrongCount + h.skippedCount, 0)
+
+  // SRS review stats (gentle, no guilt framing) from the single persisted store
+  const srsRecords = useMemo(() => loadSrsRecords(), [])
+  const dueCount = useMemo(() => getDueCount(srsRecords), [srsRecords])
+  const reviewedTodayCount = useMemo(() => getReviewedTodayCount(srsRecords), [srsRecords])
+  const srsStreak = useMemo(() => getCurrentStreak(srsRecords), [srsRecords])
 
   // Real error trend across 4 quarters of the selected history
   const mistakeTrend = useMemo(() => {
@@ -292,7 +299,69 @@ export const HafazanAnalytics: React.FC = () => {
             </div>
           </div>
 
-          {/* Daily Fluency Chart */}
+          {/* SRS Review Stats — gentle, no guilt framing */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div
+              className="border rounded-xl p-3 text-center"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <Brain className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--qp-accent, #d4af37)' }} />
+              <div className="text-xl font-bold qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {dueCount}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                Menunggu Setengok Semula
+              </div>
+            </div>
+            <div
+              className="border rounded-xl p-3 text-center"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <CheckCircle2 className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--qp-emerald-text, #34d399)' }} />
+              <div className="text-xl font-bold qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {reviewedTodayCount}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                Direview Hari Ini
+              </div>
+            </div>
+            <div
+              className="border rounded-xl p-3 text-center"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <Calendar className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--qp-accent-soft, rgba(212,175,55,0.15))' }} />
+              <div className="text-xl font-bold qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {srsStreak}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                Streak Bebas (setiap hari boleh mulakan semula)
+              </div>
+            </div>
+            <div
+              className="border rounded-xl p-3 text-center"
+              style={{
+                background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.1))',
+              }}
+            >
+              <Download className="w-4 h-4 mx-auto mb-1" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }} />
+              <div className="text-xl font-bold qp-tabular" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                {srsRecords.length}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                Rekod SRS Simpanan
+              </div>
+            </div>
+          </div>
           <div
             className="border rounded-xl p-4"
             style={{
@@ -446,4 +515,3 @@ export const HafazanAnalytics: React.FC = () => {
     </div>
   )
 }
-

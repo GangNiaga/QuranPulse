@@ -468,9 +468,9 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
                   borderColor: 'rgba(244, 63, 94, 0.45)',
                 }
               : {
-                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                  background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                   color: 'var(--qp-accent, #d4af37)',
-                  borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+                  borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))',
                 }
           }
           aria-label={isRecording ? 'Hentikan rakaman' : 'Mulakan rakaman suara'}
@@ -529,8 +529,8 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
           disabled={isProcessing || manualQuery.trim().length < 2}
           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border qp-press disabled:opacity-40 cursor-pointer"
           style={{
-            background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
-            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
+            background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
+            borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))',
             color: 'var(--qp-accent, #d4af37)',
           }}
           aria-label="Cari teks"
@@ -620,4 +620,3 @@ export default function QuranVoiceSearch({ onSelectResult, onClose }: QuranVoice
     </div>
   )
 }
-

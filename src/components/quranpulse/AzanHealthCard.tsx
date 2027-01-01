@@ -385,7 +385,7 @@ export function AzanHealthCard({
         <div
           className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5"
           style={{
-            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
+            borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 30%, transparent))',
             background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
           }}
         >
@@ -410,8 +410,8 @@ export function AzanHealthCard({
               onClick={handleRefreshWidget}
               className="min-h-[44px] shrink-0 rounded-lg border px-2.5 text-xs font-medium qp-press cursor-pointer"
               style={{
-                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
-                background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))',
+                background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                 color: 'var(--qp-accent, #d4af37)',
               }}
             >
@@ -621,4 +621,3 @@ export function AzanHealthCard({
 }
 
 export default AzanHealthCard
-

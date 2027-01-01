@@ -94,7 +94,7 @@ export function QuranHeader({
             type="button"
             onClick={onOpenVoiceSearch}
             className="qp-press flex h-10 w-10 items-center justify-center rounded-xl cursor-pointer"
-            style={{ color: 'var(--qp-gold, #d4af37)', background: 'rgba(212, 175, 55, 0.1)' }}
+            style={{ color: 'var(--qp-gold, #d4af37)', background: 'color-mix(in srgb, var(--qp-gold) 10%, transparent)' }}
             title="Carian Suara Al-Quran"
             aria-label="Buka carian suara Al-Quran"
           >
@@ -106,8 +106,8 @@ export function QuranHeader({
               onClick={onOpenQuickJump}
               className="qp-press flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold cursor-pointer"
               style={{
-                background: 'rgba(212, 175, 55, 0.14)',
-                border: '1px solid rgba(212, 175, 55, 0.35)',
+                background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)',
+                border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)',
                 color: 'var(--qp-gold, #d4af37)',
               }}
               title="Lompat Pantas (Ctrl+K)"
@@ -143,8 +143,8 @@ export function QuranHeader({
                 style={
                   active
                     ? {
-                        border: '1px solid rgba(212, 175, 55, 0.5)',
-                        background: 'rgba(212, 175, 55, 0.16)',
+                        border: '1px solid color-mix(in srgb, var(--qp-gold) 50%, transparent)',
+                        background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)',
                         color: 'var(--qp-gold, #d4af37)',
                       }
                     : { border: '1px solid transparent', color: 'var(--qp-text-secondary, #a1a1aa)' }
@@ -170,8 +170,8 @@ export function QuranHeader({
           style={
             isSecondaryActive
               ? {
-                  border: '1px solid rgba(212, 175, 55, 0.5)',
-                  background: 'rgba(212, 175, 55, 0.16)',
+                  border: '1px solid color-mix(in srgb, var(--qp-gold) 50%, transparent)',
+                  background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)',
                   color: 'var(--qp-gold, #d4af37)',
                 }
               : {

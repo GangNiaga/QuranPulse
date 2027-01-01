@@ -184,7 +184,7 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
           exit={{ opacity: 0, scale: 0.95, y: 16 }}
           className="relative flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-3xl border shadow-2xl glass-v7"
           style={{
-            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
+            borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 30%, transparent))',
             background: 'var(--qp-bg-medium, #0a0a0a)',
             color: 'var(--qp-text, #f4f4f5)',
           }}
@@ -204,7 +204,7 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                       step === n
                         ? 'var(--qp-accent, #d4af37)'
                         : step > n
-                          ? 'var(--qp-accent-border, rgba(212,175,55,0.6))'
+                          ? 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 60%, transparent))'
                           : 'var(--qp-border, rgba(255,255,255,0.15))',
                   }}
                 />
@@ -231,8 +231,8 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                 <div
                   className="flex h-12 w-12 items-center justify-center rounded-2xl border"
                   style={{
-                    borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
-                    background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                    borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 30%, transparent))',
+                    background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                     color: 'var(--qp-accent, #d4af37)',
                   }}
                 >
@@ -293,7 +293,7 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                           ? 'var(--qp-accent, #d4af37)'
                           : 'var(--qp-border, rgba(255,255,255,0.15))',
                         background: elderlyMode
-                          ? 'var(--qp-accent-soft, rgba(212,175,55,0.25))'
+                          ? 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 25%, transparent))'
                           : 'var(--qp-bg-light, #141417)',
                       }}
                       aria-label="Aktifkan Mod Warga Emas"
@@ -323,8 +323,8 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                   <div
                     className="flex h-10 w-10 items-center justify-center rounded-xl border"
                     style={{
-                      borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
-                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                      borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 30%, transparent))',
+                      background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                       color: 'var(--qp-accent, #d4af37)',
                     }}
                   >
@@ -346,8 +346,8 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                   disabled={gpsLoading}
                   className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold qp-press cursor-pointer"
                   style={{
-                    borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.35))',
-                    background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                    borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))',
+                    background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                     color: 'var(--qp-accent, #d4af37)',
                   }}
                 >
@@ -436,8 +436,8 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                         style={
                           active
                             ? {
-                                borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.4))',
-                                background: 'var(--qp-accent-soft, rgba(212,175,55,0.15))',
+                                borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 40%, transparent))',
+                                background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 15%, transparent))',
                                 color: 'var(--qp-accent, #d4af37)',
                               }
                             : {
@@ -467,8 +467,8 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                   <div
                     className="flex h-10 w-10 items-center justify-center rounded-xl border"
                     style={{
-                      borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.3))',
-                      background: 'var(--qp-accent-soft, rgba(212,175,55,0.12))',
+                      borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 30%, transparent))',
+                      background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 12%, transparent))',
                       color: 'var(--qp-accent, #d4af37)',
                     }}
                   >
@@ -487,7 +487,7 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                 <div
                   className="rounded-2xl border p-4"
                   style={{
-                    borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.28))',
+                    borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 28%, transparent))',
                     background: 'var(--qp-surface-subtle, rgba(255,255,255,0.04))',
                   }}
                 >
@@ -520,7 +520,7 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
                       const next = FONT_STEPS[Number(e.target.value)]
                       if (next) setArabicFontSize(next.value)
                     }}
-                    className="h-2 w-full accent-[#d4af37] cursor-pointer"
+                    className="h-2 w-full accent-[var(--qp-gold)] cursor-pointer"
                     aria-label="Laraskan saiz fon Arab"
                   />
                   <div className="mt-1.5 flex justify-between text-[10px]" style={{ color: 'var(--qp-text-muted)' }}>
@@ -580,4 +580,3 @@ export function OnboardingFlow({ isOpen, onClose }: OnboardingFlowProps) {
     </AnimatePresence>
   )
 }
-

@@ -43,7 +43,7 @@ export function QuranAudioBar({
       className="fixed bottom-[5.25rem] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md flex items-center justify-between gap-2 rounded-2xl px-3 py-2 shadow-2xl backdrop-blur-md"
       style={{
         background: 'color-mix(in srgb, var(--qp-card-bg, #0a0a0a) 94%, transparent)',
-        border: '1px solid rgba(212, 175, 55, 0.45)',
+        border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)',
       }}
     >
       <button
@@ -59,7 +59,7 @@ export function QuranAudioBar({
       <button
         type="button"
         className="qp-press flex h-11 w-11 items-center justify-center rounded-full cursor-pointer"
-        style={{ background: 'rgba(212, 175, 55, 0.2)', color: 'var(--qp-gold, #d4af37)' }}
+        style={{ background: 'color-mix(in srgb, var(--qp-gold) 20%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
         onClick={togglePlay}
         aria-label="Jeda atau main audio"
       >

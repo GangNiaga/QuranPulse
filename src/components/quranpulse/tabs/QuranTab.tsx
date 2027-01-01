@@ -205,7 +205,7 @@ export function QuranTab() {
             type="button"
             onClick={() => openSurah(resumeSurahId, resumeAyahNum)}
             className="qp-press mb-2 flex min-h-[48px] w-full items-center justify-between gap-2.5 rounded-2xl px-3 py-2 text-left transition-colors cursor-pointer"
-            style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid var(--qp-accent-border, rgba(212, 175, 55, 0.35))' }}
+            style={{ background: 'var(--qp-card-bg, #0a0a0a)', border: '1px solid var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 35%, transparent))' }}
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <BookOpen className="h-4 w-4 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
@@ -226,7 +226,7 @@ export function QuranTab() {
               <Camera className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
               <span className="truncate">Imbas Mushaf</span>
             </button>
-            <button type="button" onClick={() => setShowShazamCard((prev) => !prev)} aria-expanded={showShazamCard} className="qp-press flex min-h-[40px] min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl border px-2.5 py-2 text-xs font-medium cursor-pointer" style={{ background: showShazamCard ? 'var(--qp-accent-soft, rgba(212,175,55,0.14))' : 'var(--qp-surface, var(--qp-card-bg, #0a0a0a))', borderColor: showShazamCard ? 'var(--qp-accent-border, rgba(212,175,55,0.5))' : 'var(--qp-border, rgba(255,255,255,0.12))', color: 'var(--qp-text, #f4f4f5)' }}>
+            <button type="button" onClick={() => setShowShazamCard((prev) => !prev)} aria-expanded={showShazamCard} className="qp-press flex min-h-[40px] min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl border px-2.5 py-2 text-xs font-medium cursor-pointer" style={{ background: showShazamCard ? 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 14%, transparent))' : 'var(--qp-surface, var(--qp-card-bg, #0a0a0a))', borderColor: showShazamCard ? 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 50%, transparent))' : 'var(--qp-border, rgba(255,255,255,0.12))', color: 'var(--qp-text, #f4f4f5)' }}>
               <AudioLines className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
               <span className="truncate">Shazam Ayat</span>
             </button>
@@ -386,4 +386,3 @@ export function QuranTab() {
     </div>
   )
 }
-

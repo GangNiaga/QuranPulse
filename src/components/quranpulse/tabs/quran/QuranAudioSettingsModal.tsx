@@ -38,8 +38,8 @@ const CHIP_IDLE = {
 }
 
 const CHIP_GOLD = {
-  background: 'rgba(212, 175, 55, 0.18)',
-  border: '1px solid rgba(212, 175, 55, 0.45)',
+  background: 'color-mix(in srgb, var(--qp-gold) 18%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)',
   color: 'var(--qp-gold, #d4af37)',
 }
 
@@ -183,7 +183,7 @@ export function QuranAudioSettingsModal({
                 max={20}
                 value={ayahRepeatCount}
                 onChange={(e) => setAyahRepeatCount(parseInt(e.target.value, 10))}
-                className="w-full accent-[#d4af37]"
+                className="w-full accent-[var(--qp-gold)]"
                 aria-label="Bilangan ulangan per ayat"
               />
             </div>
@@ -222,7 +222,7 @@ export function QuranAudioSettingsModal({
                 onChange={(e) =>
                   setPlaybackSpeed([0.5, 0.75, 1.0, 1.25, 1.5, 2.0][parseInt(e.target.value, 10)] || 1.0)
                 }
-                className="w-full accent-[#d4af37]"
+                className="w-full accent-[var(--qp-gold)]"
               />
             </div>
 

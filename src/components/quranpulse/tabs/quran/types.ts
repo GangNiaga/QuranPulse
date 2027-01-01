@@ -97,7 +97,7 @@ export const TAJWID_COLORS: Record<string, string> = {
 
 export const HAFAZAN_LEVEL_COLORS: Record<HafazanLevel, string> = {
   new: '#6a6ab6',
-  learning: '#d4af37',
+  learning: 'var(--qp-gold)',
   review: '#4a9eff',
   mastered: '#4aff7a',
 }

@@ -24,7 +24,7 @@ function HexagonSurahBadge({ surahId }: { surahId: number }) {
       >
         <polygon
           points="20,2 35.5,11 35.5,29 20,38 4.5,29 4.5,11"
-          fill="rgba(212, 175, 55, 0.14)"
+          fill="color-mix(in srgb, var(--qp-gold) 14%, transparent)"
           stroke="var(--qp-gold, #d4af37)"
           strokeWidth="1.4"
           strokeOpacity="0.65"
@@ -101,7 +101,7 @@ export function QuranSurahList({
                     style={
                       surah.revelationType === 'Meccan'
                         ? {
-                            background: 'rgba(212, 175, 55, 0.14)',
+                            background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)',
                             color: 'var(--qp-gold, #d4af37)',
                           }
                         : {

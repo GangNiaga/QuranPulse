@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { GraduationCap, Volume2, Square, CheckCircle, AlertTriangle } from 'lucide-react'
+import { GraduationCap, Volume2, Square, CheckCircle, AlertTriangle, Brain } from 'lucide-react'
 import { SURAH_LIST } from '@/lib/quran-data'
 import { HAFAZAN_SURAHS } from '../types'
+import { loadSrsRecords, getDueCount } from '@/lib/srs-records'
 
 interface IqraHafazanViewProps {
   hafazanProgress: Record<number, number>
@@ -34,6 +35,13 @@ export function IqraHafazanView({
   const [playingSurahId, setPlayingSurahId] = useState<number | null>(null)
   const [audioError, setAudioError] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+
+  const dueSrsCount = useMemo(() => {
+    const all = loadSrsRecords()
+    const hafazanSurahIds = new Set(HAFAZAN_SURAHS.map(s => s.id))
+    const relevant = all.filter(r => hafazanSurahIds.has(r.surahId))
+    return getDueCount(relevant)
+  }, [])
 
   const stopAudio = useCallback(() => {
     if (audioRef.current) {
@@ -80,9 +88,17 @@ export function IqraHafazanView({
 
   return (
     <div className="space-y-3 pb-10">
-      <div className="flex items-center gap-1.5">
-        <GraduationCap className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
-        <span className="text-xs font-semibold text-[var(--qp-text)]">Hafazan Surah</span>
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-1.5">
+          <GraduationCap className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
+          <span className="text-xs font-semibold text-[var(--qp-text)]">Hafazan Surah</span>
+        </div>
+        {dueSrsCount > 0 && (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+            <Brain className="h-3 w-3" />
+            setengok semula: {dueSrsCount} ayat
+          </span>
+        )}
         <span className="text-xs ml-auto text-[var(--qp-text-secondary)] tabular-nums">
           {hafazanVersesDone}/{totalHafazanVerses} ayat (lapor kendiri)
         </span>

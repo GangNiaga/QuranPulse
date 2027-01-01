@@ -21,21 +21,21 @@ export const THEMES: ThemeOption[] = [
   {
     id: 'oled',
     name: 'Calm OLED Obsidian',
-    desc: 'Hitam pekat Calm OLED (#000000) dengan aksen emas (#d4af37) — pasangan mod gelap rasmi',
+    desc: 'Hitam pekat Calm OLED (#000000) dengan aksen emas (var(--qp-gold)) — pasangan mod gelap rasmi',
     bgDeep: '#000000',
     bgMedium: '#0a0a0a',
-    accent: '#d4af37',
-    gold: '#d4af37',
+    accent: 'var(--qp-gold)',
+    gold: 'var(--qp-gold)',
     badge: 'Dark Default'
   },
   {
     id: 'raudhah',
     name: 'Raudhah V2027',
-    desc: 'Ivory hangat (#FAFAF5), Deep Raudhah Teal (#1B6B5A) & Islamic Gold (#C4972A)',
+    desc: 'Ivory hangat (#FAFAF5), Deep Raudhah Teal (#1B6B5A) & Islamic Gold (var(--qp-gold-bright))',
     bgDeep: '#FAFAF5',
     bgMedium: '#F5F0E8',
     accent: '#1B6B5A',
-    gold: '#C4972A',
+    gold: 'var(--qp-gold-bright)',
     badge: 'V2027 Light'
   },
   {
@@ -44,8 +44,8 @@ export const THEMES: ThemeOption[] = [
     desc: 'Siang (Subuh/Syuruk–Maghrib) guna Raudhah V2027; Malam (Maghrib–Subuh) guna Calm OLED',
     bgDeep: '#101414',
     bgMedium: '#1B6B5A',
-    accent: '#C4972A',
-    gold: '#d4af37',
+    accent: 'var(--qp-gold-bright)',
+    gold: 'var(--qp-gold)',
     badge: 'Auto MYT'
   },
   {
@@ -65,7 +65,7 @@ export const THEMES: ThemeOption[] = [
     bgDeep: '#0b0e1b',
     bgMedium: '#14192d',
     accent: '#3b82f6',
-    gold: '#d4af37',
+    gold: 'var(--qp-gold)',
     badge: 'Dark'
   },
   {
@@ -75,7 +75,7 @@ export const THEMES: ThemeOption[] = [
     bgDeep: '#081229',
     bgMedium: '#0f1c3f',
     accent: '#6366f1',
-    gold: '#fbbf24',
+    gold: 'var(--qp-gold-light)',
     badge: 'Night'
   }
 ]
@@ -208,7 +208,7 @@ export function ThemeSwitcherModal({ isOpen, onClose }: ThemeSwitcherModalProps)
               <div
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
                 style={{
-                  background: 'var(--qp-accent-soft, rgba(212,175,55,0.14))',
+                  background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 14%, transparent))',
                   color: 'var(--qp-gold, #d4af37)',
                 }}
               >
@@ -282,7 +282,7 @@ export function ThemeSwitcherModal({ isOpen, onClose }: ThemeSwitcherModalProps)
                           className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
                           style={{
                             background: isLightPreview ? 'rgba(27, 107, 90, 0.12)' : 'rgba(255, 255, 255, 0.12)',
-                            color: isLightPreview ? '#1B6B5A' : '#fbbf24',
+                            color: isLightPreview ? '#1B6B5A' : 'var(--qp-gold-light)',
                           }}
                         >
                           {theme.badge}

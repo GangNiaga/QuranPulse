@@ -91,7 +91,7 @@ export function QuranSearchResults({
                 <div className="flex items-center gap-2 min-w-0">
                   <div
                     className="flex-shrink-0 h-7 min-w-7 px-1.5 rounded-lg flex items-center justify-center text-xs font-bold"
-                    style={{ background: 'rgba(212, 175, 55, 0.16)', color: 'var(--qp-gold, #d4af37)' }}
+                    style={{ background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)', color: 'var(--qp-gold, #d4af37)' }}
                   >
                     {result.type === 'surah' ? result.surahId : result.verseNumber}
                   </div>

@@ -97,7 +97,7 @@ export function KuizMiniSurah({
       className={`rounded-2xl ${compact ? 'p-3.5' : 'p-4'} space-y-3`}
       style={{
         background: 'var(--qp-card-bg, #0a0a0a)',
-        border: '1px solid rgba(212, 175, 55, 0.35)',
+        border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)',
       }}
     >
       <div className="flex items-start justify-between gap-2">
@@ -105,8 +105,8 @@ export function KuizMiniSurah({
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
             style={{
-              background: 'rgba(212, 175, 55, 0.16)',
-              border: '1px solid rgba(212, 175, 55, 0.35)',
+              background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)',
               color: 'var(--qp-gold, #d4af37)',
             }}
           >
@@ -158,8 +158,8 @@ export function KuizMiniSurah({
               onClick={handleReset}
               className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold cursor-pointer"
               style={{
-                background: 'rgba(212, 175, 55, 0.16)',
-                border: '1px solid rgba(212, 175, 55, 0.42)',
+                background: 'color-mix(in srgb, var(--qp-gold) 16%, transparent)',
+                border: '1px solid color-mix(in srgb, var(--qp-gold) 42%, transparent)',
                 color: 'var(--qp-gold, #d4af37)',
               }}
             >
@@ -265,8 +265,8 @@ export function KuizMiniSurah({
                 onClick={handleNext}
                 className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold cursor-pointer"
                 style={{
-                  background: 'rgba(212, 175, 55, 0.2)',
-                  border: '1px solid rgba(212, 175, 55, 0.45)',
+                  background: 'color-mix(in srgb, var(--qp-gold) 20%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--qp-gold) 45%, transparent)',
                   color: 'var(--qp-gold, #d4af37)',
                 }}
               >

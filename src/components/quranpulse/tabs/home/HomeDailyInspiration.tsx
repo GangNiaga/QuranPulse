@@ -167,8 +167,8 @@ export function HomeDailyInspiration({
           onClick={() => onSeasonalAction(seasonalContext.actions[0])}
           className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-left text-xs qp-press cursor-pointer"
           style={{
-            borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.28))',
-            background: 'var(--qp-accent-soft, rgba(212,175,55,0.10))',
+            borderColor: 'var(--qp-accent-border, color-mix(in srgb, var(--qp-gold) 28%, transparent))',
+            background: 'var(--qp-accent-soft, color-mix(in srgb, var(--qp-gold) 10%, transparent))',
             color: 'var(--qp-text, #f4f4f5)',
           }}
         >
