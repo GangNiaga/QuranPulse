@@ -25,6 +25,7 @@ import {
   BookOpen,
   HeartHandshake,
   Cpu,
+  Cloud,
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import {
@@ -70,7 +71,26 @@ const AiEdgeSettingsView = dynamic(
   }
 )
 
-type SettingsSectionId = 'solat' | 'paparan' | 'ai-edge' | 'data' | 'sokong' | 'tentang'
+const AccountSettingsView = dynamic(
+  () => import('./tetapan/AccountSettingsView').then((m) => m.AccountSettingsView),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="glass-v7 rounded-2xl border p-4 text-xs"
+        style={{
+          background: 'var(--qp-card-bg, #0a0a0a)',
+          borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
+          color: 'var(--qp-text-secondary, #a1a1aa)',
+        }}
+      >
+        Memuatkan tetapan akaun...
+      </div>
+    ),
+  }
+)
+
+type SettingsSectionId = 'akaun' | 'solat' | 'paparan' | 'ai-edge' | 'data' | 'sokong' | 'tentang'
 
 const ARABIC_FONT_STEPS: Array<{ value: 'small' | 'medium' | 'large' | 'x-large'; label: string }> = [
   { value: 'small', label: 'Kecil' },
@@ -88,6 +108,7 @@ const OFFICIAL_PORTALS = [
 ]
 
 const SECTION_TITLES: Record<SettingsSectionId, string> = {
+  akaun: 'Akaun & Penyegerakan Awan',
   solat: 'Zon Solat & Azan',
   paparan: 'Paparan & Tema',
   'ai-edge': 'AI Luar Talian (Edge)',
@@ -345,6 +366,12 @@ export function TetapanTab() {
       icon: React.ReactNode
     }> = [
       {
+        id: 'akaun',
+        title: 'Akaun & Penyegerakan Awan',
+        value: 'Log masuk / Daftar · Sandaran data pilihan',
+        icon: <Cloud className="h-4 w-4" />,
+      },
+      {
         id: 'solat',
         title: 'Zon Solat & Azan',
         value: `${currentZone ? currentZone.nameMs : selectedZone} · Azan ${azanSettings.enabled ? 'Aktif' : 'Dimatikan'}`,
@@ -399,7 +426,7 @@ export function TetapanTab() {
             className="text-xs leading-relaxed"
             style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
           >
-            Urus zon waktu solat, paparan bacaan &amp; sandaran peranti
+            Urus akaun, zon waktu solat, paparan bacaan &amp; sandaran peranti
           </p>
         </div>
 
@@ -1174,6 +1201,9 @@ export function TetapanTab() {
             </button>
           </section>
         )}
+
+        {/* ═══ SEKSYEN AKAUAN & PENYEGERAKAN AWAN ═══ */}
+        {activeSection === 'akaun' && <AccountSettingsView />}
 
         {/* ═══ SEKSYEN AI LUAR TALIAN (EDGE) ═══ */}
         {activeSection === 'ai-edge' && <AiEdgeSettingsView />}

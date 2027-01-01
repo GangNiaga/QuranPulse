@@ -90,7 +90,7 @@ function resolveLLMConfig(): { apiKey: string; baseUrl: string; model: string; p
     return {
       apiKey: groqKey,
       baseUrl: 'https://api.groq.com/openai/v1',
-      model: process.env.LLM_MODEL?.trim() || 'llama-3.3-70b-versatile',
+      model: process.env.LLM_MODEL?.trim() || 'openai/gpt-oss-120b',
       provider: 'groq',
     }
   }
@@ -334,4 +334,3 @@ export async function POST(req: NextRequest) {
     )
   }
 }
-

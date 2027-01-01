@@ -78,6 +78,35 @@ export interface TasbihSession {
   category: string
 }
 
+/**
+ * Remote user data fetched from `/api/supabase/*` after login.
+ * Merge policy is local-first: remote never deletes local bookmarks/progress,
+ * and counter fields only move forward.
+ */
+export interface CloudHydrationPayload {
+  profile?: {
+    username?: string | null
+    xp?: number | null
+    level?: number | null
+    streak?: number | null
+    font_size?: string | null
+  } | null
+  verseBookmarks?: Array<{ surah_id: number; verse_number: number }>
+  surahBookmarks?: Array<{ surah_id: number }>
+  reading?: {
+    surah_id: number
+    verse_number: number
+    surah_name: string
+  } | null
+  tasbihTotal?: number | null
+  iqraProgress?: Array<{
+    book_number: number
+    page_number: number
+    completed: boolean
+    updated_at?: string | null
+  }>
+}
+
 type TasbihVibrationPattern = 'short' | 'medium' | 'long'
 
 export interface AzanSettings {
@@ -130,6 +159,8 @@ interface QuranPulseState {
   streak: number
   addXp: (amount: number) => void
   incrementStreak: () => void
+  /** Merge data from Supabase after login without clobbering local progress. */
+  hydrateFromCloud: (payload: CloudHydrationPayload) => void
 
   // Bookmarks
   bookmarkedVerses: BookmarkedVerse[]
@@ -379,6 +410,106 @@ export const useQuranPulseStore = create<QuranPulseState>()(
           return { xp: newXp, level: newLevel }
         }),
       incrementStreak: () => set((state) => ({ streak: state.streak + 1 })),
+
+      hydrateFromCloud: (payload) =>
+        set((state) => {
+          const next: Partial<QuranPulseState> = {}
+
+          if (payload.profile) {
+            const p = payload.profile
+            if (typeof p.username === 'string' && p.username.trim().length > 0) {
+              next.userName = p.username.trim()
+            }
+            if (
+              p.font_size === 'small' ||
+              p.font_size === 'medium' ||
+              p.font_size === 'large'
+            ) {
+              next.fontSize = p.font_size
+            }
+            if (typeof p.xp === 'number' && p.xp > state.xp) {
+              next.xp = p.xp
+              next.level = Math.floor(p.xp / 500) + 1
+            }
+            if (typeof p.level === 'number' && p.level > state.level) {
+              next.level = p.level
+            }
+            if (typeof p.streak === 'number' && p.streak > state.streak) {
+              next.streak = p.streak
+            }
+          }
+
+          if (Array.isArray(payload.verseBookmarks)) {
+            const merged = [...state.bookmarkedVerses]
+            for (const v of payload.verseBookmarks) {
+              if (
+                Number.isInteger(v.surah_id) &&
+                Number.isInteger(v.verse_number) &&
+                !merged.some(
+                  (b) => b.surahId === v.surah_id && b.verseNumber === v.verse_number
+                )
+              ) {
+                merged.push({ surahId: v.surah_id, verseNumber: v.verse_number })
+              }
+            }
+            next.bookmarkedVerses = merged
+          }
+
+          if (Array.isArray(payload.surahBookmarks)) {
+            const merged = [...state.bookmarkedSurahs]
+            for (const s of payload.surahBookmarks) {
+              if (
+                Number.isInteger(s.surah_id) &&
+                !merged.some((b) => b.surahId === s.surah_id)
+              ) {
+                merged.push({ surahId: s.surah_id })
+              }
+            }
+            next.bookmarkedSurahs = merged
+          }
+
+          // Local-first reading: only seed when this device has no saved position yet.
+          if (state.lastReadSurah === null && payload.reading) {
+            const r = payload.reading
+            if (Number.isInteger(r.surah_id) && r.surah_id >= 1 && r.surah_id <= 114) {
+              const surah = SURAH_LIST.find((s) => s.id === r.surah_id)
+              next.lastReadSurah = r.surah_id
+              next.lastReadAyah =
+                Number.isInteger(r.verse_number) && r.verse_number >= 1 ? r.verse_number : 1
+              next.lastReadSurahName =
+                r.surah_name?.trim() || surah?.nameMs || state.lastReadSurahName
+            }
+          }
+
+          if (typeof payload.tasbihTotal === 'number' && payload.tasbihTotal > state.tasbihTotal) {
+            next.tasbihTotal = payload.tasbihTotal
+          }
+
+          if (Array.isArray(payload.iqraProgress)) {
+            const merged = [...state.iqraCompletedPages]
+            const completed = payload.iqraProgress.filter(
+              (p) =>
+                p.completed === true &&
+                Number.isInteger(p.book_number) &&
+                Number.isInteger(p.page_number)
+            )
+            for (const p of completed) {
+              const key = `${p.book_number}-${p.page_number}`
+              if (!merged.includes(key)) merged.push(key)
+            }
+            next.iqraCompletedPages = merged
+            // Seed current page only when this device has no local Iqra progress.
+            if (state.iqraCompletedPages.length === 0 && completed.length > 0) {
+              const latest = [...completed].sort((a, b) =>
+                (b.updated_at || '').localeCompare(a.updated_at || '')
+              )[0]
+              next.iqraBook = latest.book_number
+              next.iqraPage = latest.page_number
+            }
+          }
+
+          return next
+        }),
 
       // Bookmarks
       bookmarkedVerses: [],
@@ -1022,4 +1153,3 @@ export const useQuranPulseStore = create<QuranPulseState>()(
     }
   )
 )
-

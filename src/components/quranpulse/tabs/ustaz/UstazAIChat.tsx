@@ -22,6 +22,11 @@ import { getAllFatwas, type FatwaItem } from '@/lib/fatwa-db'
 import { generateEdgeUstazAnswer } from '@/lib/ai-edge/edge-orchestrator'
 import { RUMI_FILTER_NOTE } from '@/lib/ai-edge/rumi-policy'
 import { apiUrl } from '@/lib/api-client'
+import {
+  syncChatMessageToSupabase,
+  clearChatHistoryInSupabase,
+  fetchChatHistoryFromSupabase,
+} from '@/lib/supabase/useSupabaseSync'
 import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import {
   getSupportedAudioMimeType,
@@ -119,14 +124,42 @@ export function UstazAIChat({
     }
   }, [mediaRecorderRef])
 
-  // Hydrate persisted chat history on client
+  // Hydrate persisted chat history on client, then remote history when local is empty
   useEffect(() => {
     const stored = loadStoredHistory()
+    let cancelled = false
     const t = setTimeout(() => {
-      if (stored.length > 0) setMessages(stored)
+      if (cancelled) return
+      if (stored.length > 0) {
+        setMessages(stored)
+        setHydrated(true)
+        return
+      }
       setHydrated(true)
+      void fetchChatHistoryFromSupabase(50).then((res) => {
+        if (cancelled || !res.ok || !res.data?.messages?.length) return
+        const remote: ChatMessage[] = res.data.messages
+          .filter(
+            (m) =>
+              m &&
+              typeof m.content === 'string' &&
+              (m.role === 'user' || m.role === 'assistant')
+          )
+          .map((m) => ({
+            id: m.id || `remote-${Date.now()}-${m.created_at || ''}`,
+            role: m.role,
+            content: m.content,
+            timestamp: m.created_at ? new Date(m.created_at) : new Date(),
+          }))
+        if (remote.length > 0) {
+          setMessages((prev) => (prev.length > 0 ? prev : remote))
+        }
+      })
     }, 0)
-    return () => clearTimeout(t)
+    return () => {
+      cancelled = true
+      clearTimeout(t)
+    }
   }, [])
 
   // Persist chat history whenever messages change after hydration
@@ -195,11 +228,15 @@ export function UstazAIChat({
     setIsLoading(true)
     setError(null)
     onMessageSent?.(userText)
+    void syncChatMessageToSupabase('user', userText)
 
     const isNavigatorOffline = typeof navigator !== 'undefined' && navigator.onLine === false
     if (offlineMode || isNavigatorOffline) {
       const edgeMessage = await buildEdgeUstazMessage(userText)
       setMessages(prev => [...prev, edgeMessage])
+      if (!edgeMessage.isError) {
+        void syncChatMessageToSupabase('assistant', edgeMessage.content.slice(0, 8000))
+      }
       setIsLoading(false)
       return
     }
@@ -253,6 +290,9 @@ export function UstazAIChat({
         if (response.status === 502 || response.status === 503) {
           const edgeMessage = await buildEdgeUstazMessage(userText)
           setMessages(prev => [...prev, edgeMessage])
+          if (!edgeMessage.isError) {
+            void syncChatMessageToSupabase('assistant', edgeMessage.content.slice(0, 8000))
+          }
           return
         }
 
@@ -296,6 +336,7 @@ export function UstazAIChat({
       }
 
       setMessages(prev => [...prev, assistantMessage])
+      void syncChatMessageToSupabase('assistant', assistantMessage.content.slice(0, 8000))
       addXp(15)
     } catch (err) {
       if (isAbortError(err) || controller.signal.aborted) {
@@ -303,6 +344,9 @@ export function UstazAIChat({
       }
       const edgeMessage = await buildEdgeUstazMessage(userText)
       setMessages(prev => [...prev, edgeMessage])
+      if (!edgeMessage.isError) {
+        void syncChatMessageToSupabase('assistant', edgeMessage.content.slice(0, 8000))
+      }
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null
@@ -333,6 +377,7 @@ export function UstazAIChat({
     } catch {
       // ignore
     }
+    void clearChatHistoryInSupabase()
   }
 
   const toggleVoiceInput = async () => {

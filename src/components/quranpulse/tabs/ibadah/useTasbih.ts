@@ -3,6 +3,7 @@
 import { logger } from '@/lib/logger'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
+import { syncTasbihToSupabase } from '@/lib/supabase/useSupabaseSync'
 import { DHIKR_CATEGORIES } from './types'
 
 export function useTasbih() {
@@ -47,6 +48,7 @@ export function useTasbih() {
 
   const audioCtxRef = useRef<AudioContext | null>(null)
   const celebrationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const tasbihSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const getOrCreateAudioContext = useCallback((): AudioContext | null => {
     if (typeof window === 'undefined') return null
@@ -68,6 +70,10 @@ export function useTasbih() {
       if (celebrationTimerRef.current !== null) {
         clearTimeout(celebrationTimerRef.current)
         celebrationTimerRef.current = null
+      }
+      if (tasbihSyncTimerRef.current !== null) {
+        clearTimeout(tasbihSyncTimerRef.current)
+        tasbihSyncTimerRef.current = null
       }
       if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
         void audioCtxRef.current.close().catch(() => {})
@@ -159,6 +165,31 @@ export function useTasbih() {
   const handleTap = useCallback(() => {
     const storeState = useQuranPulseStore.getState()
     storeState.incrementTasbih()
+    // Debounced cloud mirror of the tasbih counter (no-op when logged out).
+    {
+      const latest = useQuranPulseStore.getState()
+      const dhikrText = (dhikrList[selectedDhikr]?.malay || '').trim().slice(0, 200)
+      if (
+        dhikrText &&
+        latest.tasbihTotal <= 10_000_000 &&
+        latest.tasbihTarget >= 1 &&
+        latest.tasbihTarget <= 10_000
+      ) {
+        if (tasbihSyncTimerRef.current !== null) {
+          clearTimeout(tasbihSyncTimerRef.current)
+        }
+        tasbihSyncTimerRef.current = setTimeout(() => {
+          tasbihSyncTimerRef.current = null
+          const current = useQuranPulseStore.getState()
+          void syncTasbihToSupabase(
+            Math.min(Math.max(0, current.tasbihCount), 100_000),
+            Math.min(Math.max(1, current.tasbihTarget), 10_000),
+            Math.min(Math.max(0, current.tasbihTotal), 10_000_000),
+            dhikrText
+          )
+        }, 1500)
+      }
+    }
     if (tasbihVibration && typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(vibrationPatterns[tasbihVibrationPattern])
     }
@@ -228,4 +259,3 @@ export function useTasbih() {
     todaySessions, todayTotal,
   }
 }
-
