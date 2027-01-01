@@ -93,19 +93,19 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
     () => (mounted ? getZoneSplit2027Notice(selectedZone, confirmedSplitZones) : null),
     [mounted, selectedZone, confirmedSplitZones]
   )
-  const mytParts = useMemo(() => (isClient ? getMalaysiaDateParts() : null), [isClient])
-  const greeting = useMemo(() => (isClient ? getIslamicGreeting() : 'Assalamualaikum'), [isClient])
-  const dailyVerse = useMemo(() => (isClient && mytParts ? getDailyVerse(mytParts.day) : null), [isClient, mytParts])
+  const mytParts = useMemo(() => (mounted ? getMalaysiaDateParts() : null), [mounted])
+  const greeting = useMemo(() => (mounted ? getIslamicGreeting() : 'Assalamualaikum'), [mounted])
+  const dailyVerse = useMemo(() => (mounted && mytParts ? getDailyVerse(mytParts.day) : null), [mounted, mytParts])
 
   const { hijriLabel, seasonalContext } = useMemo(() => {
-    if (!isClient) return { hijriLabel: '', seasonalContext: null }
+    if (!mounted) return { hijriLabel: '', seasonalContext: null }
     const mytWall = getMalaysiaWallDate()
     const hijri = jakimService.gregorianToHijri(mytWall)
     return {
       hijriLabel: livePrayers?.hijriDate || `${hijri.day} ${hijri.monthNameMs} ${hijri.year}H`,
       seasonalContext: getMalaysiaSeasonalContext(mytWall, hijri),
     }
-  }, [isClient, livePrayers?.hijriDate])
+  }, [mounted, livePrayers?.hijriDate])
 
   const currentZoneInfo = useMemo(
     () => (mounted ? jakimService.getZones().find((z) => z.code.toUpperCase() === effectiveSelectedZone.toUpperCase()) : undefined),
@@ -127,7 +127,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
   }, [livePrayers])
 
   const nextPrayerInfo = useMemo(() => {
-    if (!isClient || scheduleSlots.length === 0) return null
+    if (!mounted || scheduleSlots.length === 0) return null
     const nowMyt = getMalaysiaDateParts()
     const currentTotal = nowMyt.hours * 60 + nowMyt.minutes
     const targets = scheduleSlots.filter((s) => s.isCountdownTarget)
@@ -135,10 +135,10 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
       const m = parseTimeToMinutes(s.time)
       return m !== null && currentTotal < m
     }) ?? targets[0] ?? null
-  }, [isClient, scheduleSlots])
+  }, [mounted, scheduleSlots])
 
   useEffect(() => {
-    if (!isClient || scheduleSlots.length === 0) return
+    if (!mounted || scheduleSlots.length === 0) return
     const targets = scheduleSlots.filter((s) => s.isCountdownTarget)
     const tick = () => {
       const nowMyt = getMalaysiaDateParts()
@@ -163,7 +163,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
     const initTimer = window.setTimeout(tick, 0)
     const interval = window.setInterval(tick, 1000)
     return () => { window.clearTimeout(initTimer); window.clearInterval(interval) }
-  }, [isClient, scheduleSlots])
+  }, [mounted, scheduleSlots])
 
   useEffect(() => () => { if (audioRef.current) { audioRef.current.pause(); audioRef.current = null } }, [])
 
@@ -242,7 +242,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
       <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-3 pb-12 space-y-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{greeting}</h1>
-          {isClient && <p className="mt-0.5 text-sm font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>{hijriLabel}</p>}
+          {mounted && <p className="mt-0.5 text-sm font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>{hijriLabel}</p>}
         </div>
         {prayerHero}
         <button
@@ -295,7 +295,7 @@ export function HomeTab({ onOpenOnboarding }: HomeTabProps) {
     <div className="qp-scroll flex-1 overflow-y-auto px-4 pt-2 pb-12 space-y-2.5">
       <div className="flex items-baseline justify-between gap-2">
         <h1 className="truncate text-base font-bold tracking-tight" style={{ color: 'var(--qp-text, #f4f4f5)' }}>{greeting}</h1>
-        {isClient && mytParts && (
+        {mounted && mytParts && (
           <p className="shrink-0 truncate text-[11px] font-medium">
             <span className="font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>{hijriLabel}</span>
           </p>

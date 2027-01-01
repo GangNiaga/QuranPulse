@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   MapPin,
@@ -129,6 +129,13 @@ export function PrayerTimesView() {
   const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number } | null>(null)
   const [gpsError, setGpsError] = useState<string | null>(null)
 
+  // Hydration-safe: date-derived "last 7 days" labels are computed only after mount.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setMounted(true), 0)
+    return () => clearTimeout(t)
+  }, [])
+
   const homeZoneInfo = useMemo(
     () => zones.find((z) => z.code === homeZoneCode),
     [zones, homeZoneCode]
@@ -186,6 +193,7 @@ export function PrayerTimesView() {
   }
 
   const last7Days = useMemo(() => {
+    if (!mounted) return []
     const days: Array<{ key: string; label: string; record?: IbadahRecord }> = []
     for (let i = 6; i >= 0; i--) {
       const d = new Date()
@@ -195,7 +203,7 @@ export function PrayerTimesView() {
       days.push({ key, label, record: ibadahRecords[key] })
     }
     return days
-  }, [ibadahRecords])
+  }, [mounted, ibadahRecords])
 
   const totalLoggedLast7 = useMemo(() => {
     return last7Days.reduce((sum, day) => {

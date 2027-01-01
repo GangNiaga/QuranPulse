@@ -25,6 +25,13 @@ export function KalendarView() {
   const [selectedMonth, setSelectedMonth] = useState(0)
   const [loading, setLoading] = useState(true)
 
+  // Hydration-safe: Gregorian "today" labels are computed only after mount.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setMounted(true), 0)
+    return () => clearTimeout(t)
+  }, [])
+
   useEffect(() => {
     const mytWall = getMalaysiaWallDate()
     const hDate = jakimService.gregorianToHijri(mytWall)
@@ -57,13 +64,13 @@ export function KalendarView() {
       ? jakimService.getHijriDaysInMonth(currentMonth.hijriYear, selectedMonth + 1)
       : 30
   const dayNames = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab']
-  const gregorianTodayFull = getMalaysiaDateParts().gregorianLabel
-  const gregorianTodayShort = new Intl.DateTimeFormat('ms-MY', {
+  const gregorianTodayFull = mounted ? getMalaysiaDateParts().gregorianLabel : ''
+  const gregorianTodayShort = mounted ? new Intl.DateTimeFormat('ms-MY', {
     timeZone: 'Asia/Kuala_Lumpur',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-  }).format(new Date())
+  }).format(new Date()) : ''
 
   return (
     <motion.div
@@ -333,4 +340,5 @@ export function KalendarView() {
     </motion.div>
   )
 }
+
 
