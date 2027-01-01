@@ -28,6 +28,21 @@ export interface LiteRtLmDeleteModelResult {
   filename: string;
 }
 
+export interface LiteRtLmDownloadModelOptions {
+  /** URL https sahaja (native menolak http/loopback/private IP — SSRF guard). */
+  url: string;
+  filename: string;
+  /** SHA-256 heksadesimal 64 aksara; native mengesahkan selepas muat turun. */
+  expectedSha256?: string;
+}
+
+export interface LiteRtLmDownloadModelResult {
+  filename: string;
+  bytes: number;
+  path: string;
+  sha256: string;
+}
+
 export interface LiteRtLmInferenceRequest {
   prompt?: string;
   text?: string;
@@ -45,6 +60,9 @@ export interface LiteRtLmNativePlugin {
   getCapabilities(): Promise<LiteRtLmCapabilities>;
   listModels(): Promise<LiteRtLmListModelsResult>;
   deleteModel(options: { filename: string }): Promise<LiteRtLmDeleteModelResult>;
+  downloadModel(
+    options: LiteRtLmDownloadModelOptions
+  ): Promise<LiteRtLmDownloadModelResult>;
   generateText(options: LiteRtLmInferenceRequest): Promise<LiteRtLmInferenceResult>;
   embedText(options: LiteRtLmInferenceRequest): Promise<LiteRtLmInferenceResult>;
   transcribeAudio(options: LiteRtLmInferenceRequest): Promise<LiteRtLmInferenceResult>;
@@ -77,6 +95,11 @@ const webFallback: LiteRtLmNativePlugin = {
       deleted: false,
       filename,
     };
+  },
+  async downloadModel() {
+    throw Object.assign(new Error('LiteRT-LM native runtime is unavailable on web.'), {
+      code: 'RUNTIME_UNAVAILABLE',
+    });
   },
   async generateText() {
     throw Object.assign(new Error('LiteRT-LM native runtime is unavailable on web.'), {

@@ -19,7 +19,8 @@ import {
   type FatwaCitation,
 } from './types'
 import { getAllFatwas, type FatwaItem } from '@/lib/fatwa-db'
-import { generateOfflineUstazAnswer } from '@/lib/ai-edge/ustaz-offline-rag'
+import { generateEdgeUstazAnswer } from '@/lib/ai-edge/edge-orchestrator'
+import { RUMI_FILTER_NOTE } from '@/lib/ai-edge/rumi-policy'
 import { apiUrl } from '@/lib/api-client'
 import { useKeyboardInset } from '@/hooks/useKeyboardInset'
 import {
@@ -142,23 +143,30 @@ export function UstazAIChat({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  const buildOfflineFallbackMessage = useCallback(
-    (userText: string): ChatMessage => {
-      const rag = generateOfflineUstazAnswer(userText)
-      const offlineRefs: FatwaCitation[] = rag.citations.map((cit, idx) => ({
+  // F5-B: jawapan luar talian melalui orkestrator AI Edge — cuba model LiteRT-LM
+  // pada peranti (jika tersedia), jatuh kembali kepada RAG tempatan yang patuh
+  // JAKIM. Tidak pernah throw; sentiasa mengembalikan mesej chat.
+  const buildEdgeUstazMessage = useCallback(
+    async (userText: string): Promise<ChatMessage> => {
+      const edge = await generateEdgeUstazAnswer(userText)
+      const offlineRefs: FatwaCitation[] = edge.citations.map((cit, idx) => ({
         id: `offline-${Date.now()}-${idx}`,
         title: cit.title,
         authority: cit.source,
         year: new Date().getFullYear(),
         citation_badge: cit.source,
-        status: rag.mode,
+        status: edge.mode,
         sourceUrl: cit.url,
       }))
 
+      const content = edge.rumiFiltered
+        ? `${RUMI_FILTER_NOTE}\n\n${edge.answer}`
+        : edge.answer
+
       return {
-        id: `${Date.now()}-offline`,
+        id: `${Date.now()}-edge`,
         role: 'assistant',
-        content: rag.answer,
+        content,
         timestamp: new Date(),
         persona: activePersona,
         depth,
@@ -190,7 +198,8 @@ export function UstazAIChat({
 
     const isNavigatorOffline = typeof navigator !== 'undefined' && navigator.onLine === false
     if (offlineMode || isNavigatorOffline) {
-      setMessages(prev => [...prev, buildOfflineFallbackMessage(userText)])
+      const edgeMessage = await buildEdgeUstazMessage(userText)
+      setMessages(prev => [...prev, edgeMessage])
       setIsLoading(false)
       return
     }
@@ -242,7 +251,8 @@ export function UstazAIChat({
 
       if (!response.ok || data.success === false) {
         if (response.status === 502 || response.status === 503) {
-          setMessages(prev => [...prev, buildOfflineFallbackMessage(userText)])
+          const edgeMessage = await buildEdgeUstazMessage(userText)
+          setMessages(prev => [...prev, edgeMessage])
           return
         }
 
@@ -291,7 +301,8 @@ export function UstazAIChat({
       if (isAbortError(err) || controller.signal.aborted) {
         return
       }
-      setMessages(prev => [...prev, buildOfflineFallbackMessage(userText)])
+      const edgeMessage = await buildEdgeUstazMessage(userText)
+      setMessages(prev => [...prev, edgeMessage])
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null
@@ -308,7 +319,7 @@ export function UstazAIChat({
     messages,
     addXp,
     onMessageSent,
-    buildOfflineFallbackMessage,
+    buildEdgeUstazMessage,
   ])
 
   const clearChat = () => {
