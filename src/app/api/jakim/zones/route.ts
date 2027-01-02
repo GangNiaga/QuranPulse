@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { jakimService } from '@/lib/jakim-service'
 import { getRateLimitResponse } from '@/lib/api-auth'
+import { logger } from '@/lib/logger'
+import { sanitizeErrorMessage } from '@/lib/ai-sanitize'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,10 +42,13 @@ export async function GET(request: NextRequest) {
         },
       }
     )
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Gagal mendapatkan senarai zon'
+  } catch (error: unknown) {
+    logger.error('jakim:zones:unhandled', sanitizeErrorMessage(error))
     return NextResponse.json(
-      { success: false, error: message },
+      {
+        success: false,
+        error: 'Gagal mendapatkan senarai zon waktu solat. Sila cuba sebentar lagi.',
+      },
       { status: 500 }
     )
   }

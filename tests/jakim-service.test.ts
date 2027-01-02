@@ -205,10 +205,18 @@ describe('JAKIM Prayer Engine — Asia/Kuala_Lumpur Timezone, Dhuha, Hijri, Zone
     expect(codes.some((c) => c.startsWith('NSN'))).toBe(false)
     expect(codes.some((c) => c.startsWith('PHS'))).toBe(false)
 
-    // Selangor 2027 9-zone schema
+    // Selangor 2027 9-zone schema (live verified SGR01–SGR09 on e-solat.gov.my)
     expect(SELANGOR_2027_ZONES).toHaveLength(9)
+    expect(SELANGOR_2027_ZONES.map((z) => z.code)).toEqual([
+      'SGR01', 'SGR02', 'SGR03', 'SGR04', 'SGR05', 'SGR06', 'SGR07', 'SGR08', 'SGR09',
+    ])
+    expect(jakimService.isValidZoneCode('SGR01')).toBe(true)
     expect(jakimService.isValidZoneCode('SGR04')).toBe(true)
-    expect(jakimService.isValidZoneCode('SGR12')).toBe(true)
+    expect(jakimService.isValidZoneCode('SGR09')).toBe(true)
+    expect(jakimService.isValidZoneCode('SGR10')).toBe(false)
+    expect(jakimService.isValidZoneCode('SGR12')).toBe(false)
+    expect(jakimService.isValidZoneCode('KTN03')).toBe(false)
+    expect(jakimService.isValidZoneCode('PNG02')).toBe(false)
     expect(jakimService.isValidZoneCode('NGS03')).toBe(true)
     expect(jakimService.isValidZoneCode('PHG07')).toBe(true)
     expect(jakimService.isValidZoneCode('WPKL01')).toBe(true) // Legacy WP alias retained
@@ -216,8 +224,10 @@ describe('JAKIM Prayer Engine — Asia/Kuala_Lumpur Timezone, Dhuha, Hijri, Zone
     const zones2027 = getStaticFallbackZones(new Date('2027-01-01T00:05:00+08:00'))
     const sgr2027 = zones2027.filter((z) => z.state === 'Selangor')
     expect(sgr2027).toHaveLength(9)
+    expect(sgr2027.map((z) => z.code)).toContain('SGR01')
     expect(sgr2027.map((z) => z.code)).toContain('SGR04')
-    expect(sgr2027.map((z) => z.code)).toContain('SGR12')
+    expect(sgr2027.map((z) => z.code)).toContain('SGR09')
+    expect(sgr2027.map((z) => z.code)).not.toContain('SGR12')
   })
 
   test('fetches dynamic remote zones from api.waktusolat.app/zones and caches with 24h TTL', async () => {
@@ -387,7 +397,9 @@ describe('JAKIM Prayer Engine — Asia/Kuala_Lumpur Timezone, Dhuha, Hijri, Zone
     const sgr2027 = zones2027.filter((z) => z.state === 'Selangor')
     expect(swk2027).toHaveLength(12)
     expect(sgr2027).toHaveLength(9)
-    expect(zones2027.length).toBeGreaterThanOrEqual(66)
+    expect(zones2027).toHaveLength(69)
+    expect(swk2027.find((z) => z.code === 'SWK01')?.name).toContain('Bario')
+    expect(swk2027.find((z) => z.code === 'SWK12')?.name).toContain('Kuching')
 
     // Legacy Selangor & Sarawak codes trigger confirmation banner
     const sgrNotice = getZoneSplit2027Notice('SGR01')

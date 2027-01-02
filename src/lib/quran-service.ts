@@ -15,6 +15,23 @@ import {
   searchOfflineQuran,
   stripLeadingBismillah,
 } from './quran/offline-store'
+import {
+  SYAFII_SAJDAH_AYAHS,
+  SUJUD_SYUKUR_AYAHS,
+  getAyahSajdahStatus,
+  QF_ATTRIBUTION_TEXT,
+  QF_NO_AI_TRAINING_NOTE,
+  QF_CONTENT_API_BASE,
+  QURAN_COM_LEGACY_DEPRECATION_DATE,
+  RECOMMENDED_MS_TRANSLATION_ID,
+  INDONESIAN_SECONDARY_TRANSLATION_IDS,
+  HTML_BUG_TRANSLATION_IDS,
+  isTafsirAllowed,
+  dedupJuzs,
+  normalizeReciterAudioUrl,
+  sanitizeTimingSegments,
+  type AyahSajdahInfo,
+} from './malaysia-compliance'
 
 export interface Surah {
   number: number
@@ -155,22 +172,75 @@ const MANZIL_DATA: ManzilInfo[] = [
   { number: 7, startSurah: 37, startAyah: 1 },
 ]
 
-const SAJDA_DATA: SajdaAyah[] = [
-  { surah: 7, ayah: 206, type: 'recommended' },
-  { surah: 13, ayah: 15, type: 'recommended' },
-  { surah: 16, ayah: 50, type: 'recommended' },
-  { surah: 17, ayah: 109, type: 'recommended' },
-  { surah: 19, ayah: 58, type: 'recommended' },
-  { surah: 22, ayah: 18, type: 'recommended' },
-  { surah: 22, ayah: 77, type: 'recommended' },
-  { surah: 25, ayah: 60, type: 'recommended' },
-  { surah: 27, ayah: 26, type: 'recommended' },
-  { surah: 32, ayah: 15, type: 'obligatory' },
-  { surah: 38, ayah: 24, type: 'recommended' },
-  { surah: 41, ayah: 38, type: 'obligatory' },
-  { surah: 53, ayah: 62, type: 'obligatory' },
-  { surah: 96, ayah: 19, type: 'obligatory' },
-]
+const SYAFII_SAJDAH_KEY_SET = new Set<string>(SYAFII_SAJDAH_AYAHS)
+
+/**
+ * Tepat 14 ayat Sajdah (Sujud Tilawah) mengikut Mazhab Syafi'i di Malaysia.
+ * Semua 14 tempat ialah Sunat Mu'akkad ('recommended'), termasuk 22:77.
+ * Ayat 38:24 (Sad) TIDAK termasuk di sini kerana ia Sujud Syukur (di luar solat sahaja).
+ */
+const SAJDA_DATA: SajdaAyah[] = SYAFII_SAJDAH_AYAHS.map((key) => {
+  const [surah, ayah] = key.split(':').map(Number)
+  return { surah, ayah, type: 'recommended' as const }
+})
+
+export const SUJUD_SYUKUR_DATA: ReadonlyArray<{ surah: number; ayah: number; noteMs: string }> =
+  SUJUD_SYUKUR_AYAHS.map((key) => {
+    const [surah, ayah] = key.split(':').map(Number)
+    return {
+      surah,
+      ayah,
+      noteMs: getAyahSajdahStatus(key).rulingMs,
+    }
+  })
+
+function getSurahAndAyahFromAbsolute(absoluteNumber: number): { surah: number; ayah: number } | null {
+  if (!Number.isFinite(absoluteNumber) || absoluteNumber < 1 || absoluteNumber > 6236) return null
+  let remaining = Math.floor(absoluteNumber)
+  for (let i = 0; i < SURAH_DATA.length; i++) {
+    const count = SURAH_DATA[i].numberOfAyahs
+    if (remaining <= count) {
+      return { surah: SURAH_DATA[i].number, ayah: remaining }
+    }
+    remaining -= count
+  }
+  return null
+}
+
+function isSyafiiSajdaByAbsolute(absoluteNumber: number): boolean {
+  const ref = getSurahAndAyahFromAbsolute(absoluteNumber)
+  if (!ref) return false
+  return SYAFII_SAJDAH_KEY_SET.has(`${ref.surah}:${ref.ayah}`)
+}
+
+export function getSajdaStatusForAyah(surah: number, ayah: number): AyahSajdahInfo {
+  return getAyahSajdahStatus(`${surah}:${ayah}`)
+}
+
+export function getQuranFoundationAttribution() {
+  return {
+    attributionText: QF_ATTRIBUTION_TEXT,
+    noAiTrainingNote: QF_NO_AI_TRAINING_NOTE,
+    contentApiBase: QF_CONTENT_API_BASE,
+    legacyDeprecationDate: QURAN_COM_LEGACY_DEPRECATION_DATE,
+  } as const
+}
+
+export function getRecommendedTranslationMeta() {
+  return {
+    malayDefaultId: RECOMMENDED_MS_TRANSLATION_ID,
+    malayDefaultAuthor: 'Abdullah Muhammad Basmeih',
+    indonesianSecondaryIds: INDONESIAN_SECONDARY_TRANSLATION_IDS,
+    htmlBugTranslationIds: HTML_BUG_TRANSLATION_IDS,
+  } as const
+}
+
+export {
+  isTafsirAllowed as isTafsirIdAllowed,
+  dedupJuzs as dedupQuranJuzs,
+  normalizeReciterAudioUrl as sanitizeAudioUrl,
+  sanitizeTimingSegments as sanitizeAudioSegments,
+}
 
 const RECITER_DATA: Reciter[] = [
   { id: 'ar.alafasy', name: 'Mishary Alafasy', nameAr: 'مشاري العفاسي' },
@@ -449,7 +519,7 @@ class QuranService {
           translationMs: a.translationMs,
           translationEn: a.translationEn,
           audioUrl: a.audioUrl,
-          sajda: a.sajda,
+          sajda: SYAFII_SAJDAH_KEY_SET.has(`${surahNumber}:${a.numberInSurah}`),
         }))
         const result = { surah: offline.surah, ayahs, isFallback: false }
         setCache(cacheKey, result, this.CACHE_TTL)
@@ -499,7 +569,6 @@ class QuranService {
         const ayahs: Ayah[] = arData.data.ayahs.map((a: { number: number; numberInSurah: number; text: string; sajda: boolean | { id: number; recommended: boolean; obligatory: boolean } }) => {
           const msTranslation = msAyahs.find((m) => m.numberInSurah === a.numberInSurah)
           const enTranslation = enAyahs.find((e) => e.numberInSurah === a.numberInSurah)
-          const isSajda = typeof a.sajda === 'object' ? (a.sajda.recommended || a.sajda.obligatory) : a.sajda
 
           return {
             number: a.number,
@@ -508,7 +577,7 @@ class QuranService {
             translationMs: msTranslation?.text || '',
             translationEn: enTranslation?.text || '',
             audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`,
-            sajda: isSajda,
+            sajda: SYAFII_SAJDAH_KEY_SET.has(`${surahNumber}:${a.numberInSurah}`),
           }
         })
 
@@ -548,7 +617,7 @@ class QuranService {
         translationMs: offline.translationMs,
         translationEn: offline.translationEn,
         audioUrl: offline.audioUrl,
-        sajda: offline.sajda,
+        sajda: isSyafiiSajdaByAbsolute(offline.number),
       }
       setCache(cacheKey, ayah, this.CACHE_TTL)
       return ayah
@@ -570,9 +639,7 @@ class QuranService {
         numberInSurah = data.data.numberInSurah || 0
         const surahNum = data.data.surah?.number ?? 0
         arabicText = stripLeadingBismillah(data.data.text || '', surahNum, numberInSurah)
-        sajda = typeof data.data.sajda === 'object'
-          ? (data.data.sajda.recommended || data.data.sajda.obligatory)
-          : !!data.data.sajda
+        sajda = isSyafiiSajdaByAbsolute(number)
       }
     }
 
@@ -626,7 +693,7 @@ class QuranService {
           translationMs: m.translationMs,
           translationEn: m.translationEn,
           audioUrl: m.audioUrl,
-          sajda: m.sajda,
+          sajda: isSyafiiSajdaByAbsolute(m.number),
         }))
         setCache(cacheKey, mapped, this.CACHE_TTL / 2)
         return mapped
@@ -657,7 +724,7 @@ class QuranService {
           translationMs: language === 'ms' ? m.text : '',
           translationEn: language === 'en' ? m.text : '',
           audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${m.number}.mp3`,
-          sajda: typeof m.sajda === 'object' ? (m.sajda.recommended || m.sajda.obligatory) : m.sajda,
+          sajda: isSyafiiSajdaByAbsolute(m.number),
         }))
 
         setCache(cacheKey, ayahs, this.CACHE_TTL / 2)
@@ -697,7 +764,7 @@ class QuranService {
           translationMs: a.translationMs,
           translationEn: a.translationEn,
           audioUrl: a.audioUrl,
-          sajda: a.sajda,
+          sajda: isSyafiiSajdaByAbsolute(a.number),
         })),
         isFallback: false,
       }
@@ -727,7 +794,7 @@ class QuranService {
           translationMs: '',
           translationEn: '',
           audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`,
-          sajda: typeof a.sajda === 'object' ? (a.sajda.recommended || a.sajda.obligatory) : a.sajda,
+          sajda: isSyafiiSajdaByAbsolute(a.number),
         }))
 
         const result = { surahs, ayahs, isFallback: false }
@@ -783,7 +850,7 @@ class QuranService {
           translationMs: a.translationMs,
           translationEn: a.translationEn,
           audioUrl: a.audioUrl,
-          sajda: a.sajda,
+          sajda: isSyafiiSajdaByAbsolute(a.number),
         })),
         isFallback: false,
       }
@@ -807,7 +874,7 @@ class QuranService {
           translationMs: '',
           translationEn: '',
           audioUrl: `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.number}.mp3`,
-          sajda: typeof a.sajda === 'object' ? (a.sajda.recommended || a.sajda.obligatory) : a.sajda,
+          sajda: isSyafiiSajdaByAbsolute(a.number),
         }))
 
         const result = { ayahs, isFallback: false }

@@ -31,18 +31,20 @@ export interface SokongBeradabProps {
 export const QUICK_SUPPORT_AMOUNTS = [5, 10, 30, 50] as const
 
 export const SUPPORT_CHANNEL_CONFIG = {
-  qrPath: process.env.NEXT_PUBLIC_SUPPORT_QR_PATH?.trim() || '/images/tng-qr.jpg',
-  recipientName:
-    process.env.NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME?.trim() || 'MEGAT SHAZREE ZAINAL BIN SHUKOR',
-  paymentUrl:
-    process.env.NEXT_PUBLIC_SUPPORT_PAYMENT_URL?.trim() ||
-    'https://payment.tngdigital.com.my/sc/bDLnECSaOZ',
-  merchantName: process.env.NEXT_PUBLIC_SUPPORT_MERCHANT_NAME?.trim() || 'BombaStix',
-  duitNowAccount: process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_ACCOUNT?.trim() || '9988000561692',
-  duitNowBank: process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_BANK?.trim() || "Touch 'n Go Digital",
-  duitNowName:
-    process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_NAME?.trim() || 'MEGAT SHAZREE ZAINAL BIN SHUKOR',
+  qrPath: process.env.NEXT_PUBLIC_SUPPORT_QR_PATH?.trim() || '',
+  recipientName: process.env.NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME?.trim() || '',
+  paymentUrl: process.env.NEXT_PUBLIC_SUPPORT_PAYMENT_URL?.trim() || '',
+  merchantName: process.env.NEXT_PUBLIC_SUPPORT_MERCHANT_NAME?.trim() || '',
+  duitNowAccount: process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_ACCOUNT?.trim() || '',
+  duitNowBank: process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_BANK?.trim() || '',
+  duitNowName: process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_NAME?.trim() || '',
 } as const
+
+const OFFICIAL_FALLBACK_PORTALS = [
+  { label: 'YWM (gowakaf.ywm.gov.my)', href: 'https://gowakaf.ywm.gov.my' },
+  { label: 'MAIWP (maiwp.gov.my)', href: 'https://www.maiwp.gov.my' },
+  { label: 'MAIDAM (wakaf.maidam.gov.my)', href: 'https://wakaf.maidam.gov.my/' },
+] as const
 
 export const HALAL_AFFILIATE_SLOTS = [
   {
@@ -109,6 +111,10 @@ export function SokongBeradab({
   }, [])
 
   const copy = MOMENT_COPY[moment]
+  const hasPaymentUrl = SUPPORT_CHANNEL_CONFIG.paymentUrl.length > 0
+  const hasDuitNow = SUPPORT_CHANNEL_CONFIG.duitNowAccount.length > 0
+  const hasQrPath = SUPPORT_CHANNEL_CONFIG.qrPath.length > 0
+  const hasAnyChannel = hasPaymentUrl || hasDuitNow || hasQrPath
   const displayAmount =
     selectedAmount === 'bebas'
       ? customAmount.trim()
@@ -117,6 +123,7 @@ export function SokongBeradab({
       : `RM ${selectedAmount}`
 
   const handleCopyDuitNow = async () => {
+    if (!hasDuitNow) return
     try {
       await navigator.clipboard.writeText(SUPPORT_CHANNEL_CONFIG.duitNowAccount)
       setCopiedAccount(true)
@@ -190,57 +197,90 @@ export function SokongBeradab({
         )}
       </div>
 
-      {/* Direct Support Actions (TNG Link + DuitNow Copy + Optional QR Toggle) */}
-      <div className="flex flex-wrap gap-2">
-        <a
-          href={SUPPORT_CHANNEL_CONFIG.paymentUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-[44px] flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-xl bg-[var(--qp-gold-bright)] px-3 text-xs font-bold text-[#111111] hover:brightness-105"
-        >
-          <Wallet className="h-4 w-4 shrink-0" />
-          <span className="truncate">Sokong {displayAmount}</span>
-          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-        </a>
-
-        <button
-          type="button"
-          onClick={() => void handleCopyDuitNow()}
-          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 text-xs font-semibold text-[var(--qp-gold)] hover:brightness-105 cursor-pointer"
-        >
-          {copiedAccount ? (
-            <Check className="h-4 w-4 text-[var(--qp-emerald-text)]" />
-          ) : (
-            <Copy className="h-4 w-4" />
+      {/* Direct Support Actions (Env-Driven Only — Zero Hardcoded Account Fallbacks) */}
+      {hasAnyChannel ? (
+        <div className="flex flex-wrap gap-2">
+          {hasPaymentUrl && (
+            <a
+              href={SUPPORT_CHANNEL_CONFIG.paymentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-[44px] flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-xl bg-[var(--qp-gold-bright)] px-3 text-xs font-bold text-[#111111] hover:brightness-105"
+            >
+              <Wallet className="h-4 w-4 shrink-0" />
+              <span className="truncate">Sokong {displayAmount}</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            </a>
           )}
-          <span className={copiedAccount ? 'text-[var(--qp-emerald-text)]' : undefined}>
-            {copiedAccount ? 'No. DuitNow Disalin' : 'Salin DuitNow'}
-          </span>
-        </button>
 
-        {compact && (
-          <button
-            type="button"
-            onClick={() => setShowQrPreview((v) => !v)}
-            className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] cursor-pointer"
-          >
-            <QrCode className="h-4 w-4 text-[var(--qp-gold)]" />
-            <span>{showQrPreview ? 'Tutup QR' : 'QR'}</span>
-          </button>
-        )}
-      </div>
+          {hasDuitNow && (
+            <button
+              type="button"
+              onClick={() => void handleCopyDuitNow()}
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 text-xs font-semibold text-[var(--qp-gold)] hover:brightness-105 cursor-pointer"
+            >
+              {copiedAccount ? (
+                <Check className="h-4 w-4 text-[var(--qp-emerald-text)]" />
+              ) : (
+                <Copy className="h-4 w-4" />
+              )}
+              <span className={copiedAccount ? 'text-[var(--qp-emerald-text)]' : undefined}>
+                {copiedAccount ? 'No. DuitNow Disalin' : 'Salin DuitNow'}
+              </span>
+            </button>
+          )}
 
-      {compact && showQrPreview && (
+          {compact && hasQrPath && (
+            <button
+              type="button"
+              onClick={() => setShowQrPreview((v) => !v)}
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] cursor-pointer"
+            >
+              <QrCode className="h-4 w-4 text-[var(--qp-gold)]" />
+              <span>{showQrPreview ? 'Tutup QR' : 'QR'}</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-dashed border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3.5 space-y-2.5">
+          <div className="text-xs font-semibold text-[var(--qp-text)]">
+            Saluran sokongan pembangun belum dikonfigurasi pada binaan ini.
+          </div>
+          <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)]">
+            Untuk wakaf, infaq atau fidyah rasmi berdaftar, sila terus ke portal institusi Islam Malaysia berikut:
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {OFFICIAL_FALLBACK_PORTALS.map((portal) => (
+              <a
+                key={portal.href}
+                href={portal.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2.5 text-[11px] font-semibold text-[var(--qp-gold)] hover:brightness-105"
+              >
+                <span>{portal.label}</span>
+                <ExternalLink className="h-3 w-3 shrink-0" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {compact && showQrPreview && hasQrPath && (
         <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 flex flex-col items-center gap-2 text-center">
           <img
             src={SUPPORT_CHANNEL_CONFIG.qrPath}
-            alt="Kod QR Touch 'n Go eWallet / DuitNow Sokong Pembangun QuranPulse"
+            alt="Kod QR Sokong Pembangun QuranPulse"
             className="w-44 h-auto rounded-lg bg-white p-1"
           />
-          <p className="text-xs font-mono text-[var(--qp-text)]">{SUPPORT_CHANNEL_CONFIG.duitNowAccount}</p>
-          <p className="text-[11px] text-[var(--qp-text-secondary)]">
-            {SUPPORT_CHANNEL_CONFIG.duitNowBank} · {SUPPORT_CHANNEL_CONFIG.duitNowName}
-          </p>
+          {hasDuitNow && (
+            <p className="text-xs font-mono text-[var(--qp-text)]">{SUPPORT_CHANNEL_CONFIG.duitNowAccount}</p>
+          )}
+          {(SUPPORT_CHANNEL_CONFIG.duitNowBank || SUPPORT_CHANNEL_CONFIG.duitNowName) && (
+            <p className="text-[11px] text-[var(--qp-text-secondary)]">
+              {[SUPPORT_CHANNEL_CONFIG.duitNowBank, SUPPORT_CHANNEL_CONFIG.duitNowName].filter(Boolean).join(' · ')}
+            </p>
+          )}
         </div>
       )}
 

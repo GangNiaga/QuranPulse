@@ -1,12 +1,16 @@
 import {
   JAKIM_ZONE_COORDS,
   getZoneCoordinates,
+  resolveCanonicalZoneCode,
 } from '@/components/quranpulse/tabs/ibadah/qibla-utils'
 
 /**
- * Standard Malaysian 2 marhalah threshold per JAKIM & Pejabat Mufti Wilayah Persekutuan (Mazhab Al-Syafi'i).
+ * Standard Malaysian 2 marhalah threshold per Muzakarah MKI Kali Ke-118,
+ * JAKIM & Pejabat Mufti Wilayah Persekutuan (Mazhab Al-Syafi'i).
  */
 export const MARHALAH_TWO_KM = 81 as const
+
+export const MARHALAH_MKI_REFERENCE = 'Muzakarah MKI Kali Ke-118' as const
 
 export const MUSAFIR_HOME_ZONE_STORAGE_KEY = 'qp-musafir-home-zone'
 
@@ -132,15 +136,21 @@ export function calculateDistanceKm(
   return EARTH_RADIUS_KM * c
 }
 
+function getDefaultHomeZoneCode(): string {
+  if (JAKIM_ZONE_COORDS.WLY01) return 'WLY01'
+  if (JAKIM_ZONE_COORDS.WPKL01) return 'WPKL01'
+  return Object.keys(JAKIM_ZONE_COORDS)[0] ?? 'WLY01'
+}
+
 /**
- * Find the nearest Malaysian JAKIM prayer zone from all 52 zones in JAKIM_ZONE_COORDS.
+ * Find the nearest Malaysian JAKIM prayer zone from canonical JAKIM_ZONE_COORDS.
  */
 export function findNearestJakimZone(
   lat: number,
   lng: number
 ): NearestJakimZoneResult {
-  let nearestCode = 'WPKL01'
-  let nearestLabel = JAKIM_ZONE_COORDS.WPKL01.label
+  let nearestCode = getDefaultHomeZoneCode()
+  let nearestLabel = JAKIM_ZONE_COORDS[nearestCode]?.label ?? 'Kuala Lumpur'
   let minDistance = Number.POSITIVE_INFINITY
 
   for (const [zoneCode, coords] of Object.entries(JAKIM_ZONE_COORDS)) {
@@ -174,8 +184,10 @@ export function buildMusafirGuidance(
   currentLat: number,
   currentLng: number
 ): MusafirGuidanceResult {
-  const upperCode = (homeZoneCode || '').trim().toUpperCase()
-  const resolvedHomeCode = JAKIM_ZONE_COORDS[upperCode] ? upperCode : 'WPKL01'
+  const canonical = resolveCanonicalZoneCode(homeZoneCode || '')
+  const resolvedHomeCode = JAKIM_ZONE_COORDS[canonical]
+    ? canonical
+    : getDefaultHomeZoneCode()
   const homeCoords = getZoneCoordinates(resolvedHomeCode)
 
   const nearest = findNearestJakimZone(currentLat, currentLng)

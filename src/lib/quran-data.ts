@@ -1,6 +1,12 @@
 import { SurahInfo, SURAH_LIST } from './quran/data'
 export type { SurahInfo }
 export { SURAH_LIST }
+export {
+  SYAFII_SAJDAH_AYAHS,
+  SUJUD_SYUKUR_AYAHS,
+  getAyahSajdahStatus,
+  QURAN_STRUCTURE_META,
+} from './malaysia-compliance'
 
 
 export interface DailyVerse {
@@ -123,6 +129,10 @@ export interface PrayerTimeKL {
   gradient: string
 }
 
+/**
+ * @deprecated Anggaran statik legasi sahaja (bukan waktu rasmi e-Solat JAKIM).
+ * Gunakan `jakimService.getPrayerTimes(zone)` untuk waktu solat rasmi Malaysia.
+ */
 export const PRAYER_TIMES_KL: PrayerTimeKL[] = [
   { name: 'Fajr', nameMs: 'Subuh', time: '5:45', hour: 5, minute: 45, icon: '🌅', gradient: 'from-indigo-900/60 to-blue-900/40' },
   { name: 'Syuruk', nameMs: 'Syuruk', time: '7:05', hour: 7, minute: 5, icon: '☀️', gradient: 'from-amber-900/60 to-orange-900/40' },

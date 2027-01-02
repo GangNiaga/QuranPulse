@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedUser } from '@/lib/supabase/auth'
 import { getRateLimitResponse } from '@/lib/api-auth'
+import { logger } from '@/lib/logger'
+import { sanitizeErrorMessage } from '@/lib/ai-sanitize'
 
 // Kontrak JSON yang dijangka klien: { profile, xpAdded, newLevel, leveledUp }
 interface XpResult {
@@ -104,6 +106,7 @@ export async function POST(request: NextRequest) {
       rpcError.message.includes('Could not find the function public.add_xp')
 
     if (!rpcMissing) {
+      logger.error('supabase:xp:rpc', sanitizeErrorMessage(rpcError.message))
       const mapped = mapRpcError(rpcError.message)
       return NextResponse.json({ error: mapped.error }, { status: mapped.status })
     }
@@ -115,7 +118,10 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (fetchError || !profile) {
-      return NextResponse.json({ error: fetchError?.message || 'Profile not found' }, { status: 404 })
+      if (fetchError) {
+        logger.error('supabase:xp:profile-fetch', sanitizeErrorMessage(fetchError.message))
+      }
+      return NextResponse.json({ error: 'Profil tidak ditemui.' }, { status: 404 })
     }
 
     const currentXp = profile.xp || 0
@@ -133,10 +139,11 @@ export async function POST(request: NextRequest) {
       .maybeSingle()
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      logger.error('supabase:xp:profile-update', sanitizeErrorMessage(error.message))
+      return NextResponse.json({ error: 'Gagal mengemas kini XP.' }, { status: 500 })
     }
     if (!data) {
-      return NextResponse.json({ error: 'Concurrent XP update conflict — please retry' }, { status: 409 })
+      return NextResponse.json({ error: 'Konflik kemas kini XP serentak — sila cuba semula.' }, { status: 409 })
     }
 
     const { error: logError } = await supabase
@@ -144,13 +151,14 @@ export async function POST(request: NextRequest) {
       .insert({ user_id: user.id, amount, source: trimmedSource })
 
     if (logError) {
+      logger.error('supabase:xp:log-insert', sanitizeErrorMessage(logError.message))
       return NextResponse.json(
         {
           profile: data,
           xpAdded: amount,
           newLevel,
           leveledUp: newLevel > currentLevel,
-          logWarning: logError.message,
+          logWarning: 'Log XP gagal disimpan buat sementara waktu.',
         },
         { status: 200 }
       )
@@ -163,8 +171,11 @@ export async function POST(request: NextRequest) {
       leveledUp: newLevel > currentLevel,
     })
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'An unexpected error occurred'
-    return NextResponse.json({ error: message }, { status: 500 })
+    logger.error('supabase:xp:unhandled', sanitizeErrorMessage(error))
+    return NextResponse.json(
+      { error: 'Ralat pelayan dalaman. Sila cuba sebentar lagi.' },
+      { status: 500 }
+    )
   }
 }
 

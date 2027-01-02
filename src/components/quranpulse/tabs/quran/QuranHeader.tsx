@@ -53,13 +53,21 @@ export function QuranHeader({
   return (
     <div className="space-y-2 mb-2.5">
       {/* Baris 1: 1 Smart Search Bar with built-in Mic + Ctrl+K Quick-Jump */}
-      <div className="relative">
-        <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
-          <Search className="h-4 w-4" style={{ color: 'var(--qp-text-muted, #71717a)' }} />
-        </div>
+      <div
+        className="flex min-h-[44px] w-full items-center gap-1.5 rounded-2xl px-2 py-1"
+        style={{
+          background: 'var(--qp-card-bg, #0a0a0a)',
+          border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
+        }}
+      >
+        <Search
+          className="ml-1 h-4 w-4 shrink-0"
+          style={{ color: 'var(--qp-text-muted, #71717a)' }}
+          aria-hidden="true"
+        />
         <input
           type="text"
-          placeholder="Cari surah, 2:255 atau suara..."
+          placeholder="Cari surah, 2:255 atau suara"
           value={searchQuery}
           onChange={(e) => {
             setSearchQuery(e.target.value)
@@ -68,14 +76,10 @@ export function QuranHeader({
           onFocus={() => {
             if (searchQuery.trim().length >= 2) setShowSearch(true)
           }}
-          className="min-h-[44px] w-full rounded-2xl py-2 pl-9 pr-28 text-sm outline-none placeholder:opacity-60"
-          style={{
-            background: 'var(--qp-card-bg, #0a0a0a)',
-            border: '1px solid var(--qp-border, rgba(255,255,255,0.1))',
-            color: 'var(--qp-text, #f4f4f5)',
-          }}
+          className="min-h-[38px] min-w-0 flex-1 bg-transparent pr-2 text-sm outline-none placeholder:opacity-60"
+          style={{ color: 'var(--qp-text, #f4f4f5)' }}
         />
-        <div className="absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           {searchQuery && (
             <button
               type="button"
@@ -104,7 +108,7 @@ export function QuranHeader({
             <button
               type="button"
               onClick={onOpenQuickJump}
-              className="qp-press flex min-h-[40px] items-center gap-1 rounded-xl px-2.5 text-xs font-semibold cursor-pointer"
+              className="qp-press flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold cursor-pointer"
               style={{
                 background: 'color-mix(in srgb, var(--qp-gold) 14%, transparent)',
                 border: '1px solid color-mix(in srgb, var(--qp-gold) 35%, transparent)',
@@ -113,8 +117,8 @@ export function QuranHeader({
               title="Lompat Pantas (Ctrl+K)"
               aria-label="Lompat Pantas (Ctrl+K)"
             >
-              <Command className="h-3.5 w-3.5" />
-              <span className="font-mono text-xs">Ctrl+K</span>
+              <Command className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden min-[420px]:inline font-mono text-xs">Ctrl+K</span>
             </button>
           )}
         </div>

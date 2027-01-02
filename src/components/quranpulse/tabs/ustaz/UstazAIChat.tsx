@@ -21,6 +21,7 @@ import {
 import { getAllFatwas, type FatwaItem } from '@/lib/fatwa-db'
 import { generateEdgeUstazAnswer } from '@/lib/ai-edge/edge-orchestrator'
 import { RUMI_FILTER_NOTE } from '@/lib/ai-edge/rumi-policy'
+import { MALAYSIA_AI_DISCLAIMER } from '@/lib/malaysia-compliance'
 import { apiUrl } from '@/lib/api-client'
 import {
   syncChatMessageToSupabase,
@@ -782,6 +783,20 @@ export function UstazAIChat({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* ─── MALAYSIA ASWJ AI DISCLAIMER BANNER ─── */}
+      <div
+        role="note"
+        className="mx-4 mt-2.5 rounded-xl px-3 py-2 border flex items-start gap-2 text-[11px] leading-relaxed"
+        style={{
+          background: 'var(--qp-accent-soft, rgba(212,175,55,0.08))',
+          borderColor: 'var(--qp-accent-border, rgba(212,175,55,0.28))',
+          color: 'var(--qp-text-secondary, #a1a1aa)',
+        }}
+      >
+        <ShieldCheck className="h-3.5 w-3.5 shrink-0 mt-0.5" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+        <span>{MALAYSIA_AI_DISCLAIMER}</span>
+      </div>
 
       {/* ─── VISIBLE ERROR BANNER ─── */}
       {error && (

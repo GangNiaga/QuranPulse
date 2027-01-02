@@ -3,6 +3,8 @@
 Dokumen ini merekodkan **audit teknikal dan sumber rujukan keagamaan** bagi aplikasi **QuranPulse** (`QuranPulseBeta7`). Selaras dengan athar Imam Abdullah bin al-Mubarak (*Muqaddimah Sahih Muslim*, 1/16) mengenai kepentingan sanad dan ketelitian sumber, setiap dakwaan dalam dokumen ini diikat terus kepada fail kod sebenar serta menyatakan batasan semasa secara jujur.
 
 > **Penafian Penting:** QuranPulse ialah aplikasi rujukan, pembelajaran, dan kemudahan ibadah digital. Ia **bukan** institusi fatwa, **bukan** pengganti mufti atau guru talaqqi bersanad, dan dokumen ini ialah rekod ketelusan audit kandungan — bukan perakuan fatwa negeri. Untuk piawaian penuh pematuhan **Garis Panduan Kandungan Berunsur Islam Dalam Media Baharu (JAKIM 2024)** (6 Dasar Umum & 12 Kawalan Wajib termasuk Perkara 6(d) larangan *romanise* Al-Quran & Perkara 7 larangan gambaran Nabi/Malaikat/Ghaibiyyat), rujuk [ISLAMIC_CONTENT_GUIDELINES.md](../ISLAMIC_CONTENT_GUIDELINES.md).
+>
+> **Nota Koreksi (`2027-01-02`):** Seksyen 1–6 di bawah ialah rekod audit asal (dikekalkan untuk provenance). Sebahagian angka lama (`52` zon JAKIM, `12` entri `fatwa-db.json` termasuk `FATWA-JAKIM-2024-04`, `38:24` dalam `SAJDA_DATA`, dan `public/books/`) telah **digantikan** oleh penemuan terkini dalam **Seksyen 7 (`2027-01-02`)** di hujung dokumen ini.
 
 ---
 
@@ -147,3 +149,64 @@ Selaras dengan [WAQF.md](../WAQF.md) dan `src/components/quranpulse/tabs/ibadah/
 ### B. Penilaian Sebutan Bacaan (`/api/asr/route.ts`)
 - **Kaedah Sebenar:** Menggunakan transkripsi Groq Whisper (`whisper-large-v3-turbo`) diikuti perbandingan keserupaan rentetan (*Levenshtein distance*) ke atas huruf Arab yang telah dinormalisasi (`normalizeArabic()` menanggalkan harakat/tashkeel untuk padanan perkataan).
 - **Batasan Jujur:** Sistem ini hanyalah **alat bantu latihan kendiri berasaskan padanan teks** dan **BUKAN** enjin analisis fonetik akustik makhraj atau pengganti semakan bacaan secara *talaqqi musyafahah* bersama guru Al-Quran bertauliah. Petunjuk tajwid dalam respons (`detectTajweedRules`) adalah heuristik berasaskan huruf perkataan sasaran.
+
+---
+
+## 7. Kemas Kini Pengesahan Pematuhan Malaysia & Audit Sumber (`2027-01-02`)
+
+Seksyen ini merekodkan pembetulan dan pengesahan terkini berasaskan audit kod `QuranPulseBeta7`, audit REA `quran.com` / Quran Foundation, dan spesifikasi pematuhan Malaysia pada **2 Januari 2027** (23 Rejab 1448H). Semua ketetapan teknikal disahkan secara kanonikal dalam `src/lib/malaysia-compliance.ts`.
+
+### 7.1 Kerangka Rasmi ASWJ Malaysia (`Muzakarah Khas MKI 5 Mei 1996`)
+- **Akidah:** **Al-Asy'ariyyah** dan **Al-Maturidiyyah** (menolak *tajsim*, *tasybih*, dan *ta'til*; mengiktiraf *tafwid* dan *takwil* muktabar bagi ayat *mutasyabihat*).
+- **Fiqh:** **Mazhab Syafi'i** sebagai pegangan utama pentadbiran hukum syarak Malaysia, sambil menghormati khilaf 4 mazhab muktabar (*Hanafi, Maliki, Syafi'i, Hanbali*) apabila relevan dan berpandukan fatwa rasmi.
+- **Tasawuf:** Manhaj **Imam Al-Ghazali** dan **Imam Al-Junaid Al-Baghdadi**.
+- **Kawalan AI (`/api/ustaz-ai` & `jakim-content-policy.ts`):** Penafian wajib `MALAYSIA_AI_DISCLAIMER` disertakan pada setiap respons; menolak Syiah (MKI 5 Mei 1996), Qadiani/Ahmadiah, liberalisme & pluralisme agama (**MKI Kali Ke-74, 25–27 Julai 2006**), ajaran sesat yang difatwakan, serta khurafat/numerologi ayat al-Quran. Dilarang mereka-reka nombor fatwa atau membid'ahkan amalan muktabar ASWJ Malaysia.
+
+### 7.2 Ketetapan Muzakarah MKI Teras Yang Dikuatkuasakan Dalam Kod
+| Keputusan Muzakarah | Ketetapan Rasmi | Penguatkuasaan Dalam `QuranPulseBeta7` |
+|---|---|---|
+| **MKI Kali Ke-116** (20–21 Nov 2019) | Sudut **Subuh = `18°`** di bawah ufuk (bukan 20°); Isyak kekal **`18°`**; Asar Mazhab Syafi'i faktor bayang **`1`** | `FAJR_ANGLE_MY = 18`, `ISHA_ANGLE_MY = 18`, `ASR_SHADOW_FACTOR_SYAFII = 1`, `MALAYSIA_PRAYER_CALC_PARAMS` + `MALAYSIA_OFFLINE_SOLAT_DISCLAIMER` |
+| **MKI Kali Ke-118** | Jarak 2 marhalah **Jamak & Qasar = `81 km` (taqribi)** | `JAMAK_QASAR_DISTANCE_KM = 81`, `MARHALAH_TWO_KM = 81` (`musafir-utils.ts`) |
+| **MKI Kali Ke-24** (5–6 Jun 1989) | **Haram** menulis/menggunakan ayat al-Quran dalam **tulisan Rumi bersendirian** (selari Akta Pencetakan Teks Al-Qur'an 1986 [Akta 326]) | Korpus offline `rumi: false`; `getTahlilStepsForMode` mengosongkan `rumi: ''` bagi langkah `isQuranVerse: true`; `RUMI_FILTER_NOTE` disambung dalam `edge-orchestrator.ts` |
+| **MKI Kali Ke-74** (25–27 Julai 2006) | Menolak **liberalisme & pluralisme agama** | Dinyatakan dalam `ASWJ_FRAMEWORK`, `JAKIM_2024_SYSTEM_GUARDRAILS`, dan system prompt `/api/ustaz-ai` |
+
+### 7.3 Pembetulan 14 Ayat Sajdah Mazhab Syafi'i vs Sujud Syukur `38:24`
+`SAJDA_DATA` lama (Seksyen 1) yang menyenaraikan `38:24` dan tertinggal `84:21` telah **diperbetulkan** (`OBSERVED`):
+- **Tepat 14 ayat Sujud Tilawah (Mazhab Syafi'i — `SYAFII_SAJDAH_AYAHS`, semua `recommended` / Sunat Mu'akkad):**
+  `7:206`, `13:15`, `16:50`, `17:109`, `19:58`, `22:18`, **`22:77`**, `25:60`, `27:26`, `32:15`, `41:38`, `53:62`, **`84:21`**, `96:19`.
+  *(Perhatikan: API `quran.com` menanda `22:77` sebagai `sajdah_number: null` walaupun teks Arab mempunyai simbol `۩`; kod aplikasi wajib override kepada `sunnah_tilawah`.)*
+- **Sujud Syukur (`SUJUD_SYUKUR_AYAHS`):** **`38:24` (Surah Sad)** **BUKAN** Sujud Tilawah dalam Mazhab Syafi'i — ia dikira **Sujud Syukur** (sunat di **luar solat sahaja**; melakukannya dengan sengaja dalam solat boleh membatalkan solat menurut muktamad Syafi'i). Fungsi `getAyahSajdahStatus('38:24')` memulangkan `status: 'sujud_syukur'`.
+
+### 7.4 Tafsir Allowlist, Review & Denylist (`src/lib/malaysia-compliance.ts`)
+- **Tiada tafsir Bahasa Melayu atau Bahasa Indonesia** dalam kedua-dua katalog `api.quran.com/api/v4` (20 tafsir) dan QF Content API v4 / SSR `quran.com` (24 tafsir).
+- **Allowlist Rasmi (`TAFSIR_ALLOWLIST_IDS`, 8 ID sahaja dibenarkan di `/api/quran/tafsir`):**
+  - `926` — *Arabic Jalalayn Tafseer* (Al-Mahalli & As-Suyuti, Syafi'i; **QF Content API v4 sahaja**)
+  - `14` — *Tafsir Ibn Kathir* (Arab)
+  - `169` — *Ibn Kathir (Abridged)* (Inggeris; slug rasmi API: `en-tafisr-ibn-kathir`)
+  - `15` — *Tafsir al-Tabari* (Arab)
+  - `90` — *Al-Qurtubi* (Arab)
+  - `94` — *Tafseer Al-Baghawi* (Arab)
+  - `925` — *Arabic Tanweer Tafseer* (Ibn Ashur; **QF Content API v4 sahaja**)
+  - `168` — *Ma'arif al-Qur'an* (Mufti Muhammad Shafi, Inggeris, ASWJ Maturidi)
+- **Status `review` (bukan dalam allowlist lalai API):** termasuk `16` (*Muyassar*), `91` (*as-Sa'di*), `93` (*Tantawi*), `157` (*Fi Zilal al-Quran*), dll. — memerlukan semakan konteks/manhaj sebelum dipaparkan.
+- **Denylist (disekat):** ID `381` (*Tafsir Fathul Majid*, Bengali), serta tafsir Syiah (*Tafsir al-Qummi*, *Tafsir al-Mizan*), terbitan Qadiani/Ahmadiah, dan hermeneutika liberal/pluralisme.
+- **Terjemahan Melayu disyorkan:** ID **`39`** (*Abdullah Muhammad Basmeih*, `ms-abdullah`) — satu-satunya terjemahan Melayu dalam katalog `quran.com`. ID `134` (Indonesia, King Fahad Complex) mempunyai pepijat HTML `<sup foot_note=...>` bersarang pada `1:2`.
+
+### 7.5 Terma Pembangun Quran Foundation (`developer-terms`) & Deprecation API Legasi
+- Semua endpoint legasi `api.quran.com/api/v4/*` dan `api.qurancdn.com/api/qdc/*` menghantar header RFC 9745 `deprecation: @1796083200` (**`2026-12-01T00:00:00Z`**) yang mengarahkan migrasi ke **Quran Foundation Content API v4** (`https://apis.quran.foundation/content/api/v4`, OAuth2 `client_credentials`, had kadar rasmi **300 req/min setiap IP**).
+- **Atribusi Wajib:** `QF_ATTRIBUTION_TEXT` — kredit kepada **Quran Foundation (`quran.foundation`)** dan penterjemah **Abdullah Muhammad Basmeih (ID 39)**.
+- **Larangan Keras ML/AI (`QF_NO_AI_TRAINING_NOTE`):** Kandungan API Quran Foundation **dilarang digunakan untuk melatih, *fine-tune*, atau menilai model ML/AI**, dan dilarang diedarkan semula sebagai API/dataset mentah. Auto-translate pelayar bagi terjemahan al-Quran wajib dinyahaktifkan.
+
+### 7.6 Zon Waktu Solat 2027, Kecacatan `bearing` e-Solat, MABIMS & Istiwa' A'zam
+- **Probe Langsung Zon JAKIM (`2027-01-02`, `OBSERVED`):** **`69` zon aktif** disahkan `OK!` merentas `e-solat.gov.my` & `api.waktusolat.app/zones` termasuk **`SGR01–SGR09`** (Selangor 9 zon baharu kuat kuasa 1 Jan 2027), **`SWK01–SWK12`** (Sarawak 12 zon, Bario→Kuching), dan **`PHG07`**. Kod **`SGR10–SGR12`**, **`KTN03`**, dan **`PNG02`** memulangkan **`NO_RECORD!`**. *(Nota ketelusan: laporan awal `malaysia-islamic-spec.md` menguji 68 kod calon termasuk `SWK01–SWK09` → 66 `OK!`; probe lanjutan `my-data-core` mengesahkan `SWK10–SWK12` turut aktif → jumlah **69**).*
+- **Ralat Data `bearing` API e-Solat (`OBSERVED`):** Medan `bearing` upstream e-Solat rosak (`KDH05=219`, 10 zon kosong, `SGR`/`SBH`/`SWK` generik `292° 0′ 0″`, entiti HTML). `/api/jakim/solat` menanggalkan (*strip*) medan `bearing` sepenuhnya; arah kiblat wajib dikira menggunakan formula trigonometri sfera ke Kaabah (`21.422487° U, 39.826206° T`).
+- **Kriteria Hijri MABIMS (`OBSERVED`):** **Imkanur Rukyah MABIMS Baharu** sejak 1 Muharam 1443H (altitud hilal ≥ **`3°`**, elongasi ≥ **`6.4°`**).
+- **Penafian Hijri Malaysia 2027 (`MALAYSIA_HIJRI_DISCLAIMER`):** Tarikh Hijri disandarkan pada e-Solat JAKIM; permulaan **Ramadan**, **Aidilfitri (Syawal)**, dan **Aidiladha (Zulhijjah)** sentiasa tertakluk kepada **pengisytiharan rasmi Penyimpan Mohor Besar Raja-Raja Malaysia**.
+- **Tarikh *Istiwa' A'zam* (Rashdul Qibla, `ISTIWA_AZAM_DATES`):**
+  - **28 Mei**, jam **5:16 petang** MYT *(tahun lompat: 27 Mei)*.
+  - **16 Julai**, jam **5:28 petang** MYT *(tahun lompat: 15 Julai)*.
+
+### 7.7 Pembetulan Rekod Lama (`fatwa-db.json`, `public/books/`, `wakaf-data.ts`)
+- **`src/lib/fatwa-db.json`:** Kini mempunyai **11 entri rasmi HTTPS** (entri `FATWA-JAKIM-2024-04` yang direkodkan dalam Seksyen 3 lama telah dibuang daripada fail).
+- **`public/books/`:** Sudah dibuang daripada repositori (bukan lagi aset aktif).
+- **Wakaf & Sumbangan (`src/lib/wakaf-data.ts`):** Merujuk portal rasmi (`gowakaf.ywm.gov.my`, `yayasanrestu.com`, `maiwp.gov.my`, `zakatselangor.com.my`); **sifar QR TNG palsu atau fallback nombor akaun peribadi** dalam modul domain baharu.

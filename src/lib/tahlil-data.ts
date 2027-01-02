@@ -431,7 +431,9 @@ export const TAHLIL_STEPS: TahlilStep[] = [
 ]
 
 export function getTahlilStepsForMode(mode: TahlilMode): TahlilStep[] {
-  return TAHLIL_STEPS.filter((step) => step.modes.includes(mode))
+  return TAHLIL_STEPS.filter((step) => step.modes.includes(mode)).map((step) =>
+    step.isQuranVerse ? { ...step, rumi: '' } : step
+  )
 }
 
 export function getStepTargetRepeat(step: TahlilStep, mode: TahlilMode): number {

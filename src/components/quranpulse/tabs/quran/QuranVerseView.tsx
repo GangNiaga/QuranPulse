@@ -9,7 +9,8 @@ import { buildStudyModeUrl, buildStudyShareText } from '@/lib/quran/study-link'
 import { useWakeLock } from '@/hooks/useWakeLock'
 import { useQuranReaderStore } from '@/stores/quran-reader-store'
 import { apiUrl } from '@/lib/api-client'
-import { SAJDA_AYAHS, type VerseData, type Reciter, type RepeatMode, type TafsirResponse } from './types'
+import { getAyahSajdahStatus, QF_ATTRIBUTION_TEXT } from '@/lib/malaysia-compliance'
+import { type VerseData, type Reciter, type RepeatMode, type TafsirResponse } from './types'
 import { TAJWID_RULE_LIST } from './tajweed-utils'
 import { QuranReaderControls } from './QuranReaderControls'
 import { QuranVerseCard } from './QuranVerseCard'
@@ -84,6 +85,16 @@ export interface QuranVerseViewProps {
 
 const AUTO_SCROLL_PX = { perlahan: 0.8, sederhana: 1.8, laju: 3.4 }
 
+interface ExtendedTafsirData extends TafsirResponse {
+  text?: string
+  resourceName?: string
+  tafsirId?: number
+  languageNoteMs?: string
+  attribution?: string
+}
+
+const DEFAULT_TAFSIR_ID = 14 // Tafsir Ibn Kathir (ASWJ bil-ma'thur, legacyV4Available: true)
+
 export function QuranVerseView(props: QuranVerseViewProps) {
   const {
     selectedSurah, surahInfo, verses, isLoadingVerses, verseError, fetchSurahFromApi,
@@ -110,11 +121,11 @@ export function QuranVerseView(props: QuranVerseViewProps) {
   const ayahRepeatCount = useQuranReaderStore((s) => s.ayahRepeatCount)
   const logAyahsRead = useQuranReaderStore((s) => s.logAyahsRead)
 
-  const sajdaData = SAJDA_AYAHS[selectedSurah]
   const [tafsirTarget, setTafsirTarget] = useState<VerseData | null>(null)
-  const [tafsirData, setTafsirData] = useState<TafsirResponse | null>(null)
+  const [tafsirData, setTafsirData] = useState<ExtendedTafsirData | null>(null)
   const [tafsirLoading, setTafsirLoading] = useState(false)
   const [tafsirError, setTafsirError] = useState<string | null>(null)
+  const [selectedTafsirId, setSelectedTafsirId] = useState<number>(DEFAULT_TAFSIR_ID)
   const [posterVerse, setPosterVerse] = useState<VerseData | null>(null)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
   const [showQuiz, setShowQuiz] = useState(false)
@@ -142,25 +153,45 @@ export function QuranVerseView(props: QuranVerseViewProps) {
     return () => clearInterval(timer)
   }, [autoScrollEnabled, autoScrollSpeed, landscapeFullscreen, scrollContainerRef, setAutoScrollEnabled])
 
-  const openTafsir = useCallback(async (verse: VerseData) => {
+  const fetchTafsir = useCallback(async (verse: VerseData, tafsirId: number) => {
     setTafsirTarget(verse)
     setTafsirData(null)
     setTafsirError(null)
     setTafsirLoading(true)
     try {
-      const res = await fetch(apiUrl(`/api/quran/tafsir?surah=${selectedSurah}&ayah=${verse.verseNumber}`))
+      const res = await fetch(
+        apiUrl(`/api/quran/tafsir?surah=${selectedSurah}&ayah=${verse.verseNumber}&tafsirId=${tafsirId}`)
+      )
       const json = await res.json()
       if (!res.ok || !json.success || !json.data) {
         setTafsirError(json.error || 'Tafsir tidak dapat dimuatkan buat masa ini.')
         return
       }
-      setTafsirData(json.data as TafsirResponse)
+      const payload = json.data as ExtendedTafsirData
+      setTafsirData({
+        ...payload,
+        languageNoteMs:
+          typeof json.languageNoteMs === 'string' ? json.languageNoteMs : undefined,
+        attribution:
+          typeof json.attribution === 'string' ? json.attribution : QF_ATTRIBUTION_TEXT,
+      })
     } catch {
       setTafsirError('Gagal menyambung ke perkhidmatan tafsir.')
     } finally {
       setTafsirLoading(false)
     }
   }, [selectedSurah])
+
+  const openTafsir = useCallback((verse: VerseData) => {
+    void fetchTafsir(verse, selectedTafsirId)
+  }, [fetchTafsir, selectedTafsirId])
+
+  const handleChangeTafsirId = useCallback((nextId: number) => {
+    setSelectedTafsirId(nextId)
+    if (tafsirTarget) {
+      void fetchTafsir(tafsirTarget, nextId)
+    }
+  }, [tafsirTarget, fetchTafsir])
 
   const handleShareStudyLink = useCallback(async (ayahNumber: number) => {
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
@@ -286,13 +317,15 @@ export function QuranVerseView(props: QuranVerseViewProps) {
 
       {!isLoadingVerses && verses.length > 0 && (
         <div className="space-y-3">
-          {verses.map((verse) => (
+          {verses.map((verse) => {
+            const sajdahStatus = getAyahSajdahStatus(`${selectedSurah}:${verse.verseNumber}`).status
+            return (
             <QuranVerseCard
               key={verse.verseNumber} selectedSurah={selectedSurah} surahInfo={surahInfo} verse={verse}
               isPlayingAyah={currentPlayingAyah === verse.verseNumber || voiceFollowAyah === verse.verseNumber}
               isHighlightedAyah={studyModeActive && activeAyah === verse.verseNumber}
-              isAudioLoading={isAudioLoading} isSajda={Boolean(sajdaData?.ayahs.includes(verse.verseNumber))}
-              sajdaType={sajdaData?.types[verse.verseNumber]} showTranslation={showTranslation}
+              isAudioLoading={isAudioLoading} isSajda={sajdahStatus === 'sunnah_tilawah'}
+              sajdaType={sajdahStatus === 'sunnah_tilawah' ? 'sunnah' : undefined} showTranslation={showTranslation}
               showEnTranslation={showEnTranslation} showTajwid={showTajwid} showWordByWord={showWordByWord}
               selectedWord={selectedWord} setSelectedWord={setSelectedWord}
               // Word highlight only applies to the currently playing ayah — passing null
@@ -303,7 +336,8 @@ export function QuranVerseView(props: QuranVerseViewProps) {
               isRead={isVerseRead?.(selectedSurah, verse.verseNumber) ?? false}
               onToggleRead={toggleVerseRead ? handleToggleVerseRead : undefined} setAyahRef={registerAyahRef}
             />
-          ))}
+            )
+          })}
         </div>
       )}
 
@@ -333,7 +367,9 @@ export function QuranVerseView(props: QuranVerseViewProps) {
       <QuranVerseModals
         selectedSurah={selectedSurah} surahInfo={surahInfo} verses={verses}
         tafsirTarget={tafsirTarget} setTafsirTarget={setTafsirTarget} tafsirData={tafsirData}
-        tafsirLoading={tafsirLoading} tafsirError={tafsirError} showWordByWord={showWordByWord}
+        tafsirLoading={tafsirLoading} tafsirError={tafsirError}
+        selectedTafsirId={selectedTafsirId} onChangeTafsirId={handleChangeTafsirId}
+        showWordByWord={showWordByWord}
         selectedWord={selectedWord} setSelectedWord={setSelectedWord}
         showAudioSettings={showAudioSettings} setShowAudioSettings={setShowAudioSettings}
         reciter={reciter} setReciter={setReciter} playbackSpeed={playbackSpeed} setPlaybackSpeed={setPlaybackSpeed}

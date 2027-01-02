@@ -104,23 +104,43 @@ describe('Sprint B.1 — Mod Uzur/Haid, Qadha Puasa, Doa Playlist & Sokong Berad
     expect(proRes.allowed).toBe(true)
   })
 
-  test('Sokong Pembangun preserves DuitNow/TNG QR in app UI, honest JAWHAR 2026 label & quick amounts', () => {
+  test('SokongBeradab defaults to empty personal/bank/QR config unless env vars are set and links official MY portals', () => {
     expect(Array.from(QUICK_SUPPORT_AMOUNTS)).toEqual([5, 10, 30, 50])
     expect(HALAL_AFFILIATE_SLOTS.length).toBe(2)
-    expect(SUPPORT_CHANNEL_CONFIG.qrPath).toBe('/images/tng-qr.jpg')
-    expect(SUPPORT_CHANNEL_CONFIG.paymentUrl.startsWith('https://')).toBe(true)
-    expect(SUPPORT_CHANNEL_CONFIG.duitNowAccount.length).toBeGreaterThan(5)
+
+    expect(SUPPORT_CHANNEL_CONFIG.qrPath).toBe(process.env.NEXT_PUBLIC_SUPPORT_QR_PATH?.trim() || '')
+    expect(SUPPORT_CHANNEL_CONFIG.recipientName).toBe(process.env.NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME?.trim() || '')
+    expect(SUPPORT_CHANNEL_CONFIG.paymentUrl).toBe(process.env.NEXT_PUBLIC_SUPPORT_PAYMENT_URL?.trim() || '')
+    expect(SUPPORT_CHANNEL_CONFIG.merchantName).toBe(process.env.NEXT_PUBLIC_SUPPORT_MERCHANT_NAME?.trim() || '')
+    expect(SUPPORT_CHANNEL_CONFIG.duitNowAccount).toBe(process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_ACCOUNT?.trim() || '')
+    expect(SUPPORT_CHANNEL_CONFIG.duitNowBank).toBe(process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_BANK?.trim() || '')
+    expect(SUPPORT_CHANNEL_CONFIG.duitNowName).toBe(process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_NAME?.trim() || '')
+
+    const sokongSrc = fs.readFileSync(
+      path.join(process.cwd(), 'src', 'components', 'quranpulse', 'tabs', 'ibadah', 'SokongBeradab.tsx'),
+      'utf8'
+    )
+    expect(sokongSrc).toContain("process.env.NEXT_PUBLIC_SUPPORT_QR_PATH?.trim() || ''")
+    expect(sokongSrc).toContain("process.env.NEXT_PUBLIC_SUPPORT_PAYMENT_URL?.trim() || ''")
+    expect(sokongSrc).toContain("process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_ACCOUNT?.trim() || ''")
+    expect(sokongSrc).toContain('gowakaf.ywm.gov.my')
+    expect(sokongSrc).toContain('maiwp.gov.my')
+    expect(sokongSrc).toContain('wakaf.maidam.gov.my')
+    expect(sokongSrc).toContain('JAWHAR 2026')
+    expect(sokongSrc).toContain('Bukan Wakaf Tunai')
+    expect(sokongSrc).not.toContain('/images/tng-qr.jpg')
 
     const wakafSrc = fs.readFileSync(
       path.join(process.cwd(), 'src', 'components', 'quranpulse', 'tabs', 'ibadah', 'WakafView.tsx'),
       'utf8'
     )
-    expect(wakafSrc).toContain('Sokong Pembangun (Upah Kejuruteraan Halal &amp; Kos Pelayan — Bukan Wakaf Tunai)')
-    expect(wakafSrc).toContain('SUPPORT_QR_PATH')
-    expect(wakafSrc).toContain('SUPPORT_DUITNOW_ACCOUNT')
-
-    const qrFile = path.join(process.cwd(), 'public', 'images', 'tng-qr.jpg')
-    expect(fs.existsSync(qrFile)).toBe(true)
+    expect(wakafSrc).toContain("from '@/lib/wakaf-data'")
+    expect(wakafSrc).toContain('OFFICIAL_WAKAF_CHANNELS')
+    expect(wakafSrc).toContain('SokongBeradab')
+    expect(wakafSrc).toContain('wakaf.maidam.gov.my')
+    expect(wakafSrc).not.toContain('SUPPORT_QR_PATH')
+    expect(wakafSrc).not.toContain('SUPPORT_DUITNOW_ACCOUNT')
+    expect(wakafSrc).not.toContain('tng-qr')
   })
 
   test('PrayerTimesView integrates Panduan Musafir (Mazhab Syafi\'i) without automated Layak/Tidak Layak verdict', () => {

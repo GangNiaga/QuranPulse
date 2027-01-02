@@ -14,120 +14,36 @@ import {
   ChevronDown,
   Lock,
   ScrollText,
-  QrCode,
-  Download,
-  MessageCircle,
-  Mail,
-  Server,
-  Cpu,
-  Wrench,
-  Wallet,
-  Share2,
+  Calculator,
   Building2,
+  Scale,
 } from 'lucide-react'
-
+import {
+  WAKAF_PACKAGES,
+  FIDYAH_RATES_MY,
+  WAKAF_KNOWLEDGE_CARDS,
+  OFFICIAL_WAKAF_CHANNELS,
+  calculateWakafTotal,
+  calculateFidyah,
+  calculateLhdnTaxDeductionCap,
+  summarizeWakafImpact,
+  buildAkadWakafText,
+  formatWakafCertificateText,
+  type DedicationType,
+  type WakafCategory,
+  type WakafPledgeRecord,
+} from '@/lib/wakaf-data'
 import { SokongBeradab } from './SokongBeradab'
 
-type RecipientType = 'self' | 'father' | 'mother' | 'family'
+const STORAGE_KEY = 'qp-wakaf-pledges-v2'
 
-interface SavedIntention {
-  id: string
-  recipientType: RecipientType
-  recipientName: string
-  amountRm?: string
-  tngRef?: string
-  note: string
-  createdAt: string
-}
-
-const SUPPORT_QR_PATH = process.env.NEXT_PUBLIC_SUPPORT_QR_PATH?.trim() || '/images/tng-qr.jpg'
-const SUPPORT_RECIPIENT_NAME =
-  process.env.NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME?.trim() || 'MEGAT SHAZREE ZAINAL BIN SHUKOR'
-const SUPPORT_PAYMENT_URL =
-  process.env.NEXT_PUBLIC_SUPPORT_PAYMENT_URL?.trim() || 'https://payment.tngdigital.com.my/sc/bDLnECSaOZ'
-const SUPPORT_MERCHANT_NAME =
-  process.env.NEXT_PUBLIC_SUPPORT_MERCHANT_NAME?.trim() || 'BombaStix'
-const SUPPORT_DUITNOW_ACCOUNT =
-  process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_ACCOUNT?.trim() || '9988000561692'
-const SUPPORT_DUITNOW_BANK =
-  process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_BANK?.trim() || "Touch 'n Go Digital"
-const SUPPORT_DUITNOW_NAME =
-  process.env.NEXT_PUBLIC_SUPPORT_DUITNOW_NAME?.trim() || 'MEGAT SHAZREE ZAINAL BIN SHUKOR'
-const SUPPORT_WHATSAPP = (process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || '').replace(/\D/g, '')
-const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || ''
-const SUPPORT_TELEGRAM = process.env.NEXT_PUBLIC_SUPPORT_TELEGRAM?.trim() || ''
-
-interface ReferenceItem {
-  id: string
-  category: string
-  title: string
-  citation: string
-  arabic?: string
-  summaryMs: string
-}
-
-const STORAGE_KEY = 'qp-wakaf-intentions'
-
-const RECIPIENT_OPTIONS: Array<{ id: RecipientType; label: string; defaultTarget: string }> = [
-  { id: 'self', label: 'Untuk Diri Sendiri', defaultTarget: 'diri saya' },
-  { id: 'father', label: 'Arwah Bapa', defaultTarget: 'Allahyarham bapa saya' },
-  { id: 'mother', label: 'Arwah Ibu', defaultTarget: 'Allahyarhamah ibu saya' },
-  { id: 'family', label: 'Keluarga & Muslimin', defaultTarget: 'keluarga saya dan seluruh kaum muslimin' },
+const DEDICATION_OPTIONS: Array<{ id: DedicationType; label: string }> = [
+  { id: 'diri', label: 'Diri Sendiri' },
+  { id: 'arwah', label: 'Atas Nama Arwah' },
+  { id: 'keluarga', label: 'Ibu Bapa / Keluarga' },
 ]
 
-const REFERENCES: ReferenceItem[] = [
-  {
-    id: 'ali-imran-92',
-    category: 'Al-Quran',
-    title: 'Surah Ali-Imran (3:92)',
-    citation: 'QS Ali-Imran, 3:92',
-    arabic: 'لَن تَنَالُوا۟ ٱلْبِرَّ حَتَّىٰ تُنفِقُوا۟ مِمَّا تُحِبُّونَ ۚ وَمَا تُنفِقُوا۟ مِن شَىْءٍ فَإِنَّ ٱللَّهَ بِهِۦ عَلِيمٌ',
-    summaryMs:
-      'Kamu sekali-kali tidak akan mencapai kebajikan yang sempurna sebelum kamu menafkahkan sebahagian daripada harta yang kamu sayangi. Dan apa jua yang kamu nafkahkan, sesungguhnya Allah Maha Mengetahuinya.',
-  },
-  {
-    id: 'bukhari-2772',
-    category: 'Hadis Sahih',
-    title: 'Hadis Saidina Umar R.A. — Asas Wakaf',
-    citation: 'Riwayat al-Bukhari (2772); ruj. Fath al-Bari 5/401',
-    summaryMs:
-      'Saidina Umar bin al-Khattab R.A. meminta pandangan Rasulullah SAW tentang tanah di Khaibar. Baginda menyarankan agar harta pokoknya ditahan (tidak dijual, diwarisi, atau dihibahkan) dan hasilnya disedekahkan kepada jalan kebajikan.',
-  },
-  {
-    id: 'ibn-majah-242',
-    category: 'Hadis Sahih',
-    title: 'Tujuh Amalan Yang Terus Mengalir',
-    citation: 'Riwayat Ibn Majah (242) & al-Baihaqi (Syu\'ab al-Iman 3174)',
-    summaryMs:
-      'Daripada Abu Hurairah R.A., antara pahala yang terus mengalir kepada seorang hamba selepas meninggal dunia ialah ilmu yang diajarkan, sungai yang dialirkan, perigi yang digali, pohon kurma yang ditanam, masjid yang dibina, mushaf Al-Quran yang diwariskan, dan anak yang memohon keampunan untuknya.',
-  },
-  {
-    id: 'ibn-majah-2717',
-    category: 'Hadis',
-    title: 'Bersedekah & Beramal Bagi Pihak Ibu Bapa',
-    citation: 'Riwayat Ibn Majah (2717)',
-    summaryMs:
-      'Daripada Aisyah R.Anha tentang seorang lelaki yang menyatakan ibunya meninggal dunia secara mengejut dan bertanya sama ada pahala sampai jika beliau bersedekah bagi pihaknya. Rasulullah SAW menjawab bahawa pahala sedekah tersebut bermanfaat buat si ibu.',
-  },
-  {
-    id: 'athar-ibn-mubarak',
-    category: 'Athar Ulama',
-    title: 'Kepentingan Sanad & Rujukan Sahih',
-    citation: 'Muqaddimah Sahih Muslim (1/16)',
-    summaryMs:
-      'Imam Abdullah bin al-Mubarak menegaskan bahawa sanad dan sumber rujukan yang jelas merupakan sebahagian daripada agama. Tanpa ketelitian sumber, sesiapa sahaja boleh mengatakan apa yang dikehendakinya.',
-  },
-  {
-    id: 'fiqh-syafii',
-    category: 'Takrif Mazhab Syafi\'i',
-    title: 'Takrif Wakaf Menurut Fuqaha Syafi\'iyyah',
-    citation: 'Mughni al-Muhtaj (2/376) & Nihayah al-Muhtaj (6/92)',
-    summaryMs:
-      'Wakaf ditakrifkan sebagai menahan harta yang boleh dimanfaatkan sambil mengekalkan fizikalnya (ain), memutuskan hak milik dan urus niaga peribadi ke atasnya, serta menyalurkan manfaatnya ke jalan kebajikan yang diharuskan syarak.',
-  },
-]
-
-function loadSavedIntentions(): SavedIntention[] {
+function loadStoredPledges(): WakafPledgeRecord[] {
   if (typeof window === 'undefined') return []
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -135,235 +51,177 @@ function loadSavedIntentions(): SavedIntention[] {
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
     return parsed.filter(
-      (item): item is SavedIntention =>
+      (item): item is WakafPledgeRecord =>
         Boolean(item) &&
         typeof item.id === 'string' &&
-        typeof item.recipientType === 'string' &&
-        typeof item.note === 'string' &&
-        typeof item.createdAt === 'string'
+        typeof item.title === 'string' &&
+        typeof item.amountRm === 'number' &&
+        typeof item.date === 'string'
     )
   } catch {
     return []
   }
 }
 
-function buildIntentionTemplate(recipientType: RecipientType, recipientName: string): string {
-  const cleanName = recipientName.trim()
-  if (recipientType === 'self') {
-    const label = cleanName ? ` (${cleanName})` : ''
-    return `Ya Allah, aku berniat beramal jariah dan memanfaatkan ilmu serta bacaan Al-Quran ini sebagai amal kebajikan untuk diriku${label}. Jadikanlah ia amal yang ikhlas kerana-Mu, diterima di sisi-Mu, dan memberi manfaat berterusan di dunia dan akhirat. Amin.`
-  }
-  if (recipientType === 'father') {
-    const target = cleanName ? `Allahyarham ${cleanName}` : 'Allahyarham bapaku'
-    return `Ya Allah, aku niatkan pahala kebaikan dan amalan jariah yang aku laksanakan ini dihadiahkan kepada ${target}. Ampunilah segala dosanya, rahmatilah rohnya, lapangkanlah kuburnya, dan jadikanlah ia cahaya berterusan buatnya. Amin.`
-  }
-  if (recipientType === 'mother') {
-    const target = cleanName ? `Allahyarhamah ${cleanName}` : 'Allahyarhamah ibuku'
-    return `Ya Allah, aku niatkan pahala kebaikan dan amalan jariah yang aku laksanakan ini dihadiahkan kepada ${target}. Ampunilah segala dosanya, rahmatilah rohnya, lapangkanlah kuburnya, dan himpunkanlah kami di syurga-Mu. Amin.`
-  }
-  const target = cleanName ? `${cleanName} serta seluruh kaum muslimin` : 'ahli keluargaku serta seluruh kaum muslimin'
-  return `Ya Allah, aku niatkan segala kebaikan dan manfaat amal jariah ini untuk ${target}, sama ada yang masih hidup mahupun yang telah kembali ke rahmatullah. Terimalah amalan ini dengan rahmat-Mu. Amin.`
-}
-
 export function WakafView() {
-  const [recipientType, setRecipientType] = useState<RecipientType>('father')
-  const [recipientName, setRecipientName] = useState('')
-  const [amountRm, setAmountRm] = useState('')
-  const [tngRef, setTngRef] = useState('')
-  const [prayerNote, setPrayerNote] = useState('')
-  const [savedIntentions, setSavedIntentions] = useState<SavedIntention[]>([])
-  const [hydrated, setHydrated] = useState(false)
-  const [copiedTemplate, setCopiedTemplate] = useState(false)
-  const [copiedPayLink, setCopiedPayLink] = useState(false)
-  const [copiedDuitNow, setCopiedDuitNow] = useState(false)
-  const [qrShareStatus, setQrShareStatus] = useState('')
-  const [qrUnavailable, setQrUnavailable] = useState(false)
-  const [expandedRefId, setExpandedRefId] = useState<string | null>('ali-imran-92')
+  const [activeSection, setActiveSection] = useState<'saluran' | 'fidyah' | 'ikrar'>('saluran')
+  const [expandedCardId, setExpandedCardId] = useState<string | null>(WAKAF_KNOWLEDGE_CARDS[0]?.id ?? null)
 
-  const copiedTemplateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const copiedPayLinkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const copiedDuitNowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const qrShareStatusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Fidyah calculator state
+  const [fidyahRateId, setFidyahRateId] = useState(FIDYAH_RATES_MY[0].id)
+  const [fidyahDays, setFidyahDays] = useState('7')
+  const [fidyahYears, setFidyahYears] = useState('1')
+  const [fidyahChronic, setFidyahChronic] = useState(false)
+
+  // LHDN 10% cap calculator state
+  const [annualIncome, setAnnualIncome] = useState('60000')
+  const [plannedWakaf, setPlannedWakaf] = useState('380')
+
+  // Local pledge / akad log state (zero payment simulation, zero banking details)
+  const [selectedPackageId, setSelectedPackageId] = useState(WAKAF_PACKAGES[0].id)
+  const [quantity, setQuantity] = useState('1')
+  const [customRm, setCustomRm] = useState('50')
+  const [dedicationType, setDedicationType] = useState<DedicationType>('arwah')
+  const [dedicatedTo, setDedicatedTo] = useState('')
+  const [pledgeNote, setPledgeNote] = useState('')
+  const [pledges, setPledges] = useState<WakafPledgeRecord[]>([])
+  const [hydrated, setHydrated] = useState(false)
+  const [copiedAkad, setCopiedAkad] = useState(false)
+  const [copiedCertId, setCopiedCertId] = useState<string | null>(null)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     return () => {
-      if (copiedTemplateTimerRef.current !== null) clearTimeout(copiedTemplateTimerRef.current)
-      if (copiedPayLinkTimerRef.current !== null) clearTimeout(copiedPayLinkTimerRef.current)
-      if (copiedDuitNowTimerRef.current !== null) clearTimeout(copiedDuitNowTimerRef.current)
-      if (qrShareStatusTimerRef.current !== null) clearTimeout(qrShareStatusTimerRef.current)
+      if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current)
     }
   }, [])
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      setSavedIntentions(loadSavedIntentions())
+    const t = window.setTimeout(() => {
+      setPledges(loadStoredPledges())
       setHydrated(true)
     }, 0)
-    return () => clearTimeout(t)
+    return () => window.clearTimeout(t)
   }, [])
 
   useEffect(() => {
     if (!hydrated) return
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedIntentions))
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(pledges))
     } catch {
-      // ignore storage errors
+      // Ignore storage quota errors
     }
-  }, [savedIntentions, hydrated])
+  }, [pledges, hydrated])
 
-  const intentionTemplate = useMemo(
-    () => buildIntentionTemplate(recipientType, recipientName),
-    [recipientType, recipientName]
+  const selectedPackage = useMemo(
+    () => WAKAF_PACKAGES.find((p) => p.id === selectedPackageId) ?? WAKAF_PACKAGES[0],
+    [selectedPackageId]
   )
 
-  const handleCopyTemplate = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(intentionTemplate)
-      setCopiedTemplate(true)
-      if (copiedTemplateTimerRef.current !== null) {
-        clearTimeout(copiedTemplateTimerRef.current)
-      }
-      copiedTemplateTimerRef.current = setTimeout(() => {
-        copiedTemplateTimerRef.current = null
-        setCopiedTemplate(false)
-      }, 1800)
-    } catch {
-      setCopiedTemplate(false)
-    }
-  }, [intentionTemplate])
+  const parsedQty = Math.max(1, Math.min(1000, Math.round(Number(quantity) || 1)))
+  const pledgeAmountRm = selectedPackage.isCustomAmount
+    ? Math.max(0, Number(customRm) || 0)
+    : calculateWakafTotal(selectedPackage.unitPriceRm, parsedQty)
 
-  const handleCopyPayLink = useCallback(async () => {
+  const akadText = useMemo(
+    () =>
+      buildAkadWakafText(
+        selectedPackage.category as WakafCategory,
+        selectedPackage.title,
+        pledgeAmountRm,
+        parsedQty,
+        dedicationType,
+        dedicatedTo
+      ),
+    [selectedPackage, pledgeAmountRm, parsedQty, dedicationType, dedicatedTo]
+  )
+
+  const impact = useMemo(() => summarizeWakafImpact(pledges), [pledges])
+
+  const selectedFidyahRate = useMemo(
+    () => FIDYAH_RATES_MY.find((r) => r.id === fidyahRateId) ?? FIDYAH_RATES_MY[0],
+    [fidyahRateId]
+  )
+
+  const fidyahResult = useMemo(
+    () =>
+      calculateFidyah(
+        Number(fidyahDays) || 0,
+        selectedFidyahRate.ratePerDayRm,
+        Number(fidyahYears) || 1,
+        fidyahChronic
+      ),
+    [fidyahDays, selectedFidyahRate.ratePerDayRm, fidyahYears, fidyahChronic]
+  )
+
+  const lhdnResult = useMemo(
+    () => calculateLhdnTaxDeductionCap(Number(annualIncome) || 0, Number(plannedWakaf) || 0),
+    [annualIncome, plannedWakaf]
+  )
+
+  const handleCopyAkad = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(SUPPORT_PAYMENT_URL)
-      setCopiedPayLink(true)
-      if (copiedPayLinkTimerRef.current !== null) {
-        clearTimeout(copiedPayLinkTimerRef.current)
-      }
-      copiedPayLinkTimerRef.current = setTimeout(() => {
-        copiedPayLinkTimerRef.current = null
-        setCopiedPayLink(false)
+      await navigator.clipboard.writeText(akadText)
+      setCopiedAkad(true)
+      if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current = null
+        setCopiedAkad(false)
       }, 1800)
     } catch {
-      setCopiedPayLink(false)
+      setCopiedAkad(false)
+    }
+  }, [akadText])
+
+  const handleCopyCert = useCallback(async (record: WakafPledgeRecord) => {
+    try {
+      await navigator.clipboard.writeText(formatWakafCertificateText(record))
+      setCopiedCertId(record.id)
+      if (copyTimerRef.current !== null) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => {
+        copyTimerRef.current = null
+        setCopiedCertId(null)
+      }, 1800)
+    } catch {
+      setCopiedCertId(null)
     }
   }, [])
 
-  const handleCopyDuitNow = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(SUPPORT_DUITNOW_ACCOUNT)
-      setCopiedDuitNow(true)
-      if (copiedDuitNowTimerRef.current !== null) {
-        clearTimeout(copiedDuitNowTimerRef.current)
-      }
-      copiedDuitNowTimerRef.current = setTimeout(() => {
-        copiedDuitNowTimerRef.current = null
-        setCopiedDuitNow(false)
-      }, 1800)
-    } catch {
-      setCopiedDuitNow(false)
-    }
-  }, [])
-
-  const handleShareQr = useCallback(async () => {
-    try {
-      setQrShareStatus('')
-      const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined
-      const shareApi =
-        typeof navigator !== 'undefined'
-          ? (navigator as Omit<Navigator, 'share' | 'canShare'> & {
-              share?: (data?: ShareData) => Promise<void>
-              canShare?: (data?: ShareData) => boolean
-            })
-          : null
-      if (shareApi && typeof shareApi.share === 'function') {
-        const res = await fetch(SUPPORT_QR_PATH)
-        if (res.ok) {
-          const blob = await res.blob()
-          const file = new File([blob], 'quranpulse-tng-qr.jpg', {
-            type: blob.type || 'image/jpeg',
-          })
-          if (typeof shareApi.canShare === 'function' && shareApi.canShare({ files: [file] })) {
-            await shareApi.share({
-              title: 'QR Sumbangan Operasi QuranPulse',
-              text: `${SUPPORT_DUITNOW_BANK} · ${SUPPORT_DUITNOW_ACCOUNT} (${SUPPORT_DUITNOW_NAME})`,
-              files: [file],
-            })
-            return
-          }
-        }
-        await shareApi.share({
-          title: 'Sumbangan Operasi QuranPulse',
-          text: `${SUPPORT_DUITNOW_BANK} · ${SUPPORT_DUITNOW_ACCOUNT} (${SUPPORT_DUITNOW_NAME})`,
-          url: SUPPORT_PAYMENT_URL || window.location.href,
-        })
-        return
-      }
-      if (clipboard) {
-        await clipboard.writeText(
-          `${SUPPORT_DUITNOW_BANK} | ${SUPPORT_DUITNOW_ACCOUNT} | ${SUPPORT_DUITNOW_NAME}`
-        )
-        setQrShareStatus('Butiran disalin')
-        if (qrShareStatusTimerRef.current !== null) {
-          clearTimeout(qrShareStatusTimerRef.current)
-        }
-        qrShareStatusTimerRef.current = setTimeout(() => {
-          qrShareStatusTimerRef.current = null
-          setQrShareStatus('')
-        }, 2000)
-      }
-    } catch {
-      setQrShareStatus('')
-    }
-  }, [])
-
-  const handleSaveIntention = useCallback(() => {
-    const noteText = prayerNote.trim() || intentionTemplate
-    const entry: SavedIntention = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      recipientType,
-      recipientName: recipientName.trim(),
-      amountRm: amountRm.trim() || undefined,
-      tngRef: tngRef.trim() || undefined,
-      note: noteText,
-      createdAt: new Date().toLocaleDateString('ms-MY', {
+  const handleSavePledge = useCallback(() => {
+    const entry: WakafPledgeRecord = {
+      id: `wkf-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      category: selectedPackage.category,
+      packageId: selectedPackage.id,
+      title: selectedPackage.title,
+      quantity: selectedPackage.isCustomAmount ? 1 : parsedQty,
+      amountRm: pledgeAmountRm,
+      dedicationType,
+      dedicatedTo: dedicatedTo.trim(),
+      organization: selectedPackage.organization,
+      status: 'dirancang',
+      date: new Date().toLocaleDateString('ms-MY', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
       }),
+      note: pledgeNote.trim() || undefined,
     }
-    setSavedIntentions(prev => [entry, ...prev])
-    setAmountRm('')
-    setTngRef('')
-    setPrayerNote('')
-  }, [recipientType, recipientName, amountRm, tngRef, prayerNote, intentionTemplate])
+    setPledges((prev) => [entry, ...prev])
+    setPledgeNote('')
+  }, [selectedPackage, parsedQty, pledgeAmountRm, dedicationType, dedicatedTo, pledgeNote])
 
-  const whatsappProofUrl = useMemo(() => {
-    if (!SUPPORT_WHATSAPP) return ''
-    const label = RECIPIENT_OPTIONS.find(r => r.id === recipientType)?.label || 'Sumbangan QuranPulse'
-    const lines = [
-      'Assalamualaikum, saya ingin berkongsi rujukan sumbangan operasi QuranPulse.',
-      `Niat: ${label}${recipientName.trim() ? ` (${recipientName.trim()})` : ''}`,
-      amountRm.trim() ? `Jumlah: RM ${amountRm.trim()}` : '',
-      tngRef.trim() ? `No. Rujukan TNG: ${tngRef.trim()}` : '',
-    ].filter(Boolean)
-    return `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`
-  }, [recipientType, recipientName, amountRm, tngRef])
+  const handleTogglePledgeStatus = useCallback((id: string) => {
+    setPledges((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, status: item.status === 'disalurkan' ? 'dirancang' : 'disalurkan' }
+          : item
+      )
+    )
+  }, [])
 
-  const emailProofUrl = useMemo(() => {
-    if (!SUPPORT_EMAIL) return ''
-    const label = RECIPIENT_OPTIONS.find(r => r.id === recipientType)?.label || 'Sumbangan QuranPulse'
-    const subject = 'Rujukan Sumbangan Operasi QuranPulse'
-    const body = [
-      'Assalamualaikum,',
-      `Niat: ${label}${recipientName.trim() ? ` (${recipientName.trim()})` : ''}`,
-      amountRm.trim() ? `Jumlah: RM ${amountRm.trim()}` : '',
-      tngRef.trim() ? `No. Rujukan TNG: ${tngRef.trim()}` : '',
-    ].filter(Boolean).join('\n')
-    return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-  }, [recipientType, recipientName, amountRm, tngRef])
-
-  const handleDeleteIntention = useCallback((id: string) => {
-    setSavedIntentions(prev => prev.filter(item => item.id !== id))
+  const handleDeletePledge = useCallback((id: string) => {
+    setPledges((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
   return (
@@ -373,346 +231,499 @@ export function WakafView() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
-      {/* 1. Dedikasi Ringkas */}
-      <section className="relative overflow-hidden rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-5">
-        <div
-          className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full opacity-15 blur-3xl"
-          style={{ background: 'var(--qp-gold)' }}
-        />
-        <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
-            <HeartHandshake className="h-3.5 w-3.5" />
-            <span>Dari Nadi 60 ke Nadi Al-Quran</span>
+      {/* 1. Header & Ketelusan JAWHAR / Tiada Kutipan Dalam Aplikasi */}
+      <section className="rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
+        <div className="flex items-start gap-2.5">
+          <div className="rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] p-2 text-[var(--qp-gold)] shrink-0">
+            <HeartHandshake className="h-4 w-4" />
           </div>
-
-          <div className="space-y-1">
-            <h3 className="text-base font-bold text-[var(--qp-text)] leading-snug">
-              Wakaf Manfaat Digital QuranPulse
+          <div className="min-w-0 space-y-1">
+            <h3 className="text-sm font-bold text-[var(--qp-text)] leading-snug">
+              Wakaf, Infaq &amp; Fidyah Malaysia
             </h3>
             <p className="text-xs text-[var(--qp-text-secondary)] leading-relaxed">
-              Didedikasikan buat <strong className="text-[var(--qp-gold)]">Allahyarham Ab Shukor bin Nawi</strong>{' '}
-              <span className="text-[var(--qp-text-muted)]">(30 Ogos 1941 – 23 Disember 2026)</span> serta arwah bonda tercinta.
+              Aplikasi ini <strong className="text-[var(--qp-text)]">tidak mengutip wang wakaf</strong>, tidak menyimpan nombor akaun peribadi, dan tidak memproses pembayaran dalam aplikasi. Semua sumbangan wakaf/fidyah disalurkan terus ke portal rasmi{' '}
+              <strong className="text-[var(--qp-gold)]">YWM, MAIWP, LZS, Yayasan Restu &amp; MAIDAM</strong>.
             </p>
           </div>
+        </div>
 
-          <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 text-center space-y-1">
-            <p className="font-arabic text-lg text-[var(--qp-text)]" dir="rtl">
-              اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ
-            </p>
-            <p className="text-[11px] italic text-[var(--qp-text-secondary)]">
-              Allahummaghfirlahu warhamhu wa &apos;afihi wa&apos;fu &apos;anhu
-            </p>
-            <p className="text-[10px] text-[var(--qp-text-muted)]">
-              Ya Allah, ampunilah dia, rahmatilah dia, sejahterakanlah dia dan maafkanlah kesalahannya.
-            </p>
-          </div>
-
-          <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)] border-t border-[var(--qp-border)] pt-3">
-            Teras bacaan Al-Quran, Iqra, waktu solat &amp; kiblat dibuka percuma tanpa iklan sebagai wakaf manfaat digital; sebarang sumbangan ikhlas sekali bayar diasingkan untuk kos pelayan &amp; upah kejuruteraan halal.
-          </p>
+        <div className="flex items-center gap-1.5 text-[11px] text-[var(--qp-emerald-text)]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+          <span>Telus JAWHAR 2026 · Pautan Rasmi HTTPS Sahaja · Rekod Ikrar Lokal</span>
         </div>
       </section>
 
-      {/* 2. QR TNG & DuitNow — Sokong Pembangun (Upah Kejuruteraan Halal & Kos Pelayan — Bukan Wakaf Tunai) */}
-      <section className="rounded-2xl border border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-4 space-y-4">
-        <div className="flex items-start gap-2.5">
-          <div className="rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] p-2 text-[var(--qp-gold)] shrink-0">
-            <QrCode className="h-4 w-4" />
-          </div>
-          <div className="min-w-0 space-y-1">
+      {/* 2. Sub-Navigation Tabs */}
+      <div className="grid grid-cols-3 gap-1.5" role="tablist" aria-label="Bahagian Wakaf dan Fidyah">
+        {(
+          [
+            { id: 'saluran', shortLabel: 'Saluran', label: 'Saluran Rasmi', icon: Building2 },
+            { id: 'fidyah', shortLabel: 'Fidyah', label: 'Kira Fidyah', icon: Calculator },
+            { id: 'ikrar', shortLabel: 'Akad', label: 'Akad & Rekod', icon: ScrollText },
+          ] as const
+        ).map((tab) => {
+          const active = activeSection === tab.id
+          const Icon = tab.icon
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={tab.label}
+              onClick={() => setActiveSection(tab.id)}
+              className={`min-h-[44px] rounded-xl border px-1.5 sm:px-2 text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer ${
+                active
+                  ? 'border-[var(--qp-gold-bright)] bg-[var(--qp-gold-bright)] text-[#09090b]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-card-bg)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span className="whitespace-nowrap sm:hidden">{tab.shortLabel}</span>
+              <span className="hidden sm:inline whitespace-nowrap">{tab.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* SECTION A: SALURAN RASMI & PAKEJ */}
+      {activeSection === 'saluran' && (
+        <div className="space-y-4">
+          {/* Official Channels */}
+          <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-[var(--qp-gold)]" />
+              <h4 className="text-xs font-bold text-[var(--qp-text)]">
+                Portal Rasmi Berdaftar (HTTPS)
+              </h4>
+            </div>
+
+            <div className="space-y-2.5">
+              {OFFICIAL_WAKAF_CHANNELS.map((ch) => (
+                <a
+                  key={ch.id}
+                  href={ch.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3.5 space-y-1.5 hover:border-[var(--qp-accent-border)] transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[var(--qp-text)]">{ch.name}</div>
+                      <div className="text-[11px] text-[var(--qp-gold)]">{ch.role}</div>
+                    </div>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[var(--qp-gold)] mt-0.5" />
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)]">
+                    {ch.description}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-1 pt-1 text-[10px]">
+                    <span className="font-mono text-[var(--qp-text-muted)]">{ch.displayUrl}</span>
+                    {ch.taxNote && (
+                      <span className="rounded-full border border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] px-2 py-0.5 font-medium text-[var(--qp-emerald-text)]">
+                        Layak Rebat/Potongan LHDN
+                      </span>
+                    )}
+                  </div>
+                </a>
+              ))}
+
+              <a
+                href="https://wakaf.maidam.gov.my/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3.5 space-y-1 hover:border-[var(--qp-accent-border)] transition-colors"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[var(--qp-text)]">
+                      Wakaf MAIDAM (Terengganu)
+                    </div>
+                    <div className="text-[11px] text-[var(--qp-gold)]">
+                      Majlis Agama Islam dan Adat Melayu Terengganu
+                    </div>
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[var(--qp-gold)] mt-0.5" />
+                </div>
+                <span className="block font-mono text-[10px] text-[var(--qp-text-muted)]">
+                  wakaf.maidam.gov.my
+                </span>
+              </a>
+            </div>
+          </section>
+
+          {/* Reference Packages (No In-App Checkout) */}
+          <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-bold text-[var(--qp-text)]">
+                Rujukan Program Wakaf Al-Quran &amp; Tunai
+              </h4>
+              <span className="text-[10px] text-[var(--qp-text-muted)]">
+                {WAKAF_PACKAGES.length} program
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {WAKAF_PACKAGES.map((pkg) => (
+                <div
+                  key={pkg.id}
+                  className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3.5 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[var(--qp-text)]">{pkg.title}</div>
+                      <div className="text-[11px] text-[var(--qp-text-secondary)] mt-0.5">
+                        {pkg.subtitle}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-xs font-bold text-[var(--qp-gold)] tabular-nums">
+                        RM{pkg.unitPriceRm.toFixed(0)}
+                      </div>
+                      <div className="text-[10px] text-[var(--qp-text-muted)]">/{pkg.unitLabel}</div>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-[var(--qp-text-muted)]">
+                    Penerima: {pkg.recipientScope}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--qp-border)]">
+                    <span className="text-[10px] text-[var(--qp-text-secondary)]">
+                      {pkg.organization}
+                      {pkg.taxDeductible ? ' · Potongan LHDN' : ''}
+                    </span>
+                    <a
+                      href={pkg.officialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-2.5 text-[11px] font-semibold text-[var(--qp-gold)] hover:brightness-105"
+                    >
+                      <span>{pkg.officialPortalLabel}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* LHDN 10% Tax Deduction Reference */}
+          <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Scale className="h-4 w-4 text-[var(--qp-gold)]" />
+              <h4 className="text-xs font-bold text-[var(--qp-text)]">
+                Anggaran Had Potongan Cukai LHDN (10% Wakaf Tunai YWM)
+              </h4>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="space-y-1">
+                <span className="block text-[10px] text-[var(--qp-text-secondary)]">
+                  Pendapatan Agregat (RM/tahun)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  value={annualIncome}
+                  onChange={(e) => setAnnualIncome(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none focus:border-[var(--qp-accent-border)]"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="block text-[10px] text-[var(--qp-text-secondary)]">
+                  Jumlah Wakaf Tunai (RM)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  value={plannedWakaf}
+                  onChange={(e) => setPlannedWakaf(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none focus:border-[var(--qp-accent-border)]"
+                />
+              </label>
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5">
+                <div className="text-[10px] text-[var(--qp-text-muted)]">Had 10%</div>
+                <div className="text-xs font-bold text-[var(--qp-text)] tabular-nums mt-0.5">
+                  RM{lhdnResult.maxEligibleRm.toFixed(0)}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] p-2.5">
+                <div className="text-[10px] text-[var(--qp-emerald-text)]">Layak Tuntut</div>
+                <div className="text-xs font-bold text-[var(--qp-emerald-text)] tabular-nums mt-0.5">
+                  RM{lhdnResult.claimableRm.toFixed(2)}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5">
+                <div className="text-[10px] text-[var(--qp-text-muted)]">Baki Ruang</div>
+                <div className="text-xs font-bold text-[var(--qp-gold)] tabular-nums mt-0.5">
+                  RM{lhdnResult.remainingRoomRm.toFixed(0)}
+                </div>
+              </div>
+            </div>
+            <p className="text-[10px] text-[var(--qp-text-muted)] leading-relaxed">
+              Anggaran rujukan Seksyen 44(11C)/(11D) Akta Cukai Pendapatan 1967 sahaja. Simpan resit rasmi e-Filing daripada gowakaf.ywm.gov.my.
+            </p>
+          </section>
+
+          {/* Optional Developer Support (Distinct from Official Wakaf) */}
+          <SokongBeradab moment="wakaf" />
+        </div>
+      )}
+
+      {/* SECTION B: KALKULATOR FIDYAH MALAYSIA */}
+      {activeSection === 'fidyah' && (
+        <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-4">
+          <div className="flex items-center gap-2">
+            <Calculator className="h-4 w-4 text-[var(--qp-gold)]" />
             <h4 className="text-xs font-bold text-[var(--qp-text)]">
-              Sokong Pembangun (Upah Kejuruteraan Halal &amp; Kos Pelayan — Bukan Wakaf Tunai)
+              Kalkulator Rujukan Fidyah Puasa Malaysia
             </h4>
-            <p className="text-xs text-[var(--qp-text-secondary)] leading-relaxed">
-              Teras QuranPulse (Al-Quran, Azan, Solat &amp; Tahlil) kekal <strong className="text-[var(--qp-gold)]">100% percuma tanpa iklan</strong> sebagai wakaf manfaat digital. Sumbangan ikhlas sekali bayar di bawah ini ialah <strong className="text-[var(--qp-text)]">upah kejuruteraan halal &amp; kos pelayan</strong> — <strong className="text-[var(--qp-text)]">bukan</strong> kutipan wakaf tunai rasmi di bawah Majlis Agama Islam Negeri (JAWHAR 2026).
+          </div>
+
+          <div className="space-y-2">
+            <label className="block space-y-1">
+              <span className="text-[11px] font-medium text-[var(--qp-text-secondary)]">
+                Kadar Rujukan Negeri / Jenis Beras
+              </span>
+              <select
+                value={fidyahRateId}
+                onChange={(e) => setFidyahRateId(e.target.value)}
+                className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none focus:border-[var(--qp-accent-border)]"
+              >
+                {FIDYAH_RATES_MY.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label} (RM{opt.ratePerDayRm.toFixed(2)}/hari)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="text-[11px] text-[var(--qp-text-muted)]">
+              {selectedFidyahRate.referenceNote}
             </p>
           </div>
-        </div>
 
-        {/* QR Display / Plug-and-play Slot */}
-        <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-4 flex flex-col items-center text-center gap-3">
-          {SUPPORT_QR_PATH && !qrUnavailable ? (
-            <>
-              <div className="w-full max-w-[260px] overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
-                <img
-                  src={SUPPORT_QR_PATH}
-                  alt="Kod QR Touch 'n Go eWallet / Malaysia National QR — MEGAT SHAZREE ZAINAL BIN SHUKOR"
-                  className="h-auto w-full rounded-lg object-contain"
-                  onError={() => setQrUnavailable(true)}
-                />
-              </div>
-              {SUPPORT_RECIPIENT_NAME && (
-                <p className="text-xs font-semibold text-[var(--qp-text)]">
-                  Nama QR: <span className="text-[var(--qp-gold)]">{SUPPORT_RECIPIENT_NAME}</span>
-                </p>
-              )}
-              <div className="flex flex-wrap justify-center gap-2">
-                {SUPPORT_PAYMENT_URL && (
-                  <a
-                    href={SUPPORT_PAYMENT_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[var(--qp-gold-bright)] px-3.5 py-2 text-[11px] font-semibold text-[#111111] hover:brightness-105 transition-colors"
-                  >
-                    <Wallet className="h-3.5 w-3.5" />
-                    Bayar via TNG ({SUPPORT_MERCHANT_NAME})
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-                <a
-                  href={SUPPORT_QR_PATH}
-                  download="quranpulse-tng-qr.jpg"
-                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3.5 py-2 text-[11px] font-semibold text-[var(--qp-gold)] hover:brightness-105 transition-colors"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Muat Turun QR
-                </a>
-                <button
-                  type="button"
-                  onClick={handleShareQr}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3.5 py-2 text-[11px] font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] transition-colors cursor-pointer"
-                >
-                  <Share2 className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
-                  <span>{qrShareStatus || 'Kongsi QR'}</span>
-                </button>
-                {SUPPORT_PAYMENT_URL && (
-                  <button
-                    type="button"
-                    onClick={handleCopyPayLink}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3.5 py-2 text-[11px] font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] transition-colors cursor-pointer"
-                  >
-                    {copiedPayLink ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[var(--qp-emerald-text)]" />
-                        <span className="text-[var(--qp-emerald-text)]">Pautan Disalin</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
-                        <span>Salin Pautan</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-              <p className="text-[10px] text-[var(--qp-text-muted)] leading-relaxed max-w-xs">
-                Nota penerima: pautan terus TNG eWallet memaparkan nama akaun <strong className="text-[var(--qp-text-secondary)]">{SUPPORT_MERCHANT_NAME}</strong>, manakala kod QR memaparkan <strong className="text-[var(--qp-text-secondary)]">{SUPPORT_RECIPIENT_NAME}</strong>.
-              </p>
-            </>
-          ) : (
-            <div className="w-full rounded-xl border border-dashed border-[var(--qp-accent-border)] bg-[var(--qp-card-bg)] p-4 space-y-1.5">
-              <QrCode className="h-8 w-8 text-[var(--qp-gold)] mx-auto opacity-80" />
-              <p className="text-xs font-semibold text-[var(--qp-text)]">
-                Imej QR TNG belum dimuat naik
-              </p>
-              <p className="text-[10px] text-[var(--qp-text-secondary)] leading-relaxed">
-                Letakkan fail QR sebenar di <code className="text-[var(--qp-text)]">public/images/tng-qr.jpg</code>, kemudian tetapkan <code className="text-[var(--qp-text)]">NEXT_PUBLIC_SUPPORT_QR_PATH=/images/tng-qr.jpg</code> &amp; <code className="text-[var(--qp-text)]">NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME</code> dalam <code className="text-[var(--qp-text)]">.env.local</code>.
-              </p>
-            </div>
-          )}
+          <div className="grid grid-cols-2 gap-2">
+            <label className="space-y-1">
+              <span className="block text-[11px] font-medium text-[var(--qp-text-secondary)]">
+                Bilangan Hari Ditinggalkan
+              </span>
+              <input
+                type="number"
+                min={0}
+                max={3650}
+                inputMode="numeric"
+                value={fidyahDays}
+                onChange={(e) => setFidyahDays(e.target.value)}
+                className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none focus:border-[var(--qp-accent-border)]"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="block text-[11px] font-medium text-[var(--qp-text-secondary)]">
+                Tahun Tertangguh
+              </span>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                disabled={fidyahChronic}
+                inputMode="numeric"
+                value={fidyahYears}
+                onChange={(e) => setFidyahYears(e.target.value)}
+                className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none disabled:opacity-50 focus:border-[var(--qp-accent-border)]"
+              />
+            </label>
+          </div>
 
-          {/* Optional Proof Links */}
-          {(whatsappProofUrl || emailProofUrl || SUPPORT_TELEGRAM) && (
-            <div className="flex flex-wrap justify-center gap-2 pt-1">
-              {whatsappProofUrl && (
-                <a
-                  href={whatsappProofUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--qp-emerald-text)] hover:brightness-105 transition-colors"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  Hantar Rujukan WhatsApp
-                </a>
-              )}
-              {SUPPORT_TELEGRAM && (
-                <a
-                  href={SUPPORT_TELEGRAM}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--qp-accent)] hover:brightness-105 transition-colors"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Saluran / Sokongan Telegram
-                </a>
-              )}
-              {emailProofUrl && (
-                <a
-                  href={emailProofUrl}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3 py-1.5 text-[11px] font-semibold text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] transition-colors"
-                >
-                  <Mail className="h-3.5 w-3.5" />
-                  Hantar Rujukan Emel
-                </a>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* DuitNow Account Number — 1-Tap Copy for any Malaysian Bank / eWallet */}
-        {SUPPORT_DUITNOW_ACCOUNT && (
-          <div className="rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-bg-medium)] p-3.5 flex items-center justify-between gap-3">
-            <div className="min-w-0 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
-                <Building2 className="h-3 w-3 shrink-0" />
-                <span>DuitNow · {SUPPORT_DUITNOW_BANK}</span>
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[var(--qp-text)]">
+                Uzur Kekal / Tidak Mampu Qadha
               </div>
-              <p className="font-mono text-sm font-bold tracking-wider text-[var(--qp-text)] tabular-nums">
-                {SUPPORT_DUITNOW_ACCOUNT}
-              </p>
-              <p className="text-[11px] text-[var(--qp-text-secondary)] truncate">
-                {SUPPORT_DUITNOW_NAME}
-              </p>
+              <div className="text-[10px] text-[var(--qp-text-muted)]">
+                Tidak berganda mengikut tahun (1× sahaja).
+              </div>
             </div>
             <button
               type="button"
-              onClick={handleCopyDuitNow}
-              className="min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] px-3.5 py-2 text-[11px] font-semibold text-[var(--qp-gold)] hover:brightness-105 transition-colors cursor-pointer"
+              role="switch"
+              aria-checked={fidyahChronic}
+              onClick={() => setFidyahChronic((v) => !v)}
+              className={`min-h-[40px] shrink-0 rounded-xl border px-3 text-xs font-semibold cursor-pointer ${
+                fidyahChronic
+                  ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                  : 'border-[var(--qp-border)] bg-[var(--qp-card-bg)] text-[var(--qp-text-secondary)]'
+              }`}
             >
-              {copiedDuitNow ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[var(--qp-emerald-text)]" />
-                  <span className="text-[var(--qp-emerald-text)]">Disalin</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>Salin</span>
-                </>
-              )}
+              {fidyahChronic ? 'Ya' : 'Tidak'}
             </button>
           </div>
-        )}
 
-        {/* Transparent Use of Funds */}
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5 space-y-1">
-            <Server className="h-3.5 w-3.5 text-[var(--qp-gold)] mx-auto" />
-            <p className="text-[10px] font-medium text-[var(--qp-text)]">Hosting &amp; Domain</p>
+          <div className="rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] p-4 text-center space-y-1">
+            <div className="text-[11px] font-medium text-[var(--qp-text-secondary)]">
+              Anggaran Bayaran Fidyah
+            </div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-[var(--qp-gold)]">
+              RM{fidyahResult.totalRm.toFixed(2)}
+            </div>
+            <div className="text-[11px] text-[var(--qp-text-secondary)]">
+              {fidyahResult.formulaLabel}
+            </div>
           </div>
-          <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5 space-y-1">
-            <Cpu className="h-3.5 w-3.5 text-[var(--qp-gold)] mx-auto" />
-            <p className="text-[10px] font-medium text-[var(--qp-text)]">API AI &amp; ASR</p>
-          </div>
-          <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5 space-y-1">
-            <Wrench className="h-3.5 w-3.5 text-[var(--qp-gold)] mx-auto" />
-            <p className="text-[10px] font-medium text-[var(--qp-text)]">Penyelenggaraan</p>
-          </div>
-        </div>
 
-        <p className="text-[10px] text-[var(--qp-text-muted)] leading-relaxed flex items-start gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-[var(--qp-text-muted)] shrink-0 mt-0.5" />
-          <span>
-            Nota teknikal jujur: QR statik TNG tidak mengesahkan transaksi secara automatik pada pelayan. Simpan no. rujukan anda di bahagian bawah atau hantar bukti terus kepada pengasas jika memerlukan pengesahan manual.
-          </span>
-        </p>
-      </section>
+          <a
+            href={selectedFidyahRate.officialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--qp-gold-bright)] px-4 text-xs font-bold text-[#09090b] hover:brightness-105"
+          >
+            <span>Bayar Terus di Portal Rasmi {selectedFidyahRate.authority}</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+          </a>
 
-      {/* 2B. Sokongan Beradab (Amaun Pantas RM5/RM10/RM30/RM50/Bebas, Penyokong Pro & Affiliate Halal) */}
-      <SokongBeradab moment="wakaf" />
-
-      {/* 3. Aliran Niat & Rekod Doa Peribadi (3 Langkah, Lokal) */}
-      <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h4 className="text-xs font-bold text-[var(--qp-text)] flex items-center gap-1.5">
-              <ScrollText className="h-4 w-4 text-[var(--qp-gold)]" />
-              Niat &amp; Rekod Doa Peribadi
-            </h4>
-            <p className="text-[10px] text-[var(--qp-text-secondary)] mt-0.5">
-              3 langkah ringkas untuk menyimpan peringatan doa &amp; lafaz niat.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-2 py-0.5 text-[9px] text-[var(--qp-text-secondary)] shrink-0">
-            <Lock className="h-2.5 w-2.5" /> Lokal Sahaja
-          </span>
-        </div>
-
-        {/* Step 1 */}
-        <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
-            Langkah 1 · Pilih Penerima
+          <p className="text-[10px] leading-relaxed text-[var(--qp-text-muted)]">
+            Kadar fidyah boleh berubah mengikut harga beras tahunan Majlis Agama Islam Negeri. Sentiasa semak amaun akhir di portal rasmi sebelum membuat bayaran.
           </p>
-          <div className="grid grid-cols-2 gap-2">
-            {RECIPIENT_OPTIONS.map(opt => {
-              const active = recipientType === opt.id
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setRecipientType(opt.id)}
-                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-[11px] font-medium transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
-                      : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)] hover:text-[var(--qp-text)]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        </section>
+      )}
 
-        {/* Step 2 */}
-        <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
-            Langkah 2 · Nama &amp; Catatan Doa (Pilihan)
-          </p>
-          <input
-            type="text"
-            value={recipientName}
-            onChange={e => setRecipientName(e.target.value)}
-            placeholder="Nama penerima niat (pilihan, disimpan lokal sahaja)"
-            className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
-            maxLength={80}
-          />
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="text"
-              inputMode="decimal"
-              value={amountRm}
-              onChange={e => setAmountRm(e.target.value)}
-              placeholder="Jumlah RM (pilihan)"
-              className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
-              maxLength={16}
-            />
-            <input
-              type="text"
-              value={tngRef}
-              onChange={e => setTngRef(e.target.value)}
-              placeholder="No. rujukan TNG (pilihan)"
-              className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)]"
-              maxLength={40}
-            />
+      {/* SECTION C: AKAD & REKOD IKRAR LOKAL */}
+      {activeSection === 'ikrar' && (
+        <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h4 className="text-xs font-bold text-[var(--qp-text)] flex items-center gap-1.5">
+                <ScrollText className="h-4 w-4 text-[var(--qp-gold)]" />
+                Lafaz Akad &amp; Rekod Ikrar Wakaf Peribadi
+              </h4>
+              <p className="text-[10px] text-[var(--qp-text-secondary)] mt-0.5">
+                Simpan niat peribadi anda sebelum menyalurkan melalui portal rasmi.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-2 py-0.5 text-[9px] text-[var(--qp-text-secondary)] shrink-0">
+              <Lock className="h-2.5 w-2.5" /> Lokal
+            </span>
           </div>
+
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5">
+              <div className="text-[10px] text-[var(--qp-text-muted)]">Jumlah Niat</div>
+              <div className="text-xs font-bold text-[var(--qp-gold)] tabular-nums mt-0.5">
+                RM{impact.totalRm.toFixed(0)}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5">
+              <div className="text-[10px] text-[var(--qp-text-muted)]">Mushaf</div>
+              <div className="text-xs font-bold text-[var(--qp-text)] tabular-nums mt-0.5">
+                {impact.totalMushaf}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-2.5">
+              <div className="text-[10px] text-[var(--qp-text-muted)]">Disalurkan</div>
+              <div className="text-xs font-bold text-[var(--qp-emerald-text)] tabular-nums mt-0.5">
+                {impact.completedCount}
+              </div>
+            </div>
+          </div>
+
+          <label className="block space-y-1">
+            <span className="text-[11px] font-medium text-[var(--qp-text-secondary)]">
+              Program Rujukan
+            </span>
+            <select
+              value={selectedPackageId}
+              onChange={(e) => setSelectedPackageId(e.target.value)}
+              className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none focus:border-[var(--qp-accent-border)]"
+            >
+              {WAKAF_PACKAGES.map((pkg) => (
+                <option key={pkg.id} value={pkg.id}>
+                  {pkg.title} (RM{pkg.unitPriceRm}/{pkg.unitLabel})
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="grid grid-cols-3 gap-1.5">
+            {DEDICATION_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setDedicationType(opt.id)}
+                className={`min-h-[42px] rounded-xl border px-2 text-[11px] font-semibold cursor-pointer ${
+                  dedicationType === opt.id
+                    ? 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                    : 'border-[var(--qp-border)] bg-[var(--qp-bg-medium)] text-[var(--qp-text-secondary)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            {selectedPackage.isCustomAmount ? (
+              <label className="space-y-1">
+                <span className="block text-[10px] text-[var(--qp-text-secondary)]">Jumlah (RM)</span>
+                <input
+                  type="number"
+                  min={1}
+                  inputMode="decimal"
+                  value={customRm}
+                  onChange={(e) => setCustomRm(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none"
+                />
+              </label>
+            ) : (
+              <label className="space-y-1">
+                <span className="block text-[10px] text-[var(--qp-text-secondary)]">
+                  Kuantiti ({selectedPackage.unitLabel})
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={1000}
+                  inputMode="numeric"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] outline-none"
+                />
+              </label>
+            )}
+            <label className="space-y-1">
+              <span className="block text-[10px] text-[var(--qp-text-secondary)]">
+                Nama Niat (Pilihan)
+              </span>
+              <input
+                type="text"
+                maxLength={80}
+                value={dedicatedTo}
+                onChange={(e) => setDedicatedTo(e.target.value)}
+                placeholder="cth: Arwah Ibu / Keluarga"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none"
+              />
+            </label>
+          </div>
+
           <textarea
-            value={prayerNote}
-            onChange={e => setPrayerNote(e.target.value)}
-            placeholder="Catatan doa peribadi (kosongkan jika ingin simpan templat lafaz niat)"
+            value={pledgeNote}
+            onChange={(e) => setPledgeNote(e.target.value)}
             rows={2}
-            className="w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none focus:border-[var(--qp-accent-border)] resize-none"
-            maxLength={400}
+            maxLength={300}
+            placeholder="Catatan doa / no. resit rasmi YWM/MAIN (pilihan, kekal lokal)"
+            className="w-full rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] px-3 py-2 text-xs text-[var(--qp-text)] placeholder:text-[var(--qp-text-muted)] outline-none resize-none"
           />
-          <p className="text-[9px] text-[var(--qp-text-muted)]">
-            Privasi: Rekod ini disimpan 100% dalam peranti anda (<code className="text-[var(--qp-text-secondary)]">localStorage</code>) dan tidak dihantar ke mana-mana pelayan.
-          </p>
-        </div>
 
-        {/* Step 3 */}
-        <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
-            Langkah 3 · Templat Lafaz Niat
-          </p>
           <div className="rounded-xl border border-[var(--qp-accent-border)] bg-[var(--qp-bg-medium)] p-3 space-y-2.5">
-            <p className="text-xs leading-relaxed text-[var(--qp-text)]">{intentionTemplate}</p>
+            <p className="text-xs leading-relaxed text-[var(--qp-text)]">{akadText}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={handleCopyTemplate}
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3.5 py-2 text-[11px] font-medium text-[var(--qp-text)] hover:border-[var(--qp-accent-border)] transition-colors cursor-pointer"
+                onClick={() => void handleCopyAkad()}
+                className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-3 text-xs font-medium text-[var(--qp-text)] cursor-pointer"
               >
-                {copiedTemplate ? (
+                {copiedAkad ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-[var(--qp-emerald-text)]" />
                     <span className="text-[var(--qp-emerald-text)]">Disalin</span>
@@ -720,108 +731,130 @@ export function WakafView() {
                 ) : (
                   <>
                     <Copy className="h-3.5 w-3.5 text-[var(--qp-gold)]" />
-                    <span>Salin Lafaz</span>
+                    <span>Salin Akad</span>
                   </>
                 )}
               </button>
-
               <button
                 type="button"
-                onClick={handleSaveIntention}
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[var(--qp-gold-bright)] px-3.5 py-2 text-[11px] font-semibold text-[#111111] hover:brightness-105 transition-colors cursor-pointer"
+                onClick={handleSavePledge}
+                className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl bg-[var(--qp-gold-bright)] px-3.5 text-xs font-bold text-[#09090b] cursor-pointer"
               >
                 <BookmarkPlus className="h-3.5 w-3.5" />
-                <span>Simpan Peringatan Doa</span>
+                <span>Simpan Ikrar (RM{pledgeAmountRm.toFixed(0)})</span>
               </button>
             </div>
           </div>
-        </div>
 
-        {/* Saved local list */}
-        <div className="space-y-2 pt-2 border-t border-[var(--qp-border)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[var(--qp-text)]">Rekod Tersimpan</span>
-            <span className="text-[10px] text-[var(--qp-text-muted)] tabular-nums">{savedIntentions.length} catatan</span>
-          </div>
+          <div className="space-y-2 pt-2 border-t border-[var(--qp-border)]">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[var(--qp-text)]">Rekod Ikrar Lokal</span>
+              <span className="text-[10px] text-[var(--qp-text-muted)] tabular-nums">
+                {pledges.length} rekod
+              </span>
+            </div>
 
-          {savedIntentions.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 text-center text-[11px] text-[var(--qp-text-muted)]">
-              Belum ada peringatan doa disimpan pada peranti ini.
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {savedIntentions.map(item => {
-                const label = RECIPIENT_OPTIONS.find(r => r.id === item.recipientType)?.label || 'Peringatan Doa'
-                return (
+            {pledges.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 text-center text-[11px] text-[var(--qp-text-muted)]">
+                Belum ada rekod ikrar disimpan pada peranti ini.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {pledges.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 space-y-1.5"
+                    className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-[10px] font-semibold text-[var(--qp-gold)]">
-                          {label}
-                          {item.recipientName ? ` · ${item.recipientName}` : ''}
-                        </span>
-                        <span className="block text-[9px] text-[var(--qp-text-muted)]">
-                          {item.createdAt}
-                          {item.amountRm ? ` · RM ${item.amountRm}` : ''}
-                          {item.tngRef ? ` · Ruj: ${item.tngRef}` : ''}
-                        </span>
+                        <div className="text-xs font-bold text-[var(--qp-text)] truncate">
+                          {item.title}
+                        </div>
+                        <div className="text-[10px] text-[var(--qp-text-secondary)]">
+                          RM{item.amountRm.toFixed(2)} · {item.quantity} unit · {item.date}
+                          {item.dedicatedTo ? ` · ${item.dedicatedTo}` : ''}
+                        </div>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleDeleteIntention(item.id)}
-                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[var(--qp-text-muted)] hover:bg-rose-500/10 hover:text-rose-500 transition-colors cursor-pointer"
-                        aria-label="Padam catatan doa"
-                        title="Padam catatan"
+                        onClick={() => handleDeletePledge(item.id)}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--qp-text-muted)] hover:bg-rose-500/10 hover:text-rose-400 cursor-pointer"
+                        aria-label="Padam rekod ikrar"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)] whitespace-pre-wrap">
-                      {item.note}
-                    </p>
+                    {item.note && (
+                      <p className="text-[11px] text-[var(--qp-text-secondary)]">{item.note}</p>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePledgeStatus(item.id)}
+                        className={`min-h-[36px] rounded-lg border px-2.5 text-[11px] font-semibold cursor-pointer ${
+                          item.status === 'disalurkan'
+                            ? 'border-[var(--qp-emerald-border)] bg-[var(--qp-emerald-soft)] text-[var(--qp-emerald-text)]'
+                            : 'border-[var(--qp-accent-border)] bg-[var(--qp-accent-soft)] text-[var(--qp-gold)]'
+                        }`}
+                      >
+                        {item.status === 'disalurkan' ? 'Telah Disalurkan' : 'Tanda Disalurkan'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyCert(item)}
+                        className="min-h-[36px] inline-flex items-center gap-1 rounded-lg border border-[var(--qp-border)] bg-[var(--qp-surface-subtle)] px-2.5 text-[11px] font-medium text-[var(--qp-text)] cursor-pointer"
+                      >
+                        {copiedCertId === item.id ? (
+                          <Check className="h-3 w-3 text-[var(--qp-emerald-text)]" />
+                        ) : (
+                          <Copy className="h-3 w-3 text-[var(--qp-gold)]" />
+                        )}
+                        <span>{copiedCertId === item.id ? 'Disalin' : 'Salin Rekod'}</span>
+                      </button>
+                    </div>
                   </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
-      {/* 4. Dalil Al-Quran, Hadis Sahih & Takrif Mazhab Syafi'i */}
+      {/* 3. Panduan Ilmu Wakaf & Piawaian KDN (Always Available Below) */}
       <section className="rounded-2xl border border-[var(--qp-border)] bg-[var(--qp-card-bg)] p-4 space-y-3">
         <div className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-[var(--qp-gold)]" />
           <h4 className="text-xs font-bold text-[var(--qp-text)]">
-            Dalil Al-Quran, Hadis Sahih &amp; Takrif Mazhab Syafi&apos;i
+            Panduan Ilmu Wakaf, LHDN &amp; Piawaian KDN
           </h4>
         </div>
 
         <div className="space-y-2">
-          {REFERENCES.map(ref => {
-            const isOpen = expandedRefId === ref.id
+          {WAKAF_KNOWLEDGE_CARDS.map((card) => {
+            const isOpen = expandedCardId === card.id
             return (
               <div
-                key={ref.id}
+                key={card.id}
                 className="overflow-hidden rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)]"
               >
                 <button
                   type="button"
-                  onClick={() => setExpandedRefId(isOpen ? null : ref.id)}
+                  onClick={() => setExpandedCardId(isOpen ? null : card.id)}
                   className="min-h-[48px] flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left cursor-pointer"
+                  aria-expanded={isOpen}
                 >
                   <div className="min-w-0">
-                    <span className="block text-[9px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
-                      {ref.category}
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--qp-gold)]">
+                      {card.category}
                     </span>
                     <span className="block text-xs font-medium text-[var(--qp-text)] truncate">
-                      {ref.title}
+                      {card.title}
                     </span>
                   </div>
                   <ChevronDown
-                    className={`h-4 w-4 text-[var(--qp-text-secondary)] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    className={`h-4 w-4 text-[var(--qp-text-secondary)] shrink-0 transition-transform ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
                   />
                 </button>
 
@@ -835,17 +868,37 @@ export function WakafView() {
                       className="overflow-hidden"
                     >
                       <div className="border-t border-[var(--qp-border)] px-3.5 py-3 space-y-2">
-                        {ref.arabic && (
-                          <p className="font-arabic text-lg leading-loose text-[var(--qp-text)] text-right" dir="rtl">
-                            {ref.arabic}
+                        {card.arabicQuote && (
+                          <p
+                            className="font-arabic text-base leading-loose text-[var(--qp-text)] text-right"
+                            dir="rtl"
+                            lang="ar"
+                          >
+                            {card.arabicQuote}
+                          </p>
+                        )}
+                        {card.arabicTranslation && (
+                          <p className="text-[11px] italic text-[var(--qp-text-secondary)]">
+                            {card.arabicTranslation}
                           </p>
                         )}
                         <p className="text-[11px] leading-relaxed text-[var(--qp-text-secondary)]">
-                          {ref.summaryMs}
+                          {card.summary}
                         </p>
-                        <p className="text-[10px] text-[var(--qp-text-muted)]">
-                          Sumber: {ref.citation}
-                        </p>
+                        <ul className="list-disc pl-4 space-y-1 text-[11px] leading-relaxed text-[var(--qp-text-secondary)]">
+                          {card.keyPoints.map((pt, idx) => (
+                            <li key={idx}>{pt}</li>
+                          ))}
+                        </ul>
+                        <a
+                          href={card.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[36px] items-center gap-1 text-[11px] font-medium text-[var(--qp-gold)] hover:underline"
+                        >
+                          <span>Sumber: {card.sourceName}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
                       </div>
                     </motion.div>
                   )}
@@ -855,46 +908,10 @@ export function WakafView() {
           })}
         </div>
 
-        {/* Attribution & Educational Disclaimer */}
-        <div className="rounded-xl border border-[var(--qp-border)] bg-[var(--qp-bg-medium)] p-3 space-y-1.5 text-[11px] text-[var(--qp-text-secondary)] leading-relaxed">
-          <p>
-            <strong className="text-[var(--qp-text)]">Penafian:</strong> Panduan ilmiah untuk pendidikan, bukan fatwa rasmi mana-mana pihak berkuasa agama. Sila rujuk Jabatan Mufti Negeri masing-masing untuk hukum rasmi.
-          </p>
-          <p className="flex flex-wrap items-center gap-x-1">
-            <span>Rujukan:</span>
-            <a
-              href="https://zulkiflialbakri.com/artikel/wakaf-al-quran-bagi-bapa-yang-telah-meninggal-dunia"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[var(--qp-gold)] hover:underline inline-flex min-h-[40px] items-center gap-1"
-            >
-              Dr. Zulkifli Mohamad Al-Bakri — Siri #1542 <ExternalLink className="h-3 w-3" />
-            </a>
-            <span>(17 Mei 2023) &amp; Al-Kafi #647 Pejabat Mufti Wilayah Persekutuan.</span>
-          </p>
-          <div className="pt-1 border-t border-[var(--qp-border)] text-[var(--qp-text-muted)] flex flex-wrap items-center gap-x-2">
-            <span>Saluran wakaf tunai rasmi berdaftar:</span>
-            <a
-              href="https://wakaf.maidam.gov.my/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center text-[var(--qp-text-secondary)] hover:text-[var(--qp-gold)] underline"
-            >
-              wakaf.maidam.gov.my
-            </a>
-            <span>·</span>
-            <a
-              href="https://gowakaf.ywm.gov.my/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center text-[var(--qp-text-secondary)] hover:text-[var(--qp-gold)] underline"
-            >
-              gowakaf.ywm.gov.my
-            </a>
-          </div>
-        </div>
+        <p className="text-[10px] leading-relaxed text-[var(--qp-text-muted)]">
+          Penafian: Rekod peribadi di atas bukan resit rasmi LHDN dan bukan fatwa rasmi. Rujuk Pejabat Mufti Negeri atau Majlis Agama Islam Negeri untuk pengesahan hukum dan resit cukai rasmi.
+        </p>
       </section>
     </motion.div>
   )
 }
-

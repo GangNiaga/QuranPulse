@@ -11,6 +11,7 @@
     "cap:android": "npx cap open android",
     "cap:ios": "npx cap open ios",
     "start": "bun .next/standalone/server.js",
+    "start:standalone": "node .next/standalone/server.js",
     "lint": "eslint ."
   },
   "dependencies": {

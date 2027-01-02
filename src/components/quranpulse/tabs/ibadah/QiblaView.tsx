@@ -1,8 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Navigation, Shield, RefreshCw, Compass, MapPin } from 'lucide-react'
+import { Navigation, Shield, RefreshCw, Compass, MapPin, Sun } from 'lucide-react'
 import { useQibla } from './useQibla'
+import { ISTIWA_AZAM_DATES } from './qibla-utils'
 
 const CARD_SURFACE = {
   background: 'var(--qp-card-bg, #0a0a0a)',
@@ -221,16 +222,53 @@ export function QiblaView() {
       </div>
 
       {/* Info card */}
-      <div className="mt-3 rounded-xl p-3.5 w-full" style={CARD_SURFACE}>
-        <div className="flex items-center gap-2 mb-1">
-          <Shield className="h-3.5 w-3.5" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+      <div className="mt-3 rounded-xl p-3.5 w-full space-y-2" style={CARD_SURFACE}>
+        <div className="flex items-center gap-2">
+          <Shield className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
           <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
-            Formula Trigonometri Sfera
+            Formula Trigonometri Sfera &amp; Kalibrasi Kompas
           </span>
         </div>
         <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
-          Bearing dikira terus daripada koordinat GPS (atau pusat zon JAKIM yang dipilih) ke Kaabah.
-          Untuk semakan rasmi, bandingkan dengan kompas kiblat di masjid berdekatan.
+          Bearing bulatan besar ({qiblaAngle.toFixed(1)}°) dikira terus daripada koordinat GPS (atau pusat zon JAKIM) ke Kaabah.
+          Untuk ketepatan kompas, jauhkan peranti daripada magnet/sarung logam dan gerakkan telefon membentuk angka 8 sebelum membaca arah.
+        </p>
+      </div>
+
+      {/* Istiwa' A'zam Reminder Card */}
+      <div
+        className="mt-3 rounded-xl p-3.5 w-full space-y-2 border"
+        style={{
+          background: 'color-mix(in srgb, var(--qp-gold, #d4af37) 7%, var(--qp-card-bg, #0a0a0a))',
+          borderColor: 'color-mix(in srgb, var(--qp-gold, #d4af37) 28%, transparent)',
+        }}
+      >
+        <div className="flex items-center gap-2">
+          <Sun className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--qp-gold, #d4af37)' }} />
+          <span className="text-xs font-semibold" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+            Semakan Istiwa&apos; A&apos;zam (Malaysia)
+          </span>
+        </div>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+          Matahari berada tepat di atas Kaabah dua kali setahun — bayang objek tegak menghala tepat ke arah kiblat:
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          {ISTIWA_AZAM_DATES.map((item) => (
+            <div
+              key={`${item.month}-${item.day}`}
+              className="rounded-lg px-2.5 py-2 text-xs font-medium tabular-nums border"
+              style={{
+                background: 'var(--qp-bg-medium, #0e0e11)',
+                borderColor: 'var(--qp-border, rgba(255,255,255,0.08))',
+                color: 'var(--qp-text, #f4f4f5)',
+              }}
+            >
+              {item.labelMs}
+            </div>
+          ))}
+        </div>
+        <p className="text-[11px] leading-relaxed" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+          Nota: Pada tahun lompat, tarikh diawalkan sehari (27 Mei / 15 Julai). Bandingkan dengan penanda arah kiblat rasmi masjid atau Jabatan Mufti Negeri.
         </p>
       </div>
     </motion.div>

@@ -5,6 +5,20 @@ import { IBADAH_MODULES, IBADAH_VIEW_LABELS, getGroupForView, type IbadahView } 
 
 export { IBADAH_VIEW_LABELS }
 
+const COMPACT_SWITCH_LABELS: Record<IbadahView, string> = {
+  prayer: 'Solat',
+  qibla: 'Kiblat',
+  tracker: 'Jejak',
+  qadha: 'Qadha',
+  tasbih: 'Tasbih',
+  doa: 'Doa',
+  tahlil: 'Tahlil',
+  hadith: 'Hadis',
+  khutbah: 'e-Khutbah',
+  kalendar: 'Kalendar',
+  wakaf: 'Sokong',
+}
+
 interface IbadahHeaderProps {
   activeView: IbadahView
   onViewChange: (view: IbadahView) => void
@@ -23,7 +37,7 @@ export function IbadahHeader({ activeView, onViewChange, onBackToHub }: IbadahHe
 
   return (
     <div
-      className="flex items-center justify-between gap-2 px-4 py-2 border-b"
+      className="flex items-center justify-between gap-1.5 px-3 py-2 border-b"
       style={{
         background: 'var(--qp-bg-medium, rgba(10, 10, 10, 0.92))',
         borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.08))',
@@ -32,7 +46,7 @@ export function IbadahHeader({ activeView, onViewChange, onBackToHub }: IbadahHe
       <button
         type="button"
         onClick={onBackToHub}
-        className="qp-press inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-2 text-xs font-semibold cursor-pointer"
+        className="qp-press inline-flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-xs font-semibold cursor-pointer"
         style={{ color: 'var(--qp-gold, #d4af37)' }}
         aria-label="Kembali ke Hab Ibadah"
       >
@@ -41,7 +55,7 @@ export function IbadahHeader({ activeView, onViewChange, onBackToHub }: IbadahHe
       </button>
 
       <h2
-        className="min-w-0 flex-1 truncate text-center text-sm font-bold tracking-tight"
+        className="min-w-0 flex-1 whitespace-normal text-center text-[13px] sm:text-sm font-bold leading-tight tracking-tight"
         style={{ color: 'var(--qp-text, #f4f4f5)' }}
       >
         {title}
@@ -57,7 +71,7 @@ export function IbadahHeader({ activeView, onViewChange, onBackToHub }: IbadahHe
           aria-label="Tukar modul pantas"
           value={activeView}
           onChange={(e) => onViewChange(e.target.value as IbadahView)}
-          className="min-h-[44px] max-w-[116px] rounded-xl border px-2 text-xs font-medium outline-none cursor-pointer"
+          className="min-h-[44px] rounded-xl border px-2 text-xs font-medium outline-none cursor-pointer"
           style={{
             background: 'var(--qp-card-bg, #0a0a0a)',
             borderColor: 'var(--qp-border, rgba(255, 255, 255, 0.1))',
@@ -66,7 +80,7 @@ export function IbadahHeader({ activeView, onViewChange, onBackToHub }: IbadahHe
         >
           {siblingViews.map((tab) => (
             <option key={tab.key} value={tab.key}>
-              {IBADAH_VIEW_LABELS[tab.key] || tab.label}
+              {COMPACT_SWITCH_LABELS[tab.key] || IBADAH_VIEW_LABELS[tab.key] || tab.label}
             </option>
           ))}
         </select>

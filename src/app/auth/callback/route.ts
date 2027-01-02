@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { logger } from '@/lib/logger'
 
 /**
  * OAuth / email-confirmation callback — exchanges the authorization `code` for a session.
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
 
     if (error) {
       // Log the error server-side but don't leak details to the client
-      console.error('[auth/callback] code exchange failed:', error.message)
+      logger.error('[auth/callback] code exchange failed:', error.message)
       return NextResponse.redirect(`${origin}/?auth_error=exchange_failed`)
     }
 

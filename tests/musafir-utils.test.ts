@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { JAKIM_ZONE_COORDS } from '../src/components/quranpulse/tabs/ibadah/qibla-utils'
 import {
+  MARHALAH_MKI_REFERENCE,
   MARHALAH_TWO_KM,
   MUSAFIR_GUIDE_TITLE_MS,
   SYAFII_MUSAFIR_CHECKLIST,
@@ -13,8 +14,9 @@ import {
 } from '../src/lib/musafir-utils'
 
 describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & Syafi'i Checklist", () => {
-  test('uses JAKIM / Pejabat Mufti WP 2 marhalah reference of 81 km and official Syafi\'i title', () => {
+  test("uses JAKIM / Muzakarah MKI Ke-118 2 marhalah reference of 81 km and official Syafi'i title", () => {
     expect(MARHALAH_TWO_KM).toBe(81)
+    expect(MARHALAH_MKI_REFERENCE).toBe('Muzakarah MKI Kali Ke-118')
     expect(MUSAFIR_GUIDE_TITLE_MS).toBe("Panduan Musafir (Mazhab Syafi'i)")
   })
 
@@ -24,24 +26,24 @@ describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & S
       expect(calculateDistanceKm(Number.NaN, 101.6869, 3.139, 101.6869)).toBe(0)
     })
 
-    test('KL to Johor Bahru is > 280 km', () => {
-      const kl = JAKIM_ZONE_COORDS.WPKL01
-      const jb = JAKIM_ZONE_COORDS.JHR01
+    test('KL (WLY01) to Johor Bahru (JHR02) is > 280 km', () => {
+      const kl = JAKIM_ZONE_COORDS.WLY01
+      const jb = JAKIM_ZONE_COORDS.JHR02
       const dist = calculateDistanceKm(kl.lat, kl.lon, jb.lat, jb.lon)
       expect(dist).toBeGreaterThan(280)
       expect(dist).toBeLessThan(330)
     })
 
-    test('KL to Kota Bharu is > 300 km', () => {
-      const kl = JAKIM_ZONE_COORDS.WPKL01
+    test('KL (WLY01) to Kota Bharu (KTN01) is > 300 km', () => {
+      const kl = JAKIM_ZONE_COORDS.WLY01
       const kb = JAKIM_ZONE_COORDS.KTN01
       const dist = calculateDistanceKm(kl.lat, kl.lon, kb.lat, kb.lon)
       expect(dist).toBeGreaterThan(300)
       expect(dist).toBeLessThan(380)
     })
 
-    test('KL to Shah Alam is < 40 km', () => {
-      const kl = JAKIM_ZONE_COORDS.WPKL01
+    test('KL (WLY01) to Shah Alam is < 40 km', () => {
+      const kl = JAKIM_ZONE_COORDS.WLY01
       const shahAlam = { lat: 3.0738, lng: 101.5183 }
       const dist = calculateDistanceKm(kl.lat, kl.lon, shahAlam.lat, shahAlam.lng)
       expect(dist).toBeGreaterThan(15)
@@ -56,17 +58,17 @@ describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & S
   })
 
   describe('findNearestJakimZone', () => {
-    test('detects KL (WPKL01), JB (JHR01), Kota Kinabalu (SBH01), and Penang (PNG01)', () => {
+    test('detects KL (WLY01), JB (JHR02), Kota Kinabalu (SBH07), and Penang (PNG01)', () => {
       const kl = findNearestJakimZone(3.1579, 101.7116)
-      expect(kl.zoneCode).toBe('WPKL01')
+      expect(kl.zoneCode).toBe('WLY01')
       expect(kl.distanceKm).toBeLessThan(5)
 
       const jb = findNearestJakimZone(1.4626, 103.7647)
-      expect(jb.zoneCode).toBe('JHR01')
+      expect(jb.zoneCode).toBe('JHR02')
       expect(jb.distanceKm).toBeLessThan(10)
 
       const kk = findNearestJakimZone(5.9825, 116.0725)
-      expect(kk.zoneCode).toBe('SBH01')
+      expect(kk.zoneCode).toBe('SBH07')
       expect(kk.distanceKm).toBeLessThan(5)
 
       const penang = findNearestJakimZone(5.4141, 100.3288)
@@ -74,9 +76,15 @@ describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & S
       expect(penang.distanceKm).toBeLessThan(5)
     })
 
-    test('covers all 52 Malaysian JAKIM zones accurately', () => {
+    test('covers all 69 active Malaysian JAKIM 2027 zones accurately (excludes dead codes)', () => {
       const allZones = Object.entries(JAKIM_ZONE_COORDS)
-      expect(allZones.length).toBe(52)
+      expect(allZones.length).toBe(69)
+      expect(JAKIM_ZONE_COORDS.SGR09).toBeDefined()
+      expect(JAKIM_ZONE_COORDS.SWK12).toBeDefined()
+      expect(JAKIM_ZONE_COORDS.PHG07).toBeDefined()
+      expect(JAKIM_ZONE_COORDS.SGR10).toBeUndefined()
+      expect(JAKIM_ZONE_COORDS.KTN03).toBeUndefined()
+      expect(JAKIM_ZONE_COORDS.PNG02).toBeUndefined()
 
       for (const [code, coords] of allZones) {
         const result = findNearestJakimZone(coords.lat, coords.lon)
@@ -87,13 +95,13 @@ describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & S
   })
 
   describe('buildMusafirGuidance (no automated hukum decision)', () => {
-    test('returns straight-line distance estimate, 4 Syafi\'i checklist items, and zero automated hukum verdict', () => {
-      const kl = JAKIM_ZONE_COORDS.WPKL01
-      const jb = JAKIM_ZONE_COORDS.JHR01
+    test("returns straight-line distance estimate, 4 Syafi'i checklist items, and zero automated hukum verdict", () => {
+      const kl = JAKIM_ZONE_COORDS.WLY01
+      const jb = JAKIM_ZONE_COORDS.JHR02
       const kmPerDegLat = (Math.PI / 180) * 6371
 
       const belowLat = kl.lat + 80.5 / kmPerDegLat
-      const below = buildMusafirGuidance('WPKL01', belowLat, kl.lon)
+      const below = buildMusafirGuidance('WLY01', belowLat, kl.lon)
       expect(below.titleMs).toBe("Panduan Musafir (Mazhab Syafi'i)")
       expect(below.thresholdKm).toBe(81)
       expect(below.straightLineDistanceKm).toBeGreaterThan(80)
@@ -102,9 +110,9 @@ describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & S
       expect('isEligibleJamakQasar' in below).toBe(false)
       expect(below.summaryMs).not.toMatch(/\b(layak|tidak layak)\b/i)
 
-      const klToJb = buildMusafirGuidance('WPKL01', jb.lat, jb.lon)
-      expect(klToJb.homeZoneCode).toBe('WPKL01')
-      expect(klToJb.nearestZoneCode).toBe('JHR01')
+      const klToJb = buildMusafirGuidance('WLY01', jb.lat, jb.lon)
+      expect(klToJb.homeZoneCode).toBe('WLY01')
+      expect(klToJb.nearestZoneCode).toBe('JHR02')
       expect(klToJb.straightLineDistanceKm).toBeGreaterThan(280)
       expect(klToJb.exceedsStraightLineReference).toBe(true)
       expect(klToJb.summaryMs).not.toMatch(/\b(layak|tidak layak)\b/i)
@@ -112,7 +120,7 @@ describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & S
       expect(klToJb.consultationNoteMs).toContain('Pejabat Mufti')
     })
 
-    test('includes all 4 required Syafi\'i verification checklist conditions', () => {
+    test("includes all 4 required Syafi'i verification checklist conditions", () => {
       expect(SYAFII_MUSAFIR_CHECKLIST.length).toBe(4)
       const ids = SYAFII_MUSAFIR_CHECKLIST.map((c) => c.id)
       expect(ids).toEqual([
@@ -127,14 +135,14 @@ describe("Panduan Musafir (Mazhab Syafi'i) — Haversine, Nearest JAKIM Zone & S
       expect(MUSAFIR_CONSULTATION_NOTE_MS).toContain('https://muftiwp.gov.my')
     })
 
-    test('normalizes lowercase and safely falls back for unknown home zone codes', () => {
-      const jb = JAKIM_ZONE_COORDS.JHR01
+    test('normalizes lowercase, resolves legacy aliases, and safely falls back for unknown home zone codes', () => {
+      const jb = JAKIM_ZONE_COORDS.JHR02
       const lower = buildMusafirGuidance('wpkl01', jb.lat, jb.lon)
-      expect(lower.homeZoneCode).toBe('WPKL01')
+      expect(lower.homeZoneCode).toBe('WLY01')
       expect(lower.exceedsStraightLineReference).toBe(true)
 
       const unknown = buildMusafirGuidance('INVALID99', jb.lat, jb.lon)
-      expect(unknown.homeZoneCode).toBe('WPKL01')
+      expect(unknown.homeZoneCode).toBe('WLY01')
       expect(unknown.exceedsStraightLineReference).toBe(true)
     })
   })

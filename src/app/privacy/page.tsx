@@ -11,6 +11,11 @@ import {
   Scale,
   Lock,
 } from 'lucide-react'
+import {
+  MALAYSIA_HIJRI_DISCLAIMER,
+  QF_ATTRIBUTION_TEXT,
+  QF_NO_AI_TRAINING_NOTE,
+} from '@/lib/malaysia-compliance'
 import { PrivacyThemeSync } from './PrivacyThemeSync'
 
 export const metadata: Metadata = {
@@ -370,6 +375,37 @@ export default function PrivacyPage() {
             </p>
           </section>
         </div>
+
+        {/* Quran Foundation Attribution & AI Training Prohibition */}
+        <section
+          aria-labelledby="atribusi-quran-foundation"
+          className="rounded-2xl border p-5 space-y-2.5"
+          style={CARD_STYLE}
+        >
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck
+              className="h-5 w-5 shrink-0"
+              style={{ color: 'var(--qp-accent)' }}
+              aria-hidden="true"
+            />
+            <h2
+              id="atribusi-quran-foundation"
+              className="text-base font-semibold"
+              style={{ color: 'var(--qp-text)' }}
+            >
+              Atribusi Sumber Al-Quran &amp; Takwim JAKIM
+            </h2>
+          </div>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--qp-text-secondary)' }}>
+            {QF_ATTRIBUTION_TEXT}
+          </p>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--qp-text-secondary)' }}>
+            {QF_NO_AI_TRAINING_NOTE}
+          </p>
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-muted)' }}>
+            {MALAYSIA_HIJRI_DISCLAIMER}
+          </p>
+        </section>
 
         {/* Official Malaysian HTTPS Links */}
         <section

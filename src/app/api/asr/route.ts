@@ -79,7 +79,7 @@ function detectTajweedRules(word: string): { tajweedRule: string; makhrajDetail:
       makhrajDetail: 'Sebutan tebal (Tafkhim) jika didahului fathah/dhammah.',
     }
   }
-  if (/[ءهعحغkh]/.test(word)) {
+  if (/[ءهعحغخ]/.test(word)) {
     return {
       tajweedRule: 'Makhraj Al-Halq (Kerongkong)',
       makhrajDetail: 'Keluarkan sebutan dari bahagian kerongkong dengan bersih.',

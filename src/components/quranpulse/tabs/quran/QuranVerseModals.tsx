@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { AlertCircle, Loader2, X } from 'lucide-react'
 import type { SurahInfo } from '@/lib/quran-data'
 import { lookupMalayWordGloss } from '@/lib/quran/word-by-word'
+import { QF_ATTRIBUTION_TEXT, TAFSIR_CATALOG } from '@/lib/malaysia-compliance'
 import { VersePosterModal } from '@/components/quranpulse/VersePosterModal'
 import { QuranAudioSettingsModal } from './QuranAudioSettingsModal'
 import {
@@ -14,15 +15,31 @@ import {
   type VerseData,
 } from './types'
 
+interface ExtendedTafsirResponse extends TafsirResponse {
+  text?: string
+  resourceName?: string
+  tafsirId?: number
+  languageNoteMs?: string
+  attribution?: string
+}
+
+const ALLOWED_TAFSIRS = TAFSIR_CATALOG.filter((entry) => entry.status === 'allow')
+
+function stripHtmlTags(raw: string): string {
+  return raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
 interface QuranVerseModalsProps {
   selectedSurah: number
   surahInfo: SurahInfo | undefined
   verses: VerseData[]
   tafsirTarget: VerseData | null
   setTafsirTarget: (v: VerseData | null) => void
-  tafsirData: TafsirResponse | null
+  tafsirData: ExtendedTafsirResponse | null
   tafsirLoading: boolean
   tafsirError: string | null
+  selectedTafsirId: number
+  onChangeTafsirId: (id: number) => void
   showWordByWord: boolean
   selectedWord: { word: string; verseNum: number; wordIndex: number } | null
   setSelectedWord: (w: { word: string; verseNum: number; wordIndex: number } | null) => void
@@ -64,7 +81,8 @@ const CLOSE_BTN_STYLE = {
 export function QuranVerseModals(props: QuranVerseModalsProps) {
   const {
     selectedSurah, surahInfo, verses, tafsirTarget, setTafsirTarget, tafsirData,
-    tafsirLoading, tafsirError, showWordByWord, selectedWord, setSelectedWord,
+    tafsirLoading, tafsirError, selectedTafsirId, onChangeTafsirId,
+    showWordByWord, selectedWord, setSelectedWord,
     showAudioSettings, setShowAudioSettings, reciter, setReciter, playbackSpeed,
     setPlaybackSpeed, repeatMode, setRepeatMode, abRepeatStart, abRepeatEnd,
     setAbRepeatRange, clearAbRepeat, posterVerse, setPosterVerse, showToast,
@@ -72,21 +90,45 @@ export function QuranVerseModals(props: QuranVerseModalsProps) {
 
   const resolvedTafsir = (() => {
     if (!tafsirData) return null
+    const rawQf = typeof tafsirData.text === 'string' ? stripHtmlTags(tafsirData.text) : ''
     const rawAr = tafsirData.textAr?.trim() || ''
     const rawMs = tafsirData.textMs?.trim() || ''
+    const qfLabel = tafsirData.resourceName || tafsirData.source || 'Tafsir ASWJ'
+
+    if (rawQf) {
+      const qfIsArabic = tafsirData.language === 'ar' || tafsirData.language === 'arabic' || containsArabic(rawQf)
+      return {
+        arabicText: qfIsArabic ? rawQf : null,
+        malayText: null,
+        englishText: !qfIsArabic ? rawQf : null,
+        source: qfLabel,
+      }
+    }
+
     const hasExplicitAr = rawAr.length > 0
     const msLooksArabic = rawMs.length > 0 && (tafsirData.language === 'ar' || containsArabic(rawMs))
     if (hasExplicitAr) {
       return {
         arabicText: rawAr,
         malayText: rawMs && !containsArabic(rawMs) ? rawMs : null,
+        englishText: null,
         source: tafsirData.source || 'Tafsir Al-Muyassar (Arab)',
       }
     }
     if (msLooksArabic) {
-      return { arabicText: rawMs, malayText: null, source: tafsirData.source || 'Tafsir Al-Muyassar (Arab)' }
+      return {
+        arabicText: rawMs,
+        malayText: null,
+        englishText: null,
+        source: tafsirData.source || 'Tafsir Al-Muyassar (Arab)',
+      }
     }
-    return { arabicText: null, malayText: rawMs || null, source: tafsirData.source || 'Tafsir' }
+    return {
+      arabicText: null,
+      malayText: rawMs || null,
+      englishText: null,
+      source: tafsirData.source || 'Tafsir',
+    }
   })()
 
   return (
@@ -119,7 +161,39 @@ export function QuranVerseModals(props: QuranVerseModalsProps) {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="overflow-y-auto space-y-4 pr-1">
+              <div className="overflow-y-auto space-y-3 pr-1">
+                {/* ASWJ Allowlist Tafsir Selector */}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="tafsir-allowlist-select"
+                    className="block text-[11px] font-semibold"
+                    style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}
+                  >
+                    Pilih Sumber Tafsir ASWJ (Allowlist)
+                  </label>
+                  <select
+                    id="tafsir-allowlist-select"
+                    value={selectedTafsirId}
+                    onChange={(e) => onChangeTafsirId(Number(e.target.value))}
+                    className="min-h-[42px] w-full rounded-xl border px-3 text-xs outline-none"
+                    style={{
+                      background: 'var(--qp-bg-medium, #0e0e11)',
+                      borderColor: 'var(--qp-border, rgba(255,255,255,0.12))',
+                      color: 'var(--qp-text, #f4f4f5)',
+                    }}
+                  >
+                    {ALLOWED_TAFSIRS.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.name} ({entry.language.toUpperCase()})
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] leading-relaxed" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                    {tafsirData?.languageNoteMs ||
+                      'Nota: API Quran.com / Quran Foundation tidak menyediakan tafsir Bahasa Melayu buat masa ini. Pilihan di atas ialah tafsir muktabar ASWJ (Arab/Inggeris).'}
+                  </p>
+                </div>
+
                 <div className="rounded-xl p-3" style={PANEL_STYLE}>
                   <p className="font-arabic text-xl text-right leading-[2.2]" style={{ color: 'var(--qp-text, #f4f4f5)' }} dir="rtl">
                     {tafsirTarget.arabic}
@@ -166,6 +240,16 @@ export function QuranVerseModals(props: QuranVerseModalsProps) {
                         </p>
                       </div>
                     )}
+                    {resolvedTafsir.englishText && (
+                      <div className="rounded-xl p-4" style={PANEL_STYLE}>
+                        <div className="text-xs uppercase tracking-wider mb-1.5" style={{ color: 'var(--qp-gold, #d4af37)' }}>
+                          Tafsir ({resolvedTafsir.source})
+                        </div>
+                        <p className="text-sm leading-relaxed" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+                          {resolvedTafsir.englishText}
+                        </p>
+                      </div>
+                    )}
                     {resolvedTafsir.arabicText && (
                       <div className="rounded-xl p-4" style={PANEL_STYLE}>
                         <div className="text-xs uppercase tracking-wider mb-1.5" style={{ color: 'var(--qp-gold, #d4af37)' }}>
@@ -176,6 +260,9 @@ export function QuranVerseModals(props: QuranVerseModalsProps) {
                         </p>
                       </div>
                     )}
+                    <p className="text-[10px] leading-relaxed pt-1" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+                      {tafsirData?.attribution || QF_ATTRIBUTION_TEXT}
+                    </p>
                   </div>
                 )}
               </div>

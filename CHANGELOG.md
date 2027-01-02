@@ -8,6 +8,37 @@ Format fail ini mematuhi [Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased] - 2027-01-02
 
+### 🔄 Kemas Kini `2027-01-02` — Pematuhan Malaysia, Audit QF v4, Port PART2 & Keselamatan (Wave A + Wave B Docs)
+
+> [!NOTE]
+> Entri sejarah terdahulu (`c401f2a`, `bd183ab`, `7816dcc`, `[Beta 7]`) dikekalkan utuh di bawah. Nota status verifikasi memisahkan **`OBSERVED`** (disahkan melalui ujian tersasar Wave A) daripada **`NOT TESTED`** (menunggu fasa pengesahan akhir).
+
+#### Wave A — Data Pematuhan Malaysia & Quran Foundation (`my-data-core`, #17)
+- **Modul baharu `src/lib/malaysia-compliance.ts`:** `ASWJ_FRAMEWORK` (Asy'ariyyah/Maturidiyyah, Syafi'i, Al-Ghazali/Al-Junaid), `SYAFII_SAJDAH_AYAHS` (**14 tepat** termasuk `22:77` & `84:21`, tidak termasuk `38:24`), `SUJUD_SYUKUR_AYAHS` (`['38:24']`), `TAFSIR_ALLOWLIST_IDS` (8 ID) & `TAFSIR_CATALOG` (24 entri), `QURAN_COM_LEGACY_DEPRECATION_DATE` (`2026-12-01`), `QF_CONTENT_API_BASE`, `QF_ATTRIBUTION_TEXT`, `QF_NO_AI_TRAINING_NOTE`, `dedupJuzs`, `normalizeReciterAudioUrl`, `sanitizeTimingSegments`, `FAJR_ANGLE_MY`/`ISHA_ANGLE_MY` (`18°`), `ASR_SHADOW_FACTOR_SYAFII` (`1`), `JAMAK_QASAR_DISTANCE_KM` (`81 km`, MKI Ke-118), `MABIMS_CRITERIA`, `ISTIWA_AZAM_DATES`, `QURANCOM_TAJWID_CLASS_MAP` (17 kelas termasuk `ikhafa`, `qalaqah`, `idgham_wo_ghunnah`), dan penafian wajib `ms-MY`.
+- **Zon & API e-Solat JAKIM (`src/lib/jakim-service.ts`, `qibla-utils.ts`):** Probe langsung `2027-01-02` mengesahkan **69 zon aktif** (`SGR01–SGR09`, `SWK01–SWK12`, `PHG07`; `SGR10–SGR12`/`KTN03`/`PNG02` = `NO_RECORD!`). `JAKIM_ZONE_COORDS` diselaraskan 1-to-1 + `LEGACY_ZONE_ALIASES`, ditambah `getYearlyPrayerTimesESolat(zone)` (`period=year`, membuang `bearing` rosak), serta pembetulan `getNotableDays` (Israk dan Mikraj 27 Rejab; Nuzul Al-Quran 17 Ramadan).
+- **Kualiti Al-Quran & Dasar Kandungan (`quran-service.ts`, `quran-data.ts`, `jakim-content-policy.ts`, `edge-orchestrator.ts`, `wakaf-data.ts`):** Override `sajda` Mazhab Syafi'i (tambah `84:21`, keluarkan `38:24`); tambah larangan eksplisit Syiah, Qadiani/Ahmadiah, liberalisme/pluralisme (MKI Kali Ke-74), numerologi ayat & `MALAYSIA_AI_DISCLAIMER`; betulkan typo `"now"` → `"sekarang"` dan sambung `RUMI_FILTER_NOTE`; cipta `src/lib/wakaf-data.ts` (portal rasmi HTTPS sahaja, sifar QR palsu / akaun peribadi).
+
+#### Wave A — Keselamatan API, DB & Penyelarasan (`api-sec-fixes`, #15 & #20)
+- **Respons ralat selamat:** `/api/supabase/xp` dan `/api/jakim/zones` membuang kebocoran `error.message`/`logError.message` mentah (log dalaman via `logger.error` + `sanitizeErrorMessage`).
+- **`/api/ustaz-ai`:** Had bacaan stream **1 MB** bebas `Content-Length` (HTTP `413`), pemisahan env `OPENAI_MODEL`/`GROQ_MODEL` (fallback `LLM_MODEL`), fallback HTTP **`200` `local-fatwa-db`** apabila `llmConfig === null` & fatwa sepadan (`503` jika tiada padanan), `MALAYSIA_AI_DISCLAIMER` pada setiap respons, serta klausa ASWJ/Syafi'i/MKI Ke-74/Ke-24 dalam system prompt.
+- **`/api/quran/tafsir` & `/api/quran/juz`:** Validasi ketat `tafsirId` via `isTafsirAllowed`, sokongan pilihan **QF Content API v4 OAuth2** (`QF_CLIENT_ID`/`QF_CLIENT_SECRET`), flag jujur `noMalayTafsirInUpstream: true`, atribusi QF, dan `dedupJuzs` (`1..30`).
+- **`/api/jakim/solat` & `/api/asr`:** `KTN03`/`PNG02` → HTTP `400` (`deprecatedZone: true` + `suggestedZones`), sokongan `period=week|month|year`, tanggalkan medan `bearing` rosak, tambah `hijriDisclaimer` + `qiblaNoteMs`, serta betulkan regex `/[ءهعحغkh]/` → `/[ءهعحغخ]/`.
+- **DB, Pelayan Statik & Env:** Konsolidasi hardening `0021_remediation_v21.sql` ke `supabase/schema.sql`; migrasi baharu **`supabase/migrations/0023_part2_features.sql`** (6 jadual cloud-sync dengan RLS `auth.uid() = user_id`); `resolveSafeStaticPath` dalam `mini-services/quranpulse/index.ts`; `.env.example` dibersihkan ke placeholder; `android/app/build.gradle` `versionName "0.2.0-beta.7"`.
+
+#### Wave A — Port Domain `QURANPULSE-PART2` (`part2-domain-port`, #19)
+- Modul baharu: `smart-khatam.ts`, `quran-vocab.ts`, `audio-waveform.ts`, `icon-system.ts`, `theme-a11y.ts`, `quranpulse-edge-studio.ts` (69 zon), `hijaiyah-audio.ts` (27 MP3; **`sin.mp3` tiada pada cakera → `null` untuk fallback TTS**), dan 6 emblem `public/assets/aistudio/*` (`~145.9 KB`).
+- Gabungan terpilih: `tahlil-data.ts` (`rumi: ''` bagi langkah `isQuranVerse: true`), `malaysia-seasonal.ts` (`ISTIWA_AZAM_DATES_MY`), `musafir-utils.ts` (`81 km`, MKI Ke-118, 69 zon), `dua-collection-data.ts` (+9 entri ASWJ Malaysia).
+
+#### Wave B — Penyelarasan Dokumentasi (`docs-sync`) & Integrasi UI (`ui-integration`)
+- **Dokumentasi (`OBSERVED`):** Kemas kini `AGENTS.md`, `ARCHITECTURE.md`, `docs/SHARIAH-AND-CONTENT-VERIFICATION.md`, `docs/API.md`, dan `CHANGELOG.md` dengan tarikh `2027-01-02` tanpa memadam sejarah.
+- **Integrasi UI (`ui-integration`, #21):** Dijalankan secara selari (lihat post board akhir untuk status muktamad).
+
+#### Status Pengesahan (`OBSERVED` vs `NOT TESTED`)
+- **`OBSERVED` (Wave A):** `my-data-core` 62/62 lulus (`#17`); `api-sec-fixes` 42/42 lulus + ESLint bersih (`#20`); `part2-domain-port` 52/52 lulus (`#19`); `tsc --noEmit` exit `0` (`#17`, `#19`).
+- **`NOT TESTED` (tunggu verifikasi akhir):** `bun test` keseluruhan, `eslint` penuh, `next build`, Playwright live (`360×800`, `390×844`), panggilan OAuth2 live QF Content API v4, DB Supabase live (`0021`/`0022`/`0023`), peranti Android fizikal, dan aset `sin.mp3`.
+
+---
+
 ### ✨ Added
 
 #### Akaun & Penyegerakan Awan (Pilihan)

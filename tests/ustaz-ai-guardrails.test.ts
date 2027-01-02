@@ -32,18 +32,42 @@ describe('Fasa 1.3 — Ustaz AI 503 sanitization, ASWJ guardrails, SW & Privacy'
     resetRateLimitStore()
   })
 
-  test('/api/ustaz-ai 503 response never leaks env variable names and provides friendly Malay message', async () => {
+  test('/api/ustaz-ai degrades cleanly when unconfigured (200 local-fatwa-db if matched, 503 if unmatched) without leaking env names', async () => {
     const prevOpenAI = process.env.OPENAI_API_KEY
     const prevGroq = process.env.GROQ_API_KEY
     delete process.env.OPENAI_API_KEY
     delete process.env.GROQ_API_KEY
 
     try {
-      const res = await ustazPost(
+      const matchedRes = await ustazPost(
         makeJsonRequest(
           'http://localhost:3001/api/ustaz-ai',
           { message: 'Apakah hukum wakaf harta intelek digital?' },
           '10.10.0.1'
+        )
+      )
+
+      expect(matchedRes.status).toBe(200)
+      const matchedData = await matchedRes.json()
+      expect(matchedData.success).toBe(true)
+      expect(matchedData.isFallback).toBe(true)
+      expect(matchedData.provider).toBe('local-fatwa-db')
+      expect(typeof matchedData.disclaimer).toBe('string')
+      const matchedRaw = JSON.stringify(matchedData)
+      expect(matchedRaw).not.toContain('OPENAI_API_KEY')
+      expect(matchedRaw).not.toContain('GROQ_API_KEY')
+      expect(Array.isArray(matchedData.officialLinks)).toBe(true)
+      expect(matchedData.officialLinks.some((l: { url: string }) => l.url === 'https://e-smaf.islam.gov.my')).toBe(true)
+      expect(matchedData.officialLinks.some((l: { url: string }) => l.url === 'https://muftiwp.gov.my')).toBe(true)
+      expect(matchedData.officialLinks.some((l: { url: string }) => l.url === 'https://myhadith.islam.gov.my')).toBe(true)
+      expect(matchedData.citations.length).toBeGreaterThanOrEqual(1)
+      expect(matchedData.citations[0].sourceUrl).toMatch(/^https:\/\//)
+
+      const res = await ustazPost(
+        makeJsonRequest(
+          'http://localhost:3001/api/ustaz-ai',
+          { message: 'Apakah hukum solat jamak musafir?' },
+          '10.10.0.9'
         )
       )
 
@@ -53,6 +77,7 @@ describe('Fasa 1.3 — Ustaz AI 503 sanitization, ASWJ guardrails, SW & Privacy'
       expect(data.error).toBe(
         'Pembantu rujukan buat sementara waktu tidak tersedia. Sila semak pautan rasmi JAKIM atau Pejabat Mufti di bawah.'
       )
+      expect(typeof data.disclaimer).toBe('string')
       const raw = JSON.stringify(data)
       expect(raw).not.toContain('OPENAI_API_KEY')
       expect(raw).not.toContain('GROQ_API_KEY')
@@ -60,8 +85,6 @@ describe('Fasa 1.3 — Ustaz AI 503 sanitization, ASWJ guardrails, SW & Privacy'
       expect(data.officialLinks.some((l: { url: string }) => l.url === 'https://e-smaf.islam.gov.my')).toBe(true)
       expect(data.officialLinks.some((l: { url: string }) => l.url === 'https://muftiwp.gov.my')).toBe(true)
       expect(data.officialLinks.some((l: { url: string }) => l.url === 'https://myhadith.islam.gov.my')).toBe(true)
-      expect(data.citations.length).toBeGreaterThanOrEqual(1)
-      expect(data.citations[0].sourceUrl).toMatch(/^https:\/\//)
     } finally {
       if (prevOpenAI !== undefined) process.env.OPENAI_API_KEY = prevOpenAI
       if (prevGroq !== undefined) process.env.GROQ_API_KEY = prevGroq

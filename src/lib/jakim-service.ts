@@ -1,4 +1,11 @@
 import { logger } from '@/lib/logger'
+import {
+  FAJR_ANGLE_MY,
+  ISHA_ANGLE_MY,
+  ASR_SHADOW_FACTOR_SYAFII,
+  JAMAK_QASAR_DISTANCE_KM,
+  MALAYSIA_OFFLINE_SOLAT_DISCLAIMER,
+} from '@/lib/malaysia-compliance'
 // ─── QuranPulse JAKIM Malaysia Data Service ──────────────
 // Prayer times (incl. Dhuha), dynamic remote zones (2027-ready),
 // halal status, khutbah, Islamic calendar & Malay Hijri formatting.
@@ -9,6 +16,17 @@ import { logger } from '@/lib/logger'
 // ═══════════════════════════════════════════════════════════
 
 export const MALAYSIA_TIMEZONE = 'Asia/Kuala_Lumpur'
+export const ESOLAT_API_BASE = 'https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat'
+export const MALAYSIA_PRAYER_CALC_PARAMS = {
+  fajrAngle: FAJR_ANGLE_MY,
+  ishaAngle: ISHA_ANGLE_MY,
+  asrShadowFactor: ASR_SHADOW_FACTOR_SYAFII,
+  madhab: 'Syafii' as const,
+  imsakOffsetMinutes: -10,
+  dhuhaEstimateOffsetMinutes: 28,
+  jamakQasarDistanceKm: JAMAK_QASAR_DISTANCE_KM,
+  offlineDisclaimerMs: MALAYSIA_OFFLINE_SOLAT_DISCLAIMER,
+} as const
 export const ZONES_CACHE_KEY = 'quranpulse_jakim_zones_v1'
 export const ZONES_CACHE_TTL_MS = 24 * 60 * 60 * 1000 // 24 hours
 export const ZONE_SPLIT_2027_CONFIRMED_KEY = 'quranpulse_zone_split_2027_confirmed_v1'
@@ -240,36 +258,36 @@ export const OFFICIAL_STATIC_ZONES: JakimZone[] = [
   { code: 'TRG04', name: 'Dungun, Kemaman', nameMs: 'Dungun, Kemaman', state: 'Terengganu', stateMs: 'Terengganu' },
 ]
 
-// Selangor 9-district split effective 1 January 2027 (SGR04–SGR12 fallback schema).
-// Dynamic fetch from https://api.waktusolat.app/zones always takes precedence so any
-// official e-Solat code assignment (SGR01–SGR09 or SGR04–SGR12) activates without APK update.
+// Selangor 9-district split effective 1 January 2027 — live verified on e-solat.gov.my
+// & api.waktusolat.app/zones (2 Jan 2027): SGR01–SGR09 all return status OK!
+// (SGR10–SGR12 return NO_RECORD! and must NOT be used.)
 export const SELANGOR_2027_ZONES: JakimZone[] = [
-  { code: 'SGR04', name: 'Gombak', nameMs: 'Gombak', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR05', name: 'Petaling', nameMs: 'Petaling', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR06', name: 'Sepang', nameMs: 'Sepang', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR07', name: 'Hulu Langat', nameMs: 'Hulu Langat', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR08', name: 'Hulu Selangor', nameMs: 'Hulu Selangor', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR09', name: 'Klang', nameMs: 'Klang', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR10', name: 'Kuala Langat', nameMs: 'Kuala Langat', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR11', name: 'Kuala Selangor', nameMs: 'Kuala Selangor', state: 'Selangor', stateMs: 'Selangor' },
-  { code: 'SGR12', name: 'Sabak Bernam', nameMs: 'Sabak Bernam', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR01', name: 'Hulu Selangor', nameMs: 'Hulu Selangor', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR02', name: 'Gombak', nameMs: 'Gombak', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR03', name: 'Petaling', nameMs: 'Petaling', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR04', name: 'Hulu Langat', nameMs: 'Hulu Langat', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR05', name: 'Sepang', nameMs: 'Sepang', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR06', name: 'Sabak Bernam', nameMs: 'Sabak Bernam', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR07', name: 'Kuala Selangor', nameMs: 'Kuala Selangor', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR08', name: 'Klang', nameMs: 'Klang', state: 'Selangor', stateMs: 'Selangor' },
+  { code: 'SGR09', name: 'Kuala Langat', nameMs: 'Kuala Langat', state: 'Selangor', stateMs: 'Selangor' },
 ]
 
-// Sarawak 12-zone schema effective 1 January 2027 (Majlis Islam Sarawak, 18 Dec 2026).
-// Dynamic fetch from https://api.waktusolat.app/zones always takes precedence once published.
+// Sarawak 12-zone schema effective 1 January 2027 — live verified on e-solat.gov.my
+// & api.waktusolat.app/zones (2 Jan 2027): SWK01–SWK12 all return status OK! (east-to-west).
 export const SARAWAK_2027_ZONES: JakimZone[] = [
-  { code: 'SWK01', name: 'Limbang, Lawas, Sundar, Trusan', nameMs: 'Limbang, Lawas, Sundar, Trusan', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK02', name: 'Miri, Niah, Bekenu, Sibuti, Marudi', nameMs: 'Miri, Niah, Bekenu, Sibuti, Marudi', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK03', name: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu', nameMs: 'Pandan, Belaga, Suai, Tatau, Sebauh, Bintulu', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK04', name: 'Sibu, Kanowit, Selangau', nameMs: 'Sibu, Kanowit, Selangau', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK05', name: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai', nameMs: 'Sarikei, Matu, Julau, Rajang, Daro, Bintangor, Belawai', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK06', name: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok', nameMs: 'Lubok Antu, Sri Aman, Roban, Debak, Kabong, Lingga, Engkelili, Betong, Spaoh, Pusa, Saratok', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK07', name: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam', nameMs: 'Serian, Simunjan, Samarahan, Sebuyau, Meludam', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK08', name: 'Kuching, Bau, Lundu, Sematan', nameMs: 'Kuching, Bau, Lundu, Sematan', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK09', name: 'Zon Khas (Kampung Patarikan)', nameMs: 'Zon Khas (Kampung Patarikan)', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK10', name: 'Mukah, Dalat, Igan, Oya, Balingian', nameMs: 'Mukah, Dalat, Igan, Oya, Balingian', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK11', name: 'Kapit, Song, Bukit Mabong', nameMs: 'Kapit, Song, Bukit Mabong', state: 'Sarawak', stateMs: 'Sarawak' },
-  { code: 'SWK12', name: 'Belaga, Baram & Pedalaman Hulu Sarawak', nameMs: 'Belaga, Baram & Pedalaman Hulu Sarawak', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK01', name: "Bario, Ba'kelalan", nameMs: "Bario, Ba'kelalan", state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK02', name: 'Merapok', nameMs: 'Merapok', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK03', name: 'Lawas, Sundar, Trusan, Limbang, Nanga Mendamit', nameMs: 'Lawas, Sundar, Trusan, Limbang, Nanga Mendamit', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK04', name: 'Sungai Asap, Long Murum, Long Busang, Belaga', nameMs: 'Sungai Asap, Long Murum, Long Busang, Belaga', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK05', name: 'Miri, Bekenu, Sibuti, Marudi, Mulu, Subis, Beluru, Tinjar, Telang Usan, Long Lama, Long Bedian, Niah, Suai', nameMs: 'Miri, Bekenu, Sibuti, Marudi, Mulu, Subis, Beluru, Tinjar, Telang Usan, Long Lama, Long Bedian, Niah, Suai', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK06', name: 'Sebauh, Pandan, Bintulu, Tatau', nameMs: 'Sebauh, Pandan, Bintulu, Tatau', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK07', name: 'Bukit Mabong, Nanga Merit, Kapit, Song', nameMs: 'Bukit Mabong, Nanga Merit, Kapit, Song', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK08', name: 'Balingian, Mukah, Oya, Dalat, Igan, Selangau, Kanowit, Sibu', nameMs: 'Balingian, Mukah, Oya, Dalat, Igan, Selangau, Kanowit, Sibu', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK09', name: 'Matu, Daro, Julau, Bintangor, Pakan, Meradong, Sarikei, Tanjung Manis, Belawai, Rajang', nameMs: 'Matu, Daro, Julau, Bintangor, Pakan, Meradong, Sarikei, Tanjung Manis, Belawai, Rajang', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK10', name: 'Kabong, Roban, Saratok, Nanga Budu, Pusa, Debak, Spaoh, Betong, Lubok Antu, Engkilili, Sri Aman, Lingga, Pantu', nameMs: 'Kabong, Roban, Saratok, Nanga Budu, Pusa, Debak, Spaoh, Betong, Lubok Antu, Engkilili, Sri Aman, Lingga, Pantu', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK11', name: 'Maludam, Sebuyau, Simunjan, Gedong, Tebedu, Balai Ringin, Serian, Sadong Jaya, Asajaya, Samarahan', nameMs: 'Maludam, Sebuyau, Simunjan, Gedong, Tebedu, Balai Ringin, Serian, Sadong Jaya, Asajaya, Samarahan', state: 'Sarawak', stateMs: 'Sarawak' },
+  { code: 'SWK12', name: 'Siburan, Padawan, Bau, Kuching, Lundu, Sematan', nameMs: 'Siburan, Padawan, Bau, Kuching, Lundu, Sematan', state: 'Sarawak', stateMs: 'Sarawak' },
 ]
 
 export const LEGACY_SELANGOR_SPLIT_CODES = ['SGR01', 'SGR02', 'SGR03'] as const
@@ -1006,9 +1024,95 @@ class JakimService {
   }
 
   /**
+   * Fetches full-year prayer times from official e-Solat JAKIM (`period=year`)
+   * with 24h in-memory caching. Explicitly IGNORES e-Solat's broken `bearing`
+   * field (e.g. KDH05=219, blank strings, generic 292° 0' 0").
+   * Always compute Qibla via spherical great-circle bearing to KAABAH_COORDS.
+   */
+  async getYearlyPrayerTimesESolat(zone: string): Promise<PrayerTimes[]> {
+    const normalizedZone = zone.trim().toUpperCase()
+    const apiZone = WAKTUSOLAT_ZONE_ALIASES[normalizedZone] || normalizedZone
+    const cacheKey = `esolat-year-${apiZone}-${getMalaysiaDateString().slice(0, 4)}`
+    const cached = getCached<PrayerTimes[]>(cacheKey)
+    if (cached) return cached
+
+    const url = `${ESOLAT_API_BASE}&period=year&zone=${encodeURIComponent(apiZone)}`
+    const response = await this.fetchWithTimeout(url, 15000)
+    if (!response.ok) {
+      throw new JakimPrayerTimesError(`e-Solat yearly API error: HTTP ${response.status}`, {
+        code: 'UPSTREAM_UNAVAILABLE',
+        zone: normalizedZone,
+        date: getMalaysiaDateString(),
+      })
+    }
+
+    const data = (await response.json()) as {
+      status?: string
+      prayerTime?: Array<Record<string, unknown>>
+      bearing?: unknown
+    }
+    if (data?.status !== 'OK!' || !Array.isArray(data.prayerTime) || data.prayerTime.length === 0) {
+      throw new JakimPrayerTimesError(
+        `e-Solat yearly API returned no valid records for ${normalizedZone}`,
+        {
+          code: 'INVALID_RESPONSE',
+          zone: normalizedZone,
+          date: getMalaysiaDateString(),
+        }
+      )
+    }
+
+    // Intentionally omit/discard data.bearing — upstream e-Solat bearings contain data errors.
+    const monthIndex: Record<string, string> = {
+      Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
+      Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
+    }
+
+    const parsed: PrayerTimes[] = []
+    for (const entry of data.prayerTime) {
+      const rawDate = typeof entry.date === 'string' ? entry.date.trim() : ''
+      const m = rawDate.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/)
+      const isoDate = m && monthIndex[m[2]] ? `${m[3]}-${monthIndex[m[2]]}-${m[1].padStart(2, '0')}` : rawDate
+      const fajr = formatTimeValue(entry.fajr)
+      const syuruk = formatTimeValue(entry.syuruk)
+      const { dhuha, dhuhaIsEstimate } = computeDhuhaTime(entry.dhuha, syuruk)
+      const dhuhr = formatTimeValue(entry.dhuhr)
+      const asr = formatTimeValue(entry.asr)
+      const maghrib = formatTimeValue(entry.maghrib)
+      const isha = formatTimeValue(entry.isha)
+      const imsak = formatTimeValue(entry.imsak)
+      if (!fajr || !dhuhr || !asr || !maghrib || !isha) continue
+
+      const hijriDateRaw = typeof entry.hijri === 'string' ? entry.hijri.trim() : undefined
+      parsed.push({
+        zone: apiZone,
+        date: isoDate,
+        hijriDate: formatHijriDateMs(hijriDateRaw),
+        ...(hijriDateRaw ? { hijriDateRaw } : {}),
+        ...(imsak ? { imsak } : {}),
+        fajr,
+        syuruk,
+        dhuha,
+        dhuhaIsEstimate,
+        dhuhr,
+        asr,
+        maghrib,
+        isha,
+        source: 'e-solat.gov.my (JAKIM)',
+        isFallback: false,
+      })
+    }
+
+    if (parsed.length > 0) {
+      setCache(cacheKey, parsed, ZONES_CACHE_TTL_MS)
+    }
+    return parsed
+  }
+
+  /**
    * Validates a zone code against dynamic/cached zones, official static zones,
-   * Selangor 2027 9-district schema (SGR04–SGR12), Sarawak 2027 12-zone schema
-   * (SWK01–SWK12), and WP aliases.
+   * Selangor 2027 9-district schema (SGR01–SGR09), Sarawak 2027 12-zone schema
+   * (SWK01–SWK12), and WP aliases. Explicitly excludes known dead codes (SGR10–SGR12, KTN03, PNG02).
    */
   isValidZoneCode(code: string, dynamicZones?: JakimZone[]): boolean {
     const upper = code.trim().toUpperCase()
@@ -1158,15 +1262,14 @@ class JakimService {
         { day: 12, name: 'Mawlid al-Nabi', nameMs: 'Maulidur Rasul' },
       ],
       7: [
-        { day: 1, name: 'Isra and Miraj', nameMs: 'Israk dan Mikraj' },
-        { day: 27, name: 'Laylat al-Raghaib', nameMs: 'Malam Raghaib' },
+        { day: 27, name: 'Isra and Miraj', nameMs: 'Israk dan Mikraj' },
       ],
       8: [
         { day: 15, name: "Laylat al-Bara'ah", nameMs: 'Malam Nisfu Syaban' },
       ],
       9: [
         { day: 1, name: 'Start of Ramadan', nameMs: 'Awal Ramadan' },
-        { day: 17, name: 'Battle of Badr', nameMs: 'Perang Badar' },
+        { day: 17, name: 'Nuzul Al-Quran', nameMs: 'Nuzul Al-Quran' },
         { day: 27, name: 'Laylat al-Qadr', nameMs: 'Malam Lailatulqadar' },
       ],
       10: [

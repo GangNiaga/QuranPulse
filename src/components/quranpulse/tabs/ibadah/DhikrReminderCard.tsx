@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Moon, Sun, Clock } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import {
   setDhikrNativePreferences,
   getDhikrNativePreferences,
@@ -107,7 +107,7 @@ export function DhikrReminderCard({ className }: DhikrReminderCardProps = {}) {
         setSaving(false)
       }
     },
-    []
+    [settings.dhikrEnabled]
   )
 
   const frequencyLabel = FREQUENCIES.find((f) => f.value === settings.dhikrFrequency)?.label
@@ -143,7 +143,6 @@ export function DhikrReminderCard({ className }: DhikrReminderCardProps = {}) {
             <div
               role="switch"
               aria-checked={settings.dhikrEnabled}
-              aria-pressed={settings.dhikrEnabled}
               onClick={handleToggle}
               tabIndex={0}
               onKeyDown={(e) => {

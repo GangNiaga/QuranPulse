@@ -12,7 +12,7 @@
 [![React 19](https://img.shields.io/badge/React-19-149eca?logo=react)](https://react.dev/)
 [![TypeScript 5](https://img.shields.io/badge/TypeScript-5_Strict-3178c6?logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
-[![Bun Test](https://img.shields.io/badge/Bun_Test-266_Pass_(42_Files)-f472b6?logo=bun)](https://bun.sh/)
+[![Bun Test](https://img.shields.io/badge/Bun_Test-314_Pass_(48_Files)-f472b6?logo=bun)](https://bun.sh/)
 [![Capacitor 6 SDK 35](https://img.shields.io/badge/Capacitor-6_Android_SDK_35_%2F_iOS-119eff?logo=capacitor)](https://capacitorjs.com/)
 [![Vercel sin1](https://img.shields.io/badge/Live-quranpulse.gangniaga.my-d4af37?logo=vercel)](https://quranpulse.gangniaga.my)
 [![Security Beta 7](https://img.shields.io/badge/Security-Beta_7_Hardened-success?logo=securityscorecard)](./SECURITY.md)
@@ -31,13 +31,14 @@
 
 - **Repositori Aktif:** [github.com/GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`)
 - **Produksi Live:** [quranpulse.gangniaga.my](https://quranpulse.gangniaga.my) (Vercel rantau `sin1` Singapura)
-- **Liputan Ujian Unit:** `bun test` — **266 ujian lulus** merentas **42 fail ujian** (`tests/*.test.ts`)
-- **Akaun & Penyegerakan Awan (pilihan):** E-mel/kata laluan **dan** Log Masuk Google (OAuth via Supabase PKCE, branding GCP "QuranPulse" tersahih) — data pilihan (profil, penanda buku, bacaan terakhir, tasbih, XP, sejarah Ustaz AI) disegerakkan ke awan dilindungi RLS; data tempatan kekal di peranti. **0 Log Masuk Wajib** — akaun sepenuhnya pilihan.
-- **Ustaz AI Live (Groq):** `/api/ustaz-ai` berjalan atas `openai/gpt-oss-120b` (Groq) dengan fallback jujur e-Fatwa tempatan (11 entri) apabila luar talian.
-- **Binaan Mudah Alih:** Capacitor 6 (`appName: "QuranPulse Malaysia"`, Android `targetSdkVersion >= 35`, enjin Azan natif Foreground Service, plugin natif `LiteRtLmPlugin.java`, 0 `AD_ID`)
+- **Liputan Ujian Unit (kemas kini `2027-01-02`):** `bun test` — **314 ujian lulus** merentas **48 fail ujian** (`tests/*.test.ts`, garis asas `#36`; sebelum ini `266/42`). *(Nota: lane `iqra-suite` & `ui-polish` sedang menambah kemas kini serentak — rujuk pengesahan akhir verifier.)*
+- **Akaun & Penyegerakan Awan (pilihan):** E-mel/kata laluan **dan** Log Masuk Google (OAuth via Supabase PKCE, branding GCP "QuranPulse" tersahih) — data pilihan (profil, penanda buku, bacaan terakhir, tasbih, XP, sejarah Ustaz AI) disegerakkan ke awan dilindungi RLS; data tempatan kekal di peranti. **0 Log Masuk Wajib** — akaun sepenuhnya pilihan. Migrasi `supabase/migrations/0023_part2_features.sql` menyediakan 6 jadual tambahan dengan RLS ketat (`auth.uid() = user_id`).
+- **Ustaz AI Live (Groq):** `/api/ustaz-ai` berjalan atas `openai/gpt-oss-120b` (Groq; menyokong `GROQ_MODEL`/`OPENAI_MODEL` berasingan) dengan fallback jujur e-Fatwa tempatan (**11 entri** rasmi HTTPS) apabila luar talian atau tanpa kunci API.
+- **Waktu Solat & Pematuhan API (`2027-01-02`):** **69 zon aktif JAKIM e-Solat** (`SGR01–SGR09`, `SWK01–SWK12`, `PHG07`; kod usang `SGR10–SGR12`, `KTN03`, `PNG02` ditolak dengan jujur) + sokongan OAuth2 **Quran Foundation Content API v4** (`apis.quran.foundation/content/api/v4`) berikutan penamatan `api.quran.com/api/v4/*` (`2026-12-01`).
+- **Binaan Mudah Alih:** Capacitor 6 (`appName: "QuranPulse Malaysia"`, Android `targetSdkVersion >= 35`, `versionName "0.2.0-beta.7"`, enjin Azan natif Foreground Service, plugin natif `LiteRtLmPlugin.java`, 0 `AD_ID`)
 - **Al-Quran Luar Talian:** 114 Surah (6,236 ayat Rasm Uthmani + terjemahan BM, 604 halaman Mushaf, **duplikat Bismillah dibersihkan merentas 112 surah**, jarak *word highlight* audio dibaiki, **sifar tulisan Rumi** patuh KDN Akta 326 & Muzakarah MKI)
-- **Google AI Edge (Fasa 1–3, Edge-First Cloud-Fallback):** 16 modul di `src/lib/ai-edge/` untuk *local parsing*, carian semantik BM/Arab, `decision-guard` ASWJ/Tabayyun sifar token, fallback RAG offline `UstazAIChat`, imbasan Mushaf & kad kosa kata Arab↔BM, `ShazamQuranCard`, `TadabburForesightCard`, dan `EloquentDictatePanel`. Model `.litertlm`/`.tflite` pada peranti adalah **opt-in / luaran** dan **TIDAK dibundel** dalam APK atau JS.
-- **PWA & Keselamatan:** `sw.js v1.4.0` (SWR untuk `/quran/*.json`), CSP ketat di `next.config.ts` (termasuk `https://api.aladhan.com`), ralat `/api/supabase/*` & `/api/ustaz-ai` disanitasi, **0 Rumi (KDN Akta 326)**, **0 `AD_ID`**, **0 domain terlarang**. Penyerahan rasmi KDN/JAKIM/Google Play menunggu kelulusan pengguna.
+- **Google AI Edge (Fasa 1–3, Edge-First Cloud-Fallback):** **18 fail** di `src/lib/ai-edge/` untuk *local parsing*, carian semantik BM/Arab, `decision-guard` ASWJ/Tabayyun sifar token, fallback RAG offline `UstazAIChat`, imbasan Mushaf & kad kosa kata Arab↔BM, `ShazamQuranCard`, `TadabburForesightCard`, dan `EloquentDictatePanel`. Model `.litertlm`/`.tflite` pada peranti adalah **opt-in / luaran** dan **TIDAK dibundel** dalam APK atau JS.
+- **PWA & Keselamatan:** `sw.js v1.4.0` (SWR untuk `/quran/*.json`; `public/manifest.json` & `public/manifest.webmanifest` sepadan SHA-256), CSP ketat di `next.config.ts` (termasuk `https://api.aladhan.com`), ralat `/api/supabase/xp`, `/api/jakim/zones` & `/api/ustaz-ai` disanitasi (`sanitizeErrorMessage`), **0 Rumi (KDN Akta 326)**, **0 `AD_ID`**, **0 domain terlarang**, dan **0 fallback akaun bank peribadi** dalam `WakafView.tsx`. Penyerahan rasmi KDN/JAKIM/Google Play menunggu kelulusan pengguna.
 
 ---
 
@@ -80,13 +81,13 @@ QuranPulse Beta 7 introduces a multi-layer security architecture to protect the 
 |---|---|---|
 | **Rate Limiting** | Upstash Redis + In-Memory Fallback | Prevents API abuse and brute-force attacks. |
 | **IP Spoofing Protection** | Header trust validation & Geo-fencing | Restricts non-authentic origin requests. |
-| **Request Size Limits** | 1MB hard cap on all JSON payloads | Protects against Payload Large attacks. |
+| **Request Size Limits** | 1MB hard cap on POST JSON payloads (stream byte check in `/api/ustaz-ai`; `3 MiB` multipart / `4.2 MB` base64 in `/api/asr`) | Protects against oversized payload attacks regardless of `Content-Length`. |
 | **Input Validation** | Zod strict schema enforcement | Zero-trust parsing for all external inputs. |
 | **Security Headers** | HSTS, CSP (Strict), X-Frame-Options | Prevents XSS, Clickjacking, and MitM. |
 | **Cache Policies** | `Cache-Control` immutable + SWR v1.4.0 | Secure content delivery with valid integrity. |
 | **Error Handling** | Sanitized Production Errors | Prevents sensitive stack-trace leakage. |
-| **Auth & Authz** | Stateless Token-based authorization | Secure access to protected API routes. |
-| **Timeout Protection** | 10s Execution Limit | Prevents server-side hang and resource exhaustion. |
+| **Auth & Authz** | Optional Supabase session cookie + RLS (`src/proxy.ts` refresh) | Secure access to protected `/api/supabase/*` routes. |
+| **Timeout Protection** | `maxDuration = 30` + `AbortSignal.timeout()` | Prevents server-side hang and resource exhaustion. |
 | **Content Policy** | JAKIM 2024 Compliance Gate | Automated audit for KDN Akta 326 (0 Rumi). |
 
 ## 🛡️ Security Documentation
@@ -121,7 +122,7 @@ For detailed security audits and testing procedures, refer to:
 | **Gayaan** | Tailwind CSS + `tw-animate-css` | `^4` |
 | **Komponen & Ikon** | Radix UI + shadcn/ui + Lucide React | SVG sahaja |
 | **Pengurusan Negeri** | Zustand (`persist` + `localStorage` + `IndexedDB`) | `^5.0.6` |
-| **Ujian** | Bun Test (`bun test`) | `266 pass` (`42` fail) |
+| **Ujian** | Bun Test (`bun test`) | `314 pass` (`48` fail, garis asas `2027-01-02`) |
 | **Binaan Mudah Alih** | Capacitor (Android `targetSdk >= 35` & iOS) | `^6.2.1` |
 | **Rate Limit** | Upstash Redis REST (dengan sandaran in-memory) | Zero dep baharu |
 | **Hosting Produksi** | Vercel (rantau `sin1`) | `quranpulse.gangniaga.my` |
@@ -147,11 +148,12 @@ bun run dev
 ### Skrip Utama (`package.json`)
 
 ```bash
-bun test              # Jalankan 125+ ujian unit merentas 20+ fail ujian
-npx tsc --noEmit      # Semakan jenis TypeScript strict
-npm run lint          # Semakan ESLint 9
-npm run build         # Binaan produksi web Next.js
-npm run build:mobile  # Eksport statik selamat (out/) + npx cap sync untuk Android/iOS
+bun test                # Jalankan 314 ujian unit merentas 48 fail ujian (garis asas 2027-01-02; melebihi sasaran awal 125+)
+npx tsc --noEmit        # Semakan jenis TypeScript strict
+bun run lint            # Semakan ESLint 9
+bun run build           # Binaan produksi web Next.js
+bun run start:standalone # Jalankan pelayan Node standalone (.next/standalone/server.js)
+bun run build:mobile    # Eksport statik selamat (out/) + npx cap sync untuk Android/iOS
 ```
 
 ### Pembolehubah Persekitaran (Templat Sahaja — Jangan Simpan Rahsia Dalam Repo)
@@ -169,6 +171,13 @@ GROQ_API_KEY=
 OPENAI_API_KEY=
 OPENAI_BASE_URL=https://api.openai.com/v1
 LLM_MODEL=openai/gpt-oss-120b
+GROQ_MODEL=
+OPENAI_MODEL=
+
+# Quran Foundation Content API v4 (OAuth2 client_credentials — opsyenal; pengganti api.quran.com v4)
+QF_CLIENT_ID=
+QF_CLIENT_SECRET=
+QF_OAUTH_TOKEN_URL=
 
 # Supabase (akaun pilihan + cloud sync; jangan set SERVICE_ROLE di produksi tanpa call site)
 NEXT_PUBLIC_SUPABASE_URL=

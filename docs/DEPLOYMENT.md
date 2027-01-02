@@ -1,6 +1,6 @@
 # Panduan Deployment — QuranPulse Beta7
 
-Dokumen ini menghuraikan prosedur deployment produksi dan setempat bagi **QuranPulse Beta7** merentasi tiga sasaran utama yang disokong oleh `next.config.ts`:
+Dokumen ini menghuraikan prosedur deployment produksi dan setempat bagi **QuranPulse Beta7** *(dikemas kini `2027-01-02` untuk selari dengan `Dockerfile`, `package.json`, 69 zon JAKIM, `19` route API, dan migrasi Supabase)* merentasi tiga sasaran utama yang disokong oleh `next.config.ts`:
 1. **Vercel (Produksi Rasmi)**
 2. **Docker / Bun Standalone (Self-Host)**
 3. **Capacitor Android & iOS (Binaan Mudah Alih)**
@@ -52,7 +52,7 @@ Tetapan penting lain dalam `next.config.ts`:
 ### 2.2 Had Platform & Tingkah Laku Produksi di Vercel
 
 - **Tempoh Fungsi (`maxDuration = 30`)**: Ditetapkan secara eksplisit pada `/api/asr`, `/api/tts`, dan `/api/ustaz-ai`.
-- **Had Saiz Request Body Vercel (4.5 MB)**: `/api/asr` menguatkuasakan had selamat lebih rendah (`3.5 MiB` multipart / `4.2 MB` base64 -> `HTTP 413`) supaya muatan ditolak dengan mesej jelas sebelum diputuskan oleh infrastruktur Vercel.
+- **Had Saiz Request Body Vercel (4.5 MB)**: `/api/asr` menguatkuasakan had selamat lebih rendah (**`3 MiB` multipart / `4.2 MB` base64** -> `HTTP 413`) dan `/api/ustaz-ai` menguatkuasakan had strim **`1 MB`** (`readBoundedJsonBody()`) tanpa bergantung pada header `Content-Length`.
 - **Edge CDN Caching**: Laluan awam `/api/jakim/*` dan `/api/quran/*` menggunakan `public, s-maxage=3600, stale-while-revalidate=86400`, manakala laluan sensitif/dinamik (`/api/asr`, `/api/tts`, `/api/ustaz-ai`, `/api/supabase/*`) dikunci dengan `Cache-Control: no-store`.
 
 ### 2.3 Senarai Penuh Pemboleh Ubah Persekitaran (`.env.example`)
@@ -64,7 +64,12 @@ Semua pemboleh ubah berikut dirujuk terus daripada `.env.example`:
 | `GROQ_API_KEY` | ASR (`/api/asr`) & fallback Ustaz AI | Disyorkan | Rahsia (Server-only) | `/api/asr` memulangkan **HTTP 503**; `/api/ustaz-ai` jatuh ke `OPENAI_API_KEY` atau 503. |
 | `OPENAI_API_KEY` | Ustaz AI (`/api/ustaz-ai`) & fallback TTS | Opsyenal* | Rahsia (Server-only) | Jika kedua-dua `OPENAI_API_KEY` & `GROQ_API_KEY` tiada, `/api/ustaz-ai` memulangkan **HTTP 503** bersama rujukan fatwa tempatan sahaja. |
 | `OPENAI_BASE_URL` | Ustaz AI | Opsyenal | `https://api.openai.com/v1` | Guna URL lalai OpenAI (boleh ditukar ke penyedia serasi OpenAI). |
-| `LLM_MODEL` | Ustaz AI | Opsyenal | `gpt-4o-mini` (OpenAI) / `llama-3.3-70b-versatile` (Groq) | Guna model lalai mengikut penyedia aktif. |
+| `LLM_MODEL` | Ustaz AI (legasi/fallback) | Opsyenal | `gpt-4o-mini` (OpenAI) / `openai/gpt-oss-120b` (Groq) | Fallback jika `OPENAI_MODEL` / `GROQ_MODEL` tidak ditetapkan. |
+| `OPENAI_MODEL` | Ustaz AI (OpenAI) | Opsyenal | `gpt-4o-mini` | Memisahkan pemilihan model OpenAI daripada Groq. |
+| `GROQ_MODEL` | Ustaz AI (Groq) | Opsyenal | `openai/gpt-oss-120b` | Memisahkan pemilihan model Groq daripada OpenAI. |
+| `QF_CLIENT_ID` | Quran Foundation Content API v4 | Opsyenal | Rahsia (Server-only) | Jika bersama `QF_CLIENT_SECRET`, `/api/quran/tafsir` mengambil tafsir *allowlisted* melalui OAuth2 `client_credentials` (pengganti `api.quran.com/api/v4/*` yang ditamatkan `2026-12-01`). |
+| `QF_CLIENT_SECRET` | Quran Foundation Content API v4 | Opsyenal | Rahsia (Server-only) | Pasangan OAuth2 bagi `QF_CLIENT_ID`. Tanpa keduanya, fallback jujur ke `ar.muyassar`. |
+| `QF_OAUTH_TOKEN_URL` | Quran Foundation OAuth2 | Opsyenal | URL rasmi QF OAuth2 | Override token endpoint QF apabila diperlukan. |
 | `NEXT_PUBLIC_EDGE_MODEL_BASE_URL` | Google AI Edge (Opt-In CDN) | Opsyenal | Kosong (opt-in) | Base URL CDN untuk muat turun *on-device weights* `.litertlm` / `.tflite` secara sukarela oleh pengguna. |
 | `TTS_API_KEY` | TTS (`/api/tts`) | Opsyenal | Rahsia (Server-only) | Fallback ke `OPENAI_API_KEY`; jika kedua-duanya tiada, `/api/tts` memulangkan **HTTP 503**. |
 | `TTS_BASE_URL` | TTS | Opsyenal | `https://api.openai.com/v1` | Guna URL lalai OpenAI. |
@@ -74,7 +79,7 @@ Semua pemboleh ubah berikut dirujuk terus daripada `.env.example`:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth & Cloud Sync | Disyorkan | Kunci Awam Anon Supabase | Sama seperti di atas. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Pentadbir (Bypass RLS) | **Jangan set melainkan perlu** | Rahsia (Server-only) | Tidak digunakan oleh mana-mana endpoint pengguna. |
 | `ALLOW_SERVICE_ROLE` | Pengawal Bypass RLS | **Biarkan kosong di prod** | Kosong (`1` hanya untuk skrip admin) | Menghalang `createServiceRoleClient()` daripada dijalankan secara tidak sengaja dalam produksi. |
-| `NEXT_PUBLIC_SUPPORT_QR_PATH` | Sokongan Operasi (QR TNG Statik) | Opsyenal | `/images/tng-qr.jpg` | Memaparkan imej QR sokongan lalai (infaq operasi / upah kejuruteraan halal, bukan kutipan wakaf tunai rasmi MAIN). |
+| `NEXT_PUBLIC_SUPPORT_QR_PATH` | Sokongan Operasi (QR TNG Statik) | Opsyenal | Kosong (`Belum dikonfigurasi` jika tidak diset) | Hanya env-driven (tiada fallback nombor akaun/nama peribadi dalam kod `WakafView.tsx`). |
 | `NEXT_PUBLIC_SUPPORT_RECIPIENT_NAME` | Sokongan Operasi | Opsyenal | Rujuk `.env.example` | Nama penerima paparan UI sokongan. |
 | `NEXT_PUBLIC_SUPPORT_PAYMENT_URL` | Sokongan Operasi | Opsyenal | URL pembayaran TNG | Pautan pembayaran langsung pada kad sokongan. |
 | `NEXT_PUBLIC_SUPPORT_MERCHANT_NAME` | Sokongan Operasi | Opsyenal | Nama peniaga paparan | Label peniaga pada kad sokongan. |
@@ -88,9 +93,10 @@ Semua pemboleh ubah berikut dirujuk terus daripada `.env.example`:
 ### 2.4 Pengesahan Pasca-Deploy Vercel
 
 Selepas deploy selesai, sahkan perkara berikut:
-1. `GET https://<domain-vercel>/api` mengembalikan HTTP `200` dengan `status: "ok"` dan bendera `capabilities` sepadan dengan env yang dikonfigurasi.
-2. `GET https://<domain-vercel>/api/jakim/zones` mengembalikan `200` dengan `total: 52` dan header `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`.
-3. Sahkan skema pangkalan data Supabase (`supabase/schema.sql`) dan polisi RLS telah digunakan sekiranya Cloud Sync diaktifkan.
+1. `GET https://<domain-vercel>/api` mengembalikan HTTP `200` dengan `{ status: "ok", service: "QuranPulse API", timestamp }`.
+2. `GET https://<domain-vercel>/api/jakim/zones` mengembalikan `200` dengan **`total: 69`** *(kemas kini `2027-01-02`: `SGR01–SGR09`, `SWK01–SWK12`, `PHG07`; kod `SGR10–SGR12`/`KTN03`/`PNG02` usang)* dan header `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`.
+3. Sahkan skema pangkalan data Supabase (`supabase/schema.sql`, kini dikonsolidasi dengan `0021_remediation_v21.sql`) dan migrasi `supabase/migrations/0023_part2_features.sql` telah digunakan sekiranya Cloud Sync diaktifkan.
+4. Semakan PWA (`2027-01-02`): `public/manifest.json` dan `public/manifest.webmanifest` adalah **sepadan byte-for-byte** (SHA-256 sama); `src/app/layout.tsx` merujuk `/manifest.json` dan `public/sw.js v1.4.0` memprecach kedua-duanya bersama semua 16 aset sedia ada.
 
 ---
 
@@ -111,14 +117,18 @@ bun run build
 cp -r public .next/standalone/public
 cp -r .next/static .next/standalone/.next/static
 
-# 4. Jalankan pelayan produksi (skrip package.json: "bun .next/standalone/server.js")
+# 4. Jalankan pelayan produksi
+#    - Bun:  "start": "bun .next/standalone/server.js"
+#    - Node: "start:standalone": "node .next/standalone/server.js" (ditambah 2027-01-02)
 PORT=3000 HOSTNAME=0.0.0.0 bun run start
+# atau dengan Node.js:
+PORT=3000 HOSTNAME=0.0.0.0 npm run start:standalone
 ```
 
-### 3.2 Templat `Dockerfile` Multi-Stage (Rujukan)
+### 3.2 `Dockerfile` Multi-Stage Produksi
 
 > [!NOTE]
-> Repositori ini **belum** menyertakan fail `Dockerfile` di direktori akar. Templat di bawah boleh digunakan secara terus untuk pembungkusan kontena Bun standalone:
+> *Pembetulan `2027-01-02`:* **`Dockerfile` wujud di direktori akar repositori** (`oven/bun:1-alpine`, 3 peringkat: `deps`, `builder`, `runner`, pengguna non-root `nextjs` UID `1001`, `CMD ["bun", "server.js"]`). Rujukan struktur semasa:
 
 ```dockerfile
 # --- Stage 1: Dependencies & Build ---
@@ -158,7 +168,7 @@ docker run -d --name quranpulse -p 3000:3000 --env-file .env.local quranpulse:st
 ### 3.3 Reverse Proxy (deploy.sh/Caddy) & Penyimpanan
 
 - **`deploy.sh`** (kemas kini v2.1) menjana Caddyfile berparameter (`DEPLOY_DOMAIN`), menyalin aset statik + `.env` runtime ke `.next/standalone`, dan menghantar header `X-Forwarded-For` yang diperlukan oleh rate limiter (`src/lib/api-auth.ts`). Untuk produksi internet awam, tambahkan blok domain HTTPS/TLS automatik Caddy.
-- **Prisma/SQLite telah dibuang**; produksi menggunakan Supabase PostgreSQL (`supabase/schema.sql`; migrasi `supabase/migrations/0021_remediation_v21.sql` dilaksanakan manual oleh pemilik DB).
+- **Prisma/SQLite telah dibuang**; produksi menggunakan Supabase PostgreSQL (`supabase/schema.sql` telah dikonsolidasi dengan `0021_remediation_v21.sql`; migrasi tambahan `0022_add_user_id_indexes.sql` dan `0023_part2_features.sql` untuk 6 jadual PART2 cloud-sync dilaksanakan secara idempotent oleh pemilik DB).
 
 ---
 
@@ -169,13 +179,13 @@ docker run -d --name quranpulse -p 3000:3000 --env-file .env.local quranpulse:st
 | Medan | Nilai |
 | :--- | :--- |
 | `appId` | `com.quranpulse.app` |
-| `appName` | `QuranPulse` |
+| `appName` | `QuranPulse Malaysia` |
 | `webDir` | `out` |
 | `server.androidScheme` | `https` |
 | `plugins.SplashScreen` | `launchShowDuration: 2000`, `backgroundColor: "#000000"`, `showSpinner: false` |
 
 Status direktori natif dalam repositori semasa:
-- **Android (`android/`)**: Sedia ada (projek Gradle + `com.quranpulse.app.MainActivity`).
+- **Android (`android/`)**: Sedia ada (projek Gradle + `com.quranpulse.app.MainActivity`, `versionName "0.2.0-beta.7"`, `versionCode 1`, release `minifyEnabled false` — naikkan `versionCode` secara monotonik sebelum muat naik Play Store).
 - **iOS (`ios/`)**: Belum dijana dalam repositori ini; perlu dijana di macOS melalui `npx cap add ios` sebelum dibuka dalam Xcode.
 
 ### 4.2 Arahan Binaan & Penyegerakan
@@ -206,7 +216,7 @@ bun run cap:ios       # Xcode (macOS sahaja, selepas npx cap add ios)
 
 Implikasi langsung yang mesti difahami sebelum rilis Android/iOS:
 
-1. **Kesemua 29 route `/api/*` dan `src/proxy.ts` TIDAK berfungsi secara tempatan**:
+1. **Kesemua 19 route `/api/*` dan `src/proxy.ts` TIDAK berfungsi secara tempatan**:
    - Sebarang panggilan relatif seperti `fetch('/api/asr')`, `fetch('/api/tts')`, `fetch('/api/ustaz-ai')`, `fetch('/api/jakim/solat')`, `fetch('/api/quran/surah')`, atau `fetch('/api/supabase/*')` akan memulangkan `404` / gagal dalam bundel statik `out/` kerana tiada pengendali pelayan di dalam WebView.
 2. **Keperluan Pelayan API Luaran untuk Ciri Dinamik**:
    - Ciri yang bergantung pada kunci rahsia pelayan (`GROQ_API_KEY`, `OPENAI_API_KEY`, `TTS_API_KEY`) dan sesi pelayan **wajib** memanggil URL HTTPS pelayan produksi (contohnya deployment Vercel `quranpulse`) dengan dasar CORS yang diselaraskan, dan **jangan sekali-kali** memasukkan kunci rahsia tersebut ke dalam kod klien mudah alih.

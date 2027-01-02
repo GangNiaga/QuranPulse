@@ -12,40 +12,75 @@ import path from "path";
 const PORT = 5173;
 const DIST_DIR = process.env.DIST_DIR || path.join(process.cwd(), "dist");
 
-serve({
-  port: PORT,
-  async fetch(req) {
-    const url = new URL(req.url);
-    let path = url.pathname;
+/**
+ * Resolve a request pathname strictly within `distDir`, blocking path traversal
+ * (`..`, encoded slashes/dots, null bytes, and sibling-prefix escapes).
+ * Returns `null` if the pathname is malformed or escapes `distDir`.
+ */
+export function resolveSafeStaticPath(distDir: string, rawPathname: string): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(rawPathname);
+  } catch {
+    return null;
+  }
 
-    // SPA fallback: serve index.html for all non-file routes
-    // Try to serve the file first, if not found, serve index.html
-    if (path === "/") path = "/index.html";
+  if (decoded.includes("\0")) return null;
 
-    try {
-      const file = Bun.file(DIST_DIR + path);
-      if (await file.exists()) {
-        return new Response(file);
+  // Normalize Windows backslashes so mixed separators cannot bypass containment checks
+  const normalizedInput = decoded.replace(/\\/g, "/");
+  const normalizedPath = normalizedInput === "/" ? "/index.html" : normalizedInput;
+  const relative = normalizedPath.replace(/^\/+/, "");
+
+  const resolvedDist = path.resolve(distDir);
+  const distPrefix = resolvedDist.endsWith(path.sep) ? resolvedDist : resolvedDist + path.sep;
+  const candidate = path.resolve(resolvedDist, relative);
+
+  if (candidate !== resolvedDist && !candidate.startsWith(distPrefix)) {
+    return null;
+  }
+
+  return candidate;
+}
+
+if (import.meta.main) {
+  const resolvedDist = path.resolve(DIST_DIR);
+  const indexPath = path.resolve(resolvedDist, "index.html");
+
+  serve({
+    port: PORT,
+    async fetch(req) {
+      const url = new URL(req.url);
+      const safePath = resolveSafeStaticPath(resolvedDist, url.pathname);
+      if (!safePath) {
+        return new Response("Forbidden", { status: 403 });
       }
-    } catch {
-      // File not found, fall through to index.html
-    }
 
-    // SPA fallback
-    try {
-      const indexFile = Bun.file(DIST_DIR + "/index.html");
-      if (await indexFile.exists()) {
-        return new Response(indexFile, {
-          headers: { "Content-Type": "text/html" },
-        });
+      // Try to serve the exact static file first, otherwise fall through to SPA index.html
+      try {
+        const file = Bun.file(safePath);
+        if (safePath !== resolvedDist && (await file.exists())) {
+          return new Response(file);
+        }
+      } catch {
+        // File not readable, fall through to index.html
       }
-    } catch {
-      // index.html not found
-    }
 
-    return new Response("Not Found", { status: 404 });
-  },
-});
+      // SPA fallback
+      try {
+        const indexFile = Bun.file(indexPath);
+        if (await indexFile.exists()) {
+          return new Response(indexFile, {
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          });
+        }
+      } catch {
+        // index.html not found
+      }
 
-console.log(`QuranPulse static server running on http://localhost:${PORT}`);
+      return new Response("Not Found", { status: 404 });
+    },
+  });
 
+  console.log(`QuranPulse static server running on http://localhost:${PORT}`);
+}

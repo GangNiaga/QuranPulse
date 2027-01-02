@@ -1,3 +1,5 @@
+import { logger } from '@/lib/logger'
+
 /**
  * Sliding window rate limiter with distributed Upstash Redis REST support
  * and automatic safe in-memory fallback when Upstash env vars are unset
@@ -87,8 +89,8 @@ export function isUpstashConfigured(): boolean {
 
 // Warn if in production without distributed rate limiting
 if (typeof window === 'undefined' && process.env.NODE_ENV === 'production' && !isUpstashConfigured()) {
-  console.warn(
-    '⚠️  WARNING: Rate limiting using in-memory fallback. ' +
+  logger.warn(
+    'Rate limiting using in-memory fallback. ' +
     'For distributed rate limiting across instances, set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN environment variables.'
   )
 }

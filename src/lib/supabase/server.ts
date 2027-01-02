@@ -39,7 +39,7 @@ export async function createServiceRoleClient() {
     )
   }
   if (process.env.NODE_ENV !== 'production') {
-    console.warn('[SUPABASE] createServiceRoleClient invoked — verify call site needs RLS bypass')
+    logger.warn('[SUPABASE] createServiceRoleClient invoked — verify call site needs RLS bypass')
   }
   const { createClient } = await import('@supabase/supabase-js')
   return createClient(

@@ -1,9 +1,9 @@
 # 📚 QuranPulse API Documentation
 
-**Base URL**: `https://api.quranpulse.gangniaga.my` (production) or `http://localhost:3000` (development)
+**Base URL**: `https://quranpulse.gangniaga.my` (production — *dikemas kini 2027-01-02; sebelum ini tercatat `https://api.quranpulse.gangniaga.my`*) or `http://localhost:3001` (development)
 
 **Version**: Beta 7  
-**Last Updated**: 31 December 2026
+**Last Updated**: 2 January 2027 *(kontrak asal 31 Disember 2026 dikekalkan; perubahan Wave A ditambah dengan nota tarikh)*
 
 ## Table of Contents
 
@@ -145,15 +145,21 @@ curl https://api.quranpulse.gangniaga.my/api/quran/surah?number=1
 
 ### GET /api/quran/tafsir
 
-Get tafsir (exegesis) for a specific ayah.
+Get tafsir (exegesis) for a specific ayah. *(Dikemas kini `2027-01-02`)*
 
 **Parameters**:
-- `surah` (required): Surah number (1-114)
-- `ayah` (required): Ayah number (≥ 1)
+- `surah` (required): Surah number (`1`–`114`)
+- `ayah` (required): Ayah number (`≥ 1`)
+- `tafsirId` (optional): Positive integer validated strictly against **`TAFSIR_ALLOWLIST_IDS`** (`[926, 14, 169, 15, 90, 94, 925, 168]`). Invalid or denylisted IDs return HTTP **`400`** with `allowedTafsirIds`.
+
+**Upstream & Fallback Behaviour**:
+- When `QF_CLIENT_ID` and `QF_CLIENT_SECRET` are configured (plus optional `QF_OAUTH_TOKEN_URL`), the route obtains a cached OAuth2 `client_credentials` token and queries **Quran Foundation Content API v4** (`https://apis.quran.foundation/content/api/v4/tafsirs/{tafsirId}/by_ayah/{surah}:{ayah}`).
+- Otherwise (or if QF v4 fails), it falls back cleanly to `ar.muyassar` (`api.alquran.cloud`), returning HTTP `200` on success or `503` (`Cache-Control: no-store`) when upstream is unreachable.
+- **Honest Malay Tafsir Flag**: Every response includes `noMalayTafsirInUpstream: true`, `languageNoteMs` (stating public upstream APIs currently provide no Malay tafsir), and `attribution: QF_ATTRIBUTION_TEXT`.
 
 **Example**:
 ```bash
-curl "https://api.quranpulse.gangniaga.my/api/quran/tafsir?surah=1&ayah=1"
+curl "https://quranpulse.gangniaga.my/api/quran/tafsir?surah=1&ayah=1&tafsirId=926"
 ```
 
 **Rate Limit**: 40 requests/minute
@@ -179,14 +185,17 @@ curl "https://api.quranpulse.gangniaga.my/api/quran/search?q=bismillah&language=
 
 ### GET /api/quran/juz
 
-Get list of all juz or specific juz details.
+Get list of all 30 unique juz or a specific juz details. *(Dikemas kini `2027-01-02`)*
 
 **Parameters**:
-- `number` (optional): Juz number (1-30)
+- `number` (optional): Juz number (`1`–`30`; non-numeric or out-of-bounds returns HTTP `400`)
+
+**Behaviour**:
+- Deduplicates upstream `juz_number` entries via `dedupJuzs()` (guarding against the known Quran.com `v4/juzs` bug that returns 60 duplicate entries instead of 30), returns `totalJuz` (`30`), and includes `attribution: QF_ATTRIBUTION_TEXT`.
 
 **Example**:
 ```bash
-curl https://api.quranpulse.gangniaga.my/api/quran/juz?number=1
+curl https://quranpulse.gangniaga.my/api/quran/juz?number=1
 ```
 
 **Rate Limit**: 60 requests/minute
@@ -197,14 +206,16 @@ curl https://api.quranpulse.gangniaga.my/api/quran/juz?number=1
 
 ### GET /api/jakim/zones
 
-Get list of prayer time zones in Malaysia.
+Get list of prayer time zones in Malaysia (**69 live active zones** verified `2027-01-02`, including `SGR01–SGR09`, `SWK01–SWK12`, `PHG07`).
 
 **Parameters**:
 - `refresh` (optional): Set to `1` to force refresh (rate limited to 5/min)
 
+**Error Safety (`2027-01-02`)**: Unhandled internal errors return a generic Bahasa Melayu message (`500`) without exposing raw `error.message`; details are logged internally via `logger.error` + `sanitizeErrorMessage`.
+
 **Example**:
 ```bash
-curl https://api.quranpulse.gangniaga.my/api/jakim/zones
+curl https://quranpulse.gangniaga.my/api/jakim/zones
 ```
 
 **Rate Limit**: 60 requests/minute
@@ -213,31 +224,40 @@ curl https://api.quranpulse.gangniaga.my/api/jakim/zones
 
 ### GET /api/jakim/solat
 
-Get prayer times for a specific zone.
+Get prayer times for a specific zone. *(Dikemas kini `2027-01-02`)*
 
 **Parameters**:
-- `zone` (required): Zone code (e.g., `WLY01`)
-- `date` (optional): Date in YYYY-MM-DD format
+- `zone` (required): Valid JAKIM zone code (e.g., `WLY01`, `SGR09`, `SWK12`). Deprecated `NO_RECORD` zones **`KTN03`** and **`PNG02`** return HTTP **`400`** with `deprecatedZone: true` and `suggestedZones` (`["KTN01", "KTN02"]` / `["PNG01"]`).
+- `date` (optional): Date in `YYYY-MM-DD` format
+- `period` (optional): `day`, `today` (default), `week`, `month`, or `year`. Bulk periods (`week`/`month`/`year`) fetch directly from official `https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat` (`period=year` uses `Cache-Control: public, s-maxage=86400, stale-while-revalidate=604800`).
+
+**Bearing Stripping & Disclaimers (`2027-01-02`)**:
+- The route explicitly **strips the broken upstream `bearing` field** (`KDH05=219`, empty strings, generic `292° 0′ 0″`) from all responses and includes `qiblaNoteMs` directing clients to spherical trigonometry.
+- Includes `hijriDisclaimer: MALAYSIA_HIJRI_DISCLAIMER` on responses.
 
 **Example**:
 ```bash
-curl "https://api.quranpulse.gangniaga.my/api/jakim/solat?zone=WLY01&date=2026-12-31"
+curl "https://quranpulse.gangniaga.my/api/jakim/solat?zone=WLY01&period=year"
 ```
 
-**Response**:
+**Response (`period=today`)**:
 ```json
 {
   "success": true,
   "data": {
-    "fajr": "05:45:00",
-    "syuruk": "07:05:00",
-    "zohor": "13:15:00",
-    "asr": "16:35:00",
-    "maghrib": "19:25:00",
-    "isyak": "20:35:00"
+    "fajr": "06:05:00",
+    "syuruk": "07:18:00",
+    "dhuha": "07:43:00",
+    "dhuhr": "13:20:00",
+    "asr": "16:43:00",
+    "maghrib": "19:17:00",
+    "isha": "20:32:00"
   },
   "source": "jakim-api",
-  "isFallback": false
+  "isFallback": false,
+  "unavailable": false,
+  "hijriDisclaimer": "...",
+  "qiblaNoteMs": "..."
 }
 ```
 
@@ -351,6 +371,8 @@ Add XP to user profile.
   "leveledUp": true
 }
 ```
+
+**Error Safety (`2027-01-02`)**: Raw Supabase `error.message` / `logError.message` strings are **never** returned to clients; safe Bahasa Melayu error messages (e.g., `Gagal mengemas kini XP.`, `logWarning`, `409` on concurrent update conflict, generic `500`) are returned while sanitized errors are logged internally via `logger.error` + `sanitizeErrorMessage`.
 
 **Rate Limit**: 30 requests/minute
 
@@ -550,7 +572,7 @@ Update Iqra progress.
 
 ### POST /api/ustaz-ai
 
-Get AI-powered Islamic guidance.
+Get AI-powered Islamic guidance. *(Dikemas kini `2027-01-02`)*
 
 **Body**:
 ```json
@@ -566,7 +588,11 @@ Get AI-powered Islamic guidance.
 }
 ```
 
-**Validation**:
+**Validation & Hardening (`2027-01-02`)**:
+- **Bounded 1 MB Stream Reader**: Reads the raw request stream with a hard `1,000,000`-byte cap independent of the `Content-Length` header (chunked bodies > 1 MB return HTTP **`413`**).
+- **Split Provider Model Env Vars**: Uses `OPENAI_MODEL` (fallback `LLM_MODEL`, default `gpt-4o-mini`) for OpenAI-compatible endpoints and `GROQ_MODEL` (fallback `LLM_MODEL`, default `openai/gpt-oss-120b`) for Groq.
+- **Offline / Unconfigured Fallback**: When no LLM key is configured (`llmConfig === null`) and `matchedFatwas.length > 0`, returns HTTP **`200`** with `provider: "local-fatwa-db"` and `isFallback: true`. Returns HTTP **`503`** with official Malaysia portals when no fatwa matches.
+- **Compliance & Disclaimer**: Every response attaches `disclaimer: MALAYSIA_AI_DISCLAIMER`. System prompt enforces ASWJ (`Al-Asya'irah`/`Al-Maturidiyah`), `Mazhab Al-Syafi'i`, `Imam Al-Ghazali`/`Imam Al-Junaid`, MKI Kali Ke-74/Ke-24, JAKIM 2024 guardrails, and forbids fabricated fatwa numbers.
 - `message`: String 1-4000 chars (required)
 - `persona`: `ustaz`, `ustazah`, or `ustaz-zak` (default: `ustaz`)
 - `depth`: `ringkas`, `konteks`, or `mendalam` (default: `konteks`)
@@ -580,7 +606,8 @@ Get AI-powered Islamic guidance.
   "response": "Jawapan AI...",
   "persona": "ustaz",
   "depth": "konteks",
-  "provider": "openai-compatible",
+  "provider": "groq",
+  "disclaimer": "Penjelasan ini ialah ringkasan rujukan umum...",
   "citations": [...],
   "fatwaReferences": [...],
   "isFallback": false
@@ -589,7 +616,7 @@ Get AI-powered Islamic guidance.
 
 **Rate Limit**: 15 requests/minute + 50/day
 
-**Timeout**: 15 seconds
+**Timeout**: 15 seconds (`maxDuration = 30`)
 
 ---
 
@@ -652,6 +679,8 @@ Transcribe audio to text.
 }
 ```
 
+**Note (`2027-01-02`)**: Fixed regex typo in `detectTajweedRules()` from `/[ءهعحغkh]/` to `/[ءهعحغخ]/` so Makhraj Al-Halq detection no longer matches Latin `k`/`h`.
+
 **Rate Limit**: 15 requests/minute + 30/day
 
 **Timeout**: 30 seconds
@@ -700,5 +729,5 @@ For general support: support@quranpulse.gangniaga.my
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: 31 December 2026
+**Document Version**: 1.1  
+**Last Updated**: 2 January 2027

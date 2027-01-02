@@ -188,7 +188,7 @@ export function AzanNotifier({ inlineTrigger = false }: { inlineTrigger?: boolea
 
     const interval = window.setInterval(checkSchedule, 15000)
     return () => window.clearInterval(interval)
-  }, [prayerTimes, azanSettings.enabled, azanSettings.berbukaAlert, triggerAzan, triggerFastingReminder])
+  }, [prayerTimes, sharedPrayer.data?.date, azanSettings.enabled, azanSettings.berbukaAlert, triggerAzan, triggerFastingReminder])
 
   const handleLogPrayer = () => {
     if (!activeNotification?.prayerKey) {

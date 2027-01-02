@@ -2,40 +2,61 @@
 /**
  * Safe mobile static export script for Capacitor (`output: 'export'`).
  *
- * Next.js static export cannot bundle server-only Route Handlers (`src/app/api/**`)
- * or proxy middleware (`src/proxy.ts`). This script temporarily stashes them outside
- * `src/` during `next build` and GUARANTEES restoration in a `finally` block (plus
- * SIGINT/SIGTERM cleanup handlers) before running `npx cap sync`.
+ * Next.js static export cannot bundle server-only Route Handlers (`src/app/api/**`,
+ * `src/app/auth/callback`) or proxy middleware (`src/proxy.ts`). This script temporarily
+ * stashes them outside `src/` during `next build` and GUARANTEES restoration in a
+ * `finally` block (plus SIGINT/SIGTERM cleanup handlers) before running `npx cap sync`.
  */
 
 import { execSync } from 'node:child_process'
-import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs'
 import path from 'node:path'
 
 const ROOT = process.cwd()
 const STASH_DIR = path.join(ROOT, '.mobile-export-stash')
-const API_SRC = path.join(ROOT, 'src', 'app', 'api')
-const API_STASH = path.join(STASH_DIR, 'api')
-const PROXY_SRC = path.join(ROOT, 'src', 'proxy.ts')
-const PROXY_STASH = path.join(STASH_DIR, 'proxy.ts')
 const NEXT_TYPES_DIR = path.join(ROOT, '.next', 'types')
 const NEXT_DEV_TYPES_DIR = path.join(ROOT, '.next', 'dev', 'types')
 
+const STASH_TARGETS = [
+  {
+    label: 'src/app/api',
+    src: path.join(ROOT, 'src', 'app', 'api'),
+    stash: path.join(STASH_DIR, 'api'),
+    stashed: false,
+  },
+  {
+    label: 'src/app/auth/callback',
+    src: path.join(ROOT, 'src', 'app', 'auth', 'callback'),
+    stash: path.join(STASH_DIR, 'auth-callback'),
+    stashed: false,
+  },
+  {
+    label: 'src/proxy.ts',
+    src: path.join(ROOT, 'src', 'proxy.ts'),
+    stash: path.join(STASH_DIR, 'proxy.ts'),
+    stashed: false,
+  },
+]
+
 const skipCapSync = process.argv.includes('--skip-cap-sync')
 
-let stashedApi = false
-let stashedProxy = false
+function restoreTarget(target) {
+  if (existsSync(target.stash) && !existsSync(target.src)) {
+    mkdirSync(path.dirname(target.src), { recursive: true })
+    renameSync(target.stash, target.src)
+    target.stashed = false
+    return true
+  }
+  return false
+}
 
 function restoreStashed() {
-  if (stashedApi && existsSync(API_STASH) && !existsSync(API_SRC)) {
-    renameSync(API_STASH, API_SRC)
-    stashedApi = false
+  for (const target of [...STASH_TARGETS].reverse()) {
+    if (target.stashed) {
+      restoreTarget(target)
+    }
   }
-  if (stashedProxy && existsSync(PROXY_STASH) && !existsSync(PROXY_SRC)) {
-    renameSync(PROXY_STASH, PROXY_SRC)
-    stashedProxy = false
-  }
-  if (existsSync(STASH_DIR)) {
+  if (existsSync(STASH_DIR) && readdirSync(STASH_DIR).length === 0) {
     rmSync(STASH_DIR, { recursive: true, force: true })
   }
 }
@@ -50,11 +71,8 @@ process.on('SIGINT', () => handleSignal('SIGINT'))
 process.on('SIGTERM', () => handleSignal('SIGTERM'))
 
 // Recover cleanly if a previous interrupted run left a stash behind
-if (existsSync(API_STASH) && !existsSync(API_SRC)) {
-  renameSync(API_STASH, API_SRC)
-}
-if (existsSync(PROXY_STASH) && !existsSync(PROXY_SRC)) {
-  renameSync(PROXY_STASH, PROXY_SRC)
+for (const target of STASH_TARGETS) {
+  restoreTarget(target)
 }
 
 let buildSucceeded = false
@@ -62,16 +80,14 @@ let buildSucceeded = false
 try {
   mkdirSync(STASH_DIR, { recursive: true })
 
-  if (existsSync(API_SRC)) {
-    renameSync(API_SRC, API_STASH)
-    stashedApi = true
-  }
-  if (existsSync(PROXY_SRC)) {
-    renameSync(PROXY_SRC, PROXY_STASH)
-    stashedProxy = true
+  for (const target of STASH_TARGETS) {
+    if (existsSync(target.src)) {
+      renameSync(target.src, target.stash)
+      target.stashed = true
+    }
   }
 
-  // Clear stale Next.js generated type validators (prod & dev) that may reference stashed /api routes
+  // Clear stale Next.js generated type validators (prod & dev) that may reference stashed routes
   for (const staleDir of [NEXT_TYPES_DIR, NEXT_DEV_TYPES_DIR]) {
     if (existsSync(staleDir)) {
       rmSync(staleDir, { recursive: true, force: true })
@@ -90,7 +106,7 @@ try {
   buildSucceeded = true
 } finally {
   restoreStashed()
-  console.log('[build:mobile] Restored src/app/api and src/proxy.ts intact.')
+  console.log('[build:mobile] Restored src/app/api, src/app/auth/callback, and src/proxy.ts intact.')
 }
 
 if (buildSucceeded && !skipCapSync) {

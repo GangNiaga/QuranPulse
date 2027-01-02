@@ -17,6 +17,25 @@ import {
 } from 'lucide-react'
 import { useQuranPulseStore } from '@/stores/quranpulse-store'
 import { apiUrl } from '@/lib/api-client'
+import { resolveHijaiyahAudioUrl } from '@/lib/hijaiyah-audio'
+import {
+  IQRA_BOOK_THEMES,
+  TOTAL_IQRA_PAGES,
+  type IqraProgressStatus,
+} from '@/lib/iqra-book-data'
+import {
+  DEFAULT_IQRA_PROFILE_ID,
+  getProfileProgress,
+  useIqraProgressStore,
+} from '@/lib/iqra-progress-store'
+import {
+  addStudentProfile,
+  loadKelasMengajiState,
+  recordTasmikSession,
+  saveKelasMengajiState,
+  type KelasStudent,
+  type LearnerProfileType,
+} from '@/lib/kelas-mengaji-store'
 import {
   type IqraSubTab,
   type PracticeMode,
@@ -25,12 +44,12 @@ import {
   ENHANCED_LETTERS,
   TAJWID_CATEGORIES,
   HAFAZAN_SURAHS,
-  IQRA_BOOKS,
   BADGES,
   MAKHRAJ_DATA,
 } from './iqra/types'
 import { IqraHeader } from './iqra/IqraHeader'
 import { IqraBelajarView } from './iqra/views/IqraBelajarView'
+import { IqraProgressCardModal } from './iqra/IqraProgressCardModal'
 
 function IqraSubLoader() {
   return (
@@ -102,6 +121,30 @@ export function IqraTab() {
   const setLastRead = useQuranPulseStore((s) => s.setLastRead)
   const setActiveTab = useQuranPulseStore((s) => s.setActiveTab)
 
+  // Full Iqra' 1–6 Book Progress Store (scoped to Beta7 Kelas Mengaji student profiles)
+  const activeProfileId = useIqraProgressStore((s) => s.activeProfileId)
+  const paperTheme = useIqraProgressStore((s) => s.paperTheme)
+  const profilesMap = useIqraProgressStore((s) => s.profiles)
+  const setActiveProfileId = useIqraProgressStore((s) => s.setActiveProfileId)
+  const setPaperTheme = useIqraProgressStore((s) => s.setPaperTheme)
+  const setProfilePosition = useIqraProgressStore((s) => s.setProfilePosition)
+  const markProfilePageComplete = useIqraProgressStore((s) => s.markPageComplete)
+  const toggleProfileStuckCell = useIqraProgressStore((s) => s.toggleStuckCell)
+  const clearProfileStuckForPage = useIqraProgressStore((s) => s.clearStuckForPage)
+  const clearProfileAllStuckCells = useIqraProgressStore((s) => s.clearAllStuckCells)
+  const markProfileEbtaPassed = useIqraProgressStore((s) => s.markEbtaPassed)
+  const addProfileProgressRecord = useIqraProgressStore((s) => s.addProgressRecord)
+  const deleteProfileProgressRecord = useIqraProgressStore((s) => s.deleteProgressRecord)
+
+  const [kelasStudents, setKelasStudents] = useState<KelasStudent[]>(() =>
+    typeof window !== 'undefined' ? loadKelasMengajiState().students : []
+  )
+  const [progressCardOpen, setProgressCardOpen] = useState(false)
+  const [progressCardBook, setProgressCardBook] = useState(iqraBook)
+  const [progressCardPage, setProgressCardPage] = useState(iqraPage)
+  const [progressCardStuck, setProgressCardStuck] = useState(0)
+  const [readerRequestedKey, setReaderRequestedKey] = useState(0)
+
   const [subTab, setSubTab] = useState<IqraSubTab>('belajar')
   const [letterFilter, setLetterFilter] = useState<LetterFilter>('all')
   const [showToolsTray, setShowToolsTray] = useState(false)
@@ -138,6 +181,13 @@ export function IqraTab() {
       URL.revokeObjectURL(audioUrlRef.current)
       audioUrlRef.current = null
     }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel()
+      } catch {
+        // Ignore browser speech cleanup errors
+      }
+    }
     playingAudioRef.current = null
     if (isMountedRef.current) {
       setPlayingAudio(null)
@@ -152,13 +202,35 @@ export function IqraTab() {
     }
   }, [stopIqraAudio])
 
-  const completedPages = useMemo(() => new Set(iqraCompletedPages), [iqraCompletedPages])
+  useEffect(() => {
+    if (subTab === 'belajar' && typeof window !== 'undefined') {
+      setKelasStudents(loadKelasMengajiState().students)
+    }
+  }, [subTab])
+
+  const activeStudent = useMemo(
+    () => kelasStudents.find((s) => s.id === activeProfileId) ?? null,
+    [kelasStudents, activeProfileId]
+  )
+  const activeProfileName = activeStudent ? activeStudent.name : 'Profil Utama'
+  const activeProfileProg = useMemo(
+    () => getProfileProgress({ profiles: profilesMap }, activeProfileId),
+    [profilesMap, activeProfileId]
+  )
+
+  const completedPages = useMemo(() => {
+    if (activeProfileId === DEFAULT_IQRA_PROFILE_ID) {
+      return new Set([...iqraCompletedPages, ...activeProfileProg.completedPages])
+    }
+    return new Set(activeProfileProg.completedPages)
+  }, [activeProfileId, iqraCompletedPages, activeProfileProg.completedPages])
+
   const tajwidMastered = useMemo(() => new Set(iqraTajwidMastered), [iqraTajwidMastered])
 
   const bookProgress = useCallback(
     (bId: number) => {
-      const bookMeta = IQRA_BOOKS.find((b) => b.id === bId)
-      const total = bookMeta?.pages || 28
+      const bookMeta = IQRA_BOOK_THEMES.find((b) => b.id === bId)
+      const total = bookMeta?.pages || 32
       const done = [...completedPages].filter((p) => p.startsWith(`${bId}-`)).length
       return Math.min(100, Math.round((done / total) * 100))
     },
@@ -171,10 +243,9 @@ export function IqraTab() {
     () => Object.values(iqraHafazanProgress).reduce((s, v) => s + v, 0),
     [iqraHafazanProgress]
   )
-  const totalBookPages = IQRA_BOOKS.reduce((s, b) => s + b.pages, 0)
   const overallProgress = Math.min(
     100,
-    Math.round((completedPages.size / Math.max(1, totalBookPages)) * 100)
+    Math.round((completedPages.size / Math.max(1, TOTAL_IQRA_PAGES)) * 100)
   )
   const filteredLetters = useMemo(
     () =>
@@ -187,7 +258,7 @@ export function IqraTab() {
   const earnedBadges = useMemo(() => {
     const book1DonePages = [...completedPages].filter((p) => p.startsWith('1-')).length
     const completedLetters = Math.min(29, book1DonePages * 3)
-    const booksCompleted = IQRA_BOOKS.filter((b) => bookProgress(b.id) >= 100).length
+    const booksCompleted = IQRA_BOOK_THEMES.filter((b) => bookProgress(b.id) >= 100).length
     const harakaatMastered =
       (bookProgress(2) >= 50 ? 3 : bookProgress(2) >= 20 ? 1 : 0) +
       (bookProgress(4) >= 50 ? 3 : 0)
@@ -206,6 +277,104 @@ export function IqraTab() {
     return BADGES.filter((b) => b.condition(ctx)).map((b) => b.id)
   }, [completedPages, bookProgress, tajwidMastered.size, iqraHafazanProgress, streak])
 
+  const handleSelectProfile = useCallback(
+    (profileId: string) => {
+      setActiveProfileId(profileId)
+      const targetProg = getProfileProgress({ profiles: useIqraProgressStore.getState().profiles }, profileId)
+      setIqraBook(targetProg.currentBook)
+      setIqraPage(targetProg.currentPage)
+      if (profileId !== DEFAULT_IQRA_PROFILE_ID) {
+        const kelas = loadKelasMengajiState()
+        const matched = kelas.students.find((s) => s.id === profileId)
+        if (matched) {
+          saveKelasMengajiState({ ...kelas, selectedStudentId: profileId, activeProfile: matched.profile })
+          setLearningMode(matched.profile)
+        }
+      }
+    },
+    [setActiveProfileId, setIqraBook, setIqraPage]
+  )
+
+  const handleAddStudent = useCallback(
+    (input: { name: string; profile: LearnerProfileType }) => {
+      const kelas = loadKelasMengajiState()
+      const res = addStudentProfile(kelas, {
+        name: input.name,
+        profile: input.profile,
+        currentIqraBook: 1,
+        currentIqraPage: 1,
+      })
+      setKelasStudents(res.state.students)
+      setActiveProfileId(res.student.id)
+      setLearningMode(res.student.profile)
+      setIqraBook(1)
+      setIqraPage(1)
+    },
+    [setActiveProfileId, setIqraBook, setIqraPage]
+  )
+
+  const handleSetBook = useCallback(
+    (book: number) => {
+      const safeBook = Math.max(1, Math.min(6, Math.round(book)))
+      setIqraBook(safeBook)
+      setProfilePosition(activeProfileId, safeBook, iqraPage)
+    },
+    [activeProfileId, iqraPage, setIqraBook, setProfilePosition]
+  )
+
+  const handleSetPage = useCallback(
+    (page: number) => {
+      const safePage = Math.max(1, Math.min(32, Math.round(page)))
+      setIqraPage(safePage)
+      setProfilePosition(activeProfileId, iqraBook, safePage)
+    },
+    [activeProfileId, iqraBook, setIqraPage, setProfilePosition]
+  )
+
+  const handleMarkPageComplete = useCallback(
+    (pageKey: string) => {
+      const [bStr, pStr] = pageKey.split('-')
+      const b = Number(bStr) || iqraBook
+      const p = Number(pStr) || iqraPage
+      markProfilePageComplete(activeProfileId, b, p)
+      if (activeProfileId === DEFAULT_IQRA_PROFILE_ID) {
+        markIqraPageComplete(pageKey)
+      }
+    },
+    [activeProfileId, iqraBook, iqraPage, markProfilePageComplete, markIqraPageComplete]
+  )
+
+  const handleAddProgressRecord = useCallback(
+    (input: {
+      profileId: string
+      profileName: string
+      book: number
+      page: number
+      status: IqraProgressStatus
+      stuckCount: number
+      note: string
+    }) => {
+      addProfileProgressRecord(input)
+      if (input.profileId === DEFAULT_IQRA_PROFILE_ID && (input.status === 'lancar' || input.status === 'lulus-ebta')) {
+        markIqraPageComplete(`${input.book}-${input.page}`)
+      }
+      // Mirror to Kelas Mengaji tasmik log when a student profile is active
+      if (input.profileId !== DEFAULT_IQRA_PROFILE_ID) {
+        const kelas = loadKelasMengajiState()
+        if (kelas.students.some((s) => s.id === input.profileId)) {
+          const updated = recordTasmikSession(kelas, input.profileId, {
+            iqraBook: input.book,
+            iqraPage: input.page,
+            grade: input.status === 'ulang' ? 'ulang' : 'lancar',
+            notes: input.note || undefined,
+          })
+          setKelasStudents(updated.state.students)
+        }
+      }
+    },
+    [addProfileProgressRecord, markIqraPageComplete]
+  )
+
   const playAudio = useCallback(
     async (text: string, id: string, speed?: number) => {
       if (playingAudioRef.current === id) {
@@ -215,33 +384,65 @@ export function IqraTab() {
       stopIqraAudio()
 
       const reqId = ++requestIdRef.current
-      const controller = new AbortController()
-      abortRef.current = controller
+      const playbackRate = Math.min(2.0, Math.max(0.5, speed ?? audioSpeed))
       playingAudioRef.current = id
       setPlayingAudio(id)
       setAudioError(null)
 
+      // NOTE (verified 2 Jan 2027): All 27 local MP3 files in /public/audio/hijaiyah/
+      // share an identical placeholder SHA-256 (78804221245ECB8CDF2065238115D014EE9DAC832685C2A9B0FC531EA38CE6DE)
+      // and sin.mp3 is absent (resolveHijaiyahAudioUrl returns null). Skip local placeholder MP3s
+      // until authentic per-letter Qari/talaqqi recordings are bundled; use /api/tts -> Web Speech ar-SA.
+      void resolveHijaiyahAudioUrl(text)
+
+      const controller = new AbortController()
+      abortRef.current = controller
       let createdAudio: HTMLAudioElement | null = null
+      const tryWebSpeechFallback = (fallbackNotice: string): boolean => {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel()
+            const utter = new SpeechSynthesisUtterance(text)
+            utter.lang = 'ar-SA'
+            utter.rate = playbackRate
+            utter.onend = () => {
+              if (reqId === requestIdRef.current) stopIqraAudio()
+            }
+            utter.onerror = () => {
+              if (reqId === requestIdRef.current) {
+                stopIqraAudio()
+                if (isMountedRef.current) setAudioError(fallbackNotice)
+              }
+            }
+            window.speechSynthesis.speak(utter)
+            return true
+          } catch {
+            return false
+          }
+        }
+        return false
+      }
       try {
         const res = await fetch(apiUrl('/api/tts'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, speed: speed ?? audioSpeed }),
+          body: JSON.stringify({ text, speed: playbackRate }),
           signal: controller.signal,
         })
         if (reqId !== requestIdRef.current) return
 
         if (!res.ok) {
+          const fallbackMsg =
+            res.status === 503
+              ? 'Rakaman Qari tempatan belum dimuatkan & TTS pelayan belum dikonfigurasi (503). Sila semak bacaan bersama guru.'
+              : res.status === 429
+                ? 'Had permintaan audio TTS dicapai (429). Sila cuba sebentar lagi.'
+                : `Audio TTS gagal (HTTP ${res.status}).`
+          if (tryWebSpeechFallback(fallbackMsg)) return
           playingAudioRef.current = null
           if (isMountedRef.current) {
             setPlayingAudio(null)
-            if (res.status === 503) {
-              setAudioError('Servis audio TTS pelayan belum dikonfigurasi (503).')
-            } else if (res.status === 429) {
-              setAudioError('Had permintaan audio TTS dicapai (429). Sila cuba sebentar lagi.')
-            } else {
-              setAudioError(`Audio TTS gagal (HTTP ${res.status}).`)
-            }
+            setAudioError(fallbackMsg)
           }
           return
         }
@@ -281,6 +482,9 @@ export function IqraTab() {
           return
         }
         const failedDuringPlayback = createdAudio !== null
+        if (!failedDuringPlayback && tryWebSpeechFallback('Ralat rangkaian audio TTS — guna semakan guru/talaqqi.')) {
+          return
+        }
         stopIqraAudio()
         if (isMountedRef.current) {
           setAudioError(
@@ -364,13 +568,13 @@ export function IqraTab() {
               <IqraBelajarView
                 iqraBook={iqraBook}
                 iqraPage={iqraPage}
-                setIqraBook={setIqraBook}
-                setIqraPage={setIqraPage}
+                setIqraBook={handleSetBook}
+                setIqraPage={handleSetPage}
                 xp={xp}
                 streak={streak}
                 addXp={addXp}
                 completedPages={completedPages}
-                markIqraPageComplete={markIqraPageComplete}
+                markIqraPageComplete={handleMarkPageComplete}
                 bookProgress={bookProgress}
                 overallProgress={overallProgress}
                 totalPagesCompleted={completedPages.size}
@@ -389,6 +593,28 @@ export function IqraTab() {
                 setShowLetterDetail={setShowLetterDetail}
                 setSubTab={setSubTab}
                 setShowAITutor={setShowAITutor}
+                activeProfileId={activeProfileId}
+                activeProfileName={activeProfileName}
+                students={kelasStudents}
+                progressSnapshot={{ profiles: profilesMap }}
+                stuckCells={activeProfileProg.stuckCells}
+                ebtaPassed={activeProfileProg.ebtaPassed}
+                paperTheme={paperTheme}
+                onSelectProfile={handleSelectProfile}
+                onAddStudent={handleAddStudent}
+                onSetPaperTheme={setPaperTheme}
+                onToggleStuck={(cellId) => toggleProfileStuckCell(activeProfileId, cellId)}
+                onClearStuckPage={(b, p) => clearProfileStuckForPage(activeProfileId, b, p)}
+                onClearAllStuck={() => clearProfileAllStuckCells(activeProfileId)}
+                onPassEbta={(b) => markProfileEbtaPassed(activeProfileId, b, activeProfileName)}
+                onOpenProgressCard={(b, p, stuckCount) => {
+                  setProgressCardBook(b)
+                  setProgressCardPage(p)
+                  setProgressCardStuck(stuckCount)
+                  setProgressCardOpen(true)
+                }}
+                onOpenJuzAmma={() => setActiveTab('quran')}
+                readerRequestedKey={readerRequestedKey}
               />
 
               {/* Compact collapsible extra tools drawer (keeps header minimal without losing any tool) */}
@@ -535,8 +761,12 @@ export function IqraTab() {
               learningMode={learningMode}
               setLearningMode={setLearningMode}
               onOpenIqraBook={(book, page) => {
-                setIqraBook(book)
-                setIqraPage(page)
+                const safeBook = Math.max(1, Math.min(6, Math.round(book)))
+                const safePage = Math.max(1, Math.min(32, Math.round(page)))
+                setIqraBook(safeBook)
+                setIqraPage(safePage)
+                setProfilePosition(activeProfileId, safeBook, safePage)
+                setReaderRequestedKey((k) => k + 1)
                 setSubTab('belajar')
               }}
             />
@@ -557,6 +787,19 @@ export function IqraTab() {
         show={showAITutor}
         onClose={() => setShowAITutor(false)}
         playAudio={playAudio}
+      />
+
+      <IqraProgressCardModal
+        open={progressCardOpen}
+        initialBook={progressCardBook}
+        initialPage={progressCardPage}
+        initialStuckCount={progressCardStuck}
+        activeProfileId={activeProfileId}
+        activeProfileName={activeProfileName}
+        records={activeProfileProg.records}
+        onClose={() => setProgressCardOpen(false)}
+        onAddRecord={handleAddProgressRecord}
+        onDeleteRecord={(recordId) => deleteProfileProgressRecord(activeProfileId, recordId)}
       />
 
       <AnimatePresence>

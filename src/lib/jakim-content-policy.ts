@@ -3,6 +3,8 @@
  * Rujukan kanonikal projek: ISLAMIC_CONTENT_GUIDELINES.md
  */
 
+import { MALAYSIA_AI_DISCLAIMER } from './malaysia-compliance'
+
 export interface MediaPolicyCheckResult {
   allowed: boolean
   violatedClause?: string
@@ -22,7 +24,8 @@ export const JAKIM_2024_SYSTEM_GUARDRAILS = [
   '5. DILARANG menyebarkan hadis palsu (maudhu\') atau kisah Isra\'iliyyat sebagai dalil akidah/syariat. Jika pengguna bertanya tentang hadis tular, nyatakan statusnya dengan jujur dan sarankan semakan di https://myhadith.islam.gov.my.',
   '6. DILARANG menulis atau memaparkan ayat Al-Quran dalam tulisan Rumi (romanise) — kekalkan teks Arab Rasm Uthmani dan terjemahan Bahasa Melayu sahaja (Perkara 6(d)).',
   '7. DILARANG menggambarkan rupa paras para Nabi/Rasul, Malaikat, Sahabat yang empat, Syaitan, atau keadaan ghaibiyyat (azab kubur, syurga, neraka, kiamat) sama ada dalam bentuk teks visual atau arahan penjanaan imej (Perkara 7).',
-  '8. Tolak secara berhemah sebarang unsur khurafat, tahyul, ramalan nasib, ajaran sesat, ekstremisme/takfir, fitnah, atau promosi skim tidak patuh syariah (Perkara 4, 9, 10, 11).',
+  '8. Tolak secara berhemah sebarang doktrin Syiah (Muzakarah Khas MKI 5 Mei 1996), Qadiani/Ahmadiah, liberalisme & pluralisme agama (MKI Kali Ke-74, 25–27 Julai 2006), unsur khurafat, tahyul, ramalan nasib/numerologi ayat, ajaran sesat, ekstremisme/takfir, fitnah, atau promosi skim tidak patuh syariah (Perkara 4, 9, 10, 11).',
+  `9. PENAFIAN WAJIB: ${MALAYSIA_AI_DISCLAIMER}`,
 ].join('\n')
 
 const VISUAL_GENERATION_PATTERN =

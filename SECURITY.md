@@ -1,7 +1,7 @@
 # 🔒 QuranPulse API Security Documentation
 
 **Version**: Beta 7  
-**Last Updated**: 31 December 2026  
+**Last Updated**: 2 January 2027 *(pembetulan audit & Wave A: `2027-01-02`)*  
 **Security Posture**: 🟢 STRONG
 
 ## Overview
@@ -42,11 +42,14 @@ QuranPulse API implements multiple layers of security to protect user data, prev
 
 ### 3. Request Size Limits
 
-**Global Limit**: 1MB per request body
+**Global Limit**: 1MB per JSON request body
 
-**Enforcement**: Early rejection with 413 status before processing
+**Enforcement**:
+- Early rejection with `413` status via `Content-Length` header check
+- **`2027-01-02` update:** `/api/ustaz-ai` (`readBoundedJsonBody()`) enforces a **streaming 1MB byte cap** independent of `Content-Length`, preventing chunked-encoding bypasses
+- `/api/asr` enforces **`3 MiB` binary multipart** / **`4.2 MB` base64 JSON** caps (safely under Vercel's 4.5MB limit)
 
-**Applied Routes**: All POST endpoints (9 routes)
+**Applied Routes**: All POST endpoints (19 total API route handlers across `src/app/api/`)
 
 **Error Response**:
 ```json
@@ -65,7 +68,7 @@ QuranPulse API implements multiple layers of security to protect user data, prev
 - Ayah number: integer ≥ 1
 - XP amount: integer 1-100
 - Text content: string, max 1024-8000 chars (route-dependent)
-- Audio files: max 3.5MB (multipart) or 4.2MB (base64)
+- Audio files: max `3 MiB` (multipart) or `4.2 MB` (base64)
 
 **Rejection**: 400 status with descriptive error in BM
 
@@ -107,6 +110,13 @@ QuranPulse API implements multiple layers of security to protect user data, prev
 - Descriptive 400 errors for validation failures (in BM)
 - Log detailed errors server-side only
 
+**`2027-01-02` Remediation Note:**
+- `src/app/api/supabase/xp/route.ts` and `src/app/api/jakim/zones/route.ts` were remediated to sanitize upstream/DB errors via `sanitizeErrorMessage()` + `logger.error()` and return generic BM/EN client messages (no raw `error.message` leakage).
+- `src/lib/rate-limit.ts`, `src/lib/supabase/server.ts`, and `src/app/auth/callback/route.ts` use the shared `logger` utility instead of raw `console.*` calls.
+- `mini-services/quranpulse/index.ts` enforces strict `path.resolve()` containment inside `DIST_DIR` to prevent path traversal.
+- `WakafView.tsx` no longer embeds hardcoded personal bank/TNG fallbacks; support channels are strictly env-driven (`NEXT_PUBLIC_SUPPORT_*`) and default to unconfigured (`Belum dikonfigurasi`).
+- `.env.example` uses safe placeholders only (no live project URLs or keys).
+
 **Example**:
 ```typescript
 // ❌ BAD - Leaks internals
@@ -132,19 +142,18 @@ catch (error) {
 - RLS (Row Level Security) enforced at database level
 
 **Protected Fields**: `xp`, `level`, `streak` cannot be set by clients
-- Only server-managed via `/api/supabase/xp`
+- Only server-managed via `/api/supabase/xp` (atomic `add_xp()` RPC)
 - Validated and rejected if present in client requests
+- **`2027-01-02` DB Consolidation:** `supabase/schema.sql` now consolidates the hardening from `supabase/migrations/0021_remediation_v21.sql` (column-level `GRANT`, atomic `add_xp()`, `handle_new_user()` `SECURITY DEFINER`), and `supabase/migrations/0023_part2_features.sql` adds 6 RLS-protected tables (`auth.uid() = user_id`) for cloud-sync features.
 
 ### 9. Timeout Protection
 
+**Serverless Route Ceiling**: `export const maxDuration = 30` on `/api/ustaz-ai`, `/api/tts`, and `/api/asr`
+
 **External API Calls**:
-- Ustaz AI (LLM): 15 seconds
-- TTS: 20 seconds
-- ASR: 30 seconds
+- Ustaz AI (LLM), TTS, ASR, Upstash Redis REST: bounded with `AbortSignal.timeout()` (`1.5s–3s` for Upstash Redis; upstream AI calls bounded within `maxDuration = 30`)
 
-**Implementation**: `AbortSignal.timeout()`
-
-**On Timeout**: Graceful fallback with cached/local data
+**On Timeout**: Graceful fallback with cached/local data (`local-fatwa-db` with **11** official HTTPS entries for Ustaz AI when matched)
 
 ### 10. Content Policy
 
@@ -156,15 +165,16 @@ catch (error) {
 
 ## Security Testing
 
-**Test Script**: `scripts/security-test.ts`
+**Test Script**: `scripts/security-test.ts` (live HTTP smoke checks) & `tests/api-security-hardening.test.ts` (unit tests via `bun test`)
 
 **Run Tests**:
 ```bash
-# Set test URL
-export TEST_BASE_URL=https://staging.quranpulse.gangniaga.my
+# Unit security hardening tests (no live server required)
+bun test tests/api-security-hardening.test.ts
 
-# Run security tests
-npx tsx scripts/security-test.ts
+# Live HTTP security smoke suite
+TEST_BASE_URL=https://staging.quranpulse.gangniaga.my bun scripts/security-test.ts
+# or: npx tsx scripts/security-test.ts
 ```
 
 **Test Coverage**:

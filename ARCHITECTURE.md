@@ -4,11 +4,44 @@
 > *Malaysia's First AI-Powered Quran Learning App*
 
 **Version:** 7.2 (2027 Suite + Google AI Edge Fasa 1–3)  
-**Last Updated:** 30 December 2026  
-**Active Repository:** [GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`, latest commit `d68d976` + A/B updates)  
+**Last Updated:** 30 December 2026 *(nota koreksi kanonikal ditambah 2027-01-02 — rujuk §0 di bawah)*  
+**Active Repository:** [GangNiaga/QuranPulse](https://github.com/GangNiaga/QuranPulse) (`main`, latest commit `d68d976` + A/B updates; HEAD disahkan `623f72b` pada `2027-01-02`)  
 **Live Production:** [https://quranpulse.gangniaga.my](https://quranpulse.gangniaga.my) (Vercel `sin1`, auto-deploy)
 
 **Status Terkini:** Aplikasi beroperasi pada **Next.js 16** (App Router + Turbopack + `src/proxy.ts`), **React 19**, **TypeScript strict**, **Tailwind CSS v4**, **Zustand 5**, **Capacitor 6** (Android SDK 35 + `LiteRtLmPlugin.java`), dan **Bun test** (`252 pass` across `40` test files). Dilengkapi Dwi-Tema **Raudhah V2027 (Light) + Calm OLED (Dark) + Auto-Solat MYT**, Floating 3D WebP Dock, `HomeTab` modular (`HomePrayerHero`, `HomeQuickCards`, `HomeDailyInspiration`), registri **`IBADAH_MODULES`** (`11` modul termasuk Koleksi Doa 2-lajur: `20` kategori / `44` doa), **`AsyncStateView`**, `.qp-elderly`, **`Ctrl+K`** di `AppShell` (`/` di `QuranTab`), `QuranAudioBar` terapung `fixed`, **`sw.js v1.4.0`** (SWR `/quran/*.json`), CSP ketat (`https://api.aladhan.com`), sanitasi ralat `/api/supabase/*` & `/api/ustaz-ai`, serta **`16` modul Google AI Edge** di `src/lib/ai-edge/` (model `.litertlm`/`.tflite` bersifat opt-in/luaran, tidak dibundel dalam APK/JS).
+
+---
+
+## 0. Kemas Kini Arkitektur & Peta Modul Sebenar (`2027-01-02` — Provenance Wave A)
+
+> [!NOTE]
+> Seksyen sejarah di bawah (v7.2, 30 Disember 2026) dikekalkan untuk provenance. Angka lama seperti `52 JAKIM zones`, `12` entri fatwa, `16` modul AI Edge, dan `48 pass / 9 test files` telah **digantikan** oleh fakta `OBSERVED` di bawah.
+
+- **Statistik Sebenar (`2027-01-02`):** `69` zon live JAKIM 2027 (`SGR01–SGR09`, `SWK01–SWK12`, `PHG07`; `SGR10–SGR12`/`KTN03`/`PNG02` = `NO_RECORD!`), `11` entri `src/lib/fatwa-db.json`, `18` modul `src/lib/ai-edge/`, dan **`48` fail ujian** dalam `tests/` (korpus Al-Quran offline penuh: 114 surah / 6,236 ayat / 604 halaman di `public/quran/quran-uthmani-ms.json`).
+- **Peta Modul Baharu & Gabungan (Wave A):**
+
+| Fail / Laluan | Tanggungjawab |
+|---|---|
+| `src/lib/malaysia-compliance.ts` | Sumber kebenaran tunggal pematuhan Malaysia: `ASWJ_FRAMEWORK`, `SYAFII_SAJDAH_AYAHS` (14 tepat termasuk `22:77`), `SUJUD_SYUKUR_AYAHS` (`['38:24']`), `TAFSIR_ALLOWLIST_IDS` (8 ID) & `TAFSIR_CATALOG` (24 entri), `QURAN_COM_LEGACY_DEPRECATION_DATE` (`2026-12-01`), `QF_CONTENT_API_BASE`, `QF_ATTRIBUTION_TEXT`, `QF_NO_AI_TRAINING_NOTE`, `dedupJuzs`, `normalizeReciterAudioUrl`, `sanitizeTimingSegments`, `MALAYSIA_PRAYER_CALC_PARAMS`/sudut `18°`/`18°`/`81 km`, `MABIMS_CRITERIA`, `ISTIWA_AZAM_DATES`, `QURANCOM_TAJWID_CLASS_MAP` (17 kelas termasuk `ikhafa`, `qalaqah`, `idgham_wo_ghunnah`), dan penafian wajib `ms-MY` |
+| `src/lib/wakaf-data.ts` | Logik domain Wakaf/Fidyah/Infaq & portal rasmi Malaysia (`gowakaf.ywm.gov.my`, `yayasanrestu.com`, `maiwp.gov.my`, `zakatselangor.com.my`) — sifar QR palsu atau fallback akaun peribadi |
+| `src/lib/smart-khatam.ts` | Perancang Khatam 5 waktu (Mod Uzur), `OFFLINE_SURAH_PACKS`, Halaqah 30 Juzuk (`ms-MY`), dan carian palet arahan sejagat |
+| `src/lib/quran-vocab.ts` | Kamus kosa kata al-Quran (berpasangan Arab; transliterasi pilihan sahaja) |
+| `src/lib/audio-waveform.ts` | Matematik gelombang audio FNV-1a dan format masa deterministik |
+| `src/lib/icon-system.ts` | Katalog 21 ikon Nadi Wahyu dengan jenis TypeScript kendiri |
+| `src/lib/theme-a11y.ts` | Semakan kontras WCAG 2.1, palet langit 6 waktu solat, `resolveActivePrayerSchedule`, `getTasbihMilestoneAnnouncement` |
+| `src/lib/quranpulse-edge-studio.ts` | Pembantu tambahan Edge Studio (`DEFAULT_ISLAMIC_VOCABULARY` 69 zon, `synthesizeKuliahNotes`, `USTAZ_AGENT_SKILLS`, `evaluateIqraDecision`, `UMRAH_OFFLINE_PACKS` 81 km & 0 Rumi, `buildDefaultLocalKnowledgeDocs`) |
+| `src/lib/hijaiyah-audio.ts` | Peta 27 fail MP3 natif (`public/audio/hijaiyah/`) + `HIJAIYAH_MISSING_AUDIO_LETTERS = ['sin']` (`sin.mp3` tiada pada cakera → fallback TTS) |
+| `public/assets/aistudio/*` | 6 emblem PNG mampat (`~145.9 KB`) |
+| `supabase/schema.sql` | Dikonsolidasi dengan hardening `0021_remediation_v21.sql` (column-level `GRANT`, `profiles` RLS ketat, `xp_log` read-only klien, RPC atomik `add_xp()`, `handle_new_user()` `SECURITY DEFINER`) |
+| `supabase/migrations/0023_part2_features.sql` | Migrasi idempotent bagi 6 jadual baharu (`srs_records`, `halaqah_circles`, `halaqah_claims`, `arwah_entries`, `qadha_logs`, `kuliah_notes`) dengan RLS `auth.uid() = user_id`, geran `authenticated`-sahaja, indeks `user_id`, dan trigger `updated_at` |
+
+- **Pematuhan Atribusi & Terma Quran Foundation (QF):**
+  - API legasi `api.quran.com/api/v4/*` dan `api.qurancdn.com/api/qdc/*` telah **deprecated sejak `2026-12-01`** (`deprecation: @1796083200`). Pengganti rasmi: **Quran Foundation Content API v4** (`https://apis.quran.foundation/content/api/v4`, OAuth2 `client_credentials` via `https://oauth2.quran.foundation/oauth2/token`, header `x-client-id` & `x-auth-token`, had kadar rasmi **300 req/min setiap IP**).
+  - `/api/quran/tafsir` menyokong panggilan berotentikasi QF v4 secara pilihan (apabila `QF_CLIENT_ID` & `QF_CLIENT_SECRET` ditetapkan) dengan fallback `ar.muyassar` (`api.alquran.cloud`), serta memulangkan `attribution: QF_ATTRIBUTION_TEXT`.
+  - **Terma Wajib QF:** Atribusi jelas kepada Quran Foundation dalam aplikasi/kredit; **larangan keras** menggunakan kandungan QF untuk melatih, *fine-tune*, atau menilai model ML/AI (`QF_NO_AI_TRAINING_NOTE`); larangan edaran semula data mentah sebagai dataset/API; nyahaktifkan auto-translate pelayar pada terjemahan al-Quran.
+- **Keselamatan Pelayan Statik & Env (`2027-01-02`):** `mini-services/quranpulse/index.ts` dilengkapi `resolveSafeStaticPath` (sekatan *path traversal*, decode guard, null-byte/backslash/sibling-prefix) dan `import.meta.main` guard. `ANDROID` `versionName` diselaraskan ke `"0.2.0-beta.7"`.
+
+---
 
 ---
 
@@ -361,9 +394,9 @@ JakimService:   1 hour for prayer times, 24h for khutbah, 30 days for calendar
                 10 min for fallback prayer times, 5 min for unknown halal status
 ```
 
-### 4.4 Penyimpanan Data (Kemas Kini v2.1)
+### 4.4 Penyimpanan Data (Kemas Kini v2.1 & `2027-01-02`)
 
-Stack Prisma/SQLite telah dibuang daripada repositori (`prisma/`, `src/lib/db.ts`, deps `prisma`/`@prisma/client`, skrip `db:*`). Aplikasi menggunakan **Supabase** untuk penyegerakan awan (RLS + RPC `add_xp` atomik, lihat `supabase/migrations/0021_remediation_v21.sql`) dan **Zustand + IndexedDB/localStorage** untuk storan tempatan luar talian.
+Stack Prisma/SQLite telah dibuang daripada repositori (`prisma/`, `src/lib/db.ts`, deps `prisma`/`@prisma/client`, skrip `db:*`). Aplikasi menggunakan **Supabase** untuk penyegerakan awan (RLS + RPC `add_xp` atomik daripada `supabase/migrations/0021_remediation_v21.sql`, kini dikonsolidasikan ke dalam `supabase/schema.sql`, serta 6 jadual PART2 dalam `supabase/migrations/0023_part2_features.sql`) dan **Zustand + IndexedDB/localStorage** untuk storan tempatan luar talian.
 
 ---
 
@@ -857,7 +890,7 @@ All Supabase routes follow a consistent pattern for syncing local Zustand state 
 
 <div align="center">
 
-**QuranPulse Architecture v7.1** — *Driving the Pulse of Faith in Malaysia* 🇲🇾
+**QuranPulse Architecture v7.2 (dikemas kini 2027-01-02)** — *Driving the Pulse of Faith in Malaysia* 🇲🇾
 
 </div>
 

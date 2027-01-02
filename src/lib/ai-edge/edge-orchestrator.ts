@@ -56,7 +56,7 @@ export interface EdgeUstazAnswer {
 }
 
 const LAST_RESORT_ANSWER =
-  'Maaf, saya tidak dapat menyiapkan jawapan luar talian now. Sila semak sambungan atau cuba semula sebentar.';
+  'Maaf, saya tidak dapat menyiapkan jawapan luar talian sekarang. Sila semak sambungan atau cuba semula sebentar.';
 
 function emptyRagResult(): OfflineUstazRagResult {
   return {
@@ -158,7 +158,7 @@ export async function generateEdgeUstazAnswer(
         'local-rag',
         `Output model mengandungi transliterasi Rumi ayat al-Quran (${violations
           .map((v) => v.markerId)
-          .join(', ')}); ditapis mengikut JAKIM 2024 Perkara 6(d) — jatuh kembali kepada RAG tempatan.`,
+          .join(', ')}); ditapis mengikut JAKIM 2024 Perkara 6(d) — jatuh kembali kepada RAG tempatan. ${RUMI_FILTER_NOTE}`,
         { nativeAttempted: true, rumiFiltered: true }
       );
     }

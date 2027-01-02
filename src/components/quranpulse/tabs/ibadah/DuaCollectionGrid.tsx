@@ -38,6 +38,17 @@ const TAB_GROUPS: ReadonlyArray<{ id: DuaTabGroup; label: string }> = [
   { id: 'perasaan', label: 'Perasaan' },
 ]
 
+const QUICK_SOLAT_NIAT_CHIPS: ReadonlyArray<{ label: string; query: string }> = [
+  { label: 'Qunut Subuh', query: 'Doa Qunut' },
+  { label: 'Wirid', query: 'Wirid' },
+  { label: "Al-Ma'thurat", query: "Al-Ma'thurat" },
+  { label: 'Niat Wuduk', query: 'Wuduk' },
+  { label: 'Niat Puasa', query: 'Puasa' },
+  { label: 'Jamak & Qasar', query: 'Jamak' },
+  { label: 'Zakat Fitrah', query: 'Zakat Fitrah' },
+  { label: 'Jenazah', query: 'Jenazah' },
+]
+
 /**
  * Low-saturation editorial tint map using neutral/muted ink colors
  * layered delicately over `var(--qp-surface)`.
@@ -476,6 +487,34 @@ export function DuaCollectionGrid() {
         })}
       </div>
 
+      {/* Pintasan Pantas: Doa & Niat Amalan Malaysia / ASWJ */}
+      <div className="space-y-1.5" aria-label="Pintasan doa dan niat lazim Malaysia">
+        <div className="flex flex-wrap gap-1.5">
+          {QUICK_SOLAT_NIAT_CHIPS.map((chip) => {
+            const active = searchQuery.trim().toLowerCase() === chip.query.toLowerCase()
+            return (
+              <button
+                key={chip.label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setShowFavoritesOnly(false)
+                  setSearchQuery(active ? '' : chip.query)
+                }}
+                className="min-h-[34px] rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
+                style={{
+                  backgroundColor: active ? 'var(--qp-accent)' : 'var(--qp-surface)',
+                  borderColor: active ? 'var(--qp-accent)' : 'var(--qp-border)',
+                  color: active ? '#0c1210' : 'var(--qp-text)',
+                }}
+              >
+                {chip.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
       {/* Search / Favorites Results List */}
       {isListMode ? (
         <div className="space-y-2.5">
@@ -591,6 +630,9 @@ function DuaEntryCard({
   onToggleFavorite,
   onCopy,
 }: DuaEntryCardProps) {
+  const [showRumi, setShowRumi] = useState(false)
+  const canShowOptionalRumi = !entry.isQuran && Boolean(entry.rumiOptional)
+
   return (
     <article
       className="rounded-2xl border p-3.5 space-y-3"
@@ -657,7 +699,7 @@ function DuaEntryCard({
         </div>
       </div>
 
-      {/* Arabic Text — ZERO Rumi transliteration */}
+      {/* Arabic Text — ZERO Rumi transliteration for Quran verses (KDN Akta 326) */}
       <p
         dir="rtl"
         className="font-arabic text-xl leading-[2.1] text-right pt-1"
@@ -665,6 +707,20 @@ function DuaEntryCard({
       >
         {entry.arabic}
       </p>
+
+      {/* Optional Rumi (OFF by default, strictly non-Quran entries only) */}
+      {canShowOptionalRumi && showRumi && (
+        <p
+          className="text-xs italic leading-relaxed rounded-xl border px-3 py-2"
+          style={{
+            backgroundColor: 'var(--qp-bg)',
+            borderColor: 'var(--qp-border)',
+            color: 'var(--qp-text)',
+          }}
+        >
+          {entry.rumiOptional}
+        </p>
+      )}
 
       {/* Malay Translation */}
       <p
@@ -674,8 +730,22 @@ function DuaEntryCard({
         {entry.translationMs}
       </p>
 
-      {/* Authentic Source Pill */}
-      <div className="pt-1 flex items-center gap-2 flex-wrap">
+      {/* Fiqh Note (ASWJ / Mazhab Syafi'i / Pejabat Mufti WP) */}
+      {entry.fiqhNoteMs && (
+        <p
+          className="text-xs leading-relaxed rounded-xl border px-3 py-2"
+          style={{
+            backgroundColor: 'var(--qp-bg)',
+            borderColor: 'var(--qp-border)',
+            color: 'var(--qp-muted)',
+          }}
+        >
+          {entry.fiqhNoteMs}
+        </p>
+      )}
+
+      {/* Authentic Source Pill + Optional Rumi Toggle */}
+      <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">
         <span
           className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full border"
           style={{
@@ -686,6 +756,22 @@ function DuaEntryCard({
         >
           {entry.source}
         </span>
+
+        {canShowOptionalRumi && (
+          <button
+            type="button"
+            aria-pressed={showRumi}
+            onClick={() => setShowRumi((prev) => !prev)}
+            className="min-h-[34px] rounded-full border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer"
+            style={{
+              backgroundColor: showRumi ? 'var(--qp-accent)' : 'var(--qp-bg)',
+              borderColor: showRumi ? 'var(--qp-accent)' : 'var(--qp-border)',
+              color: showRumi ? '#0c1210' : 'var(--qp-muted)',
+            }}
+          >
+            {showRumi ? 'Sembunyi Rumi' : 'Tunjuk Rumi'}
+          </button>
+        )}
       </div>
     </article>
   )

@@ -37,9 +37,15 @@ export interface DuaEntry {
   categoryId: string;
   titleMs: string;
   arabic: string;
+  /**
+   * Pilihan transliterasi Rumi HANYA untuk doa/lafaz niat bukan ayat al-Quran,
+   * sentiasa dipasangkan dengan teks Arab & OFF secara lalai (MKI Ke-24 / KDN Akta 326).
+   */
+  rumiOptional?: string;
   translationMs: string;
   source: string;
   repeatLabel?: string;
+  fiqhNoteMs?: string;
   isQuran?: boolean;
 }
 
@@ -269,6 +275,35 @@ export const DUA_ENTRIES: readonly DuaEntry[] = [
     translationMs: 'Ya Allah, sesungguhnya aku memohon daripada kurniaan-Mu.',
     source: 'Sahih Muslim',
   },
+  {
+    id: 'solat-qunut-subuh',
+    categoryId: 'azan-masjid',
+    titleMs: 'Doa Qunut Subuh',
+    arabic:
+      'اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ، فَلَكَ الْحَمْدُ عَلَى مَا قَضَيْتَ، وَأَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ، وَصَلَّى اللَّهُ عَلَى سَيِّدِنَا مُحَمَّدٍ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمَ',
+    rumiOptional:
+      "Allahummahdini fiman hadait, wa 'afini fiman 'afait, wa tawallani fiman tawallait, wa barik li fima a'tait, wa qini syarra ma qadait, fa innaka taqdi wa la yuqda 'alaik, wa innahu la yazillu man walait, wa la ya'izzu man 'adait, tabarakta rabbana wa ta'alait, falakal-hamdu 'ala ma qadait, wa astaghfiruka wa atubu ilaik, wa sallallahu 'ala sayyidina Muhammadin-nabiyyil-ummiyyi wa 'ala alihi wa sahbihi wa sallam.",
+    translationMs:
+      'Ya Allah, berilah aku petunjuk sebagaimana mereka yang Engkau beri petunjuk, afiatkanlah aku, pimpinlah aku, berkatilah kurniaan-Mu, dan peliharalah aku daripada keburukan takdir-Mu. Sesungguhnya Engkaulah yang menetapkan hukum dan tiada yang dapat menghukum-Mu. Maha Suci Engkau wahai Tuhan kami dan Maha Tinggi; segala puji bagi-Mu atas ketentuan-Mu, aku memohon ampun dan bertaubat kepada-Mu.',
+    source: "Sunan Abi Daud & Mazhab Syafi'i (Pejabat Mufti WP)",
+    fiqhNoteMs:
+      "Sunat Ab'adh dalam Mazhab Syafi'i (dibaca ketika iktidal rakaat ke-2 solat Subuh). Jika tertinggal secara lupa atau sengaja, disunatkan melakukan Sujud Sahwi sebelum salam. Pandangan mazhab lain dihormati sebagai khilaf muktabar.",
+  },
+  {
+    id: 'solat-wirid-selepas',
+    categoryId: 'azan-masjid',
+    titleMs: 'Wirid & Doa Selepas Solat Fardu',
+    arabic:
+      'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ (٣×) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ. اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',
+    rumiOptional:
+      "Astaghfirullahal-'azim (3x). Allahumma antas-salam wa minkas-salam, tabarakta ya zal-jalali wal-ikram. Allahumma a'inni 'ala zikrika wa syukrika wa husni 'ibadatik.",
+    translationMs:
+      'Aku memohon ampun kepada Allah Yang Maha Agung (3x). Ya Allah, Engkaulah Maha Sejahtera dan daripada-Mu datang kesejahteraan, Maha Berkat Engkau wahai Pemilik keagungan dan kemuliaan. Ya Allah, bantulah aku untuk mengingati-Mu, bersyukur kepada-Mu dan memperelok ibadahku.',
+    source: 'Sahih Muslim & Sunan Abi Daud (Amalan Masjid/Surau Malaysia)',
+    repeatLabel: 'Istighfar 3x',
+    fiqhNoteMs:
+      'Lazim disambung di masjid dan surau Malaysia dengan Ayat al-Kursi, Tasbih 33×, Tahmid 33×, Takbir 33× serta doa penutup.',
+  },
 
   // ── 4. Tidur & Bangun ─────────────────────────────────────────────
   {
@@ -316,6 +351,20 @@ export const DUA_ENTRIES: readonly DuaEntry[] = [
     source: 'Sahih al-Bukhari',
     repeatLabel: '1x',
   },
+  {
+    id: 'pagi-petang-al-mathurat-nota',
+    categoryId: 'zikir-pagi-petang',
+    titleMs: "Zikir Pagi & Petang (Al-Ma'thurat)",
+    arabic:
+      'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+    rumiOptional:
+      "Asbahna wa asbahal-mulku lillahi wal-hamdu lillah, la ilaha illallahu wahdahu la syarika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli syai'in qadir.",
+    translationMs:
+      'Kami berpagi dan segala kekuasaan menjadi milik Allah, dan segala puji bagi Allah. Tiada tuhan melainkan Allah Yang Maha Esa tiada sekutu bagi-Nya; bagi-Nya kerajaan dan segala pujian, dan Dia Maha Kuasa atas segala sesuatu.',
+    source: "Sahih Muslim & Al-Ma'thurat (Sughra/Kubra)",
+    fiqhNoteMs:
+      "Susunan Al-Ma'thurat (Sughra & Kubra) menghimpunkan ayat al-Quran dan zikir daripada hadis muktabar. Menurut Pejabat Mufti WP, ia harus diamalkan secara individu atau berjemaah tanpa syarat ijazah khusus. Pada waktu petang, tukar 'asbahna' kepada 'amsaina'.",
+  },
 
   // ── 6. Iman & Perlindungan ────────────────────────────────────────
   {
@@ -334,6 +383,39 @@ export const DUA_ENTRIES: readonly DuaEntry[] = [
     arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا',
     translationMs: 'Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik dan amalan yang diterima.',
     source: 'Hisnul Muslim',
+  },
+  {
+    id: 'niat-wuduk',
+    categoryId: 'perlindungan-iman',
+    titleMs: 'Niat & Rukun Wuduk',
+    arabic: 'نَوَيْتُ رَفْعَ الْحَدَثِ الْأَصْغَرِ لِلَّهِ تَعَالَى',
+    rumiOptional: "Nawaitu raf'al-hadathil-asghari lillahi ta'ala.",
+    translationMs: 'Sahaja aku mengangkat hadas kecil (berwuduk) kerana Allah Taala.',
+    source: "Panduan Fiqh Mazhab Syafi'i (Pejabat Mufti WP)",
+    fiqhNoteMs:
+      "6 Rukun Wuduk Syafi'i: (1) Niat dalam hati ketika membasuh muka, (2) Membasuh muka, (3) Membasuh kedua tangan hingga siku, (4) Menyapu sebahagian kepala, (5) Membasuh kedua kaki hingga buku lali, (6) Tertib. Lafaz lisan sunat membantu hati.",
+  },
+  {
+    id: 'niat-puasa-ramadan',
+    categoryId: 'perlindungan-iman',
+    titleMs: 'Niat Puasa Ramadan (Fardu)',
+    arabic: 'نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ فَرْضِ شَهْرِ رَمَضَانَ هَذِهِ السَّنَةِ لِلَّهِ تَعَالَى',
+    rumiOptional: "Nawaitu sauma ghadin 'an ada'i fardi syahri ramadana hazihis-sanati lillahi ta'ala.",
+    translationMs: 'Sahaja aku berpuasa esok hari bagi menunaikan fardu bulan Ramadan tahun ini kerana Allah Taala.',
+    source: "Mazhab Syafi'i & Pejabat Mufti WP",
+    fiqhNoteMs:
+      'Wajib berniat pada waktu malam (antara Maghrib hingga terbit fajar Subuh) bagi setiap malam puasa fardu termasuk puasa Ramadan dan puasa qada. Tempat niat di dalam hati; melafazkannya dengan lisan adalah sunat.',
+  },
+  {
+    id: 'niat-puasa-qada',
+    categoryId: 'perlindungan-iman',
+    titleMs: 'Niat Puasa Qada & Sunat',
+    arabic: 'نَوَيْتُ صَوْمَ غَدٍ عَنْ قَضَاءِ فَرْضِ رَمَضَانَ لِلَّهِ تَعَالَى',
+    rumiOptional: "Nawaitu sauma ghadin 'an qada'i fardi ramadana lillahi ta'ala.",
+    translationMs: 'Sahaja aku berpuasa esok hari kerana menggantikan (qada) fardu Ramadan kerana Allah Taala.',
+    source: "Mazhab Syafi'i & Pejabat Mufti WP",
+    fiqhNoteMs:
+      'Bagi puasa sunat (Isnin/Khamis, 6 Syawal, Arafah), niat boleh dilakukan sehingga sebelum gelincir matahari (Zohor) selagi belum melakukan perkara membatalkan puasa.',
   },
 
   // ── 7. Istikharah ─────────────────────────────────────────────────
@@ -372,6 +454,20 @@ export const DUA_ENTRIES: readonly DuaEntry[] = [
     translationMs: 'Kami kembali dalam keadaan bertaubat, beribadah dan memuji Tuhan kami.',
     source: 'Sahih al-Bukhari & Muslim',
   },
+  {
+    id: 'niat-jamak-qasar',
+    categoryId: 'musafir',
+    titleMs: 'Niat Solat Jamak & Qasar (Musafir 81 km)',
+    arabic:
+      'أُصَلِّي فَرْضَ الظُّهْرِ رَكْعَتَيْنِ قَصْرًا مَجْمُوعًا إِلَيْهِ الْعَصْرُ أَدَاءً لِلَّهِ تَعَالَى',
+    rumiOptional:
+      "Usalli fardaz-zuhri rak'ataini qasran majmu'an ilaihil-'asru ada'an lillahi ta'ala.",
+    translationMs:
+      'Sahaja aku solat fardu Zohor dua rakaat qasar dihimpunkan kepadanya solat Asar tunai kerana Allah Taala.',
+    source: "Muzakarah MKI Kali Ke-118 (81 km) & Mazhab Syafi'i",
+    fiqhNoteMs:
+      'Jarak 2 marhalah rasmi Malaysia ialah 81 km (taqribi). Hanya solat 4 rakaat (Zohor, Asar, Isyak) boleh diqasarkan menjadi 2 rakaat; Maghrib kekal 3 rakaat dan Subuh kekal 2 rakaat. Tempoh mukim tidak melebihi 3 hari penuh (tidak termasuk hari pergi & pulang).',
+  },
 
   // ── 9. Haji & Umrah ───────────────────────────────────────────────
   {
@@ -408,6 +504,17 @@ export const DUA_ENTRIES: readonly DuaEntry[] = [
     arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ',
     translationMs: 'Ya Allah, aku berlindung dengan-Mu daripada rasa gelisah dan sedih, daripada lemah dan malas, daripada penakut dan bakhil, serta daripada beban hutang yang menguasai dan tekanan manusia.',
     source: 'Sahih al-Bukhari',
+  },
+  {
+    id: 'niat-zakat-fitrah',
+    categoryId: 'rezeki-hutang',
+    titleMs: 'Niat Zakat Fitrah (Diri Sendiri)',
+    arabic: 'هَذِهِ زَكَاةُ الْفِطْرِ الْمَفْرُوضَةِ عَنِّي لِلَّهِ تَعَالَى',
+    rumiOptional: "Hazihi zakatul-fitril-mafrudati 'anni lillahi ta'ala.",
+    translationMs: 'Inilah zakat fitrah yang difardukan ke atas diriku kerana Allah Taala.',
+    source: "Panduan Zakat Negeri Malaysia & Mazhab Syafi'i",
+    fiqhNoteMs:
+      "Menurut muktamad Mazhab Syafi'i, akad lisan ijab-qabul tidak wajib untuk sahnya zakat fitrah — memadai niat di dalam hati ketika menyerahkan bayaran kepada amil atau saluran rasmi MAIN/PPZ. Bayaran melalui platform dalam talian rasmi juga sah.",
   },
 
   // ── 11. Keluarga & Zuriat ─────────────────────────────────────────
@@ -446,6 +553,17 @@ export const DUA_ENTRIES: readonly DuaEntry[] = [
     arabic: 'جَزَاكَ اللَّهُ خَيْرًا',
     translationMs: 'Semoga Allah membalasmu dengan kebaikan.',
     source: 'Sunan at-Tirmizi',
+  },
+  {
+    id: 'niat-solat-jenazah',
+    categoryId: 'adab-sosial',
+    titleMs: 'Niat Solat Jenazah (Fardu Kifayah)',
+    arabic: 'أُصَلِّي عَلَى هَذَا الْمَيِّتِ أَرْبَعَ تَكْبِيرَاتٍ فَرْضَ كِفَايَةٍ لِلَّهِ تَعَالَى',
+    rumiOptional: "Usalli 'ala hazal-mayyiti arba'a takbiratin farda kifayatin lillahi ta'ala.",
+    translationMs: 'Sahaja aku solat ke atas jenazah lelaki ini dengan empat takbir fardu kifayah kerana Allah Taala.',
+    source: "Panduan Fiqh Mazhab Syafi'i (Pejabat Mufti WP)",
+    fiqhNoteMs:
+      "Wajib berwuduk dan menutup aurat. Tukar 'hazal-mayyiti' (lelaki) kepada 'hazihil-mayyitati' (perempuan) atau 'ha'ula'il-amwat' (jamak/kanak-kanak). Tambah 'imaman'/'ma'muman' jika berjemaah, atau 'gha'iban' bagi solat jenazah ghaib.",
   },
 
   // ── 13. Perasaan: Resah & Gelisah ─────────────────────────────────

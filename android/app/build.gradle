@@ -7,8 +7,9 @@ android {
         applicationId "com.quranpulse.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
+        // Aligned with package.json version; bump versionCode monotonically (2, 3, ...) before each Play Store upload
         versionCode 1
-        versionName "1.0"
+        versionName "0.2.0-beta.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

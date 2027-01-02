@@ -58,6 +58,10 @@ const QuickActionsBar = dynamic(
   () => import('@/components/quranpulse/QuickActionsBar').then((m) => m.QuickActionsBar),
   { ssr: false }
 )
+const CommandSearchModal = dynamic(
+  () => import('@/components/quranpulse/CommandSearchModal').then((m) => m.CommandSearchModal),
+  { ssr: false }
+)
 
 const emptySubscribe = () => () => {}
 function useIsClient(): boolean {
@@ -79,7 +83,7 @@ const TABS: TabConfig[] = [
 ]
 
 const VALID_IBADAH_VIEWS: ReadonlySet<string> = new Set<IbadahTargetView>([
-  'prayer', 'qibla', 'tracker', 'qadha', 'tasbih', 'tahlil', 'hadith', 'khutbah', 'kalendar', 'wakaf',
+  'prayer', 'qibla', 'tracker', 'qadha', 'tasbih', 'tahlil', 'doa', 'hadith', 'khutbah', 'kalendar', 'wakaf',
 ])
 
 function parseDeepLinkTab(raw: string | null): ActiveTab | 'ustaz-modal' | null {
@@ -109,6 +113,7 @@ export function AppShell() {
   const [showThemeModal, setShowThemeModal] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [showQuickActions, setShowQuickActions] = useState(false)
+  const [showCommandSearch, setShowCommandSearch] = useState(false)
 
   // Respect OS-level prefers-reduced-motion; disables entrance/exit motion for vestibular safety
   const prefersReducedMotion = useReducedMotion()
@@ -204,12 +209,12 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [ustazModalOpen, closeUstazModal])
 
-  // Global Ctrl+K / Cmd+K shortcut for QuickActionsBar
+  // Global Ctrl+K / Cmd+K shortcut for CommandSearchModal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        setShowQuickActions((prev) => !prev)
+        setShowCommandSearch((prev) => !prev)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -361,10 +366,15 @@ export function AppShell() {
       {showQuickActions && (
         <QuickActionsBar isOpen={showQuickActions} onClose={() => setShowQuickActions(false)} />
       )}
+      <CommandSearchModal
+        open={showCommandSearch}
+        onClose={() => setShowCommandSearch(false)}
+        onOpenOnboarding={() => setShowOnboarding(true)}
+      />
 
-      {/* Main Content */}
+      {/* Main Content — no z-index here so in-tab fixed modals can layer above sticky header/nav (z-40) */}
       <main
-        className="relative z-[1] flex min-h-0 flex-1 flex-col"
+        className="relative flex min-h-0 flex-1 flex-col"
         style={{
           paddingBottom: effectiveFocusMode
             ? 'max(1.25rem, env(safe-area-inset-bottom, 0px))'
@@ -378,10 +388,11 @@ export function AppShell() {
             // Deterministic initial: useReducedMotion() is null on the server
             // but a boolean on the client, so branching here diverges from the
             // server HTML (React #418). Reduced motion is honored via the
-            // duration-0 transition instead.
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            // duration-0 transition instead. Avoid y/transform so fixed modals
+            // inside tabs are never trapped in a transform containing block.
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={
               prefersReducedMotion
                 ? { duration: 0 }

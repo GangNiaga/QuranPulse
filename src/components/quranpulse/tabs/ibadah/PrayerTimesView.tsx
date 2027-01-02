@@ -24,6 +24,13 @@ import {
 import { useQuranPulseStore, type IbadahRecord } from '@/stores/quranpulse-store'
 import { PRAYER_TIMES_ERROR_MESSAGE_MS } from '@/lib/jakim-service'
 import {
+  ASR_SHADOW_FACTOR_SYAFII,
+  FAJR_ANGLE_MY,
+  ISHA_ANGLE_MY,
+  MALAYSIA_HIJRI_DISCLAIMER,
+  MALAYSIA_OFFLINE_SOLAT_DISCLAIMER,
+} from '@/lib/malaysia-compliance'
+import {
   MARHALAH_TWO_KM,
   MUSAFIR_HOME_ZONE_STORAGE_KEY,
   MUSAFIR_GUIDE_TITLE_MS,
@@ -987,15 +994,24 @@ export function PrayerTimesView() {
       </div>
 
       {/* Source Info Badge */}
-      <div className="mt-3 rounded-xl p-3.5" style={CARD_SURFACE}>
-        <div className="flex items-center gap-2 mb-1">
-          <Shield className="h-4 w-4" style={{ color: isFallback ? '#d97706' : '#10b981' }} />
+      <div className="mt-3 rounded-xl p-3.5 space-y-2" style={CARD_SURFACE}>
+        <div className="flex items-center gap-2">
+          <Shield className="h-4 w-4 shrink-0" style={{ color: isFallback ? '#d97706' : '#10b981' }} />
           <span className="text-xs font-semibold" style={{ color: isFallback ? '#d97706' : '#10b981' }}>
-            {isFallback ? 'Mod Anggaran Offline' : 'Sumber: JAKIM e-Solat'}
+            {isFallback ? 'Mod Anggaran Offline' : 'Sumber: JAKIM e-Solat (69 Zon Aktif 2027)'}
           </span>
         </div>
-        <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
-          Hukum fiqh mengikut Mazhab Al-Syafi&apos;i. Rujuk pejabat mufti negeri untuk hukum rasmi.
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--qp-text, #f4f4f5)' }}>
+          Parameter rasmi Malaysia: Subuh {FAJR_ANGLE_MY}° · Asar Syafi&apos;i (faktor bayang {ASR_SHADOW_FACTOR_SYAFII}) · Isyak {ISHA_ANGLE_MY}°.
+        </p>
+        <p className="text-[11px] leading-relaxed" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+          Kemas kini 1 Januari 2027: Selangor (9 zon: SGR01–SGR09) dan Sarawak (12 zon: SWK01–SWK12).
+        </p>
+        <p className="text-[11px] leading-relaxed" style={{ color: 'var(--qp-text-secondary, #a1a1aa)' }}>
+          {MALAYSIA_OFFLINE_SOLAT_DISCLAIMER}
+        </p>
+        <p className="text-[11px] leading-relaxed" style={{ color: 'var(--qp-text-muted, #71717a)' }}>
+          {MALAYSIA_HIJRI_DISCLAIMER}
         </p>
         <a
           href="https://www.islam.gov.my"
