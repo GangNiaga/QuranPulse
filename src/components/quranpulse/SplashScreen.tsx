@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 
@@ -10,6 +10,24 @@ interface SplashScreenProps {
 
 export function SplashScreen({ isVisible }: SplashScreenProps) {
   const prefersReducedMotion = useReducedMotion()
+  // Hydration guard: useReducedMotion() reads matchMedia, which only exists on
+  // the client. The server renders the non-reduced branch while the client's
+  // first render sees the real boolean, so the branched `initial` props and the
+  // conditional pulse path below produce markup that differs from the server
+  // HTML (React #418). The splash is a client-only loading overlay, so render
+  // nothing until after mount.
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    // Macrotask wrapper keeps the effect body free of a synchronous setState
+    // (react-hooks/set-state-in-effect); same pattern as KalendarView/PrayerTimesView.
+    const t = setTimeout(() => setMounted(true), 0)
+    return () => clearTimeout(t)
+  }, [])
+
+  if (!mounted) {
+    return null
+  }
 
   return (
     <AnimatePresence>

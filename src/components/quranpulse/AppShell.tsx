@@ -375,7 +375,11 @@ export function AppShell() {
           <motion.div
             key={effectiveActiveTab}
             className="flex min-h-0 flex-1 flex-col"
-            initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
+            // Deterministic initial: useReducedMotion() is null on the server
+            // but a boolean on the client, so branching here diverges from the
+            // server HTML (React #418). Reduced motion is honored via the
+            // duration-0 transition instead.
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={
