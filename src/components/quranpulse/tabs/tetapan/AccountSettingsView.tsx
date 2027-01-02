@@ -143,7 +143,9 @@ export function AccountSettingsView() {
             password,
             options: {
               emailRedirectTo:
-                typeof window !== 'undefined' ? window.location.origin : undefined,
+                typeof window !== 'undefined'
+                  ? `${window.location.origin}/auth/callback`
+                  : undefined,
               data: { username },
             },
           })

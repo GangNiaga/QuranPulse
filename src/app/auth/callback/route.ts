@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 
 /**
- * OAuth callback route — exchanges the authorization `code` for a session.
+ * OAuth / email-confirmation callback — exchanges the authorization `code` for a session.
  *
- * Supabase redirects here after a successful Google (or any OAuth) sign-in:
+ * Supabase redirects here after a successful Google sign-in or after the user
+ * clicks the signup confirmation link (PKCE):
  *   https://quranpulse.gangniaga.my/auth/callback?code=...&next=/
  *
  * On success the user is redirected to `next` (default `/`).
